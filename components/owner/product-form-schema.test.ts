@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest";
+import { paiseToRupees, rupeesToPaise } from "@/components/admin/plan-form-schema";
+import {
+  productFormSchema,
+  toCreateRequest,
+  toUpdateRequest,
+  type ProductFormValues,
+} from "@/components/owner/product-form-schema";
+import type { MembershipProduct } from "@/types/membership-product";
+
+const valid: ProductFormValues = { name: "Monthly", priceRupees: "1500", durationDays: "30" };
+
+function product(overrides: Partial<MembershipProduct> = {}): MembershipProduct {
+  return {
+    id: "product-1",
+    name: "Monthly",
+    pricePaise: 150000,
+    durationDays: 30,
+    isActive: true,
+    createdAt: "2026-11-22T10:00:00.000Z",
+    ...overrides,
+  };
+}
+
+describe("productFormSchema", () => {
+  it("accepts a valid product", () => {
+    expect(productFormSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it.each(["0", "3651", "", "30.5", "-1"])("rejects a duration of %j", (durationDays) => {
+    expect(productFormSchema.safeParse({ ...valid, durationDays }).success).toBe(false);
+  });
+
+  it("accepts a duration of 1 and 3650 days", () => {
+    expect(productFormSchema.safeParse({ ...valid, durationDays: "1" }).success).toBe(true);
+    expect(productFormSchema.safeParse({ ...valid, durationDays: "3650" }).success).toBe(true);
+  });
+
+  it("rejects a price above the paise ceiling", () => {
+    expect(productFormSchema.safeParse({ ...valid, priceRupees: "21474836.48" }).success).toBe(false);
+  });
+
+  it("accepts the largest price the backend stores", () => {
+    expect(productFormSchema.safeParse({ ...valid, priceRupees: paiseToRupees(2_147_483_647) }).success).toBe(true);
+  });
+
+  it.each(["", "   ", "a".repeat(65)])("rejects a name of %j", (name) => {
+    expect(productFormSchema.safeParse({ ...valid, name }).success).toBe(false);
+  });
+});
+
+describe("rupee conversion", () => {
+  it.each([
+    ["0", 0],
+    ["1500", 150000],
+    ["1499.50", 149950],
+    ["0.01", 1],
+    ["21474836.47", 2_147_483_647],
+  ])("converts %s rupees to %d paise and back", (rupees, paise) => {
+    expect(rupeesToPaise(rupees)).toBe(paise);
+    expect(paiseToRupees(paise)).toBe(rupees);
+  });
+});
+
+describe("toCreateRequest", () => {
+  it("converts rupees to paise and days to a number", () => {
+    expect(toCreateRequest({ ...valid, priceRupees: "1499.50", durationDays: " 30 " })).toEqual({
+      name: "Monthly",
+      pricePaise: 149950,
+      durationDays: 30,
+    });
+  });
+
+  it("does not send isActive, so the backend defaults it to true", () => {
+    expect(toCreateRequest(valid)).not.toHaveProperty("isActive");
+  });
+});
+
+describe("toUpdateRequest", () => {
+  it("returns null when nothing changed", () => {
+    expect(toUpdateRequest(valid, product())).toBeNull();
+  });
+
+  it("sends only the changed fields", () => {
+    expect(toUpdateRequest({ ...valid, priceRupees: "1800", durationDays: "45" }, product())).toEqual({
+      pricePaise: 180000,
+      durationDays: 45,
+    });
+  });
+});

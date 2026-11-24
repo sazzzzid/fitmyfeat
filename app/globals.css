@@ -1,26 +1,288 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Shark design system.
+ * Charcoal foundation, one neon accent. Neon is for attention, not decoration.
+ *
+ * Theming: every component uses semantic tokens (bg-card, text-foreground, ...).
+ * Only the values below change per theme. :root is light, .dark is dark.
+ * Dark is the default; lib/theme.ts sets the class on <html> before paint.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Core */
+  --background: #f6f7f7;
+  --foreground: #0b0d0d;
+
+  /* Surfaces */
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
+  --card: #ffffff;
+  --card-foreground: #0b0d0d;
+  --popover: #ffffff;
+  --popover-foreground: #0b0d0d;
+
+  /* Brand. --primary is the neon fill for primary actions.
+     --primary-strong is the accent for text and thin indicators, dark enough
+     to read on light surfaces. */
+  --primary: #c7ff3d;
+  --primary-foreground: #0b0d0d;
+  --primary-strong: #4d7c0f;
+
+  /* Neutral roles */
+  --secondary: #eef0ef;
+  --secondary-foreground: #0b0d0d;
+  --muted: #e9eceb;
+  --muted-foreground: #5f6665;
+  --subtle-foreground: #7a8180;
+  --accent: #eceeed;
+  --accent-foreground: #0b0d0d;
+
+  /* Semantic. Darker than the dark-theme values so text stays readable. */
+  --success: #2f7d3b;
+  --warning: #8a6a00;
+  --destructive: #c0392b;
+  --info: #2f5bb7;
+
+  /* Borders and inputs */
+  --border: #e2e5e4;
+  --input: #d6dad9;
+  --ring: #4d7c0f;
+
+  /* Charts */
+  --chart-1: #4d7c0f;
+  --chart-2: #2f7d3b;
+  --chart-3: #2f5bb7;
+  --chart-4: #8a6a00;
+  --chart-5: #c0392b;
+
+  /* Sidebar */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0b0d0d;
+  --sidebar-primary: #4d7c0f;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eceeed;
+  --sidebar-accent-foreground: #0b0d0d;
+  --sidebar-border: #e2e5e4;
+  --sidebar-ring: #4d7c0f;
+
+  /* Elevation: only for dialogs, dropdowns, popovers */
+  --elevated-shadow: 0 12px 32px rgb(11 13 13 / 0.08);
+  --dialog-shadow: 0 24px 64px rgb(11 13 13 / 0.12);
+
+  --radius: 0.625rem;
+
+  color-scheme: light;
+}
+
+.dark {
+  /* Core */
+  --background: #0b0d0d;
+  --foreground: #f5f5f5;
+
+  /* Surfaces */
+  --surface: #111414;
+  --surface-elevated: #171a1a;
+  --card: #111414;
+  --card-foreground: #f5f5f5;
+  --popover: #171a1a;
+  --popover-foreground: #f5f5f5;
+
+  /* Brand */
+  --primary: #c7ff3d;
+  --primary-foreground: #0b0d0d;
+  --primary-strong: #c7ff3d;
+
+  /* Neutral roles */
+  --secondary: #191c1c;
+  --secondary-foreground: #f5f5f5;
+  --muted: #191c1c;
+  --muted-foreground: #969c9c;
+  --subtle-foreground: #666d6d;
+  --accent: #1b1f1f;
+  --accent-foreground: #f5f5f5;
+
+  /* Semantic */
+  --success: #7ddc83;
+  --warning: #e8c36a;
+  --destructive: #f47777;
+  --info: #8aaef7;
+
+  /* Borders and inputs */
+  --border: #242828;
+  --input: #242828;
+  --ring: #c7ff3d;
+
+  /* Charts */
+  --chart-1: #c7ff3d;
+  --chart-2: #7ddc83;
+  --chart-3: #8aaef7;
+  --chart-4: #e8c36a;
+  --chart-5: #f47777;
+
+  /* Sidebar */
+  --sidebar: #111414;
+  --sidebar-foreground: #f5f5f5;
+  --sidebar-primary: #c7ff3d;
+  --sidebar-primary-foreground: #0b0d0d;
+  --sidebar-accent: #1b1f1f;
+  --sidebar-accent-foreground: #f5f5f5;
+  --sidebar-border: #242828;
+  --sidebar-ring: #c7ff3d;
+
+  /* Elevation */
+  --elevated-shadow: 0 16px 40px rgb(0 0 0 / 0.28);
+  --dialog-shadow: 0 24px 70px rgb(0 0 0 / 0.35);
+
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-strong: var(--primary-strong);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+  --color-info: var(--info);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
+  --font-heading: var(--font-geist-sans);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  --shadow-elevated: var(--elevated-shadow);
+  --shadow-dialog: var(--dialog-shadow);
+
+  --ease-shark: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-shark-in: shark-in 220ms var(--ease-shark);
+  --animate-shark-fade: shark-fade 180ms ease-out;
+
+  @keyframes shark-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes shark-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply bg-background font-sans;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Paper colors. An open invoice or receipt prints alone; the app theme stays on screen. */
+@media print {
+  body:has([data-slot="dialog-content"].print-root[data-open]) * {
+    visibility: hidden;
+  }
+
+  body:has([data-slot="dialog-content"].print-root[data-open]) [data-slot="dialog-content"].print-root[data-open],
+  body:has([data-slot="dialog-content"].print-root[data-open]) [data-slot="dialog-content"].print-root[data-open] * {
+    visibility: visible;
+  }
+
+  [data-slot="dialog-content"].print-root[data-open] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  [data-slot="dialog-content"].print-root[data-open],
+  [data-slot="dialog-content"].print-root[data-open] * {
+    color: #000 !important;
+    background: #fff !important;
+  }
+
+  .print-hidden,
+  [data-slot="dialog-content"].print-root[data-open] [data-slot="dialog-close"] {
+    display: none !important;
+  }
 }

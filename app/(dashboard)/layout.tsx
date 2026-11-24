@@ -1,0 +1,147 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { AppSidebar } from "@/components/layout/app-sidebar";
+import { Header } from "@/components/layout/header";
+import { MobileSidebar } from "@/components/layout/mobile-sidebar";
+import { BLANK_ICON, documentBrand } from "@/components/layout/tab-brand";
+import { ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
+import { PERMISSIONS, ROLES } from "@/constants/permissions";
+import { ROUTES } from "@/constants/routes";
+import { useCurrentUser, useHasSession, useLogout } from "@/hooks/use-auth";
+import { logoImageUrl } from "@/components/owner/gym-identity";
+import { getMyGym } from "@/lib/api/gyms";
+import { getOwnerProfile } from "@/lib/api/owner-profile";
+import { queryKeys } from "@/lib/api/query-keys";
+import { canReadGymForNav, navigationFor, resolveGymNavStatus } from "@/lib/auth/navigation";
+import { hasSession, isLeavingDisabledStaff, isStaffDisabled, leaveDisabledStaff } from "@/lib/auth/session";
+
+function headerOwnerName(displayName: string | undefined): string | null {
+  const name = displayName?.trim() ?? "";
+  return name.length > 0 ? name : null;
+}
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const logout = useLogout();
+  const user = useCurrentUser();
+  const [navOpen, setNavOpen] = useState(false);
+  const signedIn = useHasSession();
+  const disabled = user.data ? isStaffDisabled(user.data) : false;
+  const canReadGym = user.data ? canReadGymForNav(user.data) : false;
+  const canReadOwner =
+    user.data !== undefined &&
+    user.data.staff === undefined &&
+    user.data.permissions.includes(PERMISSIONS.MANAGE_OWNER_PROFILE);
+  const gym = useQuery({
+    queryKey: queryKeys.gym,
+    queryFn: getMyGym,
+    enabled: canReadGym,
+  });
+  const owner = useQuery({
+    queryKey: queryKeys.ownerProfile,
+    queryFn: getOwnerProfile,
+    enabled: canReadOwner,
+  });
+  const navigation = user.data
+    ? navigationFor({
+        permissions: user.data.permissions,
+        staff: user.data.staff ?? null,
+        gymStatus: resolveGymNavStatus(canReadGym, {
+          isLoading: gym.isLoading,
+          isError: gym.isError,
+          status: gym.data?.status ?? null,
+        }),
+      })
+    : null;
+
+  const platform = user.data?.role === ROLES.SUPER_ADMIN;
+
+  useLayoutEffect(() => {
+    const brand = user.data
+      ? documentBrand({
+          role: user.data.role,
+          gymSettled: !canReadGym || !gym.isLoading,
+          gymName: gym.data?.gymName ?? null,
+          logoUrl: logoImageUrl(gym.data?.logoValue ?? null),
+        })
+      : null;
+    document.title = brand?.title ?? "Shark";
+    const icon = brand?.icon ?? BLANK_ICON;
+    const links = document.head.querySelectorAll<HTMLLinkElement>("link[rel='icon'], link[rel='shortcut icon']");
+    if (links.length === 0) {
+      const link = document.createElement("link");
+      link.rel = "icon";
+      link.href = icon;
+      document.head.appendChild(link);
+      return;
+    }
+    links.forEach((link) => {
+      link.href = icon;
+    });
+  }, [user.data, canReadGym, gym.isLoading, gym.data]);
+
+  useEffect(() => {
+    if (disabled) {
+      leaveDisabledStaff();
+      return;
+    }
+    if (isLeavingDisabledStaff() || hasSession()) {
+      return;
+    }
+    router.replace(ROUTES.login);
+  }, [disabled, router]);
+
+  if (!signedIn || disabled) {
+    return disabled ? (
+      <div className="flex flex-1 items-center justify-center">
+        <LoadingBlock />
+      </div>
+    ) : null;
+  }
+
+  return (
+    <div className="flex min-h-svh flex-1">
+      {navigation ? (
+        <AppSidebar
+          navigation={navigation}
+          gymName={gym.data?.gymName ?? null}
+          logoValue={gym.data?.logoValue ?? null}
+          hasGym={gym.data != null}
+          platform={platform}
+        />
+      ) : (
+        <div className="hidden w-60 border-r border-border md:block" />
+      )}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Header
+          name={headerOwnerName(owner.data?.displayName)}
+          onOpenNav={() => setNavOpen(true)}
+          onLogout={logout}
+        />
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 md:px-8 md:py-8">
+          {user.isLoading ? <LoadingBlock /> : null}
+          {user.isError ? (
+            <ErrorBlock message="Unable to load your account." onRetry={() => void user.refetch()} />
+          ) : null}
+          {user.data && navigation ? (
+            <>
+              <MobileSidebar
+                open={navOpen}
+                onOpenChange={setNavOpen}
+                navigation={navigation}
+                gymName={gym.data?.gymName ?? null}
+                logoValue={gym.data?.logoValue ?? null}
+                hasGym={gym.data != null}
+                platform={platform}
+              />
+              {children}
+            </>
+          ) : null}
+        </main>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,95 @@
+import type { PlanLimit } from "@/types/plan";
+
+const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
+const number = new Intl.NumberFormat("en-IN");
+
+/** Prices are stored as whole paise. Negative values stay negative. */
+export function formatPaise(paise: number): string {
+  return currency.format(paise / 100);
+}
+
+export function formatCount(value: number): string {
+  return number.format(value);
+}
+
+export function formatLimit(value: PlanLimit): string {
+  return value === null ? "Unlimited" : number.format(value);
+}
+
+const date = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" });
+
+/** An ISO timestamp from the API, shown in the user's local time. */
+export function formatDate(iso: string): string {
+  return date.format(new Date(iso));
+}
+
+const dateTime = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" });
+
+/** Date and time for the audit log, so two events on the same day stay distinct. */
+export function formatDateTime(iso: string): string {
+  return dateTime.format(new Date(iso));
+}
+
+const calendarDay = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "UTC" });
+const calendarMonth = new Intl.DateTimeFormat("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
+
+/** A stored calendar date (`YYYY-MM-DD`). It is not shifted into another local day. */
+export function formatDay(day: string): string {
+  const parsed = utcDay(day);
+  return parsed ? calendarDay.format(parsed) : day;
+}
+
+/** A settlement month (`YYYY-MM`), shown without shifting into another month. */
+export function formatMonth(month: string): string {
+  const match = /^(\d{4})-(\d{2})$/.exec(month);
+  if (!match) {
+    return month;
+  }
+  const year = Number(match[1]);
+  const monthIndex = Number(match[2]) - 1;
+  return calendarMonth.format(new Date(Date.UTC(year, monthIndex, 1)));
+}
+
+function utcDay(day: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+  if (!match) {
+    return null;
+  }
+  return new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+}
+
+/** Feature flags have no fixed catalog, so labels come from the key: `advanced_reports` → "Advanced reports". */
+export function humanizeFlag(key: string): string {
+  const words = key.replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+export function formatDays(days: number): string {
+  return days === 1 ? "1 day" : `${days} days`;
+}
+
+/** Compact relative time for dashboard activity (`10m ago`, `2h ago`). */
+export function formatRelativeTime(iso: string, now = new Date()): string {
+  const then = new Date(iso).getTime();
+  const deltaMs = now.getTime() - then;
+  if (Number.isNaN(then) || deltaMs < 0) {
+    return "Just now";
+  }
+  const seconds = Math.floor(deltaMs / 1000);
+  if (seconds < 60) {
+    return "Just now";
+  }
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) {
+    return `${minutes}m ago`;
+  }
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) {
+    return `${hours}h ago`;
+  }
+  const days = Math.floor(hours / 24);
+  if (days < 7) {
+    return `${days}d ago`;
+  }
+  return formatDate(iso);
+}

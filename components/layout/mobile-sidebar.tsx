@@ -1,0 +1,38 @@
+"use client";
+
+import type { NavGroups } from "@/lib/auth/navigation";
+import { SidebarBrand, SidebarNav } from "@/components/layout/app-sidebar";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+
+export function MobileSidebar({
+  open,
+  onOpenChange,
+  navigation,
+  gymName,
+  logoValue,
+  hasGym,
+  platform,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  navigation: NavGroups;
+  gymName: string | null;
+  logoValue: string | null;
+  hasGym: boolean;
+  platform: boolean;
+}) {
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="left" className="w-72 bg-surface p-0">
+        <SheetHeader className="border-b border-border px-4 py-4">
+          <SheetTitle className="font-normal">
+            <SidebarBrand gymName={gymName} logoValue={logoValue} hasGym={hasGym} platform={platform} />
+          </SheetTitle>
+        </SheetHeader>
+        <div className="px-3 py-4">
+          <SidebarNav navigation={navigation} onNavigate={() => onOpenChange(false)} />
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

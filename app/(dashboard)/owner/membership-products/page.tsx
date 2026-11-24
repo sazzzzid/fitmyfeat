@@ -1,0 +1,60 @@
+"use client";
+
+import { useState } from "react";
+import { hasAnyMemberCapability, memberCapabilities } from "@/components/owner/member-capabilities";
+import { MembersGate } from "@/components/owner/members-gate";
+import { ProductDialog } from "@/components/owner/product-dialog";
+import { ProductsList } from "@/components/owner/products-list";
+import { EmptyBlock, ForbiddenBlock } from "@/components/layout/page-states";
+import { PageHeader } from "@/components/layout/page-header";
+import { Button } from "@/components/ui/button";
+import { PERMISSIONS } from "@/constants/permissions";
+import { useCurrentUser } from "@/hooks/use-auth";
+import { usePermissions } from "@/hooks/use-permissions";
+import type { MembershipProduct } from "@/types/membership-product";
+
+export default function OwnerMembershipProductsPage() {
+  const { can } = usePermissions();
+  const currentUser = useCurrentUser();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editing, setEditing] = useState<MembershipProduct | null>(null);
+
+  function openDialog(product: MembershipProduct | null) {
+    setEditing(product);
+    setDialogOpen(true);
+  }
+
+  if (!currentUser.data) {
+    return null;
+  }
+
+  const capabilities = memberCapabilities(currentUser.data);
+
+  return (
+    <>
+      <PageHeader
+        title="Membership products"
+        description="What your gym sells to members."
+        actions={
+          capabilities.create ? (
+            <Button type="button" className="h-9" onClick={() => openDialog(null)}>
+              New product
+            </Button>
+          ) : null
+        }
+      />
+      {hasAnyMemberCapability(capabilities) ? (
+        <MembersGate canReadGym={can(PERMISSIONS.MANAGE_GYM_SETUP)}>
+          {capabilities.view ? (
+            <ProductsList canManage={capabilities.manage} onEdit={openDialog} />
+          ) : (
+            <EmptyBlock title="Viewing is turned off for this account." />
+          )}
+        </MembersGate>
+      ) : (
+        <ForbiddenBlock />
+      )}
+      <ProductDialog open={dialogOpen} product={editing} onOpenChange={setDialogOpen} />
+    </>
+  );
+}

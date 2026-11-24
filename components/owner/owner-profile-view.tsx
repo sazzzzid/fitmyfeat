@@ -1,0 +1,30 @@
+"use client";
+
+import { ForbiddenBlock } from "@/components/layout/page-states";
+import { GymSection } from "@/components/owner/gym-section";
+import { OwnerProfileForm } from "@/components/owner/owner-profile-form";
+import { ProfileCard } from "@/components/owner/profile-card";
+import { PERMISSIONS } from "@/constants/permissions";
+import { usePermissions } from "@/hooks/use-permissions";
+
+/** Account, then gym, in one limited-width column. Each card shows only with its own permission. */
+export function OwnerProfileView() {
+  const { can, canAny } = usePermissions();
+  const showAccount = can(PERMISSIONS.MANAGE_OWNER_PROFILE);
+  const showGym = canAny([PERMISSIONS.MANAGE_GYM_SETUP, PERMISSIONS.CREATE_GYM]);
+
+  if (!showAccount && !showGym) {
+    return <ForbiddenBlock />;
+  }
+
+  return (
+    <div className="max-w-[1000px] space-y-6">
+      {showAccount ? (
+        <ProfileCard title="Account" description="Your personal account information.">
+          <OwnerProfileForm />
+        </ProfileCard>
+      ) : null}
+      {showGym ? <GymSection /> : null}
+    </div>
+  );
+}
