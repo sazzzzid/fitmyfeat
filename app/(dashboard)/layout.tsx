@@ -6,17 +6,18 @@ import { useRouter } from "next/navigation";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { Header } from "@/components/layout/header";
 import { MobileSidebar } from "@/components/layout/mobile-sidebar";
-import { BLANK_ICON, documentBrand } from "@/components/layout/tab-brand";
+import { documentBrand, PLATFORM_ICON, PLATFORM_NAME } from "@/components/layout/tab-brand";
 import { ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { PERMISSIONS, ROLES } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
-import { useCurrentUser, useHasSession, useLogout } from "@/hooks/use-auth";
+import { useCurrentUser, useLogout } from "@/hooks/use-auth";
+import { isStatus } from "@/lib/api/client";
 import { logoImageUrl } from "@/components/owner/gym-identity";
 import { getMyGym } from "@/lib/api/gyms";
 import { getOwnerProfile } from "@/lib/api/owner-profile";
 import { queryKeys } from "@/lib/api/query-keys";
 import { canReadGymForNav, navigationFor, resolveGymNavStatus } from "@/lib/auth/navigation";
-import { hasSession, isLeavingDisabledStaff, isStaffDisabled, leaveDisabledStaff } from "@/lib/auth/session";
+import { isLeavingDisabledStaff, isStaffDisabled, leaveDisabledStaff } from "@/lib/auth/session";
 
 function headerOwnerName(displayName: string | undefined): string | null {
   const name = displayName?.trim() ?? "";
@@ -28,7 +29,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const logout = useLogout();
   const user = useCurrentUser();
   const [navOpen, setNavOpen] = useState(false);
-  const signedIn = useHasSession();
+  const signedOut = user.isError && isStatus(user.error, 401);
   const disabled = user.data ? isStaffDisabled(user.data) : false;
   const canReadGym = user.data ? canReadGymForNav(user.data) : false;
   const canReadOwner =
@@ -68,8 +69,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           logoUrl: logoImageUrl(gym.data?.logoValue ?? null),
         })
       : null;
-    document.title = brand?.title ?? "Shark";
-    const icon = brand?.icon ?? BLANK_ICON;
+    document.title = brand?.title ?? PLATFORM_NAME;
+    const icon = brand?.icon ?? PLATFORM_ICON;
     const links = document.head.querySelectorAll<HTMLLinkElement>("link[rel='icon'], link[rel='shortcut icon']");
     if (links.length === 0) {
       const link = document.createElement("link");
@@ -88,18 +89,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       leaveDisabledStaff();
       return;
     }
-    if (isLeavingDisabledStaff() || hasSession()) {
+    if (isLeavingDisabledStaff() || !signedOut) {
       return;
     }
     router.replace(ROUTES.login);
-  }, [disabled, router]);
+  }, [disabled, router, signedOut]);
 
-  if (!signedIn || disabled) {
-    return disabled ? (
+  if (user.isPending || disabled || signedOut) {
+    return (
       <div className="flex flex-1 items-center justify-center">
         <LoadingBlock />
       </div>
-    ) : null;
+    );
   }
 
   return (

@@ -1,5 +1,6 @@
-import { LoginForm } from "@/components/auth/login-form";
+import { redirect } from "next/navigation";
+import { ROUTES } from "@/constants/routes";
 
-export default function LoginPage() {
-  return <LoginForm />;
+export default function LegacyLoginPage() {
+  redirect(ROUTES.login);
 }

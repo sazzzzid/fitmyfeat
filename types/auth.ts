@@ -6,10 +6,6 @@ export interface RegisterResponse {
   role: "Gym_Owner";
 }
 
-export interface SignInResponse {
-  accessToken: string;
-}
-
 /** Present only when the account is a staff member. A gym owner omits this. */
 export interface StaffSession {
   gymId: string;

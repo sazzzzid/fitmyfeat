@@ -3,8 +3,6 @@ import { gymInitials } from "@/components/owner/gym-identity";
 
 export const PLATFORM_NAME = "FitMyFeat";
 export const PLATFORM_ICON = "/shark-logo.png";
-/** Shown until the signed-in role is known, so the browser default never appears. */
-export const BLANK_ICON = "/favicon.ico";
 
 /** A square tab icon with the gym's initials, used when the gym has no uploaded logo. */
 export function initialsIcon(initials: string): string {

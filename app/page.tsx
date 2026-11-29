@@ -5,20 +5,21 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { ROUTES } from "@/constants/routes";
-import { useCurrentUser, useHasSession, useLogout } from "@/hooks/use-auth";
+import { useCurrentUser, useLogout } from "@/hooks/use-auth";
+import { isStatus } from "@/lib/api/client";
 import { homePath, isLeavingDisabledStaff, isStaffDisabled, leaveDisabledStaff } from "@/lib/auth/session";
 
 export default function HomePage() {
   const router = useRouter();
   const logout = useLogout();
   const user = useCurrentUser();
-  const signedIn = useHasSession();
+  const signedOut = user.isError && isStatus(user.error, 401);
 
   useEffect(() => {
     if (isLeavingDisabledStaff()) {
       return;
     }
-    if (!signedIn) {
+    if (signedOut) {
       router.replace(ROUTES.login);
       return;
     }
@@ -33,9 +34,9 @@ export default function HomePage() {
     if (path) {
       router.replace(path);
     }
-  }, [router, signedIn, user.data]);
+  }, [router, signedOut, user.data]);
 
-  if (!signedIn || user.isLoading || (user.data && (isStaffDisabled(user.data) || homePath(user.data)))) {
+  if (user.isPending || signedOut || (user.data && (isStaffDisabled(user.data) || homePath(user.data)))) {
     return (
       <div className="flex flex-1 items-center justify-center px-4">
         <LoadingBlock />

@@ -1,23 +1,35 @@
 import { PERMISSIONS, ROLES, type Permission } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
-import { getToken, removeToken, saveToken } from "@/lib/auth/token";
 import type { CurrentUser } from "@/types/auth";
 
-export function hasSession(): boolean {
-  return getToken() !== null;
-}
+const LEGACY_ACCESS_TOKEN_KEY = "shark.access-token";
 
-export function startSession(accessToken: string): void {
-  saveToken(accessToken);
+/** Drops a token written by an older client. The live session is the HttpOnly cookie. */
+export function dropLegacyAccessToken(): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  window.localStorage.removeItem(LEGACY_ACCESS_TOKEN_KEY);
+  window.sessionStorage.removeItem(LEGACY_ACCESS_TOKEN_KEY);
 }
 
 export function clearSession(): void {
-  removeToken();
+  dropLegacyAccessToken();
+}
+
+export function isPublicAuthPath(pathname: string): boolean {
+  return (
+    pathname === ROUTES.login ||
+    pathname === ROUTES.forgotPassword ||
+    pathname === ROUTES.resetPassword ||
+    pathname === ROUTES.register ||
+    pathname === ROUTES.staffDisabled
+  );
 }
 
 let disabledStaffRedirectStarted = false;
 
-/** Clears the token and opens the disabled screen. Further signed-out redirects must not send them to login. */
+/** Opens the disabled screen. Further signed-out redirects must not send them to sign-in. */
 export function leaveDisabledStaff(): void {
   if (disabledStaffRedirectStarted) {
     return;

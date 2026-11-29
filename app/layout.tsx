@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { PLATFORM_ICON, PLATFORM_NAME } from "@/components/layout/tab-brand";
 import { ThemeSync } from "@/components/layout/theme-sync";
 import { Toaster } from "@/components/ui/toast";
 import { themeScript } from "@/lib/theme";
@@ -17,8 +18,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Shark",
+  title: PLATFORM_NAME,
   description: "Gym management for owners and platform admins.",
+  icons: { icon: PLATFORM_ICON },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -31,7 +33,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        <link rel="icon" href="/favicon.ico" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-full flex flex-col">

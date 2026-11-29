@@ -1,7 +1,7 @@
 import axios, { type AxiosError } from "axios";
 import { ROUTES } from "@/constants/routes";
+import { shouldLeaveDisabledStaff, shouldRedirectToSignIn } from "@/lib/auth/flow";
 import { clearSession, leaveDisabledStaff } from "@/lib/auth/session";
-import { getToken } from "@/lib/auth/token";
 
 export class ApiError extends Error {
   readonly statusCode: number;
@@ -42,15 +42,8 @@ export function isStatus(error: unknown, statusCode: number): boolean {
 
 export const apiClient = axios.create({
   baseURL: baseUrl(),
+  // Sends the HttpOnly session cookie. Equivalent to fetch credentials: "include".
   withCredentials: true,
-});
-
-apiClient.interceptors.request.use((config) => {
-  const token = getToken();
-  if (token) {
-    config.headers.set("Authorization", `Bearer ${token}`);
-  }
-  return config;
 });
 
 apiClient.interceptors.response.use(
@@ -61,20 +54,15 @@ apiClient.interceptors.response.use(
     }
     const statusCode = error.response.status;
     const message = messageFromBody(error.response.data) ?? "Something went wrong.";
-    if (statusCode === 401 && typeof window !== "undefined") {
-      clearSession();
-      if (window.location.pathname !== ROUTES.login) {
+    const url = error.config?.url;
+    if (typeof window !== "undefined") {
+      if (shouldRedirectToSignIn({ statusCode, url, pathname: window.location.pathname })) {
+        clearSession();
         window.location.assign(ROUTES.login);
       }
-    }
-    // Sign-in has no token, so a disabled login stays on the form. An open session does not.
-    if (
-      statusCode === 403 &&
-      message === "Staff account is disabled" &&
-      getToken() &&
-      typeof window !== "undefined"
-    ) {
-      leaveDisabledStaff();
+      if (shouldLeaveDisabledStaff({ statusCode, message, url })) {
+        leaveDisabledStaff();
+      }
     }
     return Promise.reject(new ApiError(statusCode, message));
   },
