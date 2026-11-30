@@ -77,7 +77,8 @@ if command -v fuser >/dev/null 2>&1; then
 fi
 
 systemctl daemon-reload
-systemctl enable --now "$SERVICE"
+systemctl enable "$SERVICE"
+systemctl restart "$SERVICE"
 systemctl enable --now "${SERVICE}-deploy.timer"
 systemctl status "$SERVICE" --no-pager
 systemctl list-timers "${SERVICE}-deploy.timer" --no-pager
