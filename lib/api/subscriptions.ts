@@ -1,5 +1,5 @@
 import { ApiError, apiClient } from "@/lib/api/client";
-import { collectPages, pageParams } from "@/lib/api/pages";
+import { collectPages, pageCursor, pageParams, parsePage } from "@/lib/api/pages";
 import type { SubscriptionStatus } from "@/constants/permissions";
 import type {
   AdminSubscription,
@@ -38,14 +38,28 @@ export async function requestPlan(planCode: string): Promise<Subscription> {
   return response.data;
 }
 
-/** `q` matches gym name and owner email and is omitted when blank. */
-export async function getSubscriptions(status?: SubscriptionStatus, query?: string): Promise<SubscriptionsResponse> {
+/** `q` matches gym name and owner email and is omitted when blank. One page. */
+export async function getSubscriptions(
+  status?: SubscriptionStatus,
+  query?: string,
+  cursor?: string,
+): Promise<SubscriptionsResponse> {
   const q = query?.trim();
+  const response = await apiClient.get<unknown>("/subscriptions", {
+    params: pageParams({ status, q }, pageCursor(cursor)),
+  });
+  const page = parsePage<AdminSubscription>(response.data, "subscriptions");
+  return { subscriptions: page.items, nextCursor: page.nextCursor };
+}
+
+/** Every subscription. The admin dashboard counts use this. The table uses `getSubscriptions`. */
+export async function collectSubscriptions(
+  status?: SubscriptionStatus,
+  query?: string,
+): Promise<SubscriptionsResponse> {
   const subscriptions = await collectPages(async (cursor) => {
-    const response = await apiClient.get<SubscriptionsResponse>("/subscriptions", {
-      params: pageParams({ status, q }, cursor),
-    });
-    return { items: response.data.subscriptions, nextCursor: response.data.nextCursor };
+    const page = await getSubscriptions(status, query, cursor);
+    return { items: page.subscriptions, nextCursor: page.nextCursor };
   });
   return { subscriptions };
 }

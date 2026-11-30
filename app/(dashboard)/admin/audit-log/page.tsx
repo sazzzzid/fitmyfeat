@@ -1,11 +1,6 @@
-import { AuditLogTable } from "@/components/admin/audit-log-table";
-import { PageHeader } from "@/components/layout/page-header";
+import { redirect } from "next/navigation";
+import { ROUTES } from "@/constants/routes";
 
 export default function AdminAuditLogPage() {
-  return (
-    <>
-      <PageHeader title="Audit log" description="Template changes." />
-      <AuditLogTable scope="platform" />
-    </>
-  );
+  redirect(ROUTES.adminSecurityAudit);
 }

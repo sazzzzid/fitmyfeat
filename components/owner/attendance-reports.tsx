@@ -39,19 +39,19 @@ export function AttendanceReports({
       memberId: applied.memberId || undefined,
       day: applied.day || undefined,
     }),
-    retry: false,
+   
   });
   const daily = useQuery({
     queryKey: queryKeys.attendanceDaily(day),
     queryFn: () => getDailyAttendance(day),
     enabled: isUtcDay(day),
-    retry: false,
+   
   });
   const monthly = useQuery({
     queryKey: queryKeys.attendanceMonthly(month),
     queryFn: () => getMonthlyAttendance(month),
     enabled: isUtcMonth(month),
-    retry: false,
+   
   });
 
   if ([history.error, daily.error, monthly.error].some(isMemberGymBlocked)) {
@@ -193,7 +193,7 @@ function Alerts({ canManage }: { canManage: boolean }) {
   const alerts = useQuery({
     queryKey: queryKeys.attendanceAlerts,
     queryFn: getAttendanceAlerts,
-    retry: false,
+   
   });
 
   if (isMemberGymBlocked(alerts.error)) {

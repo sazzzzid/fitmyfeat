@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
 import { getMessageTemplates, sendGymMessage } from "@/lib/api/communications";
-import { getMembers } from "@/lib/api/members";
+import { collectMemberPages } from "@/lib/api/members";
 import { queryKeys } from "@/lib/api/query-keys";
 
 export function SendMessageSection() {
@@ -18,8 +18,8 @@ export function SendMessageSection() {
   const [templateId, setTemplateId] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const members = useQuery({
-    queryKey: queryKeys.membersList("current"),
-    queryFn: () => getMembers(),
+    queryKey: queryKeys.membersCollected("current"),
+    queryFn: () => collectMemberPages(),
   });
   const templates = useQuery({ queryKey: queryKeys.messageTemplates, queryFn: getMessageTemplates });
   const send = useMutation({

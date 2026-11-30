@@ -20,8 +20,8 @@ export function OwnerWebsite() {
 }
 
 function WebsiteBody() {
-  const website = useQuery({ queryKey: queryKeys.gymWebsite, queryFn: getMyWebsite, retry: false });
-  const templates = useQuery({ queryKey: queryKeys.gymWebsiteTemplates, queryFn: getMyWebsiteTemplates, retry: false });
+  const website = useQuery({ queryKey: queryKeys.gymWebsite, queryFn: getMyWebsite });
+  const templates = useQuery({ queryKey: queryKeys.gymWebsiteTemplates, queryFn: getMyWebsiteTemplates });
 
   return (
     <QueryResult isLoading={website.isLoading} isError={website.isError} error={website.error} onRetry={() => void website.refetch()}>

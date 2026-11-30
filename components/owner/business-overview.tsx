@@ -27,7 +27,7 @@ export function BusinessOverview() {
     enabled: canView,
     staleTime: 0,
     refetchOnMount: "always",
-    retry: false,
+   
   });
 
   if (!user.data) {

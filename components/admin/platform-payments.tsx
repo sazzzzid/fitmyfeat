@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download } from "lucide-react";
-import { useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import {
   ALL_GYMS,
   chargeGymName,
@@ -13,7 +13,9 @@ import {
 } from "@/components/admin/finance-model";
 import { FinancePanel } from "@/components/admin/finance-panel";
 import { chargeStatusLabel } from "@/components/finance/labels";
-import { QueryResult } from "@/components/layout/page-states";
+import { useListCursor } from "@/components/layout/list-cursor";
+import { PageControls } from "@/components/layout/page-controls";
+import { LoadingBlock, QueryResult } from "@/components/layout/page-states";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -56,16 +58,37 @@ function Secondary({ children }: { children: React.ReactNode }) {
 }
 
 export function PlatformPayments({ filters }: { filters: FinanceFilters }) {
+  return (
+    <Suspense fallback={<LoadingBlock />}>
+      <PlatformPaymentsBody filters={filters} />
+    </Suspense>
+  );
+}
+
+function PlatformPaymentsBody({ filters }: { filters: FinanceFilters }) {
   const [refundTarget, setRefundTarget] = useState<PlatformCharge | null>(null);
+  const { cursor, setCursor } = useListCursor();
+  const filterKey = `${filters.status}|${filters.from}|${filters.to}|${filters.gymId}`;
+  const seen = useRef(filterKey);
+  useEffect(() => {
+    if (seen.current === filterKey) {
+      return;
+    }
+    seen.current = filterKey;
+    setCursor(null);
+  }, [filterKey, setCursor]);
   const payments = useQuery({
-    queryKey: queryKeys.platformPayments(filters.status, filters.from, filters.to, filters.gymId),
+    queryKey: queryKeys.platformPayments(filters.status, filters.from, filters.to, filters.gymId, cursor),
     queryFn: () =>
-      getPlatformPayments({
-        status: filters.status === "all" ? undefined : filters.status,
-        from: filters.from,
-        to: filters.to,
-        gymId: filters.gymId === ALL_GYMS ? undefined : filters.gymId,
-      }),
+      getPlatformPayments(
+        {
+          status: filters.status === "all" ? undefined : filters.status,
+          from: filters.from,
+          to: filters.to,
+          gymId: filters.gymId === ALL_GYMS ? undefined : filters.gymId,
+        },
+        cursor,
+      ),
   });
   const rows = payments.data?.payments ?? [];
   const narrowed = filters.status !== "all" || filters.gymId !== ALL_GYMS;
@@ -107,6 +130,7 @@ export function PlatformPayments({ filters }: { filters: FinanceFilters }) {
             </p>
           </div>
         ) : payments.data ? (
+          <>
           <Table className="min-w-[60rem]">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
@@ -156,6 +180,15 @@ export function PlatformPayments({ filters }: { filters: FinanceFilters }) {
               ))}
             </TableBody>
           </Table>
+          <div className="px-5 py-4">
+            <PageControls
+              cursor={cursor}
+              nextCursor={payments.data?.nextCursor}
+              onFirst={() => setCursor(null)}
+              onNext={() => setCursor(payments.data?.nextCursor ?? null)}
+            />
+          </div>
+          </>
         ) : null}
       </QueryResult>
       <RefundChargeDialog

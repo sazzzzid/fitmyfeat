@@ -18,7 +18,7 @@ export function OwnerMemberApp() {
 }
 
 function MemberAppBody() {
-  const settings = useQuery({ queryKey: queryKeys.memberApp, queryFn: getMemberApp, retry: false });
+  const settings = useQuery({ queryKey: queryKeys.memberApp, queryFn: getMemberApp });
 
   return (
     <QueryResult isLoading={settings.isLoading} isError={settings.isError} error={settings.error} onRetry={() => void settings.refetch()}>

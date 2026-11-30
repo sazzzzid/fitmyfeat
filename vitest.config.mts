@@ -8,11 +8,28 @@ export default defineConfig({
     },
   },
   test: {
-    environment: "node",
     env: {
       NEXT_PUBLIC_API_URL: "http://localhost:3000",
     },
-    include: ["**/*.test.ts"],
     exclude: ["node_modules/**", ".next/**"],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "node",
+          environment: "node",
+          include: ["**/*.test.ts"],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "jsdom",
+          environment: "jsdom",
+          include: ["**/*.test.tsx"],
+          globals: true,
+        },
+      },
+    ],
   },
 });

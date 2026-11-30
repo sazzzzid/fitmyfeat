@@ -2,7 +2,7 @@ import { ROLES } from "@/constants/permissions";
 import { gymInitials } from "@/components/owner/gym-identity";
 
 export const PLATFORM_NAME = "FitMyFeat";
-export const PLATFORM_ICON = "/shark-logo.png";
+export const PLATFORM_ICON = "/fitmyfeat-logo.png";
 
 /** A square tab icon with the gym's initials, used when the gym has no uploaded logo. */
 export function initialsIcon(initials: string): string {

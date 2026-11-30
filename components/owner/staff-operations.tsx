@@ -22,7 +22,7 @@ export function StaffDayAttendance() {
     queryKey: queryKeys.staffAttendanceDay(day),
     queryFn: () => getStaffAttendance(day),
     enabled: valid,
-    retry: false,
+   
   });
 
   return (
@@ -54,7 +54,7 @@ export function StaffDayAttendance() {
 
 export function TrainerAssignment() {
   const client = useQueryClient();
-  const trainers = useQuery({ queryKey: queryKeys.staffTrainers, queryFn: getTrainers, retry: false });
+  const trainers = useQuery({ queryKey: queryKeys.staffTrainers, queryFn: getTrainers });
   const [memberId, setMemberId] = useState("");
   const [staffId, setStaffId] = useState("");
   const [error, setError] = useState<string | null>(null);

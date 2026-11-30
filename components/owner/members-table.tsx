@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { ExternalLinkIcon, EyeIcon, UserRoundIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AssignMembershipDialog, type MembershipSaleMode } from "@/components/owner/assign-membership-dialog";
 import { isMemberGymBlocked } from "@/components/owner/member-access";
 import { canEditMember, visibleMembershipActions, type MemberCapabilities } from "@/components/owner/member-capabilities";
@@ -15,6 +15,8 @@ import {
   MembershipActionDialog,
   type MembershipConfirmAction,
 } from "@/components/owner/membership-action-dialog";
+import { useListCursor } from "@/components/layout/list-cursor";
+import { PageControls } from "@/components/layout/page-controls";
 import { EmptyBlock, QueryResult } from "@/components/layout/page-states";
 import { StatusText, type StatusTone } from "@/components/layout/status-text";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -89,14 +91,24 @@ export function MembersTable({
   onEdit: (member: Member) => void;
 }) {
   const [search, setSearch] = useState(() => query.trim());
+  const { cursor, setCursor } = useListCursor();
   useEffect(() => {
     const timer = window.setTimeout(() => setSearch(query.trim()), 300);
     return () => window.clearTimeout(timer);
   }, [query]);
   const accountStatus = account === "all" ? undefined : account;
+  const listKey = `${filter}|${search}|${accountStatus ?? ""}|${tag.trim()}`;
+  const seenList = useRef(listKey);
+  useEffect(() => {
+    if (seenList.current === listKey) {
+      return;
+    }
+    seenList.current = listKey;
+    setCursor(null);
+  }, [listKey, setCursor]);
   const members = useQuery({
-    queryKey: queryKeys.membersList(filter, search, accountStatus ?? "", tag.trim()),
-    queryFn: () => getMembers(membersQueryStatus(filter), search, { accountStatus, tag }),
+    queryKey: queryKeys.membersList(filter, search, accountStatus ?? "", tag.trim(), cursor),
+    queryFn: () => getMembers(membersQueryStatus(filter), search, { accountStatus, tag }, cursor),
   });
   const [photo, setPhoto] = useState<Member | null>(null);
   const [sale, setSale] = useState<{ mode: MembershipSaleMode; member: Member } | null>(null);
@@ -232,6 +244,12 @@ export function MembersTable({
               })}
             </TableBody>
           </Table>
+          <PageControls
+            cursor={cursor}
+            nextCursor={members.data?.nextCursor}
+            onFirst={() => setCursor(null)}
+            onNext={() => setCursor(members.data?.nextCursor ?? null)}
+          />
           <MemberPhotoDialog member={photo} onOpenChange={(open) => { if (!open) setPhoto(null); }} />
           <AssignMembershipDialog
             mode={sale?.mode ?? "assign"}
@@ -242,6 +260,7 @@ export function MembersTable({
                 setSale(null);
               }
             }}
+            onSaved={() => setCursor(null)}
           />
           <MembershipActionDialog
             action={confirming?.action ?? null}
@@ -252,6 +271,7 @@ export function MembersTable({
                 setConfirming(null);
               }
             }}
+            onSaved={() => setCursor(null)}
           />
         </>
       ) : null}
@@ -272,7 +292,7 @@ function MemberPhotoDialog({ member, onOpenChange }: { member: Member | null; on
           {src ? (
             // The photo is a user-uploaded file served by the API, not a bundled image.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={src} alt={`Photo of ${member?.fullName ?? "member"}`} className="size-full object-contain" />
+            <img src={src} alt={`Photo of ${member?.fullName ?? "member"}`} width={448} height={448} className="size-full object-contain" />
           ) : (
             <div className="flex flex-col items-center gap-2 px-6 text-center">
               <span className="flex size-14 items-center justify-center rounded-full border border-border bg-background">

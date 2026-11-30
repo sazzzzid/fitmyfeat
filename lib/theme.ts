@@ -1,4 +1,4 @@
-import { DEFAULT_THEME, THEME_STORAGE_KEY, THEMES, type Theme } from "@/constants/theme";
+import { DEFAULT_THEME, LEGACY_THEME_STORAGE_KEY, THEME_STORAGE_KEY, THEMES, type Theme } from "@/constants/theme";
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 const listeners = new Set<() => void>();
@@ -7,7 +7,7 @@ const listeners = new Set<() => void>();
  * Runs in <head> before first paint, so a saved theme never flashes.
  * It must apply the same rule as applyTheme below.
  */
-export const themeScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});if(${JSON.stringify(THEMES)}.indexOf(t)<0)t=${JSON.stringify(DEFAULT_THEME)};document.documentElement.classList.toggle("dark",t==="dark"||(t==="system"&&matchMedia(${JSON.stringify(DARK_QUERY)}).matches))}catch(e){}})()`;
+export const themeScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})||localStorage.getItem(${JSON.stringify(LEGACY_THEME_STORAGE_KEY)});if(${JSON.stringify(THEMES)}.indexOf(t)<0)t=${JSON.stringify(DEFAULT_THEME)};document.documentElement.classList.toggle("dark",t==="dark"||(t==="system"&&matchMedia(${JSON.stringify(DARK_QUERY)}).matches))}catch(e){}})()`;
 
 export function isTheme(value: unknown): value is Theme {
   return typeof value === "string" && (THEMES as readonly string[]).includes(value);
@@ -15,7 +15,8 @@ export function isTheme(value: unknown): value is Theme {
 
 export function getStoredTheme(): Theme {
   try {
-    const value = window.localStorage.getItem(THEME_STORAGE_KEY);
+    const value =
+      window.localStorage.getItem(THEME_STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
     return isTheme(value) ? value : DEFAULT_THEME;
   } catch {
     return DEFAULT_THEME;
@@ -30,6 +31,7 @@ export function applyTheme(theme: Theme): void {
 export function setTheme(theme: Theme): void {
   try {
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    window.localStorage.removeItem(LEGACY_THEME_STORAGE_KEY);
   } catch {
     // Storage can be blocked. The theme still applies until the next load.
   }

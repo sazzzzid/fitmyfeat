@@ -21,7 +21,7 @@ export function ClassReportCard() {
     queryKey: queryKeys.classReport(from, to),
     queryFn: () => getClassReport(from, to),
     enabled: valid,
-    retry: false,
+   
   });
 
   return (

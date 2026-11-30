@@ -32,8 +32,8 @@ describe("homePath", () => {
     [PERMISSIONS.CREATE_GYM, ROUTES.ownerDashboard],
     [PERMISSIONS.MANAGE_OWNER_PROFILE, ROUTES.ownerProfile],
     [PERMISSIONS.MANAGE_USERS, ROUTES.adminUsers],
-    [PERMISSIONS.MANAGE_ROLES, ROUTES.adminRoles],
-    [PERMISSIONS.REVIEW_GYMS, ROUTES.adminPendingGyms],
+    [PERMISSIONS.MANAGE_ROLES, ROUTES.adminPlatformRoles],
+    [PERMISSIONS.REVIEW_GYMS, ROUTES.adminPendingReview],
   ])("sends a custom role with only %s to %s", (permission, route) => {
     expect(homePath(user("Custom", [permission]))).toBe(route);
   });
@@ -52,7 +52,7 @@ describe("homePath", () => {
 
   it("keeps Phase 1 routing ahead of Phase 2 fallbacks", () => {
     expect(homePath(user("Custom", [PERMISSIONS.MANAGE_PLANS, PERMISSIONS.REVIEW_GYMS]))).toBe(
-      ROUTES.adminPendingGyms,
+      ROUTES.adminPendingReview,
     );
   });
   it("keeps earlier fallbacks ahead of manage_members", () => {

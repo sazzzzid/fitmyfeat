@@ -131,7 +131,7 @@ function CodeLookup() {
     queryKey: queryKeys.attendanceCode(requested),
     queryFn: () => getAttendanceCode(requested),
     enabled: requested.length > 0,
-    retry: false,
+   
   });
 
   return (

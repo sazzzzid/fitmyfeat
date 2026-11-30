@@ -18,7 +18,7 @@ const STATUS_LABEL = { active: "Active", inactive: "Inactive", suspended: "Suspe
 
 export function MemberAppAccounts() {
   const client = useQueryClient();
-  const accounts = useQuery({ queryKey: queryKeys.memberAppAccounts, queryFn: getMemberAppAccounts, retry: false });
+  const accounts = useQuery({ queryKey: queryKeys.memberAppAccounts, queryFn: getMemberAppAccounts });
   const [error, setError] = useState<string | null>(null);
 
   return (
@@ -52,7 +52,7 @@ export function MemberAppAccounts() {
 
 export function MemberAppMessages() {
   const client = useQueryClient();
-  const accounts = useQuery({ queryKey: queryKeys.memberAppAccounts, queryFn: getMemberAppAccounts, retry: false });
+  const accounts = useQuery({ queryKey: queryKeys.memberAppAccounts, queryFn: getMemberAppAccounts });
   const [memberId, setMemberId] = useState("");
   const [recipientId, setRecipientId] = useState("");
   const [body, setBody] = useState("");
@@ -60,7 +60,7 @@ export function MemberAppMessages() {
   const messages = useQuery({
     queryKey: queryKeys.memberAppMessages(memberId),
     queryFn: () => getMemberAppMessages(memberId || undefined),
-    retry: false,
+   
   });
 
   return (

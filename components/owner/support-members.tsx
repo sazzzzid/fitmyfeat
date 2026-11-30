@@ -6,13 +6,13 @@ import { memberCapabilities } from "@/components/owner/member-capabilities";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useCurrentUser } from "@/hooks/use-auth";
-import { getMembers } from "@/lib/api/members";
+import { collectMemberPages } from "@/lib/api/members";
 import { queryKeys } from "@/lib/api/query-keys";
 
 export function MemberChoice({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const user = useCurrentUser();
   const canView = user.data ? memberCapabilities(user.data).view : false;
-  const members = useQuery({ queryKey: queryKeys.members, queryFn: () => getMembers(), enabled: canView, retry: false });
+  const members = useQuery({ queryKey: queryKeys.members, queryFn: () => collectMemberPages(), enabled: canView });
   if (!canView) {
     return (
       <div className="space-y-2">

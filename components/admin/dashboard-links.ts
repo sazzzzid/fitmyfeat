@@ -7,7 +7,7 @@ export function dashboardHref(key: keyof PlatformStats, permissions: readonly Pe
     return ROUTES.adminUsers;
   }
   if (key === "pendingCount" && permissions.includes(PERMISSIONS.REVIEW_GYMS)) {
-    return ROUTES.adminPendingGyms;
+    return ROUTES.adminPendingReview;
   }
   return null;
 }

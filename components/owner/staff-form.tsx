@@ -110,7 +110,7 @@ function CreateStaffForm({
         error={errors.password?.message}
         {...form.register("password")}
       />
-      <p className="text-sm text-muted-foreground">Give this password to them. Shark does not email it.</p>
+      <p className="text-sm text-muted-foreground">Give this password to them. FitMyFeat does not email it.</p>
       <FormField
         id="staff-name"
         label="Full name"

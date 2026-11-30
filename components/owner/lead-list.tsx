@@ -28,7 +28,7 @@ export function LeadList({
   const leads = useQuery({
     queryKey: queryKeys.leadsList(stage, source),
     queryFn: () => getLeads({ stage: stage || undefined, source: source || undefined }),
-    retry: false,
+   
   });
 
   const count = leads.data?.leads.length ?? 0;
@@ -125,7 +125,7 @@ export function CreateLead() {
 }
 
 export function ConversionReport() {
-  const report = useQuery({ queryKey: queryKeys.leadReport, queryFn: getLeadConversion, retry: false });
+  const report = useQuery({ queryKey: queryKeys.leadReport, queryFn: getLeadConversion });
   return (
     <DashboardCard title="Conversion">
       <QueryResult isLoading={report.isLoading} isError={report.isError} error={report.error} onRetry={() => void report.refetch()}>

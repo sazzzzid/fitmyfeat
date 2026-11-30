@@ -14,14 +14,6 @@ export interface Gym {
   mapsUrl: string | null;
 }
 
-export interface PendingGym extends Gym {
-  ownerEmail: string;
-}
-
-export interface PendingGymsResponse {
-  gyms: PendingGym[];
-}
-
 /** `null` clears `contactEmail`, `description`, or `mapsUrl`. The other fields cannot be cleared. Logo is uploaded, not sent here. */
 export interface UpdateGymProfileRequest {
   gymName?: string;

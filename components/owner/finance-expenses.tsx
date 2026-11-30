@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { categoryTotals, inPaidRange } from "@/components/finance/dashboard-model";
 import { barShare } from "@/components/finance/ledger-view";
+import { PageControls } from "@/components/layout/page-controls";
 import { EmptyBlock, ErrorBlock } from "@/components/layout/page-states";
 import { ExpenseDialog } from "@/components/owner/expense-dialog";
 import { Button } from "@/components/ui/button";
@@ -19,12 +20,20 @@ export function FinanceExpenses({
   loading,
   error,
   onRetry,
+  cursor,
+  nextCursor,
+  onFirst,
+  onNext,
 }: {
   range: FinanceRange;
   expenses: readonly Expense[] | undefined;
   loading: boolean;
   error: unknown;
   onRetry: () => void;
+  cursor: string;
+  nextCursor: string | null;
+  onFirst: () => void;
+  onNext: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const rows = expenses ? [...inPaidRange(expenses, range)].sort((left, right) => left.paidOn.localeCompare(right.paidOn)) : [];
@@ -86,6 +95,7 @@ export function FinanceExpenses({
           </TableBody>
         </Table>
       ) : null}
+      <PageControls cursor={cursor} nextCursor={nextCursor} onFirst={onFirst} onNext={onNext} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Download, RefreshCw } from "lucide-react";
 import {
   activitiesCsv,
@@ -19,9 +19,11 @@ import { FinanceExpenses } from "@/components/owner/finance-expenses";
 import { FinanceOverview } from "@/components/owner/finance-overview";
 import { FinanceTransactionSheet } from "@/components/owner/finance-transaction-sheet";
 import { FinanceTransactions } from "@/components/owner/finance-transactions";
+import { useListCursor } from "@/components/layout/list-cursor";
+import { LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { getExpenses, getGymIncome, getGymReport, getOutstanding } from "@/lib/api/finance";
+import { collectExpenses, collectGymIncome, getExpenses, getGymReport, getOutstanding } from "@/lib/api/finance";
 import { downloadCsv } from "@/lib/csv";
 import { queryKeys } from "@/lib/api/query-keys";
 import { cn } from "@/lib/utils";
@@ -36,19 +38,43 @@ const TABS = [
 type FinanceTab = (typeof TABS)[number]["id"];
 
 export function GymFinanceView() {
+  return (
+    <Suspense fallback={<LoadingBlock />}>
+      <GymFinanceBody />
+    </Suspense>
+  );
+}
+
+function GymFinanceBody() {
   const queryClient = useQueryClient();
   const [preset, setPreset] = useState<FinancePreset>("month");
   const [tab, setTab] = useState<FinanceTab>("overview");
+  const { cursor, setCursor } = useListCursor();
   const [opened, setOpened] = useState<FinanceActivity | null>(null);
   const range = presetRange(preset);
   const priorRange = comparisonRange(preset, range);
+  const listKey = `${tab}|${range.from}|${range.to}`;
+  const seen = useRef(listKey);
+  useEffect(() => {
+    if (seen.current === listKey) {
+      return;
+    }
+    seen.current = listKey;
+    setCursor(null);
+  }, [listKey, setCursor]);
+  // Transactions merges and sorts both lists, so it needs every row. Only the expenses table pages.
+  const pagedExpenses = tab === "expenses";
   const income = useQuery({
-    queryKey: queryKeys.gymIncomeRange(range.from, range.to),
-    queryFn: () => getGymIncome(range),
+    queryKey: queryKeys.gymIncomeCollected(range.from, range.to),
+    queryFn: () => collectGymIncome(range),
+    enabled: tab === "overview" || tab === "transactions",
   });
   const expenses = useQuery({
-    queryKey: queryKeys.gymExpensesRange(range.from, range.to),
-    queryFn: () => getExpenses(range),
+    queryKey: pagedExpenses
+      ? queryKeys.gymExpensesRange(range.from, range.to, cursor)
+      : queryKeys.gymExpensesCollected(range.from, range.to),
+    queryFn: () => (pagedExpenses ? getExpenses(range, cursor) : collectExpenses(range)),
+    enabled: tab !== "dues",
   });
   const outstanding = useQuery({ queryKey: queryKeys.gymOutstandingQuery(), queryFn: () => getOutstanding() });
   const report = useQuery({
@@ -94,7 +120,12 @@ export function GymFinanceView() {
             type="button"
             variant="outline"
             disabled={periodRows.length === 0}
-            onClick={() => downloadCsv(`finance-${range.from}-${range.to}.csv`, activitiesCsv(periodRows))}
+            onClick={() => {
+              void Promise.all([collectGymIncome(range), collectExpenses(range)]).then(([incomePage, expensePage]) => {
+                const rows = inPaidRange(toActivities(incomePage.payments, expensePage.expenses), range);
+                downloadCsv(`finance-${range.from}-${range.to}.csv`, activitiesCsv(rows));
+              });
+            }}
           >
             <Download />
             Export
@@ -167,6 +198,10 @@ export function GymFinanceView() {
           loading={expenses.isLoading}
           error={expenses.error}
           onRetry={() => void expenses.refetch()}
+          cursor={cursor}
+          nextCursor={expenses.data?.nextCursor ?? null}
+          onFirst={() => setCursor(null)}
+          onNext={() => setCursor(expenses.data?.nextCursor ?? null)}
         />
       ) : null}
       <FinanceTransactionSheet activity={opened} onOpenChange={(open) => { if (!open) setOpened(null); }} />

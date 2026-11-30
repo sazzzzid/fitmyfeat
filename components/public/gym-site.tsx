@@ -25,7 +25,7 @@ export function GymSite({ subdomain }: { subdomain: string }) {
   const page = useQuery({
     queryKey: queryKeys.publicWebsite(subdomain),
     queryFn: () => getPublicWebsite(subdomain),
-    retry: false,
+   
   });
 
   useEffect(() => {

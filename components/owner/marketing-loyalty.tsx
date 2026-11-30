@@ -16,7 +16,7 @@ import { queryKeys } from "@/lib/api/query-keys";
 
 export function MarketingLoyalty() {
   const client = useQueryClient();
-  const accounts = useQuery({ queryKey: queryKeys.marketingLoyalty, queryFn: getLoyalty, retry: false });
+  const accounts = useQuery({ queryKey: queryKeys.marketingLoyalty, queryFn: getLoyalty });
   const [member, setMember] = useState("");
   const [points, setPoints] = useState("");
   const [error, setError] = useState<string | null>(null);

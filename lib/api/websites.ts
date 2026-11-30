@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api/client";
-import { collectPages } from "@/lib/api/pages";
+import { pageCursor, parsePage } from "@/lib/api/pages";
 import { listOrganizations } from "@/lib/api/organizations";
 import type {
   GymWebsite,
@@ -42,17 +42,21 @@ export async function deleteWebsiteTemplate(code: string): Promise<{ deleted: tr
   return response.data;
 }
 
-export async function listGymHostnames(): Promise<{ id: string; gymName: string | null; hostname: string | null }[]> {
-  const organizations = await collectPages(async (cursor) => {
-    const page = await listOrganizations({}, cursor);
-    return { items: page.organizations, nextCursor: page.nextCursor };
-  });
-  return Promise.all(
-    organizations.map(async (organization) => {
+export async function listGymHostnames(cursor?: string): Promise<{
+  gyms: { id: string; gymName: string | null; hostname: string | null }[];
+  nextCursor: string | null;
+}> {
+  const page = parsePage<{ id: string; gymName: string | null }>(
+    await listOrganizations({}, pageCursor(cursor)),
+    "organizations",
+  );
+  const gyms = await Promise.all(
+    page.items.map(async (organization) => {
       const website = await getOrganizationWebsite(organization.id);
       return { id: organization.id, gymName: organization.gymName, hostname: website.hostname };
     }),
   );
+  return { gyms, nextCursor: page.nextCursor };
 }
 
 export async function getOrganizationWebsite(organizationId: string): Promise<GymWebsite> {

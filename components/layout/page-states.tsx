@@ -14,14 +14,17 @@ export function LoadingBlock() {
 export function ErrorBlock({
   message,
   onRetry,
+  detail,
 }: {
   message: string;
   onRetry?: () => void;
+  detail?: string;
 }) {
   return (
     <div className="space-y-3 rounded-xl border border-border bg-card px-6 py-5" role="alert">
       <p className="font-medium">Something went wrong.</p>
       <p className="text-sm text-muted-foreground">{message}</p>
+      {detail ? <p className="text-sm text-muted-foreground">{detail}</p> : null}
       {onRetry ? (
         <Button type="button" variant="outline" onClick={onRetry}>
           Try again

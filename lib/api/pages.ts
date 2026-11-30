@@ -1,4 +1,32 @@
+import { ApiError } from "@/lib/api/client";
+
 export const LIST_LIMIT = 100;
+
+const UNEXPECTED = "The server returned an unexpected response.";
+
+/** Checks the list envelope. Extra fields are copied through. An empty cursor is null. */
+export function parsePage<T>(body: unknown, key: string): { items: T[]; nextCursor: string | null } & Record<string, unknown> {
+  if (!body || typeof body !== "object") {
+    throw new ApiError(0, UNEXPECTED);
+  }
+  const record = body as Record<string, unknown>;
+  const list = record[key];
+  if (!Array.isArray(list)) {
+    throw new ApiError(0, UNEXPECTED);
+  }
+  const cursor = record.nextCursor;
+  if (cursor !== undefined && cursor !== null && typeof cursor !== "string") {
+    throw new ApiError(0, UNEXPECTED);
+  }
+  const nextCursor = typeof cursor === "string" && cursor.length > 0 ? cursor : null;
+  return { ...record, items: list as T[], nextCursor };
+}
+
+/** A blank cursor is the first page, so it is not sent. */
+export function pageCursor(cursor?: string): string | undefined {
+  const value = cursor?.trim();
+  return value ? value : undefined;
+}
 
 /** `limit` is always sent. Empty and undefined filters are omitted. `cursor` is omitted on the first page. */
 export function pageParams(

@@ -16,7 +16,7 @@ export function OwnerMarketing() {
   const user = useCurrentUser();
   const { can } = usePermissions();
   const allowed = user.data ? can(PERMISSIONS.MANAGE_COMMUNICATIONS) : false;
-  const settings = useQuery({ queryKey: queryKeys.marketing, queryFn: getMarketing, enabled: allowed, retry: false });
+  const settings = useQuery({ queryKey: queryKeys.marketing, queryFn: getMarketing, enabled: allowed });
 
   if (!user.data) return null;
   if (!allowed) return <ForbiddenBlock />;

@@ -51,7 +51,7 @@ function EntitlementPanel({ organizationId }: { organizationId: string }) {
     queryKey: queryKeys.organizationSubscriptions(organizationId),
     queryFn: () => getOrganizationSubscriptions(organizationId),
   });
-  const plans = useQuery({ queryKey: queryKeys.plans, queryFn: getAvailablePlans, retry: false });
+  const plans = useQuery({ queryKey: queryKeys.plans, queryFn: getAvailablePlans });
   const [planCode, setPlanCode] = useState("");
   const [trial, setTrial] = useState(false);
   const [message, setMessage] = useState<string | null>(null);

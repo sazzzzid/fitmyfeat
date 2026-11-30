@@ -1,9 +1,11 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { canChangeUserRole } from "@/components/admin/assignable-roles";
-import { EmptyBlock, QueryResult } from "@/components/layout/page-states";
+import { useListCursor } from "@/components/layout/list-cursor";
+import { PageControls } from "@/components/layout/page-controls";
+import { EmptyBlock, LoadingBlock, QueryResult } from "@/components/layout/page-states";
 import { UserRoleDialog } from "@/components/admin/user-role-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,16 +18,36 @@ import { queryKeys } from "@/lib/api/query-keys";
 import type { UserAccount } from "@/types/user";
 
 export function UsersTable() {
+  return (
+    <Suspense fallback={<LoadingBlock />}>
+      <UsersTableBody />
+    </Suspense>
+  );
+}
+
+function UsersTableBody() {
   const { can } = usePermissions();
   const canAssignRoles = can(PERMISSIONS.MANAGE_ROLES);
   const [selected, setSelected] = useState<UserAccount | null>(null);
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
+  const { cursor, setCursor } = useListCursor();
   useEffect(() => {
     const timer = window.setTimeout(() => setSearch(query.trim()), 300);
     return () => window.clearTimeout(timer);
   }, [query]);
-  const users = useQuery({ queryKey: queryKeys.usersList(search), queryFn: () => getUsers(search) });
+  const seenSearch = useRef(search);
+  useEffect(() => {
+    if (seenSearch.current === search) {
+      return;
+    }
+    seenSearch.current = search;
+    setCursor(null);
+  }, [search, setCursor]);
+  const users = useQuery({
+    queryKey: queryKeys.usersList(search, cursor),
+    queryFn: () => getUsers(search, cursor),
+  });
 
   return (
     <QueryResult
@@ -73,6 +95,12 @@ export function UsersTable() {
               ))}
             </TableBody>
           </Table>
+          <PageControls
+            cursor={cursor}
+            nextCursor={users.data?.nextCursor}
+            onFirst={() => setCursor(null)}
+            onNext={() => setCursor(users.data?.nextCursor ?? null)}
+          />
           {canAssignRoles ? (
             <UserRoleDialog
               key={selected?.email ?? "closed"}
@@ -83,6 +111,7 @@ export function UsersTable() {
                   setSelected(null);
                 }
               }}
+              onSaved={() => setCursor(null)}
             />
           ) : null}
         </>

@@ -23,7 +23,6 @@ export const ROUTES = {
   ownerSupport: "/owner/support",
   enquire: "/enquire",
   ownerStaff: "/owner/staff",
-  ownerStaffManagement: "/owner/staff-management",
   ownerAuditLog: "/owner/audit-log",
   ownerFinance: "/owner/finance",
   ownerCommunications: "/owner/communications",
@@ -35,10 +34,10 @@ export const ROUTES = {
   adminUsers: "/admin/users",
   adminOwners: "/admin/users/owners",
   adminOwnerNew: "/admin/users/owners/new",
-  adminRoles: "/admin/roles",
   adminPlatformRoles: "/admin/platform-roles",
   adminPlatformSettings: "/admin/platform-settings",
-  adminPendingGyms: "/admin/gyms/pending",
+  /** Organizations filtered to gyms waiting for approval. */
+  adminPendingReview: "/admin/organizations?status=pending",
   adminOrganizations: "/admin/organizations",
   adminOnboarding: "/admin/onboarding",
   adminWebsite: "/admin/website",
@@ -50,7 +49,6 @@ export const ROUTES = {
   adminFinance: "/admin/finance",
   adminCommunications: "/admin/communications",
   adminRoleTemplates: "/admin/role-templates",
-  adminAuditLog: "/admin/audit-log",
   staffDisabled: "/staff-disabled",
 } as const;
 

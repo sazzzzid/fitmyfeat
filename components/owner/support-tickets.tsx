@@ -33,7 +33,7 @@ export function SupportTickets({ canView, canCreate, canManage }: { canView: boo
       ...(kind === "complaint" || kind === "request" ? { kind } : {}),
     }),
     enabled: canView,
-    retry: false,
+   
   });
 
   return (
@@ -96,7 +96,7 @@ function TicketForm({ onCreated }: { onCreated: () => void }) {
 
 function TicketDetail({ id, canManage }: { id: string; canManage: boolean }) {
   const client = useQueryClient();
-  const ticket = useQuery({ queryKey: queryKeys.memberSupportTicket(id), queryFn: () => getSupportTicket(id), retry: false });
+  const ticket = useQuery({ queryKey: queryKeys.memberSupportTicket(id), queryFn: () => getSupportTicket(id) });
   function refresh() {
     void client.invalidateQueries({ queryKey: ["member-support", "tickets"] });
     void client.invalidateQueries({ queryKey: queryKeys.memberSupportTicket(id) });

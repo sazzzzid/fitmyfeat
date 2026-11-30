@@ -31,7 +31,7 @@ export function ClassCatalog({
   selectedId: string;
   onSelect: (id: string) => void;
 }) {
-  const classes = useQuery({ queryKey: queryKeys.gymClasses, queryFn: getClasses, retry: false });
+  const classes = useQuery({ queryKey: queryKeys.gymClasses, queryFn: getClasses });
   const selected = classes.data?.classes.find((item) => item.id === selectedId) ?? null;
 
   return (
@@ -256,7 +256,7 @@ function TrainerField({
     queryKey: queryKeys.staff,
     queryFn: getStaff,
     enabled: can(PERMISSIONS.MANAGE_STAFF),
-    retry: false,
+   
   });
   const trainers = staff.data?.staff.filter((person) => person.title === "trainer" && !person.disabled) ?? [];
 

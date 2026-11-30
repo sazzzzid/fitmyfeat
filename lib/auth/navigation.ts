@@ -1,5 +1,5 @@
 import { hasAnyMemberCapability, memberCapabilities } from "@/components/owner/member-capabilities";
-import { ADMIN_NAVIGATION, OWNER_NAVIGATION, SUPER_ADMIN_NAVIGATION, type NavItem } from "@/constants/navigation";
+import { ADMIN_NAVIGATION, OWNER_NAVIGATION, type NavItem } from "@/constants/navigation";
 import { PERMISSIONS, ROLES, type GymStatus, type Permission } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
 import { canAny } from "@/lib/auth/session";
@@ -106,16 +106,16 @@ export function navigationFor(input: {
 }): NavGroups {
   if (input.staff) {
     const capabilities = memberCapabilities({ permissions: input.permissions, staff: input.staff });
-    const owner = hasAnyMemberCapability(capabilities)
+    const links = hasAnyMemberCapability(capabilities)
       ? STAFF_MEMBER_LINKS.filter((item) => capabilities.view || item.href !== ROUTES.ownerReports)
       : [];
-    return { owner, admin: [] };
+    return { owner: links, admin: [] };
   }
 
   if (input.role === ROLES.SUPER_ADMIN) {
     return {
       owner: [],
-      admin: SUPER_ADMIN_NAVIGATION.filter((item) => canAny(input.permissions, item.permissions)),
+      admin: ADMIN_NAVIGATION.filter((item) => canAny(input.permissions, item.permissions)),
     };
   }
 

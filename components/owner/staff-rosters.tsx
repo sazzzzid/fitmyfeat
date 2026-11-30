@@ -44,7 +44,7 @@ function RosterCard({
   selectedId: string;
   onSelect: (id: string) => void;
 }) {
-  const roster = useQuery({ queryKey, queryFn, retry: false });
+  const roster = useQuery({ queryKey, queryFn });
   return (
     <DashboardCard title={label}>
       <QueryResult isLoading={roster.isLoading} isError={roster.isError} error={roster.error} onRetry={() => void roster.refetch()}>

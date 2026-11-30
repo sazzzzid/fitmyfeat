@@ -51,11 +51,13 @@ export function AssignMembershipDialog({
   member,
   open,
   onOpenChange,
+  onSaved,
 }: {
   mode: MembershipSaleMode;
   member: Member | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSaved?: () => void;
 }) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -66,6 +68,7 @@ export function AssignMembershipDialog({
             mode={mode}
             member={member}
             onClose={() => onOpenChange(false)}
+            onSaved={onSaved}
           />
         ) : null}
       </AlertDialogContent>
@@ -77,10 +80,12 @@ function AssignMembershipForm({
   mode,
   member,
   onClose,
+  onSaved,
 }: {
   mode: MembershipSaleMode;
   member: Member;
   onClose: () => void;
+  onSaved?: () => void;
 }) {
   const queryClient = useQueryClient();
   const [productId, setProductId] = useState("");
@@ -91,9 +96,11 @@ function AssignMembershipForm({
   const form = useForm<MembershipPaymentValues>({
     resolver: zodResolver(membershipPaymentSchema),
     defaultValues: emptyPayment(),
+    mode: "onChange",
   });
   const active = products.data?.products.filter((product) => product.isActive) ?? [];
   const selected = active.find((product) => product.id === productId) ?? null;
+  const ready = productId.length > 0 && form.formState.isValid;
   const save = useMutation({
     mutationFn: (values: MembershipPaymentValues) => {
       const body = { productId, ...toPaymentRequest(values) };
@@ -101,6 +108,7 @@ function AssignMembershipForm({
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.members });
+      onSaved?.();
       toast.add({
         title: mode === "switch" ? "Membership switched." : "Membership assigned.",
         type: "success",
@@ -188,7 +196,7 @@ function AssignMembershipForm({
           <Button
             type="submit"
             form="membership-sale-form"
-            disabled={productId.length === 0 || save.isPending}
+            disabled={!ready || save.isPending}
           >
             {save.isPending
               ? mode === "switch" ? "Switching" : "Assigning"

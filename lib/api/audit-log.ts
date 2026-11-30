@@ -1,14 +1,16 @@
 import { apiClient } from "@/lib/api/client";
-import { collectPages, pageParams } from "@/lib/api/pages";
-import type { AuditLogResponse, AuditScope } from "@/types/audit-log";
+import { pageCursor, pageParams, parsePage } from "@/lib/api/pages";
+import type { AuditEntry, AuditLogResponse, AuditScope } from "@/types/audit-log";
 
-/** `from` and `to` are inclusive `YYYY-MM-DD`. Omit both to read the whole scope. */
-export async function getAuditLog(scope: AuditScope, range?: { from: string; to: string }): Promise<AuditLogResponse> {
-  const entries = await collectPages(async (cursor) => {
-    const response = await apiClient.get<AuditLogResponse>("/audit-log", {
-      params: pageParams({ scope, from: range?.from, to: range?.to }, cursor),
-    });
-    return { items: response.data.entries, nextCursor: response.data.nextCursor };
+/** `from` and `to` are inclusive `YYYY-MM-DD`. Omit both to read the whole scope. One page. */
+export async function getAuditLog(
+  scope: AuditScope,
+  range?: { from: string; to: string },
+  cursor?: string,
+): Promise<AuditLogResponse> {
+  const response = await apiClient.get<unknown>("/audit-log", {
+    params: pageParams({ scope, from: range?.from, to: range?.to }, pageCursor(cursor)),
   });
-  return { entries };
+  const page = parsePage<AuditEntry>(response.data, "entries");
+  return { entries: page.items, nextCursor: page.nextCursor };
 }

@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api/client";
-import { collectPages, pageParams } from "@/lib/api/pages";
+import { pageCursor, pageParams, parsePage } from "@/lib/api/pages";
 import type {
   AssignRoleRequest,
   AssignRoleResponse,
@@ -12,16 +12,14 @@ import type {
   UsersResponse,
 } from "@/types/user";
 
-/** `q` matches email and is omitted when blank. */
-export async function getUsers(query?: string): Promise<UsersResponse> {
+/** `q` matches email and is omitted when blank. One page. */
+export async function getUsers(query?: string, cursor?: string): Promise<UsersResponse> {
   const q = query?.trim();
-  const users = await collectPages(async (cursor) => {
-    const response = await apiClient.get<UsersResponse>("/users", {
-      params: pageParams({ q }, cursor),
-    });
-    return { items: response.data.users, nextCursor: response.data.nextCursor };
+  const response = await apiClient.get<unknown>("/users", {
+    params: pageParams({ q }, pageCursor(cursor)),
   });
-  return { users };
+  const page = parsePage<UsersResponse["users"][number]>(response.data, "users");
+  return { users: page.items, nextCursor: page.nextCursor };
 }
 
 export async function updateUserRole(body: AssignRoleRequest): Promise<AssignRoleResponse> {

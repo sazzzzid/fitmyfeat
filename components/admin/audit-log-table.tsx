@@ -1,8 +1,11 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { Suspense } from "react";
 import { auditActionLabel, formatAuditDetail } from "@/components/admin/audit-detail";
-import { EmptyBlock, QueryResult } from "@/components/layout/page-states";
+import { useListCursor } from "@/components/layout/list-cursor";
+import { PageControls } from "@/components/layout/page-controls";
+import { EmptyBlock, LoadingBlock, QueryResult } from "@/components/layout/page-states";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getAuditLog } from "@/lib/api/audit-log";
 import { queryKeys } from "@/lib/api/query-keys";
@@ -10,9 +13,18 @@ import { formatDateTime } from "@/lib/format";
 import type { AuditScope } from "@/types/audit-log";
 
 export function AuditLogTable({ scope }: { scope: AuditScope }) {
+  return (
+    <Suspense fallback={<LoadingBlock />}>
+      <AuditLogBody scope={scope} />
+    </Suspense>
+  );
+}
+
+function AuditLogBody({ scope }: { scope: AuditScope }) {
+  const { cursor, setCursor } = useListCursor();
   const log = useQuery({
-    queryKey: queryKeys.auditLogList(scope),
-    queryFn: () => getAuditLog(scope),
+    queryKey: queryKeys.auditLogList(scope, "", "", cursor),
+    queryFn: () => getAuditLog(scope, undefined, cursor),
   });
 
   return (
@@ -25,6 +37,7 @@ export function AuditLogTable({ scope }: { scope: AuditScope }) {
       {log.data && log.data.entries.length === 0 ? (
         <EmptyBlock title="No audit entries yet." />
       ) : log.data ? (
+        <>
         <Table>
           <TableHeader>
             <TableRow>
@@ -45,6 +58,13 @@ export function AuditLogTable({ scope }: { scope: AuditScope }) {
             ))}
           </TableBody>
         </Table>
+        <PageControls
+          cursor={cursor}
+          nextCursor={log.data.nextCursor}
+          onFirst={() => setCursor(null)}
+          onNext={() => setCursor(log.data?.nextCursor ?? null)}
+        />
+        </>
       ) : null}
     </QueryResult>
   );

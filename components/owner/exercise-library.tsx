@@ -22,7 +22,7 @@ export function ExerciseLibrary({ canManage }: { canManage: boolean }) {
   const exercises = useQuery({
     queryKey: queryKeys.exercises(category),
     queryFn: () => getExercises(category || undefined),
-    retry: false,
+   
   });
 
   return (

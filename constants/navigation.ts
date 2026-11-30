@@ -115,173 +115,26 @@ export const OWNER_NAVIGATION = [
   },
 ] as const satisfies readonly NavItem[];
 
-export const SUPER_ADMIN_NAVIGATION = [
-  {
-    label: "Overview",
-    href: ROUTES.admin,
-    permissions: [PERMISSIONS.VIEW_DASHBOARD],
-  },
-  {
-    label: "Organizations",
-    href: ROUTES.adminOrganizations,
-    permissions: [PERMISSIONS.REVIEW_GYMS],
-  },
-  {
-    label: "Users & Owners",
-    href: ROUTES.adminOwners,
-    permissions: [PERMISSIONS.MANAGE_USERS],
-  },
-  {
-    label: "SaaS Plans",
-    href: ROUTES.adminPlans,
-    permissions: [PERMISSIONS.MANAGE_PLANS],
-  },
-  {
-    label: "Feature Management",
-    href: ROUTES.adminModules,
-    permissions: [PERMISSIONS.MANAGE_PLANS],
-  },
-  {
-    label: "Subscriptions",
-    href: ROUTES.adminSubscriptions,
-    permissions: [PERMISSIONS.MANAGE_SUBSCRIPTIONS],
-  },
-  {
-    label: "Domains & Websites",
-    href: ROUTES.adminWebsite,
-    permissions: [PERMISSIONS.REVIEW_GYMS],
-  },
-  {
-    label: "Roles & Permissions",
-    href: ROUTES.adminPlatformRoles,
-    permissions: [PERMISSIONS.MANAGE_ROLES],
-  },
-  {
-    label: "Platform Settings",
-    href: ROUTES.adminPlatformSettings,
-    permissions: [PERMISSIONS.MANAGE_ROLES],
-  },
-  {
-    label: "Technical Monitoring",
-    href: ROUTES.adminTechnicalOperations,
-    permissions: [PERMISSIONS.VIEW_DASHBOARD],
-  },
-  {
-    label: "Support Center",
-    href: ROUTES.adminSupport,
-    permissions: [PERMISSIONS.REVIEW_GYMS],
-  },
-  {
-    label: "Audit Logs",
-    href: ROUTES.adminSecurityAudit,
-    permissions: [PERMISSIONS.VIEW_DASHBOARD],
-  },
-] as const satisfies readonly NavItem[];
-
 export const ADMIN_NAVIGATION = [
-  {
-    label: "Dashboard",
-    href: ROUTES.admin,
-    permissions: [PERMISSIONS.VIEW_DASHBOARD],
-  },
-  {
-    label: "Operations",
-    href: ROUTES.adminOperations,
-    permissions: [PERMISSIONS.VIEW_DASHBOARD],
-  },
-  {
-    label: "Technical operations",
-    href: ROUTES.adminTechnicalOperations,
-    permissions: [PERMISSIONS.VIEW_DASHBOARD],
-  },
+  { label: "Overview", href: ROUTES.admin, permissions: [PERMISSIONS.VIEW_DASHBOARD] },
+  { label: "Operations", href: ROUTES.adminOperations, permissions: [PERMISSIONS.VIEW_DASHBOARD] },
+  { label: "Organizations", href: ROUTES.adminOrganizations, permissions: [PERMISSIONS.REVIEW_GYMS] },
+  { label: "SaaS onboarding", href: ROUTES.adminOnboarding, permissions: [PERMISSIONS.REVIEW_GYMS] },
+  { label: "Users & Owners", href: ROUTES.adminUsers, permissions: [PERMISSIONS.MANAGE_USERS] },
+  { label: "SaaS Plans", href: ROUTES.adminPlans, permissions: [PERMISSIONS.MANAGE_PLANS] },
+  { label: "Feature Management", href: ROUTES.adminModules, permissions: [PERMISSIONS.MANAGE_PLANS] },
+  { label: "Subscriptions", href: ROUTES.adminSubscriptions, permissions: [PERMISSIONS.MANAGE_SUBSCRIPTIONS] },
+  { label: "Finance", href: ROUTES.adminFinance, permissions: [PERMISSIONS.MANAGE_PLATFORM_FINANCE] },
+  { label: "Communications", href: ROUTES.adminCommunications, permissions: [PERMISSIONS.MANAGE_MESSAGE_TEMPLATES] },
+  { label: "Domains & Websites", href: ROUTES.adminWebsite, permissions: [PERMISSIONS.REVIEW_GYMS] },
+  { label: "Roles & Permissions", href: ROUTES.adminPlatformRoles, permissions: [PERMISSIONS.MANAGE_ROLES] },
+  { label: "Role templates", href: ROUTES.adminRoleTemplates, permissions: [PERMISSIONS.MANAGE_ROLES] },
+  { label: "Platform Settings", href: ROUTES.adminPlatformSettings, permissions: [PERMISSIONS.MANAGE_ROLES] },
+  { label: "Technical Monitoring", href: ROUTES.adminTechnicalOperations, permissions: [PERMISSIONS.VIEW_DASHBOARD] },
+  { label: "Support Center", href: ROUTES.adminSupport, permissions: [PERMISSIONS.REVIEW_GYMS] },
   {
     label: "Audit & security",
     href: ROUTES.adminSecurityAudit,
-    permissions: [PERMISSIONS.VIEW_DASHBOARD],
-  },
-  {
-    label: "Pending Gyms",
-    href: ROUTES.adminPendingGyms,
-    permissions: [PERMISSIONS.REVIEW_GYMS],
-  },
-  {
-    label: "Organizations",
-    href: ROUTES.adminOrganizations,
-    permissions: [PERMISSIONS.REVIEW_GYMS],
-  },
-  {
-    label: "SaaS onboarding",
-    href: ROUTES.adminOnboarding,
-    permissions: [PERMISSIONS.REVIEW_GYMS],
-  },
-  {
-    label: "Website",
-    href: ROUTES.adminWebsite,
-    permissions: [PERMISSIONS.REVIEW_GYMS],
-  },
-  {
-    label: "Support",
-    href: ROUTES.adminSupport,
-    permissions: [PERMISSIONS.REVIEW_GYMS],
-  },
-  {
-    label: "Users",
-    href: ROUTES.adminUsers,
-    permissions: [PERMISSIONS.MANAGE_USERS],
-  },
-  {
-    label: "Gym owners",
-    href: ROUTES.adminOwners,
-    permissions: [PERMISSIONS.MANAGE_USERS],
-  },
-  {
-    label: "Plans",
-    href: ROUTES.adminPlans,
-    permissions: [PERMISSIONS.MANAGE_PLANS],
-  },
-  {
-    label: "Modules",
-    href: ROUTES.adminModules,
-    permissions: [PERMISSIONS.MANAGE_PLANS],
-  },
-  {
-    label: "Subscriptions",
-    href: ROUTES.adminSubscriptions,
-    permissions: [PERMISSIONS.MANAGE_SUBSCRIPTIONS],
-  },
-  {
-    label: "Finance",
-    href: ROUTES.adminFinance,
-    permissions: [PERMISSIONS.MANAGE_PLATFORM_FINANCE],
-  },
-  {
-    label: "Communications",
-    href: ROUTES.adminCommunications,
-    permissions: [PERMISSIONS.MANAGE_MESSAGE_TEMPLATES],
-  },
-  {
-    label: "Roles",
-    href: ROUTES.adminRoles,
-    permissions: [PERMISSIONS.MANAGE_ROLES],
-  },
-  {
-    label: "Platform roles",
-    href: ROUTES.adminPlatformRoles,
-    permissions: [PERMISSIONS.MANAGE_ROLES],
-  },
-  {
-    label: "Platform configuration",
-    href: ROUTES.adminPlatformSettings,
-    permissions: [PERMISSIONS.MANAGE_ROLES],
-  },
-  {
-    label: "Role templates",
-    href: ROUTES.adminRoleTemplates,
-    permissions: [PERMISSIONS.MANAGE_ROLES],
-  },
-  {
-    label: "Audit log",
-    href: ROUTES.adminAuditLog,
-    permissions: [PERMISSIONS.MANAGE_ROLES],
+    permissions: [PERMISSIONS.VIEW_DASHBOARD, PERMISSIONS.MANAGE_ROLES],
   },
 ] as const satisfies readonly NavItem[];

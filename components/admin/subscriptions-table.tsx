@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { FailSubscriptionDialog } from "@/components/admin/fail-subscription-dialog";
 import { MarkPaidDialog, type MarkPaidSelection } from "@/components/admin/mark-paid-dialog";
 import {
@@ -9,7 +9,9 @@ import {
   subscriptionAction,
   type SubscriptionFilter,
 } from "@/components/admin/subscription-actions";
-import { EmptyBlock, QueryResult } from "@/components/layout/page-states";
+import { useListCursor } from "@/components/layout/list-cursor";
+import { PageControls } from "@/components/layout/page-controls";
+import { EmptyBlock, LoadingBlock, QueryResult } from "@/components/layout/page-states";
 import { SubscriptionStatusText } from "@/components/layout/subscription-status-text";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -21,13 +23,31 @@ import { formatDate, formatPaise } from "@/lib/format";
 import type { AdminSubscription } from "@/types/subscription";
 
 export function SubscriptionsTable({ filter, query = "" }: { filter: SubscriptionFilter; query?: string }) {
+  return (
+    <Suspense fallback={<LoadingBlock />}>
+      <SubscriptionsTableBody filter={filter} query={query} />
+    </Suspense>
+  );
+}
+
+function SubscriptionsTableBody({ filter, query }: { filter: SubscriptionFilter; query: string }) {
   const { can } = usePermissions();
   const canFail = can(PERMISSIONS.MANAGE_PLATFORM_FINANCE);
   const [selection, setSelection] = useState<MarkPaidSelection | null>(null);
   const [failTarget, setFailTarget] = useState<AdminSubscription | null>(null);
+  const { cursor, setCursor } = useListCursor();
+  const listKey = `${filter}|${query}`;
+  const seen = useRef(listKey);
+  useEffect(() => {
+    if (seen.current === listKey) {
+      return;
+    }
+    seen.current = listKey;
+    setCursor(null);
+  }, [listKey, setCursor]);
   const subscriptions = useQuery({
-    queryKey: queryKeys.subscriptionsList(filter, query),
-    queryFn: () => getSubscriptions(filter === "all" ? undefined : filter, query),
+    queryKey: queryKeys.subscriptionsList(filter, query, cursor),
+    queryFn: () => getSubscriptions(filter === "all" ? undefined : filter, query, cursor),
   });
 
   return (
@@ -113,6 +133,12 @@ export function SubscriptionsTable({ filter, query = "" }: { filter: Subscriptio
             </TableBody>
           </Table>
           </div>
+          <PageControls
+            cursor={cursor}
+            nextCursor={subscriptions.data.nextCursor}
+            onFirst={() => setCursor(null)}
+            onNext={() => setCursor(subscriptions.data?.nextCursor ?? null)}
+          />
           <MarkPaidDialog
             selection={selection}
             onOpenChange={(open) => {

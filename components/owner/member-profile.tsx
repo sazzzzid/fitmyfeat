@@ -55,7 +55,7 @@ export function MemberProfileScreen({ id }: { id: string }) {
     queryKey: queryKeys.memberProfile(id),
     queryFn: () => getMemberProfile(id),
     enabled: capabilities?.view === true && id.length > 0,
-    retry: false,
+   
   });
 
   if (!user.data || !capabilities) {
@@ -325,7 +325,7 @@ function Transfer({ member, canManage }: { member: MemberProfile; canManage: boo
     queryKey: queryKeys.gymConfiguration,
     queryFn: getGymConfiguration,
     enabled: canManage && member.leftAt === null && canReadBranches,
-    retry: false,
+   
   });
 
   if (!canManage || member.leftAt !== null) {

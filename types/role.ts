@@ -12,13 +12,3 @@ export interface Role {
 export interface RolesResponse {
   roles: Role[];
 }
-
-export interface CreateRoleRequest {
-  name: string;
-}
-
-export interface UpdatePermissionRequest {
-  roleName: string;
-  permission: Permission;
-  state: PermissionState;
-}

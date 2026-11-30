@@ -34,13 +34,13 @@ export function MembershipManagement() {
     queryKey: queryKeys.expiredMemberships,
     queryFn: getExpiredMemberships,
     enabled: capabilities?.view === true,
-    retry: false,
+   
   });
   const cancellations = useQuery({
     queryKey: queryKeys.membershipCancellations,
     queryFn: getMembershipCancellations,
     enabled: capabilities?.view === true,
-    retry: false,
+   
   });
 
   if (!user.data || !capabilities) {
@@ -198,7 +198,7 @@ function HistoryLookup({ canManage }: { canManage: boolean }) {
     queryKey: queryKeys.membershipHistory(openId),
     queryFn: () => getMembershipHistory(openId),
     enabled: openId.length > 0,
-    retry: false,
+   
   });
 
   return (

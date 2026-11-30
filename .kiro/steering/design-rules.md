@@ -1,6 +1,6 @@
-# Shark Frontend Design Rules
+# FitMyFeat Frontend Design Rules
 
-Shark is a premium, minimal gym SaaS. Direction: Apple-inspired simplicity, charcoal, white, one neon lime accent. The UI should feel clean, calm, premium, fast, spacious, consistent. It must not feel gaming-like, cyberpunk, cluttered, over-animated, gradient-heavy, or decorative.
+FitMyFeat is a premium, minimal gym SaaS. Direction: Apple-inspired simplicity, charcoal, white, one neon lime accent. The UI should feel clean, calm, premium, fast, spacious, consistent. It must not feel gaming-like, cyberpunk, cluttered, over-animated, gradient-heavy, or decorative.
 
 Golden rule: every visual element must improve usability, hierarchy, feedback, or navigation. Otherwise remove it.
 
@@ -33,7 +33,7 @@ Priority when decisions conflict: usability, accessibility, clarity, consistency
 
 ## Components
 - shadcn/ui is the foundation (Button, Input, Select, Dialog, Sheet, Dropdown, Table, Card, Toast, Skeleton, Alert). Customize when needed. Don't force complex product UI into generic shadcn components.
-- Custom UI is allowed for real Shark workflows (gym setup progress, gym status card, permission matrix, admin metrics, activation workflow). Don't create custom components just to change a color or spacing value.
+- Custom UI is allowed for real FitMyFeat workflows (gym setup progress, gym status card, permission matrix, admin metrics, activation workflow). Don't create custom components just to change a color or spacing value.
 - Buttons: neon primary for the single most important action, charcoal with subtle border for secondary, destructive color only when destructive. Hover slightly brighter, active scale about 0.98, visible focus ring.
 - Cards: border + charcoal surface + small radius + whitespace. Example: label, big number, small supporting line. No big icons, illustrations, or glow.
 - Forms: simple and focused. No card per field, no decorative icons, no extra descriptions, no multi-column unless it helps, no multi-step unless the workflow needs it.
@@ -52,7 +52,7 @@ Priority when decisions conflict: usability, accessibility, clarity, consistency
 
 ## Motion
 - Motion communicates state change, hierarchy, feedback, continuity. Never decoration.
-- Durations: micro 120-160ms, normal 180-220ms, dialog 200-260ms, page 200-300ms. Easing: ease-out or `--ease-shark`.
+- Durations: micro 120-160ms, normal 180-220ms, dialog 200-260ms, page 200-300ms. Easing: ease-out or `--ease-fitmyfeat`.
 - Allowed: opacity, small translate (about 4px), small scale, color/border transitions. Avoid large slides, bouncing, spinning, pulsing, looping, animated backgrounds, particles, glow animations.
 - If users notice the animation more than the content, it's too strong.
 - Always respect `prefers-reduced-motion` (handled globally in `globals.css`).
@@ -63,7 +63,7 @@ Priority when decisions conflict: usability, accessibility, clarity, consistency
 
 ## Consistency and AI behavior
 - The same concept looks the same everywhere (primary button, status treatment, page title, card, input, dialog).
-- Before creating UI: inspect the existing system, reuse components and tokens, and ask "does Shark already have a pattern for this?" If not, build the smallest reusable solution.
+- Before creating UI: inspect the existing system, reuse components and tokens, and ask "does FitMyFeat already have a pattern for this?" If not, build the smallest reusable solution.
 - Don't invent colors, spacing systems, icon libraries, or animation libraries. Don't redesign unrelated screens or add one-off visual patterns.
 
 ## Golden rules

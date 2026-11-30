@@ -16,7 +16,7 @@ import type { GymReports } from "@/types/reports";
 export function ReportsView() {
   const user = useCurrentUser();
   const canView = user.data ? memberCapabilities(user.data).view : false;
-  const reports = useQuery({ queryKey: queryKeys.reports, queryFn: getReports, enabled: canView, retry: false });
+  const reports = useQuery({ queryKey: queryKeys.reports, queryFn: getReports, enabled: canView });
 
   if (!user.data || !canView) return null;
 

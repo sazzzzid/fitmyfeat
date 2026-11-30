@@ -20,12 +20,12 @@ const blankItem = (): WorkoutItemDraft => ({ exerciseId: "", sets: "3", reps: "1
 
 export function WorkoutTemplates({ canManage }: { canManage: boolean }) {
   const [selectedId, setSelectedId] = useState("");
-  const templates = useQuery({ queryKey: queryKeys.workoutTemplates, queryFn: getWorkoutTemplates, retry: false });
+  const templates = useQuery({ queryKey: queryKeys.workoutTemplates, queryFn: getWorkoutTemplates });
   const detail = useQuery({
     queryKey: queryKeys.workoutTemplate(selectedId),
     queryFn: () => getWorkoutTemplate(selectedId),
     enabled: selectedId.length > 0,
-    retry: false,
+   
   });
 
   return (
@@ -78,7 +78,7 @@ function WorkoutRead({ template }: { template: WorkoutTemplate }) {
 
 function WorkoutEditor({ template, onCreated }: { template: WorkoutTemplate | null; onCreated: () => void }) {
   const client = useQueryClient();
-  const exercises = useQuery({ queryKey: queryKeys.exercises(""), queryFn: () => getExercises(), retry: false });
+  const exercises = useQuery({ queryKey: queryKeys.exercises(""), queryFn: () => getExercises() });
   const [name, setName] = useState(template?.name ?? "");
   const [notes, setNotes] = useState(template?.notes ?? "");
   const [items, setItems] = useState<WorkoutItemDraft[]>(

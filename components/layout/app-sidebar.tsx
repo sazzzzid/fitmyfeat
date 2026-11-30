@@ -8,8 +8,10 @@ import {
   CalendarCheck,
   ChartColumn,
   CircleUser,
+  ClipboardList,
   CreditCard,
   Dumbbell,
+  Gauge,
   Gem,
   Globe,
   Headset,
@@ -19,6 +21,7 @@ import {
   Megaphone,
   MessageCircle,
   Package,
+  Rocket,
   ScrollText,
   Settings,
   Shield,
@@ -39,7 +42,7 @@ import type { NavItem } from "@/constants/navigation";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
 
-const SHARK_LOGO = "/shark-logo.png";
+const PLATFORM_LOGO = "/fitmyfeat-logo.png";
 
 export function SidebarBrand({
   gymName,
@@ -54,7 +57,8 @@ export function SidebarBrand({
 }) {
   if (platform) {
     return (
-      <img src={SHARK_LOGO} alt="FitMyFeat" className="h-16 w-auto max-w-full object-contain object-left" />
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={PLATFORM_LOGO} alt="FitMyFeat" width={240} height={64} className="h-16 w-auto max-w-full object-contain object-left" />
     );
   }
   if (!hasGym) {
@@ -93,19 +97,24 @@ const OWNER_ICONS: Record<string, LucideIcon> = {
   Profile: CircleUser,
 };
 
-const SUPER_ADMIN_ICONS: Record<string, LucideIcon> = {
+const ADMIN_ICONS: Record<string, LucideIcon> = {
   Overview: LayoutGrid,
+  Operations: Gauge,
   Organizations: Building2,
+  "SaaS onboarding": Rocket,
   "Users & Owners": Users,
   "SaaS Plans": Gem,
   "Feature Management": SlidersHorizontal,
   Subscriptions: Calendar,
+  Finance: Wallet,
+  Communications: Mail,
   "Domains & Websites": Globe,
-  "Roles & Permissions": Shield,
-  "Platform Settings": ShieldCheck,
-  "Technical Monitoring": Activity,
   "Support Center": Headset,
-  "Audit Logs": ScrollText,
+  "Roles & Permissions": Shield,
+  "Role templates": ClipboardList,
+  "Platform Settings": ShieldCheck,
+  "Audit & security": ScrollText,
+  "Technical Monitoring": Activity,
 };
 
 function NavLinks({
@@ -126,7 +135,7 @@ function NavLinks({
     <ul className="space-y-1">
       {items.map((item) => {
         const active = item.href === activeHref;
-        const Icon = OWNER_ICONS[item.label] ?? SUPER_ADMIN_ICONS[item.label];
+        const Icon = OWNER_ICONS[item.label] ?? ADMIN_ICONS[item.label];
         return (
           <li key={item.href}>
             <Link

@@ -1,4 +1,4 @@
-# Shark Gym SaaS: Frontend Engineering Rules
+# FitMyFeat Gym SaaS: Frontend Engineering Rules
 
 Mandatory unless the project owner explicitly overrides them. The frontend is a Next.js app that consumes the Dolphin Backend Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, and Phase 6 API.
 
@@ -56,7 +56,7 @@ Mandatory unless the project owner explicitly overrides them. The frontend is a 
 ### Out of scope
 - Branches, attendance, payment gateways (Razorpay, UPI, Stripe), proration, coupons, add-ons, subscription cancellation, yearly prices, currencies other than INR, enforcing plan limits or feature flags, diet plans, paid services, extra analytics, multi-gym, payroll, shifts, QR check-in, invite email, password reset, deleting staff or templates, and a Super Admin list of one gym's staff.
 - The gym logo is the only file upload. Do not add another.
-- These lists accept optional `limit` (1 through 100) and `cursor`. The client sends `limit` and follows `nextCursor` until it is null, concatenating pages in order. Do not send `page`, `offset`, or `skip`. Omitting `limit` still returns the full list. A 400 is shown and is not retried.
+- These lists accept optional `limit` (1 through 100) and `cursor`. A table sends `limit` and one `cursor`, and renders that page. `cursor` is omitted on the first page. Next is shown only when `nextCursor` is a non-empty string. First deletes `cursor`. Changing a filter deletes `cursor`. Do not send `page`, `offset`, or `skip`. Do not invent a total. `collectMemberPages` and `collectGymIncome` are the callers that follow `nextCursor` until it is null, because dashboard counts and member pickers need every row. A table must not call them. Omitting `limit` still returns the full list. A 400 is shown and is not retried.
   - `GET /members` also accepts `q` (name and contact). It does not replace `status`.
   - `GET /users` accepts `q` (email).
   - `GET /subscriptions` accepts `q` (gym name and owner email) in addition to `status`.
@@ -150,7 +150,7 @@ Mandatory unless the project owner explicitly overrides them. The frontend is a 
 - pnpm only. No `package-lock.json`.
 - Don't hand-edit generated files (`next-env.d.ts`, `tsconfig.tsbuildinfo`).
 - Tests only when requested, using the existing stack. Prioritize auth, permission logic, form validation, and state transitions.
-- `pnpm test` runs Vitest unit tests (`**/*.test.ts`, node environment) for pure logic only. Keep testable logic in plain `.ts` files next to the components that use it.
+- `pnpm test` runs two Vitest projects. `**/*.test.ts` stays on the node project for pure logic. `**/*.test.tsx` runs on jsdom for the few screens that cannot be tested as plain functions. Keep testable logic in plain `.ts` files next to the components that use it.
 
 ## Definition of done
 TypeScript and ESLint pass. API paths, request bodies, and response handling match the contract. Loading, error, and empty states exist. Permissions are respected. Layout works on mobile. Form validation and success feedback work. No debug logs, unused files, new dependencies, or unrelated changes.

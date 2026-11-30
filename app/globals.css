@@ -3,7 +3,7 @@
 @import "shadcn/tailwind.css";
 
 /*
- * Shark design system.
+ * FitMyFeat design system.
  * Charcoal foundation, one neon accent. Neon is for attention, not decoration.
  *
  * Theming: every component uses semantic tokens (bg-card, text-foreground, ...).
@@ -196,11 +196,11 @@
   --shadow-elevated: var(--elevated-shadow);
   --shadow-dialog: var(--dialog-shadow);
 
-  --ease-shark: cubic-bezier(0.22, 1, 0.36, 1);
-  --animate-shark-in: shark-in 220ms var(--ease-shark);
-  --animate-shark-fade: shark-fade 180ms ease-out;
+  --ease-fitmyfeat: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fitmyfeat-in: fitmyfeat-in 220ms var(--ease-fitmyfeat);
+  --animate-fitmyfeat-fade: fitmyfeat-fade 180ms ease-out;
 
-  @keyframes shark-in {
+  @keyframes fitmyfeat-in {
     from {
       opacity: 0;
       transform: translateY(4px);
@@ -211,7 +211,7 @@
     }
   }
 
-  @keyframes shark-fade {
+  @keyframes fitmyfeat-fade {
     from {
       opacity: 0;
     }

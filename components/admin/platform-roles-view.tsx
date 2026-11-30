@@ -28,7 +28,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { PERMISSION_LIST } from "@/constants/permissions";
+import { useCurrentUser } from "@/hooks/use-auth";
 import { getErrorMessage } from "@/lib/api/client";
+import { shouldRefreshSession } from "@/lib/auth/session";
 import { queryKeys } from "@/lib/api/query-keys";
 import {
   applyPermissionGroup,
@@ -43,6 +45,7 @@ import type { PlatformRole, UpdatePlatformRoleRequest } from "@/types/platform-r
 
 export function PlatformRolesView() {
   const queryClient = useQueryClient();
+  const currentUser = useCurrentUser();
   const roles = useQuery({ queryKey: queryKeys.platformRoles, queryFn: getPlatformRoles });
   const groups = useQuery({ queryKey: queryKeys.permissionGroups, queryFn: getPermissionGroups });
   const [selectedName, setSelectedName] = useState<string | null>(null);
@@ -50,17 +53,21 @@ export function PlatformRolesView() {
   const [pending, setPending] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<PlatformRole | null>(null);
 
-  async function refresh() {
+  async function refresh(roleName?: string) {
     await queryClient.invalidateQueries({ queryKey: queryKeys.platformRoles });
     await queryClient.invalidateQueries({ queryKey: queryKeys.platformRoleAudit });
+    await queryClient.invalidateQueries({ queryKey: queryKeys.roles });
+    if (roleName && currentUser.data && shouldRefreshSession(currentUser.data, { roleName })) {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.currentUser });
+    }
   }
 
-  async function run(key: string, action: () => Promise<unknown>) {
+  async function run(key: string, action: () => Promise<unknown>, roleName?: string) {
     setPending(key);
     setMessage(null);
     try {
       await action();
-      await refresh();
+      await refresh(roleName);
     } catch (error) {
       setMessage(getErrorMessage(error));
     } finally {
@@ -118,11 +125,15 @@ export function PlatformRolesView() {
           onInvalid={setMessage}
           onSave={(body) => run(`save:${selected.name}`, () => updatePlatformRole(selected.name, body))}
           onPermission={(permission, state) =>
-            run(`permission:${permission}`, async () => {
-              await setPlatformRolePermission(selected.name, { permission, state });
-            })
+            run(
+              `permission:${permission}`,
+              async () => {
+                await setPlatformRolePermission(selected.name, { permission, state });
+              },
+              selected.name,
+            )
           }
-          onApplyGroup={(code) => run(`group:${code}`, () => applyPermissionGroup(selected.name, code))}
+          onApplyGroup={(code) => run(`group:${code}`, () => applyPermissionGroup(selected.name, code), selected.name)}
         />
       ) : null}
     </div>

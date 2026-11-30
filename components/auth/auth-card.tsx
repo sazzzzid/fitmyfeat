@@ -23,7 +23,7 @@ export function AuthCard({
       ) : null}
       <div className="mb-8 flex flex-col items-center gap-4 text-center">
         <Image
-          src="/shark-logo.png"
+          src="/fitmyfeat-logo.png"
           alt="FitMyFeat"
           width={176}
           height={64}

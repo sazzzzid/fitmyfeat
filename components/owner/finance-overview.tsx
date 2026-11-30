@@ -32,7 +32,7 @@ import { cn } from "@/lib/utils";
 import type { Expense, GymIncome, GymReport, OutstandingResponse } from "@/types/finance";
 import type { FinanceRange } from "@/lib/finance-range";
 import { getErrorMessage } from "@/lib/api/client";
-import { getExpenses, getGymIncome } from "@/lib/api/finance";
+import { collectExpenses, collectGymIncome } from "@/lib/api/finance";
 import { queryKeys } from "@/lib/api/query-keys";
 
 export function FinanceOverview({
@@ -167,12 +167,12 @@ function RevenueCard() {
   const [chartRange, setChartRange] = useState<ChartRange>("30d");
   const range = presetRange(chartRange);
   const income = useQuery({
-    queryKey: queryKeys.gymIncomeRange(range.from, range.to),
-    queryFn: () => getGymIncome(range),
+    queryKey: queryKeys.gymIncomeCollected(range.from, range.to),
+    queryFn: () => collectGymIncome(range),
   });
   const expenses = useQuery({
-    queryKey: queryKeys.gymExpensesRange(range.from, range.to),
-    queryFn: () => getExpenses(range),
+    queryKey: queryKeys.gymExpensesCollected(range.from, range.to),
+    queryFn: () => collectExpenses(range),
   });
   const loading = income.isLoading || expenses.isLoading;
   const error = income.error ?? expenses.error;

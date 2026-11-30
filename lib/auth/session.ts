@@ -84,10 +84,10 @@ export function homePath(user: CurrentUser): string | null {
     return ROUTES.adminUsers;
   }
   if (user.permissions.includes(PERMISSIONS.MANAGE_ROLES)) {
-    return ROUTES.adminRoles;
+    return ROUTES.adminPlatformRoles;
   }
   if (user.permissions.includes(PERMISSIONS.REVIEW_GYMS)) {
-    return ROUTES.adminPendingGyms;
+    return ROUTES.adminPendingReview;
   }
   if (user.permissions.includes(PERMISSIONS.MANAGE_PLANS)) {
     return ROUTES.adminPlans;

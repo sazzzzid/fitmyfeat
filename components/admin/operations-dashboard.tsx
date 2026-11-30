@@ -179,7 +179,7 @@ export function OperationsDashboard() {
     queryKey: queryKeys.dashboardOperations,
     queryFn: getDashboardOperations,
     enabled: allowed,
-    retry: false,
+   
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });

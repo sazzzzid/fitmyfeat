@@ -26,7 +26,7 @@ import { usePermissions } from "@/hooks/use-permissions";
 import { getAuditLog } from "@/lib/api/audit-log";
 import { getDashboard, getDashboardActivity } from "@/lib/api/dashboard";
 import { queryKeys } from "@/lib/api/query-keys";
-import { getSubscriptions } from "@/lib/api/subscriptions";
+import { collectSubscriptions } from "@/lib/api/subscriptions";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
 import { formatCount, formatRelativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -377,7 +377,7 @@ function DashboardContent({
   const quickLinks = useMemo(() => {
     const links: { label: string; href: string }[] = [];
     if (can(PERMISSIONS.REVIEW_GYMS)) {
-      links.push({ label: "Review pending gyms", href: ROUTES.adminPendingGyms });
+      links.push({ label: "Review pending gyms", href: ROUTES.adminPendingReview });
     }
     if (can(PERMISSIONS.MANAGE_USERS)) {
       links.push({ label: "View users", href: ROUTES.adminUsers });
@@ -448,7 +448,7 @@ function DashboardContent({
           error={activityError}
           onRetry={onRetryActivity}
           entries={activity}
-          auditHref={ROUTES.adminAuditLog}
+          auditHref={ROUTES.adminSecurityAudit}
           rangeLabel={rangeLabel}
         />
       ) : null}
@@ -475,8 +475,8 @@ export function AdminDashboard() {
     enabled: can(PERMISSIONS.VIEW_DASHBOARD),
   });
   const subscriptions = useQuery({
-    queryKey: queryKeys.subscriptionsList("all"),
-    queryFn: () => getSubscriptions(),
+    queryKey: queryKeys.subscriptionsCollected,
+    queryFn: () => collectSubscriptions(),
     enabled: canSubscriptions,
   });
   const audit = useQuery({

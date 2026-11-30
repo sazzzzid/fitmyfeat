@@ -43,7 +43,7 @@ export function StockPanel() {
 
 function Suppliers() {
   const client = useQueryClient();
-  const suppliers = useQuery({ queryKey: queryKeys.suppliers, queryFn: getSuppliers, retry: false });
+  const suppliers = useQuery({ queryKey: queryKeys.suppliers, queryFn: getSuppliers });
   const [draft, setDraft] = useState({ name: "", phone: "", email: "" });
   const [error, setError] = useState<string | null>(null);
   return (
@@ -97,8 +97,8 @@ function SupplierRow({ supplier }: { supplier: Supplier }) {
 
 function Items() {
   const client = useQueryClient();
-  const items = useQuery({ queryKey: queryKeys.inventory, queryFn: getInventory, retry: false });
-  const suppliers = useQuery({ queryKey: queryKeys.suppliers, queryFn: getSuppliers, retry: false });
+  const items = useQuery({ queryKey: queryKeys.inventory, queryFn: getInventory });
+  const suppliers = useQuery({ queryKey: queryKeys.suppliers, queryFn: getSuppliers });
   const [selected, setSelected] = useState<string | null>(null);
   const [draft, setDraft] = useState({ name: "", sku: "", unit: "", onHand: "", reorderAt: "", supplierId: "" });
   const [error, setError] = useState<string | null>(null);
@@ -150,7 +150,7 @@ function Items() {
 }
 
 function ItemEditor({ id, suppliers }: { id: string; suppliers: Supplier[] }) {
-  const detail = useQuery({ queryKey: queryKeys.inventoryItem(id), queryFn: () => getInventoryItem(id), retry: false });
+  const detail = useQuery({ queryKey: queryKeys.inventoryItem(id), queryFn: () => getInventoryItem(id) });
   return (
     <QueryResult isLoading={detail.isLoading} isError={detail.isError} error={detail.error} onRetry={() => void detail.refetch()}>
       {detail.data ? <ItemForm item={detail.data} suppliers={suppliers} /> : null}
@@ -212,7 +212,7 @@ function ItemForm({ item, suppliers }: { item: InventoryItemDetail; suppliers: S
 }
 
 function Alerts() {
-  const alerts = useQuery({ queryKey: queryKeys.inventoryAlerts, queryFn: getInventoryAlerts, retry: false });
+  const alerts = useQuery({ queryKey: queryKeys.inventoryAlerts, queryFn: getInventoryAlerts });
   return (
     <DashboardCard title="Low stock">
       <p className="text-sm text-muted-foreground">These items are at or below their reorder point. Nothing is sent.</p>
@@ -233,9 +233,9 @@ function Alerts() {
 
 function Purchases() {
   const client = useQueryClient();
-  const purchases = useQuery({ queryKey: queryKeys.purchases, queryFn: getPurchases, retry: false });
-  const suppliers = useQuery({ queryKey: queryKeys.suppliers, queryFn: getSuppliers, retry: false });
-  const items = useQuery({ queryKey: queryKeys.inventory, queryFn: getInventory, retry: false });
+  const purchases = useQuery({ queryKey: queryKeys.purchases, queryFn: getPurchases });
+  const suppliers = useQuery({ queryKey: queryKeys.suppliers, queryFn: getSuppliers });
+  const items = useQuery({ queryKey: queryKeys.inventory, queryFn: getInventory });
   const [draft, setDraft] = useState({ supplierId: "", itemId: "", quantity: "", rupees: "", purchasedOn: "", note: "" });
   const [error, setError] = useState<string | null>(null);
   return (

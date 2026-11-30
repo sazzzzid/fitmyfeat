@@ -33,7 +33,7 @@ export function ClassDay({ canCreate, canManage }: { canCreate: boolean; canMana
     queryKey: queryKeys.classSessions(day),
     queryFn: () => getClassSessions(day),
     enabled: valid,
-    retry: false,
+   
   });
 
   return (
@@ -84,7 +84,7 @@ function Bookings({
   const bookings = useQuery({
     queryKey: queryKeys.classBookings(sessionId),
     queryFn: () => getClassBookings(sessionId),
-    retry: false,
+   
   });
   const [memberId, setMemberId] = useState("");
   const [error, setError] = useState<string | null>(null);

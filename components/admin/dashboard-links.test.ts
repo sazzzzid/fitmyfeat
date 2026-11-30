@@ -7,7 +7,7 @@ describe("dashboardHref", () => {
   it("links accounts and pending gyms when the permission is present", () => {
     const permissions: Permission[] = [PERMISSIONS.MANAGE_USERS, PERMISSIONS.REVIEW_GYMS];
     expect(dashboardHref("userCount", permissions)).toBe(ROUTES.adminUsers);
-    expect(dashboardHref("pendingCount", permissions)).toBe(ROUTES.adminPendingGyms);
+    expect(dashboardHref("pendingCount", permissions)).toBe(ROUTES.adminPendingReview);
   });
 
   it("leaves every count as text without the matching permission", () => {

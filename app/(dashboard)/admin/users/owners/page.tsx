@@ -1,5 +1,6 @@
-import { OwnerList } from "@/components/admin/owner-list";
+import { redirect } from "next/navigation";
+import { ROUTES } from "@/constants/routes";
 
 export default function GymOwnersPage() {
-  return <OwnerList />;
+  redirect(`${ROUTES.adminUsers}?view=owners`);
 }

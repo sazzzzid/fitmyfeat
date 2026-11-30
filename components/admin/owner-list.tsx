@@ -1,12 +1,13 @@
 "use client";
 
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { organizationStatusLabel } from "@/components/admin/organization-actions";
-import { PageHeader } from "@/components/layout/page-header";
+import { useListCursor } from "@/components/layout/list-cursor";
+import { PageControls } from "@/components/layout/page-controls";
 import { EmptyBlock, ErrorBlock, ForbiddenBlock, LoadingBlock } from "@/components/layout/page-states";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -29,28 +30,32 @@ export function OwnerList() {
     const timer = window.setTimeout(() => setSearch(query.trim()), 300);
     return () => window.clearTimeout(timer);
   }, [query]);
-  const list = useInfiniteQuery({
-    queryKey: queryKeys.ownerList(search),
-    queryFn: ({ pageParam }) => listGymOwners(search, pageParam),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (page) => page.nextCursor ?? undefined,
+  const { cursor, setCursor } = useListCursor();
+  const seen = useRef(search);
+  useEffect(() => {
+    if (seen.current === search) {
+      return;
+    }
+    seen.current = search;
+    setCursor(null);
+  }, [search, setCursor]);
+  const list = useQuery({
+    queryKey: queryKeys.ownerList(search, cursor),
+    queryFn: () => listGymOwners(search, cursor || undefined),
     enabled: allowed,
   });
-  const owners = list.data?.pages.flatMap((page) => page.owners) ?? [];
+  const owners = list.data?.owners ?? [];
 
   return (
     <>
-      <PageHeader
-        title="Gym owners"
-        description="Owner accounts. Creating an owner does not create a gym."
-        actions={
-          allowed ? (
-            <Link href={ROUTES.adminOwnerNew} className={cn(buttonVariants())}>
-              Create gym owner
-            </Link>
-          ) : null
-        }
-      />
+      {allowed ? (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">Owner accounts. Creating an owner does not create a gym.</p>
+          <Link href={ROUTES.adminOwnerNew} className={cn(buttonVariants())}>
+            Create gym owner
+          </Link>
+        </div>
+      ) : null}
       {user.isPending ? <LoadingBlock /> : null}
       {user.data && !allowed ? <ForbiddenBlock /> : null}
       {allowed ? (
@@ -102,11 +107,12 @@ export function OwnerList() {
               ))}
             </TableBody>
           </Table>
-          {list.hasNextPage ? (
-            <Button type="button" variant="outline" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>
-              {list.isFetchingNextPage ? "Loading" : "Load more"}
-            </Button>
-          ) : null}
+          <PageControls
+            cursor={cursor}
+            nextCursor={list.data?.nextCursor}
+            onFirst={() => setCursor(null)}
+            onNext={() => setCursor(list.data?.nextCursor ?? null)}
+          />
         </div>
       ) : null}
     </>

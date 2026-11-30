@@ -25,7 +25,7 @@ import type { MemberAppAnnouncement } from "@/types/member-app";
 
 export function MemberAppAnnouncements() {
   const client = useQueryClient();
-  const announcements = useQuery({ queryKey: queryKeys.memberAppAnnouncements, queryFn: getMemberAppAnnouncements, retry: false });
+  const announcements = useQuery({ queryKey: queryKeys.memberAppAnnouncements, queryFn: getMemberAppAnnouncements });
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [published, setPublished] = useState(false);
@@ -106,7 +106,7 @@ function AnnouncementRow({ item, onSaved }: { item: MemberAppAnnouncement; onSav
 
 export function MemberAppNotifications() {
   const client = useQueryClient();
-  const notifications = useQuery({ queryKey: queryKeys.memberAppNotifications, queryFn: getMemberAppNotifications, retry: false });
+  const notifications = useQuery({ queryKey: queryKeys.memberAppNotifications, queryFn: getMemberAppNotifications });
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [error, setError] = useState<string | null>(null);

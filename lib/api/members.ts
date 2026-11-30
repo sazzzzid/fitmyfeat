@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api/client";
-import { collectPages, pageParams } from "@/lib/api/pages";
+import { collectPages, pageCursor, pageParams, parsePage } from "@/lib/api/pages";
 import type {
   AccountStatus,
   AssignMembershipRequest,
@@ -20,19 +20,31 @@ export interface MemberListFilters {
   tag?: string;
 }
 
-/** No `status` returns current members. Left members are only included for `status=left`. Blank filters are omitted. */
+/** No `status` returns current members. Left members are only included for `status=left`. Blank filters are omitted. One page. */
 export async function getMembers(
   status?: MemberFilter,
   query?: string,
   filters: MemberListFilters = {},
+  cursor?: string,
 ): Promise<MembersResponse> {
   const q = query?.trim();
   const tag = filters.tag?.trim();
+  const response = await apiClient.get<unknown>("/members", {
+    params: pageParams({ status, q, accountStatus: filters.accountStatus, tag }, pageCursor(cursor)),
+  });
+  const page = parsePage<Member>(response.data, "members");
+  return { members: page.items, nextCursor: page.nextCursor };
+}
+
+/** Every matching member. Dashboard counts and member pickers use this. Tables use `getMembers`. */
+export async function collectMemberPages(
+  status?: MemberFilter,
+  query?: string,
+  filters: MemberListFilters = {},
+): Promise<MembersResponse> {
   const members = await collectPages(async (cursor) => {
-    const response = await apiClient.get<MembersResponse>("/members", {
-      params: pageParams({ status, q, accountStatus: filters.accountStatus, tag }, cursor),
-    });
-    return { items: response.data.members, nextCursor: response.data.nextCursor };
+    const page = await getMembers(status, query, filters, cursor);
+    return { items: page.members, nextCursor: page.nextCursor };
   });
   return { members };
 }

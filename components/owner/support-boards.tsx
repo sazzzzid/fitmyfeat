@@ -32,7 +32,7 @@ import type { SupportAnnouncement } from "@/types/member-support";
 
 export function SupportFeedbackList({ canView, canCreate, canManage }: { canView: boolean; canCreate: boolean; canManage: boolean }) {
   const client = useQueryClient();
-  const feedback = useQuery({ queryKey: queryKeys.memberSupportFeedback, queryFn: getSupportFeedback, enabled: canView, retry: false });
+  const feedback = useQuery({ queryKey: queryKeys.memberSupportFeedback, queryFn: getSupportFeedback, enabled: canView });
   const [error, setError] = useState<string | null>(null);
   return (
     <DashboardCard title="Feedback">
@@ -93,8 +93,8 @@ function FeedbackForm({ onCreated }: { onCreated: () => void }) {
 export function TrainerNotes({ canView, canManage }: { canView: boolean; canManage: boolean }) {
   const client = useQueryClient();
   const { can } = usePermissions();
-  const messages = useQuery({ queryKey: queryKeys.memberSupportMessages, queryFn: getTrainerMessages, enabled: canView, retry: false });
-  const trainers = useQuery({ queryKey: queryKeys.staffTrainers, queryFn: getTrainers, enabled: canManage && can(PERMISSIONS.MANAGE_STAFF), retry: false });
+  const messages = useQuery({ queryKey: queryKeys.memberSupportMessages, queryFn: getTrainerMessages, enabled: canView });
+  const trainers = useQuery({ queryKey: queryKeys.staffTrainers, queryFn: getTrainers, enabled: canManage && can(PERMISSIONS.MANAGE_STAFF) });
   const [staffId, setStaffId] = useState("");
   const [body, setBody] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -154,7 +154,7 @@ export function TrainerNotes({ canView, canManage }: { canView: boolean; canMana
 
 export function SupportAnnouncements({ canView, canCreate, canManage }: { canView: boolean; canCreate: boolean; canManage: boolean }) {
   const client = useQueryClient();
-  const notices = useQuery({ queryKey: queryKeys.memberSupportAnnouncements, queryFn: getSupportAnnouncements, enabled: canView, retry: false });
+  const notices = useQuery({ queryKey: queryKeys.memberSupportAnnouncements, queryFn: getSupportAnnouncements, enabled: canView });
   const [draft, setDraft] = useState({ title: "", body: "", published: false });
   const [error, setError] = useState<string | null>(null);
   return (

@@ -42,7 +42,7 @@ export function StaffProfilePanel({ staffId }: { staffId: string }) {
   const profile = useQuery({
     queryKey: queryKeys.staffProfile(staffId),
     queryFn: () => getStaffProfile(staffId),
-    retry: false,
+   
   });
 
   return (

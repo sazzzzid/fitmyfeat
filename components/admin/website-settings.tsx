@@ -1,9 +1,11 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { settingsPatch } from "@/components/admin/website-form";
 import { FormField } from "@/components/layout/form-field";
+import { useListCursor } from "@/components/layout/list-cursor";
+import { PageControls } from "@/components/layout/page-controls";
 import { ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
@@ -13,8 +15,20 @@ import { getWebsiteSettings, listGymHostnames, updateWebsiteSettings } from "@/l
 import type { WebsiteSettings } from "@/types/website";
 
 export function WebsiteSettingsForm() {
+  return (
+    <Suspense fallback={<LoadingBlock />}>
+      <WebsiteSettingsBody />
+    </Suspense>
+  );
+}
+
+function WebsiteSettingsBody() {
+  const { cursor, setCursor } = useListCursor();
   const settings = useQuery({ queryKey: queryKeys.websiteSettings, queryFn: getWebsiteSettings });
-  const hostnames = useQuery({ queryKey: queryKeys.websiteHostnames, queryFn: listGymHostnames });
+  const hostnames = useQuery({
+    queryKey: queryKeys.websiteHostnamePage(cursor),
+    queryFn: () => listGymHostnames(cursor),
+  });
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-2">
@@ -29,7 +43,11 @@ export function WebsiteSettingsForm() {
         loading={hostnames.isPending}
         error={hostnames.isError ? getErrorMessage(hostnames.error) : null}
         onRetry={() => void hostnames.refetch()}
-        gyms={hostnames.data ?? []}
+        gyms={hostnames.data?.gyms ?? []}
+        cursor={cursor}
+        nextCursor={hostnames.data?.nextCursor ?? null}
+        onFirst={() => setCursor(null)}
+        onNext={() => setCursor(hostnames.data?.nextCursor ?? null)}
       />
     </div>
   );
@@ -81,12 +99,20 @@ function HostnameDiagram({
   loading,
   error,
   onRetry,
+  cursor,
+  nextCursor,
+  onFirst,
+  onNext,
 }: {
   apexDomain: string | null;
   gyms: { id: string; gymName: string | null; hostname: string | null }[];
   loading: boolean;
   error: string | null;
   onRetry: () => void;
+  cursor: string;
+  nextCursor: string | null;
+  onFirst: () => void;
+  onNext: () => void;
 }) {
   return (
     <section className="space-y-4 rounded-xl border border-border bg-card px-6 py-5">
@@ -107,6 +133,7 @@ function HostnameDiagram({
           ))}
         </ul>
       ) : null}
+      <PageControls cursor={cursor} nextCursor={nextCursor} onFirst={onFirst} onNext={onNext} />
     </section>
   );
 }

@@ -1,11 +1,12 @@
 import { apiClient } from "@/lib/api/client";
-import { collectPages, pageParams } from "@/lib/api/pages";
+import { collectPages, pageCursor, pageParams, parsePage } from "@/lib/api/pages";
 import type {
   ChargeStatus,
   CreateExpenseRequest,
   CreateSettlementRequest,
   Expense,
   ExpensesResponse,
+  GymIncome,
   GymIncomeResponse,
   GymReport,
   Invoice,
@@ -26,12 +27,25 @@ export interface PlatformPaymentQuery {
   gymId?: string;
 }
 
-export async function getPlatformPayments(query: PlatformPaymentQuery = {}): Promise<PlatformPaymentsResponse> {
+export async function getPlatformPayments(
+  query: PlatformPaymentQuery = {},
+  cursor?: string,
+): Promise<PlatformPaymentsResponse> {
+  const response = await apiClient.get<unknown>("/platform-finance/payments", {
+    params: pageParams(
+      { status: query.status, from: query.from, to: query.to, gymId: query.gymId },
+      pageCursor(cursor),
+    ),
+  });
+  const page = parsePage<PlatformCharge>(response.data, "payments");
+  return { payments: page.items, nextCursor: page.nextCursor };
+}
+
+/** Every charge in the filter. The gym picker uses this. The payments table uses `getPlatformPayments`. */
+export async function collectPlatformPayments(query: PlatformPaymentQuery = {}): Promise<PlatformPaymentsResponse> {
   const payments = await collectPages(async (cursor) => {
-    const response = await apiClient.get<PlatformPaymentsResponse>("/platform-finance/payments", {
-      params: pageParams({ status: query.status, from: query.from, to: query.to, gymId: query.gymId }, cursor),
-    });
-    return { items: response.data.payments, nextCursor: response.data.nextCursor };
+    const page = await getPlatformPayments(query, cursor);
+    return { items: page.payments, nextCursor: page.nextCursor };
   });
   return { payments };
 }
@@ -71,24 +85,38 @@ export async function getPlatformReport(from: string, to: string): Promise<Platf
   return response.data;
 }
 
-/** `from` and `to` are inclusive `YYYY-MM-DD` on `paidOn`. Omit both for the full list. */
-export async function getGymIncome(range?: { from: string; to: string }): Promise<GymIncomeResponse> {
+/** `from` and `to` are inclusive `YYYY-MM-DD` on `paidOn`. Omit both for the full list. One page. */
+export async function getGymIncome(range?: { from: string; to: string }, cursor?: string): Promise<GymIncomeResponse> {
+  const response = await apiClient.get<unknown>("/gym-finance/income", {
+    params: pageParams({ from: range?.from, to: range?.to }, pageCursor(cursor)),
+  });
+  const page = parsePage<GymIncome>(response.data, "payments");
+  return { payments: page.items, nextCursor: page.nextCursor };
+}
+
+/** Every income row. Dashboard counts and finance charts use this. Tables use `getGymIncome`. */
+export async function collectGymIncome(range?: { from: string; to: string }): Promise<GymIncomeResponse> {
   const payments = await collectPages(async (cursor) => {
-    const response = await apiClient.get<GymIncomeResponse>("/gym-finance/income", {
-      params: pageParams({ from: range?.from, to: range?.to }, cursor),
-    });
-    return { items: response.data.payments, nextCursor: response.data.nextCursor };
+    const page = await getGymIncome(range, cursor);
+    return { items: page.payments, nextCursor: page.nextCursor };
   });
   return { payments };
 }
 
-/** `from` and `to` are inclusive `YYYY-MM-DD` on `paidOn`. Omit both for the full list. */
-export async function getExpenses(range?: { from: string; to: string }): Promise<ExpensesResponse> {
+/** `from` and `to` are inclusive `YYYY-MM-DD` on `paidOn`. Omit both for the full list. One page. */
+export async function getExpenses(range?: { from: string; to: string }, cursor?: string): Promise<ExpensesResponse> {
+  const response = await apiClient.get<unknown>("/gym-finance/expenses", {
+    params: pageParams({ from: range?.from, to: range?.to }, pageCursor(cursor)),
+  });
+  const page = parsePage<Expense>(response.data, "expenses");
+  return { expenses: page.items, nextCursor: page.nextCursor };
+}
+
+/** Every expense row. Finance charts use this. The expenses table uses `getExpenses`. */
+export async function collectExpenses(range?: { from: string; to: string }): Promise<ExpensesResponse> {
   const expenses = await collectPages(async (cursor) => {
-    const response = await apiClient.get<ExpensesResponse>("/gym-finance/expenses", {
-      params: pageParams({ from: range?.from, to: range?.to }, cursor),
-    });
-    return { items: response.data.expenses, nextCursor: response.data.nextCursor };
+    const page = await getExpenses(range, cursor);
+    return { items: page.expenses, nextCursor: page.nextCursor };
   });
   return { expenses };
 }
@@ -98,20 +126,15 @@ export async function createExpense(body: CreateExpenseRequest): Promise<Expense
   return response.data;
 }
 
-/** `q` matches the member name and is omitted when blank. `totalPaise` is the filtered total, taken from the first page. */
-export async function getOutstanding(query?: string): Promise<OutstandingResponse> {
+/** `q` matches the member name and is omitted when blank. `totalPaise` is the filtered total. One page. */
+export async function getOutstanding(query?: string, cursor?: string): Promise<OutstandingResponse> {
   const q = query?.trim();
-  let totalPaise = 0;
-  const members = await collectPages(async (cursor) => {
-    const response = await apiClient.get<OutstandingResponse>("/gym-finance/outstanding", {
-      params: pageParams({ q }, cursor),
-    });
-    if (!cursor) {
-      totalPaise = response.data.totalPaise;
-    }
-    return { items: response.data.members, nextCursor: response.data.nextCursor };
+  const response = await apiClient.get<unknown>("/gym-finance/outstanding", {
+    params: pageParams({ q }, pageCursor(cursor)),
   });
-  return { totalPaise, members };
+  const page = parsePage<OutstandingResponse["members"][number]>(response.data, "members");
+  const totalPaise = typeof page.totalPaise === "number" ? page.totalPaise : 0;
+  return { totalPaise, members: page.items, nextCursor: page.nextCursor };
 }
 
 export async function getLedger(from: string, to: string): Promise<LedgerResponse> {

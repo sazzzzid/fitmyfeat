@@ -18,7 +18,7 @@ import type { MarketingOffer } from "@/types/marketing";
 
 export function MarketingOffers() {
   const client = useQueryClient();
-  const offers = useQuery({ queryKey: queryKeys.marketingOffers, queryFn: getOffers, retry: false });
+  const offers = useQuery({ queryKey: queryKeys.marketingOffers, queryFn: getOffers });
   const [draft, setDraft] = useState({ name: "", description: "", percentOff: "", startsOn: "", endsOn: "", active: true });
   const [error, setError] = useState<string | null>(null);
   return (
@@ -79,7 +79,7 @@ function OfferRow({ offer }: { offer: MarketingOffer }) {
 
 export function MarketingCoupons() {
   const client = useQueryClient();
-  const coupons = useQuery({ queryKey: queryKeys.marketingCoupons, queryFn: getCoupons, retry: false });
+  const coupons = useQuery({ queryKey: queryKeys.marketingCoupons, queryFn: getCoupons });
   const [draft, setDraft] = useState({ code: "", percentOff: "", maxUses: "" });
   const [error, setError] = useState<string | null>(null);
   return (

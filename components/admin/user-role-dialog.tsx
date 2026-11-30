@@ -32,10 +32,12 @@ export function UserRoleDialog({
   user,
   open,
   onOpenChange,
+  onSaved,
 }: {
   user: UserAccount | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSaved?: () => void;
 }) {
   const queryClient = useQueryClient();
   const currentUser = useCurrentUser();
@@ -49,6 +51,7 @@ export function UserRoleDialog({
     mutationFn: updateUserRole,
     onSuccess: async (_saved, body) => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.users });
+      onSaved?.();
       if (currentUser.data && shouldRefreshSession(currentUser.data, { email: body.email })) {
         await queryClient.invalidateQueries({ queryKey: queryKeys.currentUser });
       }

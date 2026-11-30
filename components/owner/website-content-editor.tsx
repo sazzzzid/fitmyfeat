@@ -137,8 +137,8 @@ function IdPicker({
 }) {
   const { can } = usePermissions();
   const allowed = kind === "trainers" ? can(PERMISSIONS.MANAGE_STAFF) : can(PERMISSIONS.MANAGE_MEMBERS);
-  const staff = useQuery({ queryKey: queryKeys.staff, queryFn: getStaff, enabled: kind === "trainers" && allowed, retry: false });
-  const products = useQuery({ queryKey: queryKeys.membershipProducts, queryFn: getMembershipProducts, enabled: kind === "plans" && allowed, retry: false });
+  const staff = useQuery({ queryKey: queryKeys.staff, queryFn: getStaff, enabled: kind === "trainers" && allowed });
+  const products = useQuery({ queryKey: queryKeys.membershipProducts, queryFn: getMembershipProducts, enabled: kind === "plans" && allowed });
   const [manual, setManual] = useState("");
   const choices = kind === "trainers"
     ? (staff.data?.staff.filter((person) => person.title === "trainer" && !person.disabled) ?? []).map((person) => ({ id: person.id, label: person.fullName }))

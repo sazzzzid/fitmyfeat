@@ -48,8 +48,8 @@ export const queryKeys = {
   dashboardActivity: (from: string, to: string) => ["dashboard", "activity", from, to] as const,
   /** Prefix of every user query. */
   users: ["users"] as const,
-  usersList: (query = "") => ["users", query.trim()] as const,
-  ownerList: (query: string) => ["users", "owners", query] as const,
+  usersList: (query = "", cursor = "") => ["users", query.trim(), cursor] as const,
+  ownerList: (query: string, cursor = "") => ["users", "owners", query, cursor] as const,
   userProfile: (id: string) => ["users", id] as const,
   userLogins: (id: string) => ["users", id, "logins"] as const,
   userHistory: (id: string) => ["users", id, "history"] as const,
@@ -59,11 +59,10 @@ export const queryKeys = {
   permissionGroups: ["permission-groups"] as const,
   platformRoleAudit: ["platform-roles", "audit"] as const,
   platformSettings: ["platform-settings"] as const,
-  pendingGyms: ["gyms", "pending"] as const,
   /** Prefix of every organization query. */
   organizations: ["organizations"] as const,
-  organizationList: (q: string, status: string, verified: string) =>
-    ["organizations", "list", q, status, verified] as const,
+  organizationList: (q: string, status: string, verified: string, cursor = "") =>
+    ["organizations", "list", q, status, verified, cursor] as const,
   organization: (id: string) => ["organizations", id] as const,
   organizationHistory: (id: string) => ["organizations", id, "history"] as const,
   organizationBranches: (id: string) => ["organizations", id, "branches"] as const,
@@ -76,6 +75,7 @@ export const queryKeys = {
   websiteSettings: ["website", "settings"] as const,
   websiteTemplates: ["website", "templates"] as const,
   websiteHostnames: ["website", "hostnames"] as const,
+  websiteHostnamePage: (cursor = "") => ["website", "hostnames", cursor] as const,
   organizationWebsite: (id: string) => ["organizations", id, "website"] as const,
   supportTickets: (status: string, priority: string, gymId: string) =>
     ["support", "tickets", status, priority, gymId] as const,
@@ -92,11 +92,16 @@ export const queryKeys = {
   /** Prefix of every subscription query. */
   subscriptions: ["subscriptions"] as const,
   subscriptionsMe: ["subscriptions", "me"] as const,
-  subscriptionsList: (status: SubscriptionStatus | "all", query = "") => ["subscriptions", "list", status, query.trim()] as const,
+  subscriptionsList: (status: SubscriptionStatus | "all", query = "", cursor = "") =>
+    ["subscriptions", "list", status, query.trim(), cursor] as const,
+  /** Every subscription row. Not a table page. */
+  subscriptionsCollected: ["subscriptions", "collected"] as const,
   /** Prefix of every member list. Invalidating this refreshes every filter. */
   members: ["members"] as const,
-  membersList: (filter: MemberListFilter, query = "", accountStatus = "", tag = "") =>
-    ["members", filter, query.trim(), accountStatus, tag] as const,
+  membersList: (filter: MemberListFilter, query = "", accountStatus = "", tag = "", cursor = "") =>
+    ["members", filter, query.trim(), accountStatus, tag, cursor] as const,
+  /** Every member row for one filter. Dashboard counts use this, not a table page. */
+  membersCollected: (filter: MemberListFilter) => ["members", "collected", filter] as const,
   memberProfile: (id: string) => ["members", "profile", id] as const,
   memberHistory: (id: string) => ["members", "history", id] as const,
   membershipProducts: ["membership-products"] as const,
@@ -147,21 +152,25 @@ export const queryKeys = {
   securitySessions: ["security-audit", "sessions"] as const,
   securityApiAccess: ["security-audit", "api-access"] as const,
   securityDataAccess: ["security-audit", "data-access"] as const,
-  auditLogList: (scope: AuditScope, from = "", to = "") => ["audit-log", scope, from, to] as const,
+  auditLogList: (scope: AuditScope, from = "", to = "", cursor = "") => ["audit-log", scope, from, to, cursor] as const,
   /** Prefix of every platform finance query. */
   platformFinance: ["platform-finance"] as const,
-  platformPayments: (status: ChargeStatus | "all", from: string, to: string, gymId: string) =>
-    ["platform-finance", "payments", status, from, to, gymId] as const,
+  platformPayments: (status: ChargeStatus | "all", from: string, to: string, gymId: string, cursor = "") =>
+    ["platform-finance", "payments", status, from, to, gymId, cursor] as const,
+  platformPaymentsCollected: (status: ChargeStatus | "all", from: string, to: string) =>
+    ["platform-finance", "payments", "collected", status, from, to] as const,
   platformSettlements: ["platform-finance", "settlements"] as const,
   platformReport: (from: string, to: string) => ["platform-finance", "report", from, to] as const,
   /** Prefix of every gym finance query. */
   gymFinance: ["gym-finance"] as const,
   gymIncome: ["gym-finance", "income"] as const,
-  gymIncomeRange: (from: string, to: string) => ["gym-finance", "income", from, to] as const,
+  gymIncomeRange: (from: string, to: string, cursor = "") => ["gym-finance", "income", from, to, cursor] as const,
+  gymIncomeCollected: (from: string, to: string) => ["gym-finance", "income", "collected", from, to] as const,
   gymExpenses: ["gym-finance", "expenses"] as const,
-  gymExpensesRange: (from: string, to: string) => ["gym-finance", "expenses", from, to] as const,
+  gymExpensesRange: (from: string, to: string, cursor = "") => ["gym-finance", "expenses", from, to, cursor] as const,
+  gymExpensesCollected: (from: string, to: string) => ["gym-finance", "expenses", "collected", from, to] as const,
   gymOutstanding: ["gym-finance", "outstanding"] as const,
-  gymOutstandingQuery: (query = "") => ["gym-finance", "outstanding", query.trim()] as const,
+  gymOutstandingQuery: (query = "", cursor = "") => ["gym-finance", "outstanding", query.trim(), cursor] as const,
   gymLedger: (from: string, to: string) => ["gym-finance", "ledger", from, to] as const,
   gymReport: (from: string, to: string) => ["gym-finance", "report", from, to] as const,
   gymInvoice: (id: string) => ["gym-finance", "invoice", id] as const,

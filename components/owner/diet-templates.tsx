@@ -20,12 +20,12 @@ const blankItem = (): DietItemDraft => ({ meal: "breakfast", name: "", portion: 
 
 export function DietTemplates({ canManage }: { canManage: boolean }) {
   const [selectedId, setSelectedId] = useState("");
-  const templates = useQuery({ queryKey: queryKeys.dietTemplates, queryFn: getDietTemplates, retry: false });
+  const templates = useQuery({ queryKey: queryKeys.dietTemplates, queryFn: getDietTemplates });
   const detail = useQuery({
     queryKey: queryKeys.dietTemplate(selectedId),
     queryFn: () => getDietTemplate(selectedId),
     enabled: selectedId.length > 0,
-    retry: false,
+   
   });
 
   return (

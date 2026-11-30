@@ -7,7 +7,7 @@ import { getLoyalty } from "@/lib/api/marketing";
 import { queryKeys } from "@/lib/api/query-keys";
 
 export function MemberSelect({ value, onChange, label = "Member" }: { value: string; onChange: (value: string) => void; label?: string }) {
-  const accounts = useQuery({ queryKey: queryKeys.marketingLoyalty, queryFn: getLoyalty, retry: false });
+  const accounts = useQuery({ queryKey: queryKeys.marketingLoyalty, queryFn: getLoyalty });
   return (
     <div className="space-y-2">
       <Label>{label}</Label>

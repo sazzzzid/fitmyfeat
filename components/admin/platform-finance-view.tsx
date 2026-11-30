@@ -3,12 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { FinanceKpis } from "@/components/admin/finance-kpis";
-import {
-  ALL_GYMS,
-  defaultFinanceFilters,
-  gymOptions,
-  type FinanceFilters,
-} from "@/components/admin/finance-model";
+import { defaultFinanceFilters, gymOptions, type FinanceFilters } from "@/components/admin/finance-model";
 import { FinanceToolbar } from "@/components/admin/finance-toolbar";
 import { PlatformPayments } from "@/components/admin/platform-payments";
 import { PlatformReportSection } from "@/components/admin/platform-report";
@@ -16,7 +11,7 @@ import { PlatformSettlements } from "@/components/admin/platform-settlements";
 import { ForbiddenBlock } from "@/components/layout/page-states";
 import { PERMISSIONS } from "@/constants/permissions";
 import { usePermissions } from "@/hooks/use-permissions";
-import { getPlatformPayments } from "@/lib/api/finance";
+import { collectPlatformPayments } from "@/lib/api/finance";
 import { queryKeys } from "@/lib/api/query-keys";
 import { currentLocalMonthRange, financeRangeError } from "@/lib/finance-range";
 
@@ -29,9 +24,9 @@ export function PlatformFinanceView() {
   const allowed = can(PERMISSIONS.MANAGE_PLATFORM_FINANCE);
 
   const gymChoices = useQuery({
-    queryKey: queryKeys.platformPayments(applied.status, applied.from, applied.to, ALL_GYMS),
+    queryKey: queryKeys.platformPaymentsCollected(applied.status, applied.from, applied.to),
     queryFn: () =>
-      getPlatformPayments({
+      collectPlatformPayments({
         status: applied.status === "all" ? undefined : applied.status,
         from: applied.from,
         to: applied.to,

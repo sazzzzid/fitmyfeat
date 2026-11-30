@@ -33,7 +33,7 @@ export function GymConfigurationScreen() {
     queryKey: queryKeys.gymConfiguration,
     queryFn: getGymConfiguration,
     enabled: allowed,
-    retry: false,
+   
   });
 
   if (!user.data) {

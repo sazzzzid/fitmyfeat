@@ -23,7 +23,7 @@ export function EquipmentPanel() {
   const list = useQuery({
     queryKey: queryKeys.equipment(category),
     queryFn: () => getEquipment(category ? category as EquipmentCategory : undefined),
-    retry: false,
+   
   });
   const [draft, setDraft] = useState({ name: "", category: "cardio", status: "available", location: "", serial: "" });
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +78,7 @@ export function EquipmentPanel() {
 }
 
 function EquipmentEditor({ id, onClose }: { id: string; onClose: () => void }) {
-  const detail = useQuery({ queryKey: queryKeys.equipmentDetail(id), queryFn: () => getEquipmentDetail(id), retry: false });
+  const detail = useQuery({ queryKey: queryKeys.equipmentDetail(id), queryFn: () => getEquipmentDetail(id) });
   return (
     <QueryResult isLoading={detail.isLoading} isError={detail.isError} error={detail.error} onRetry={() => void detail.refetch()}>
       {detail.data ? <EquipmentDetailForm asset={detail.data} onClose={onClose} /> : null}

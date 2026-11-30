@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   OUTSTANDING_SORTS,
@@ -9,7 +9,9 @@ import {
   sortOutstanding,
   type OutstandingSort,
 } from "@/components/finance/ledger-view";
-import { EmptyBlock, ErrorBlock } from "@/components/layout/page-states";
+import { useListCursor } from "@/components/layout/list-cursor";
+import { PageControls } from "@/components/layout/page-controls";
+import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { RemindMemberDialog } from "@/components/owner/remind-member-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +34,14 @@ const STATUS_LABEL: Record<OutstandingMember["membershipStatus"], string> = {
 
 /** Name search is sent as `q`. Product, due date, and status come from the response. */
 export function FinanceDues() {
+  return (
+    <Suspense fallback={<LoadingBlock />}>
+      <FinanceDuesBody />
+    </Suspense>
+  );
+}
+
+function FinanceDuesBody() {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [applied, setApplied] = useState("");
@@ -41,9 +51,18 @@ export function FinanceDues() {
     const timer = window.setTimeout(() => setApplied(query.trim()), 300);
     return () => window.clearTimeout(timer);
   }, [query]);
+  const { cursor, setCursor } = useListCursor();
+  const seen = useRef(applied);
+  useEffect(() => {
+    if (seen.current === applied) {
+      return;
+    }
+    seen.current = applied;
+    setCursor(null);
+  }, [applied, setCursor]);
   const outstanding = useQuery({
-    queryKey: queryKeys.gymOutstandingQuery(applied),
-    queryFn: () => getOutstanding(applied),
+    queryKey: queryKeys.gymOutstandingQuery(applied, cursor),
+    queryFn: () => getOutstanding(applied, cursor),
   });
   const members = outstanding.data?.members ?? [];
   const visible = sortOutstanding(members, sort);
@@ -125,6 +144,12 @@ export function FinanceDues() {
           </TableBody>
         </Table>
       )}
+      <PageControls
+        cursor={cursor}
+        nextCursor={outstanding.data?.nextCursor}
+        onFirst={() => setCursor(null)}
+        onNext={() => setCursor(outstanding.data?.nextCursor ?? null)}
+      />
       <RemindMemberDialog member={remind} onOpenChange={(open) => { if (!open) setRemind(null); }} />
     </div>
   );

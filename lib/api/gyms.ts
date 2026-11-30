@@ -1,7 +1,6 @@
 import { ApiError, apiClient } from "@/lib/api/client";
 import type {
   Gym,
-  PendingGymsResponse,
   UpdateGymProfileRequest,
   UpdateGymSetupRequest,
 } from "@/types/gym";
@@ -46,12 +45,3 @@ export async function uploadGymLogo(file: File): Promise<Gym> {
   return response.data;
 }
 
-export async function getPendingGyms(): Promise<PendingGymsResponse> {
-  const response = await apiClient.get<PendingGymsResponse>("/gyms/pending");
-  return response.data;
-}
-
-export async function activateGym(id: string): Promise<Gym> {
-  const response = await apiClient.post<Gym>(`/gyms/${id}/activate`);
-  return response.data;
-}

@@ -44,8 +44,8 @@ import { LEAD_STAGES, TRIAL_STATUSES, type LeadDetail, type LeadStage, type Tria
 import { utcToday } from "@/components/owner/attendance-form";
 
 export function LeadDetailPanel({ leadId, canManage }: { leadId: string; canManage: boolean }) {
-  const lead = useQuery({ queryKey: queryKeys.lead(leadId), queryFn: () => getLead(leadId), retry: false });
-  const history = useQuery({ queryKey: queryKeys.leadHistory(leadId), queryFn: () => getLeadHistory(leadId), retry: false });
+  const lead = useQuery({ queryKey: queryKeys.lead(leadId), queryFn: () => getLead(leadId) });
+  const history = useQuery({ queryKey: queryKeys.leadHistory(leadId), queryFn: () => getLeadHistory(leadId) });
 
   return (
     <div className="space-y-6">
@@ -357,7 +357,7 @@ function NoteForm({ leadId }: { leadId: string }) {
 function AssigneeForm({ lead }: { lead: LeadDetail }) {
   const { can } = usePermissions();
   const refresh = useRefreshLead(lead.id);
-  const staff = useQuery({ queryKey: queryKeys.staff, queryFn: getStaff, enabled: can(PERMISSIONS.MANAGE_STAFF), retry: false });
+  const staff = useQuery({ queryKey: queryKeys.staff, queryFn: getStaff, enabled: can(PERMISSIONS.MANAGE_STAFF) });
   const [staffId, setStaffId] = useState(lead.assignee?.id ?? "");
   const [error, setError] = useState<string | null>(null);
 

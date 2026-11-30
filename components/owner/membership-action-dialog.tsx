@@ -107,11 +107,13 @@ export function MembershipActionDialog({
   member,
   open,
   onOpenChange,
+  onSaved,
 }: {
   action: MembershipConfirmAction | null;
   member: Member | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSaved?: () => void;
 }) {
   const queryClient = useQueryClient();
   const run = useMutation({
@@ -126,6 +128,7 @@ export function MembershipActionDialog({
     },
     onSuccess: async (_member, input) => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.members });
+      onSaved?.();
       toast.add({ title: COPY[input.action].toast, type: "success" });
       onOpenChange(false);
     },

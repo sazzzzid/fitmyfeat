@@ -1,11 +1,6 @@
-import { PendingGymsTable } from "@/components/admin/pending-gyms-table";
-import { PageHeader } from "@/components/layout/page-header";
+import { redirect } from "next/navigation";
+import { ROUTES } from "@/constants/routes";
 
 export default function PendingGymsPage() {
-  return (
-    <>
-      <PageHeader title="Pending gyms" description="Gyms waiting for approval." />
-      <PendingGymsTable />
-    </>
-  );
+  redirect(ROUTES.adminPendingReview);
 }

@@ -29,7 +29,7 @@ const MEMBER_AUDIENCES = [
 
 export function MarketingCampaigns() {
   const client = useQueryClient();
-  const campaigns = useQuery({ queryKey: queryKeys.marketingCampaigns, queryFn: getCampaigns, retry: false });
+  const campaigns = useQuery({ queryKey: queryKeys.marketingCampaigns, queryFn: getCampaigns });
   const [runError, setRunError] = useState<string | null>(null);
   function refresh() {
     void client.invalidateQueries({ queryKey: queryKeys.marketingCampaigns });

@@ -154,7 +154,7 @@ export function MemberForm({
           {shownPhoto ? (
             // The photo is a user-uploaded file served by the API, not a bundled image.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={shownPhoto} alt="" className="size-full object-cover" />
+            <img src={shownPhoto} alt="" width={64} height={64} className="size-full object-cover" />
           ) : (
             <UserRoundIcon className="size-7 text-muted-foreground" aria-hidden />
           )}

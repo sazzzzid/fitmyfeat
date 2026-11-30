@@ -60,10 +60,10 @@ export function MemberCoaching({ canManage }: { canManage: boolean }) {
 }
 
 function MemberPlan({ memberId, canManage }: { memberId: string; canManage: boolean }) {
-  const workout = useQuery({ queryKey: queryKeys.memberWorkout(memberId), queryFn: () => getMemberWorkout(memberId), retry: false });
-  const diet = useQuery({ queryKey: queryKeys.memberDiet(memberId), queryFn: () => getMemberDiet(memberId), retry: false });
-  const progress = useQuery({ queryKey: queryKeys.memberProgress(memberId), queryFn: () => getProgress(memberId), retry: false });
-  const feedback = useQuery({ queryKey: queryKeys.memberFeedback(memberId), queryFn: () => getFeedback(memberId), retry: false });
+  const workout = useQuery({ queryKey: queryKeys.memberWorkout(memberId), queryFn: () => getMemberWorkout(memberId) });
+  const diet = useQuery({ queryKey: queryKeys.memberDiet(memberId), queryFn: () => getMemberDiet(memberId) });
+  const progress = useQuery({ queryKey: queryKeys.memberProgress(memberId), queryFn: () => getProgress(memberId) });
+  const feedback = useQuery({ queryKey: queryKeys.memberFeedback(memberId), queryFn: () => getFeedback(memberId) });
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -121,7 +121,7 @@ function MemberPlan({ memberId, canManage }: { memberId: string; canManage: bool
 
 function AssignWorkout({ memberId }: { memberId: string }) {
   const client = useQueryClient();
-  const templates = useQuery({ queryKey: queryKeys.workoutTemplates, queryFn: getWorkoutTemplates, retry: false });
+  const templates = useQuery({ queryKey: queryKeys.workoutTemplates, queryFn: getWorkoutTemplates });
   const [templateId, setTemplateId] = useState("");
   const [days, setDays] = useState<number[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -191,7 +191,7 @@ function AssignWorkout({ memberId }: { memberId: string }) {
 
 function AssignDiet({ memberId }: { memberId: string }) {
   const client = useQueryClient();
-  const templates = useQuery({ queryKey: queryKeys.dietTemplates, queryFn: getDietTemplates, retry: false });
+  const templates = useQuery({ queryKey: queryKeys.dietTemplates, queryFn: getDietTemplates });
   const [templateId, setTemplateId] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { collectPages, LIST_LIMIT, pageParams } from "@/lib/api/pages";
+import { ApiError } from "@/lib/api/client";
+import { collectPages, LIST_LIMIT, pageParams, parsePage } from "@/lib/api/pages";
 
 describe("pageParams", () => {
   it("sends limit and drops empty filters", () => {
@@ -8,6 +9,30 @@ describe("pageParams", () => {
 
   it("adds a cursor only after the first page", () => {
     expect(pageParams({ q: "Asha" }, "cursor-2")).toEqual({ limit: LIST_LIMIT, q: "Asha", cursor: "cursor-2" });
+  });
+});
+
+describe("parsePage", () => {
+  it("reads the named array and the cursor", () => {
+    expect(parsePage({ members: [{ id: "a" }], nextCursor: "next" }, "members")).toMatchObject({
+      items: [{ id: "a" }],
+      nextCursor: "next",
+    });
+  });
+
+  it("treats a missing cursor as the last page and keeps extra fields", () => {
+    const page = parsePage({ members: [], totalPaise: 500 }, "members");
+    expect(page.nextCursor).toBeNull();
+    expect(page.items).toEqual([]);
+    expect(page.totalPaise).toBe(500);
+  });
+
+  it("rejects a missing array", () => {
+    expect(() => parsePage({ nextCursor: null }, "members")).toThrow(ApiError);
+  });
+
+  it("rejects a numeric cursor", () => {
+    expect(() => parsePage({ members: [], nextCursor: 2 }, "members")).toThrow(ApiError);
   });
 });
 

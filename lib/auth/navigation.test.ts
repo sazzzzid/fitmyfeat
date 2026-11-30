@@ -23,9 +23,12 @@ function staff(flags: Pick<StaffSession, "view" | "create" | "manage">): StaffSe
   };
 }
 
-function labels(items: { label: string }[]): string[] {
+function labels(items: readonly { label: string }[]): string[] {
   return items.map((item) => item.label);
 }
+
+const STAFF_LINKS = ["Members", "Attendance", "Membership management", "Classes", "Workout & Diet", "Feedback & Support", "Leads & CRM", "Reports & Analytics", "Membership Plans"];
+const STAFF_LINKS_WITHOUT_REPORTS = ["Members", "Attendance", "Membership management", "Classes", "Workout & Diet", "Feedback & Support", "Leads & CRM", "Membership Plans"];
 
 describe("navigationFor", () => {
   it("shows a staff member only the member links when any flag is on", () => {
@@ -34,13 +37,13 @@ describe("navigationFor", () => {
       staff: staff({ view: true, create: false, manage: false }),
       gymStatus: "active",
     });
-    expect(labels(nav.owner)).toEqual(["Members", "Attendance", "Membership management", "Classes", "Workout & Diet", "Feedback & Support", "Leads & CRM", "Reports & Analytics", "Membership Plans"]);
+    expect(labels(nav.owner)).toEqual(STAFF_LINKS);
     expect(nav.admin).toEqual([]);
     expect(labels(navigationFor({
       permissions: [],
       staff: staff({ view: false, create: false, manage: true }),
       gymStatus: "active",
-    }).owner)).toEqual(["Members", "Attendance", "Membership management", "Classes", "Workout & Diet", "Feedback & Support", "Leads & CRM", "Membership Plans"]);
+    }).owner)).toEqual(STAFF_LINKS_WITHOUT_REPORTS);
   });
 
   it("hides every member link when the staff account is disabled", () => {
@@ -90,18 +93,41 @@ describe("navigationFor", () => {
     expect(labels(nav.owner)).toEqual([]);
     expect(labels(nav.admin)).toEqual([
       "Overview",
+      "Operations",
       "Organizations",
+      "SaaS onboarding",
       "Users & Owners",
       "SaaS Plans",
       "Feature Management",
       "Subscriptions",
+      "Finance",
+      "Communications",
       "Domains & Websites",
       "Roles & Permissions",
+      "Role templates",
       "Platform Settings",
       "Technical Monitoring",
       "Support Center",
-      "Audit Logs",
+      "Audit & security",
     ]);
+  });
+
+  it("gives a custom admin role the same menu as the super admin, filtered by permission", () => {
+    const custom = navigationFor({
+      permissions: [PERMISSIONS.MANAGE_USERS, PERMISSIONS.REVIEW_GYMS],
+      staff: null,
+      gymStatus: "unknown",
+      role: "Support_Lead",
+    });
+    const superAdmin = navigationFor({
+      permissions: [PERMISSIONS.MANAGE_USERS, PERMISSIONS.REVIEW_GYMS],
+      staff: null,
+      gymStatus: "unknown",
+      role: ROLES.SUPER_ADMIN,
+    });
+    expect(labels(custom.admin)).toEqual(labels(superAdmin.admin));
+    expect(labels(custom.admin)).toContain("Users & Owners");
+    expect(labels(custom.admin)).not.toContain("Gym owners");
   });
 
   it("shows template and audit links only with manage_roles", () => {
@@ -111,18 +137,17 @@ describe("navigationFor", () => {
       gymStatus: "unknown",
     });
     expect(labels(allowed.admin)).toEqual([
-      "Roles",
-      "Platform roles",
-      "Platform configuration",
+      "Roles & Permissions",
       "Role templates",
-      "Audit log",
+      "Platform Settings",
+      "Audit & security",
     ]);
     const denied = navigationFor({
       permissions: [PERMISSIONS.VIEW_DASHBOARD],
       staff: null,
       gymStatus: "unknown",
     });
-    expect(labels(denied.admin)).toEqual(["Dashboard", "Operations", "Technical operations", "Audit & security"]);
+    expect(labels(denied.admin)).toEqual(["Overview", "Operations", "Technical Monitoring", "Audit & security"]);
     expect(denied.admin.map((item) => item.href)).not.toContain(ROUTES.adminRoleTemplates);
   });
 
@@ -188,7 +213,7 @@ describe("navigationFor", () => {
       staff: accountant,
       gymStatus: "active",
     });
-    expect(labels(nav.owner)).toEqual(["Members", "Attendance", "Membership management", "Classes", "Workout & Diet", "Feedback & Support", "Leads & CRM", "Reports & Analytics", "Membership Plans"]);
+    expect(labels(nav.owner)).toEqual(STAFF_LINKS);
     expect(nav.admin).toEqual([]);
   });
 
@@ -198,7 +223,7 @@ describe("navigationFor", () => {
       staff: null,
       gymStatus: "pending",
     });
-    expect(labels(owner.owner)).toEqual(["Members", "Attendance", "Membership management", "Classes", "Workout & Diet", "Feedback & Support", "Leads & CRM", "Reports & Analytics", "Membership Plans"]);
+    expect(labels(owner.owner)).toEqual(STAFF_LINKS);
     const creator = navigationFor({
       permissions: [],
       staff: staff({ view: false, create: true, manage: false }),
@@ -310,7 +335,7 @@ describe("navigationFor", () => {
       staff: accountant,
       gymStatus: "active",
     });
-    expect(labels(nav.owner)).toEqual(["Members", "Attendance", "Membership management", "Classes", "Workout & Diet", "Feedback & Support", "Leads & CRM", "Reports & Analytics", "Membership Plans"]);
+    expect(labels(nav.owner)).toEqual(STAFF_LINKS);
     expect(nav.admin).toEqual([]);
   });
 });
