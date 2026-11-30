@@ -9,7 +9,7 @@ import {
 import { ApiError } from "@/lib/api/client";
 import type { Member } from "@/types/member";
 
-const valid: MemberFormValues = { fullName: "Asha Rao", contact: "555-0100", notes: "" };
+const valid: MemberFormValues = { fullName: "Asha Rao", contact: "555-0100", notes: "", tags: [] };
 
 function member(overrides: Partial<Member> = {}): Member {
   return {
@@ -19,6 +19,10 @@ function member(overrides: Partial<Member> = {}): Member {
     notes: null,
     createdAt: "2026-11-22T10:00:00.000Z",
     leftAt: null,
+    accountStatus: "active",
+    tags: [],
+    branchId: null,
+    imageValue: null,
     membership: null,
     ...overrides,
   };
@@ -45,6 +49,7 @@ describe("memberFormSchema", () => {
       fullName: ` ${"a".repeat(99)}`,
       contact: "c".repeat(254),
       notes: "n".repeat(1000),
+      tags: [],
     });
     expect(result.success).toBe(true);
   });

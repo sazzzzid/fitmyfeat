@@ -30,7 +30,11 @@ export function PlanDialog({
 
   async function save(values: PlanFormValues) {
     if (plan) {
-      await updatePlan(plan.code, toUpdateRequest(values));
+      const patch = toUpdateRequest(values, plan);
+      if (!patch) {
+        return;
+      }
+      await updatePlan(plan.code, patch);
     } else {
       await createPlan(toCreateRequest(values));
     }
@@ -46,14 +50,15 @@ export function PlanDialog({
           <DialogTitle>{plan ? `Edit ${plan.name}` : "New plan"}</DialogTitle>
           <DialogDescription>
             {plan
-              ? "Changes apply to new trials, requests, and renewals. Current subscriptions keep their values."
-              : "The plan is visible to gym owners as soon as it's created."}
+              ? "Code stays the same. An inactive plan remains in this list and is hidden from gym owners."
+              : "Turn Active off to keep the plan in this list without showing it to gym owners."}
           </DialogDescription>
         </DialogHeader>
         {open ? (
           <PlanForm
             key={plan?.code ?? "new"}
             mode={mode}
+            plan={plan}
             defaultValues={plan ? toFormValues(plan) : EMPTY_PLAN_FORM}
             onSave={save}
             onCancel={() => onOpenChange(false)}

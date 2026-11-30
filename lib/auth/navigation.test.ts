@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { PERMISSIONS, type Permission } from "@/constants/permissions";
+import { PERMISSIONS, ROLES, type Permission } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
-import { navigationFor, resolveGymNavStatus } from "@/lib/auth/navigation";
+import { activeNavHref, navigationFor, resolveGymNavStatus } from "@/lib/auth/navigation";
 import type { StaffSession } from "@/types/auth";
 
 const ownerPermissions: Permission[] = [
@@ -34,13 +34,13 @@ describe("navigationFor", () => {
       staff: staff({ view: true, create: false, manage: false }),
       gymStatus: "active",
     });
-    expect(labels(nav.owner)).toEqual(["Members", "Membership products"]);
+    expect(labels(nav.owner)).toEqual(["Members", "Attendance", "Membership management", "Classes", "Workout & Diet", "Feedback & Support", "Leads & CRM", "Reports & Analytics", "Membership Plans"]);
     expect(nav.admin).toEqual([]);
     expect(labels(navigationFor({
       permissions: [],
       staff: staff({ view: false, create: false, manage: true }),
       gymStatus: "active",
-    }).owner)).toEqual(["Members", "Membership products"]);
+    }).owner)).toEqual(["Members", "Attendance", "Membership management", "Classes", "Workout & Diet", "Feedback & Support", "Leads & CRM", "Membership Plans"]);
   });
 
   it("hides member links when every staff flag is off", () => {
@@ -57,7 +57,7 @@ describe("navigationFor", () => {
     "hides staff admin links while the gym status is %s",
     (gymStatus) => {
       const nav = navigationFor({ permissions: ownerPermissions, staff: null, gymStatus });
-      expect(labels(nav.owner)).not.toContain("Staff");
+      expect(labels(nav.owner)).not.toContain("Staff & Trainers");
       expect(labels(nav.owner)).not.toContain("Audit log");
       expect(labels(nav.owner)).toContain("Members");
     },
@@ -66,8 +66,32 @@ describe("navigationFor", () => {
   it("shows staff admin links for an active gym and when the gym cannot be read", () => {
     for (const gymStatus of ["active", "unknown"] as const) {
       const nav = navigationFor({ permissions: [PERMISSIONS.MANAGE_STAFF], staff: null, gymStatus });
-      expect(labels(nav.owner)).toEqual(["Staff", "Audit log"]);
+      expect(labels(nav.owner)).toEqual(["Staff & Trainers", "Audit log"]);
     }
+  });
+
+  it("uses the super admin menu", () => {
+    const nav = navigationFor({
+      permissions: Object.values(PERMISSIONS),
+      staff: null,
+      gymStatus: "unknown",
+      role: ROLES.SUPER_ADMIN,
+    });
+    expect(labels(nav.owner)).toEqual([]);
+    expect(labels(nav.admin)).toEqual([
+      "Overview",
+      "Organizations",
+      "Users & Owners",
+      "SaaS Plans",
+      "Feature Management",
+      "Subscriptions",
+      "Domains & Websites",
+      "Roles & Permissions",
+      "Platform Settings",
+      "Technical Monitoring",
+      "Support Center",
+      "Audit Logs",
+    ]);
   });
 
   it("shows template and audit links only with manage_roles", () => {
@@ -76,13 +100,19 @@ describe("navigationFor", () => {
       staff: null,
       gymStatus: "unknown",
     });
-    expect(labels(allowed.admin)).toEqual(["Roles", "Role templates", "Audit log"]);
+    expect(labels(allowed.admin)).toEqual([
+      "Roles",
+      "Platform roles",
+      "Platform configuration",
+      "Role templates",
+      "Audit log",
+    ]);
     const denied = navigationFor({
       permissions: [PERMISSIONS.VIEW_DASHBOARD],
       staff: null,
       gymStatus: "unknown",
     });
-    expect(labels(denied.admin)).toEqual(["Dashboard"]);
+    expect(labels(denied.admin)).toEqual(["Dashboard", "Operations", "Technical operations", "Audit & security"]);
     expect(denied.admin.map((item) => item.href)).not.toContain(ROUTES.adminRoleTemplates);
   });
 
@@ -99,6 +129,16 @@ describe("navigationFor", () => {
       gymStatus: "unknown",
     });
     expect(labels(denied.admin)).not.toContain("Finance");
+  });
+
+  it("shows subscription for a gym owner even without the subscription permission", () => {
+    const nav = navigationFor({
+      permissions: [PERMISSIONS.MANAGE_MEMBERS],
+      staff: null,
+      gymStatus: "active",
+      role: ROLES.GYM_OWNER,
+    });
+    expect(labels(nav.owner)).toContain("Subscription");
   });
 
   it("shows gym finance only for an active gym", () => {
@@ -138,8 +178,23 @@ describe("navigationFor", () => {
       staff: accountant,
       gymStatus: "active",
     });
-    expect(labels(nav.owner)).toEqual(["Members", "Membership products"]);
+    expect(labels(nav.owner)).toEqual(["Members", "Attendance", "Membership management", "Classes", "Workout & Diet", "Feedback & Support", "Leads & CRM", "Reports & Analytics", "Membership Plans"]);
     expect(nav.admin).toEqual([]);
+  });
+
+  it("shows member links when the caller can view members", () => {
+    const owner = navigationFor({
+      permissions: [PERMISSIONS.MANAGE_MEMBERS],
+      staff: null,
+      gymStatus: "pending",
+    });
+    expect(labels(owner.owner)).toEqual(["Members", "Attendance", "Membership management", "Classes", "Workout & Diet", "Feedback & Support", "Leads & CRM", "Reports & Analytics", "Membership Plans"]);
+    const creator = navigationFor({
+      permissions: [],
+      staff: staff({ view: false, create: true, manage: false }),
+      gymStatus: "active",
+    });
+    expect(labels(creator.owner)).not.toContain("Reports & Analytics");
   });
 
   it("lists the dashboard first and one combined profile entry", () => {
@@ -148,19 +203,23 @@ describe("navigationFor", () => {
       staff: null,
       gymStatus: "active",
     });
-    expect(labels(nav.owner)).toEqual(["Dashboard", "Profile"]);
-    expect(nav.owner.map((item) => item.href)).toEqual([ROUTES.ownerDashboard, ROUTES.ownerProfile]);
+    expect(labels(nav.owner)).toEqual(["Dashboard", "Inventory & Equipment", "Website Management", "Member App", "Gym Settings", "Profile"]);
+    expect(nav.owner.map((item) => item.href)).toEqual([
+      ROUTES.ownerDashboard,
+      ROUTES.ownerInventory,
+      ROUTES.ownerWebsite,
+      ROUTES.ownerMemberApp,
+      ROUTES.ownerConfiguration,
+      ROUTES.ownerProfile,
+    ]);
   });
 
-  it("shows the profile entry for any one of its three permissions", () => {
-    for (const permission of [
-      PERMISSIONS.MANAGE_OWNER_PROFILE,
-      PERMISSIONS.MANAGE_GYM_SETUP,
-      PERMISSIONS.CREATE_GYM,
-    ]) {
-      const nav = navigationFor({ permissions: [permission], staff: null, gymStatus: "unknown" });
-      expect(labels(nav.owner)).toContain("Profile");
-    }
+  it("shows gym settings only with gym setup permission", () => {
+    const setup = navigationFor({ permissions: [PERMISSIONS.MANAGE_GYM_SETUP], staff: null, gymStatus: "unknown" });
+    expect(labels(setup.owner)).toContain("Gym Settings");
+    const profile = navigationFor({ permissions: [PERMISSIONS.MANAGE_OWNER_PROFILE], staff: null, gymStatus: "unknown" });
+    expect(labels(profile.owner)).toEqual(["Profile"]);
+    expect(labels(profile.owner)).not.toContain("Gym Settings");
   });
 
   it("shows one Communications item when a role has both communication permissions", () => {
@@ -169,7 +228,7 @@ describe("navigationFor", () => {
       staff: null,
       gymStatus: "active",
     });
-    expect(labels(nav.owner)).toEqual(["Finance", "Communications"]);
+    expect(labels(nav.owner)).toEqual(["Finance", "Communications", "Marketing"]);
     expect(nav.admin).toEqual([]);
   });
 
@@ -204,12 +263,13 @@ describe("navigationFor", () => {
       staff: null,
       gymStatus: "active",
     });
-    expect(labels(active.owner)).toEqual(["Communications"]);
+    expect(labels(active.owner)).toEqual(["Communications", "Marketing"]);
     const pending = navigationFor({
       permissions: [PERMISSIONS.MANAGE_COMMUNICATIONS],
       staff: null,
       gymStatus: "pending",
     });
+    expect(labels(pending.owner)).not.toContain("Marketing");
     expect(labels(pending.owner)).not.toContain("Communications");
   });
 
@@ -228,7 +288,7 @@ describe("navigationFor", () => {
       staff: accountant,
       gymStatus: "active",
     });
-    expect(labels(nav.owner)).toEqual(["Members", "Membership products"]);
+    expect(labels(nav.owner)).toEqual(["Members", "Attendance", "Membership management", "Classes", "Workout & Diet", "Feedback & Support", "Leads & CRM", "Reports & Analytics", "Membership Plans"]);
     expect(nav.admin).toEqual([]);
   });
 });
@@ -242,5 +302,31 @@ describe("resolveGymNavStatus", () => {
     expect(resolveGymNavStatus(true, { isLoading: true, isError: false, status: null })).toBe("loading");
     expect(resolveGymNavStatus(true, { isLoading: false, isError: true, status: null })).toBe("error");
     expect(resolveGymNavStatus(true, { isLoading: false, isError: false, status: "active" })).toBe("active");
+  });
+});
+
+describe("activeNavHref", () => {
+  const admin = [
+    { href: ROUTES.admin },
+    { href: ROUTES.adminOrganizations },
+    { href: ROUTES.adminUsers },
+    { href: ROUTES.adminOwners },
+  ];
+
+  it("keeps the parent item selected on a deep route", () => {
+    expect(activeNavHref("/admin/organizations/cf570c9f-e139-4207-8705-51de6bad5cb6", admin)).toBe(ROUTES.adminOrganizations);
+    expect(activeNavHref(ROUTES.adminOrganizationNew, admin)).toBe(ROUTES.adminOrganizations);
+    expect(activeNavHref("/owner/members/abc", [{ href: ROUTES.ownerDashboard }, { href: ROUTES.ownerMembers }])).toBe(ROUTES.ownerMembers);
+  });
+
+  it("prefers the most specific item", () => {
+    expect(activeNavHref(ROUTES.adminOwnerNew, admin)).toBe(ROUTES.adminOwners);
+    expect(activeNavHref("/admin/users/abc", admin)).toBe(ROUTES.adminUsers);
+  });
+
+  it("selects the dashboard only on its own page", () => {
+    expect(activeNavHref(ROUTES.admin, admin)).toBe(ROUTES.admin);
+    expect(activeNavHref("/admin/organizations-old", admin)).toBe(ROUTES.admin);
+    expect(activeNavHref("/elsewhere", admin)).toBeNull();
   });
 });

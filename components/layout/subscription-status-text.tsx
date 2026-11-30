@@ -7,6 +7,7 @@ const LABEL: Record<SubscriptionStatus, string> = {
   active: "Active",
   failed: "Failed",
   expired: "Expired",
+  suspended: "Suspended",
 };
 
 const TONE: Record<SubscriptionStatus, StatusTone> = {
@@ -15,6 +16,7 @@ const TONE: Record<SubscriptionStatus, StatusTone> = {
   active: "success",
   failed: "muted",
   expired: "muted",
+  suspended: "warning",
 };
 
 export function subscriptionStatusLabel(status: SubscriptionStatus): string {

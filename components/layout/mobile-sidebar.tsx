@@ -29,7 +29,7 @@ export function MobileSidebar({
             <SidebarBrand gymName={gymName} logoValue={logoValue} hasGym={hasGym} platform={platform} />
           </SheetTitle>
         </SheetHeader>
-        <div className="px-3 py-4">
+        <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
           <SidebarNav navigation={navigation} onNavigate={() => onOpenChange(false)} />
         </div>
       </SheetContent>

@@ -6,8 +6,9 @@ import { EmptyBlock, ForbiddenBlock, QueryResult } from "@/components/layout/pag
 import { CurrentPlanCard } from "@/components/owner/current-plan-card";
 import { PlanList } from "@/components/owner/plan-list";
 import { buttonVariants } from "@/components/ui/button";
-import { GYM_STATUS, PERMISSIONS } from "@/constants/permissions";
+import { GYM_STATUS, PERMISSIONS, ROLES } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
+import { useCurrentUser } from "@/hooks/use-auth";
 import { usePermissions } from "@/hooks/use-permissions";
 import { getMyGym } from "@/lib/api/gyms";
 import { queryKeys } from "@/lib/api/query-keys";
@@ -69,8 +70,9 @@ function SubscriptionWithoutGym() {
 }
 
 export function SubscriptionOverview() {
+  const user = useCurrentUser();
   const { can } = usePermissions();
-  const allowed = can(PERMISSIONS.MANAGE_GYM_SUBSCRIPTION);
+  const allowed = can(PERMISSIONS.MANAGE_GYM_SUBSCRIPTION) || user.data?.role === ROLES.GYM_OWNER;
   const canReadGym = can(PERMISSIONS.MANAGE_GYM_SETUP);
   const gym = useQuery({
     queryKey: queryKeys.gym,

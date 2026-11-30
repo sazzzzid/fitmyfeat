@@ -8,7 +8,14 @@ import {
 } from "@/components/owner/product-form-schema";
 import type { MembershipProduct } from "@/types/membership-product";
 
-const valid: ProductFormValues = { name: "Monthly", priceRupees: "1500", durationDays: "30" };
+const valid: ProductFormValues = {
+  name: "Monthly",
+  priceRupees: "1500",
+  durationDays: "30",
+  planInterval: "custom",
+  benefits: [],
+  rules: "",
+};
 
 function product(overrides: Partial<MembershipProduct> = {}): MembershipProduct {
   return {
@@ -16,6 +23,9 @@ function product(overrides: Partial<MembershipProduct> = {}): MembershipProduct 
     name: "Monthly",
     pricePaise: 150000,
     durationDays: 30,
+    planInterval: null,
+    benefits: [],
+    rules: null,
     isActive: true,
     createdAt: "2026-11-22T10:00:00.000Z",
     ...overrides,
@@ -74,6 +84,14 @@ describe("toCreateRequest", () => {
   it("does not send isActive, so the backend defaults it to true", () => {
     expect(toCreateRequest(valid)).not.toHaveProperty("isActive");
   });
+
+  it("sends an interval without a day count", () => {
+    expect(toCreateRequest({ ...valid, planInterval: "yearly" })).toEqual({
+      name: "Monthly",
+      pricePaise: 150000,
+      planInterval: "yearly",
+    });
+  });
 });
 
 describe("toUpdateRequest", () => {
@@ -85,6 +103,13 @@ describe("toUpdateRequest", () => {
     expect(toUpdateRequest({ ...valid, priceRupees: "1800", durationDays: "45" }, product())).toEqual({
       pricePaise: 180000,
       durationDays: 45,
+    });
+  });
+
+  it("clears an interval and keeps a custom duration", () => {
+    expect(toUpdateRequest(valid, product({ planInterval: "monthly", durationDays: 30 }))).toEqual({
+      planInterval: null,
+      durationDays: 30,
     });
   });
 });

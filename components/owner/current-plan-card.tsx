@@ -19,6 +19,7 @@ function periodText(subscription: Subscription): string | null {
       return `Your ${subscription.planName} plan ended on ${end}. Request a plan to continue.`;
     case SUBSCRIPTION_STATUS.PENDING_PAYMENT:
     case SUBSCRIPTION_STATUS.FAILED:
+    case SUBSCRIPTION_STATUS.SUSPENDED:
       return null;
   }
 }

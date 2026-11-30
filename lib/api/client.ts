@@ -21,6 +21,17 @@ function baseUrl(): string {
   return url;
 }
 
+async function errorBody(body: unknown): Promise<unknown> {
+  if (typeof Blob !== "undefined" && body instanceof Blob) {
+    try {
+      return JSON.parse(await body.text()) as unknown;
+    } catch {
+      return null;
+    }
+  }
+  return body;
+}
+
 function messageFromBody(body: unknown): string | null {
   if (!body || typeof body !== "object" || !("message" in body)) {
     return null;
@@ -41,19 +52,23 @@ export function isStatus(error: unknown, statusCode: number): boolean {
 }
 
 export const apiClient = axios.create({
-  baseURL: baseUrl(),
   // Sends the HttpOnly session cookie. Equivalent to fetch credentials: "include".
   withCredentials: true,
 });
 
+apiClient.interceptors.request.use((config) => {
+  config.baseURL = baseUrl();
+  return config;
+});
+
 apiClient.interceptors.response.use(
   (response) => response,
-  (error: AxiosError) => {
+  async (error: AxiosError) => {
     if (!error.response) {
       return Promise.reject(new ApiError(0, "Unable to reach the server."));
     }
     const statusCode = error.response.status;
-    const message = messageFromBody(error.response.data) ?? "Something went wrong.";
+    const message = messageFromBody(await errorBody(error.response.data)) ?? "Something went wrong.";
     const url = error.config?.url;
     if (typeof window !== "undefined") {
       if (shouldRedirectToSignIn({ statusCode, url, pathname: window.location.pathname })) {

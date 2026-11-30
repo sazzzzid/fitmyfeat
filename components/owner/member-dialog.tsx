@@ -8,6 +8,7 @@ import {
   toUpdateRequest,
   type MemberFormValues,
 } from "@/components/owner/member-form-schema";
+import { memberCreateForm, memberUpdateForm } from "@/components/owner/member-image";
 import { MemberForm } from "@/components/owner/member-form";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
@@ -27,14 +28,26 @@ export function MemberDialog({
 }) {
   const queryClient = useQueryClient();
 
-  async function save(values: MemberFormValues, allowDuplicate = false) {
+  async function save(values: MemberFormValues, allowDuplicate: boolean, image: File | null) {
     if (member) {
       const body = toUpdateRequest(values, member);
-      if (body) {
+      if (image) {
+        const fields = body ? { ...body } : {};
+        const clearNotes = fields.notes === null;
+        if (clearNotes) {
+          delete fields.notes;
+        }
+        await updateMember(member.id, memberUpdateForm(fields, image));
+        if (clearNotes) {
+          await updateMember(member.id, { notes: null });
+        }
+      } else if (body) {
         await updateMember(member.id, body);
       }
+    } else if (image) {
+      await createMember(memberCreateForm(toCreateRequest(values, allowDuplicate), image));
     } else {
-      await createMember(toCreateRequest(values, allowDuplicate));
+      return;
     }
     await queryClient.invalidateQueries({ queryKey: queryKeys.members });
     toast.add({ title: member ? "Member updated." : "Member added.", type: "success" });
@@ -43,11 +56,11 @@ export function MemberDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto sm:max-w-md">
+      <DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{member ? `Edit ${member.fullName}` : "Add member"}</DialogTitle>
           <DialogDescription>
-            {member ? "Name, contact, and notes. The membership is unchanged." : "A member has no login."}
+            {member ? "Name, contact, notes, and photo. The membership is unchanged." : "A member has no login. A photo is required."}
           </DialogDescription>
         </DialogHeader>
         {open ? (
@@ -55,6 +68,7 @@ export function MemberDialog({
             key={member?.id ?? "new"}
             mode={member ? "edit" : "create"}
             defaultValues={member ? toFormValues(member) : EMPTY_MEMBER_FORM}
+            imageValue={member?.imageValue ?? null}
             onSave={save}
             onCancel={() => onOpenChange(false)}
           />

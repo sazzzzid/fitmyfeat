@@ -1,0 +1,31 @@
+"use client";
+
+import { useState } from "react";
+import { LeadDetailPanel } from "@/components/owner/lead-detail";
+import { CreateLead, LeadList } from "@/components/owner/lead-list";
+import { memberCapabilities } from "@/components/owner/member-capabilities";
+import { ForbiddenBlock } from "@/components/layout/page-states";
+import { useCurrentUser } from "@/hooks/use-auth";
+
+export function LeadsView() {
+  const user = useCurrentUser();
+  const [selectedId, setSelectedId] = useState("");
+  if (!user.data) {
+    return null;
+  }
+  const capabilities = memberCapabilities(user.data);
+  if (!capabilities.view && !capabilities.create) {
+    return <ForbiddenBlock />;
+  }
+
+  return (
+    <div className="space-y-8">
+      <p className="max-w-2xl text-sm text-muted-foreground">
+        A new lead starts as New. Converting a lead does not create a member. Follow-ups stay on this screen.
+      </p>
+      {capabilities.view ? <LeadList canCreate={capabilities.create} onSelect={setSelectedId} /> : null}
+      {capabilities.create && !capabilities.view ? <CreateLead /> : null}
+      {capabilities.view && selectedId ? <LeadDetailPanel key={selectedId} leadId={selectedId} canManage={capabilities.manage} /> : null}
+    </div>
+  );
+}

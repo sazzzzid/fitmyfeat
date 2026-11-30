@@ -49,6 +49,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const navigation = user.data
     ? navigationFor({
         permissions: user.data.permissions,
+        role: user.data.role,
         staff: user.data.staff ?? null,
         gymStatus: resolveGymNavStatus(canReadGym, {
           isLoading: gym.isLoading,

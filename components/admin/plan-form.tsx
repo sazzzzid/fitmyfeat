@@ -3,23 +3,29 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm, useWatch, type Control } from "react-hook-form";
 import {
+  BILLING_INTERVALS,
+  PLAN_FEATURE_FIELDS,
   planFormSchema,
+  toUpdateRequest,
   type PlanFormMode,
   type PlanFormValues,
 } from "@/components/admin/plan-form-schema";
+import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { getErrorMessage } from "@/lib/api/client";
+import type { Plan } from "@/types/plan";
 
-type LimitName = "maxMembers" | "maxStaff" | "maxBranches";
+type LimitName = "maxMembers" | "maxStaff" | "maxBranches" | "maxStorageBytes";
 
 const LIMITS: { name: LimitName; label: string }[] = [
-  { name: "maxMembers", label: "Members" },
-  { name: "maxStaff", label: "Staff" },
-  { name: "maxBranches", label: "Branches" },
+  { name: "maxStaff", label: "Max staff" },
+  { name: "maxMembers", label: "Max members" },
+  { name: "maxBranches", label: "Max branches" },
+  { name: "maxStorageBytes", label: "Storage quota (bytes)" },
 ];
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -78,11 +84,13 @@ function LimitField({ control, name, label }: { control: Control<PlanFormValues>
 
 export function PlanForm({
   mode,
+  plan,
   defaultValues,
   onSave,
   onCancel,
 }: {
   mode: PlanFormMode;
+  plan: Plan | null;
   defaultValues: PlanFormValues;
   onSave: (values: PlanFormValues) => Promise<void>;
   onCancel: () => void;
@@ -95,6 +103,10 @@ export function PlanForm({
   const submitting = form.formState.isSubmitting;
 
   const onSubmit = form.handleSubmit(async (values) => {
+    if (mode === "edit" && plan && toUpdateRequest(values, plan) === null) {
+      form.setError("root", { message: "No changes to save." });
+      return;
+    }
     try {
       await onSave(values);
     } catch (error) {
@@ -116,12 +128,37 @@ export function PlanForm({
           </>
         ) : null}
         <FormField id="plan-name" label="Name" error={errors.name?.message} {...form.register("name")} />
+        <Controller
+          control={form.control}
+          name="billingInterval"
+          render={({ field }) => (
+            <ChoiceSelect
+              id="plan-interval"
+              label="Billing interval"
+              value={field.value}
+              items={BILLING_INTERVALS}
+              onChange={field.onChange}
+            />
+          )}
+        />
+        <Controller
+          control={form.control}
+          name="isActive"
+          render={({ field }) => (
+            <Label className="flex h-9 cursor-pointer items-center gap-2 text-sm font-normal">
+              <Checkbox checked={field.value} onCheckedChange={(checked) => field.onChange(checked === true)} />
+              Active
+            </Label>
+          )}
+        />
+        <Hint>An inactive plan stays in this list and is hidden from gym owners.</Hint>
       </Section>
 
-      <Section title="Pricing">
-        <FormField id="plan-price" label="Price per month (₹)" inputMode="decimal" error={errors.priceRupees?.message} {...form.register("priceRupees")} />
+      <Section title="Catalog price">
+        <FormField id="plan-price" label="Catalog price (₹)" inputMode="decimal" error={errors.priceRupees?.message} {...form.register("priceRupees")} />
+        <Hint>Used to tell an upgrade from a downgrade. This is not an amount due.</Hint>
         <FormField id="plan-trial" label="Trial days" inputMode="numeric" error={errors.trialDays?.message} {...form.register("trialDays")} />
-        <Hint>0 means the plan has no free trial.</Hint>
+        <Hint>0 means the plan has no trial.</Hint>
       </Section>
 
       <Section title="Limits">
@@ -130,9 +167,21 @@ export function PlanForm({
         ))}
       </Section>
 
-      <Section title="Feature flags">
-        <FormField id="plan-flags" label="Flags" autoComplete="off" error={errors.featureFlags?.message} {...form.register("featureFlags")} />
-        <Hint>Comma-separated, e.g. advanced_reports, sms_alerts</Hint>
+      <Section title="Eligibility">
+        {PLAN_FEATURE_FIELDS.map((feature) => (
+          <Controller
+            key={feature.key}
+            control={form.control}
+            name={feature.key}
+            render={({ field }) => (
+              <Label className="flex h-9 cursor-pointer items-center gap-2 text-sm font-normal">
+                <Checkbox checked={field.value} onCheckedChange={(checked) => field.onChange(checked === true)} />
+                {feature.label}
+              </Label>
+            )}
+          />
+        ))}
+        <Hint>These turn eligibility on or off. They are not separate products.</Hint>
       </Section>
 
       <DialogFooter>

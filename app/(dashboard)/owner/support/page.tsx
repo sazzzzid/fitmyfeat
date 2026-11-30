@@ -1,0 +1,33 @@
+"use client";
+
+import { SupportView } from "@/components/owner/support-view";
+import { memberCapabilities } from "@/components/owner/member-capabilities";
+import { MembersGate } from "@/components/owner/members-gate";
+import { ForbiddenBlock } from "@/components/layout/page-states";
+import { PageHeader } from "@/components/layout/page-header";
+import { PERMISSIONS } from "@/constants/permissions";
+import { useCurrentUser } from "@/hooks/use-auth";
+import { usePermissions } from "@/hooks/use-permissions";
+
+export default function OwnerSupportPage() {
+  const { can } = usePermissions();
+  const currentUser = useCurrentUser();
+  if (!currentUser.data) return null;
+  const capabilities = memberCapabilities(currentUser.data);
+
+  return (
+    <>
+      <PageHeader
+        title="Feedback & Support"
+        description="Tickets, feedback, trainer notes, and gym announcements. Nothing is emailed or sent."
+      />
+      {capabilities.view || capabilities.create ? (
+        <MembersGate canReadGym={can(PERMISSIONS.MANAGE_GYM_SETUP)} blocked="Member support requires an active gym.">
+          <SupportView />
+        </MembersGate>
+      ) : (
+        <ForbiddenBlock />
+      )}
+    </>
+  );
+}

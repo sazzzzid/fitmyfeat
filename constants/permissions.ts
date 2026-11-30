@@ -37,6 +37,7 @@ export const SUBSCRIPTION_STATUS = {
   ACTIVE: "active",
   FAILED: "failed",
   EXPIRED: "expired",
+  SUSPENDED: "suspended",
 } as const;
 
 export type RoleName = (typeof ROLES)[keyof typeof ROLES];

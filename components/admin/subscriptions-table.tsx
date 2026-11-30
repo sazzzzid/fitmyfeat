@@ -49,11 +49,16 @@ export function SubscriptionsTable({ filter, query = "" }: { filter: Subscriptio
         />
       ) : subscriptions.data ? (
         <>
+          <p className="text-sm text-muted-foreground">
+            {subscriptions.data.subscriptions.length === 1
+              ? "1 subscription"
+              : `${subscriptions.data.subscriptions.length} subscriptions`}
+          </p>
+          <div className="overflow-hidden rounded-xl border border-border">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Gym</TableHead>
-                <TableHead>Owner</TableHead>
                 <TableHead>Plan</TableHead>
                 <TableHead className="text-right">Price / month</TableHead>
                 <TableHead>Status</TableHead>
@@ -66,9 +71,11 @@ export function SubscriptionsTable({ filter, query = "" }: { filter: Subscriptio
                 const action = subscriptionAction(subscription.status);
                 const fail = canFail && canMarkSubscriptionFailed(subscription.status);
                 return (
-                  <TableRow key={subscription.id} className="h-14">
-                    <TableCell>{subscription.gymName ?? "Unnamed gym"}</TableCell>
-                    <TableCell>{subscription.ownerEmail}</TableCell>
+                  <TableRow key={subscription.id}>
+                    <TableCell>
+                      <p className="font-medium">{subscription.gymName ?? "Unnamed gym"}</p>
+                      <p className="text-xs text-muted-foreground">{subscription.ownerEmail}</p>
+                    </TableCell>
                     <TableCell>
                       <p className="font-medium">{subscription.planName}</p>
                       <p className="text-xs text-muted-foreground">{subscription.planCode}</p>
@@ -105,6 +112,7 @@ export function SubscriptionsTable({ filter, query = "" }: { filter: Subscriptio
               })}
             </TableBody>
           </Table>
+          </div>
           <MarkPaidDialog
             selection={selection}
             onOpenChange={(open) => {

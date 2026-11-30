@@ -42,32 +42,30 @@ export function SubscriptionsView() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <div className="grid items-end gap-3 sm:grid-cols-[minmax(0,18rem)_minmax(0,14rem)]">
         <div className="space-y-2">
           <Label htmlFor="subscription-search">Search</Label>
           <Input
             id="subscription-search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className="h-9 sm:w-56"
+            className="h-9 w-full"
           />
         </div>
-        <div className="flex items-center gap-3">
-        <Label id="subscription-filter-label" className="text-muted-foreground">
-          Status
-        </Label>
-        <Select items={FILTERS} value={filter} onValueChange={changeFilter}>
-          <SelectTrigger className="h-9 min-w-44" aria-labelledby="subscription-filter-label">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {FILTERS.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="space-y-2">
+          <Label id="subscription-filter-label">Status</Label>
+          <Select items={FILTERS} value={filter} onValueChange={changeFilter}>
+            <SelectTrigger className="h-9 w-full" aria-labelledby="subscription-filter-label">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {FILTERS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
       <SubscriptionsTable filter={filter} query={search} />

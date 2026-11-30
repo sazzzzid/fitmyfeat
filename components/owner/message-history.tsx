@@ -44,7 +44,12 @@ export function MessageHistorySection() {
           {messages.data && messages.data.messages.length === 0 ? (
             <EmptyBlock title="No messages in this range." />
           ) : messages.data ? (
-            <Table>
+            <>
+              <p className="text-sm text-muted-foreground">
+                {messages.data.messages.length === 1 ? "1 message" : `${messages.data.messages.length} messages`}
+              </p>
+              <div className="overflow-hidden rounded-xl border border-border">
+              <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Stored</TableHead>
@@ -68,11 +73,15 @@ export function MessageHistorySection() {
                         <p className="mt-1 max-w-56 text-xs text-muted-foreground">{message.failureReason}</p>
                       ) : null}
                     </TableCell>
-                    <TableCell className="max-w-md whitespace-normal">{message.body}</TableCell>
+                    <TableCell className="max-w-md whitespace-normal">
+                      <p className="line-clamp-2">{message.body}</p>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
-            </Table>
+              </Table>
+              </div>
+            </>
           ) : null}
         </QueryResult>
       ) : null}

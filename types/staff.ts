@@ -45,6 +45,43 @@ export interface CreateStaffRequest {
   template: RoleTemplateName;
 }
 
+export interface StaffRosterMember extends StaffMember {
+  phone: string | null;
+  bio: string | null;
+}
+
+export interface StaffShift {
+  weekday: number;
+  starts: string;
+  ends: string;
+}
+
+export interface StaffLeave {
+  id: string;
+  startsOn: string;
+  endsOn: string;
+  reason: string;
+  status: "requested" | "approved" | "rejected";
+  decidedAt: string | null;
+}
+
+export interface StaffProfile extends StaffRosterMember {
+  shifts: StaffShift[];
+  attendance: { day: string; status: "present" | "absent" }[];
+  leave: StaffLeave[];
+  members: { id: string; fullName: string }[];
+}
+
+export interface StaffDayAttendance {
+  day: string;
+  attendance: { staffId: string; fullName: string; status: "present" | "absent" }[];
+}
+
+export interface StaffProfilePatch {
+  phone?: string | null;
+  bio?: string | null;
+}
+
 /** At least one field. `template` must not be sent together with a flag. */
 export interface UpdateStaffRequest {
   fullName?: string;

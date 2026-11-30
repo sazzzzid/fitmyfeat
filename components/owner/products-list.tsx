@@ -65,7 +65,10 @@ export function ProductsList({
                   </div>
                   <div className="space-y-1">
                     <p className="text-2xl font-semibold tabular-nums">{formatPaise(product.pricePaise)}</p>
-                    <p className="text-sm text-muted-foreground">{formatDays(product.durationDays)}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {product.planInterval ? `${product.planInterval} · ` : ""}
+                      {formatDays(product.durationDays)}
+                    </p>
                   </div>
                 </div>
                 {canManage ? (

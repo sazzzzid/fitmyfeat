@@ -62,7 +62,7 @@ export function SendMessageSection() {
         <p>WhatsApp and SMS are stored as sent when the member contact has at least 8 digits. Otherwise the row is stored as failed: Contact cannot receive this channel.</p>
         <p>Push is always stored as failed: Member has no push destination.</p>
       </div>
-      <form onSubmit={onSubmit} className="max-w-md space-y-5" noValidate>
+      <form onSubmit={onSubmit} className="space-y-5" noValidate>
         {formError || send.isError ? (
           <p className="text-sm text-destructive" role="alert">{formError ?? getErrorMessage(send.error)}</p>
         ) : null}

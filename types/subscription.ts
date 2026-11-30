@@ -1,5 +1,5 @@
 import type { SubscriptionStatus } from "@/constants/permissions";
-import type { PlanLimit } from "@/types/plan";
+import type { BillingInterval, PlanFeatures, PlanLimit } from "@/types/plan";
 
 /**
  * A trialing, active, or expired subscription reports the plan values copied when it started or was
@@ -42,4 +42,22 @@ export interface SubscriptionsResponse {
 
 export interface SelectPlanRequest {
   planCode: string;
+}
+
+export type PlanChange = "upgrade" | "downgrade" | "switch";
+
+/** A subscription row from GET /organizations/:id/subscriptions. */
+export interface OrganizationSubscription extends Subscription {
+  billingInterval: BillingInterval;
+  features: PlanFeatures;
+  maxStorageBytes: PlanLimit;
+}
+
+export interface OrganizationSubscriptionHistory {
+  subscriptions: OrganizationSubscription[];
+}
+
+export interface OrganizationSubscriptionChange {
+  change: PlanChange;
+  subscription: OrganizationSubscription;
 }

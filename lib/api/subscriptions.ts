@@ -4,6 +4,9 @@ import type { SubscriptionStatus } from "@/constants/permissions";
 import type {
   AdminSubscription,
   MySubscriptionResponse,
+  OrganizationSubscription,
+  OrganizationSubscriptionChange,
+  OrganizationSubscriptionHistory,
   SelectPlanRequest,
   Subscription,
   SubscriptionsResponse,
@@ -45,6 +48,50 @@ export async function getSubscriptions(status?: SubscriptionStatus, query?: stri
     return { items: response.data.subscriptions, nextCursor: response.data.nextCursor };
   });
   return { subscriptions };
+}
+
+export async function getOrganizationSubscriptions(organizationId: string): Promise<OrganizationSubscriptionHistory> {
+  const response = await apiClient.get<OrganizationSubscriptionHistory>(
+    `/organizations/${encodeURIComponent(organizationId)}/subscriptions`,
+  );
+  return response.data;
+}
+
+export async function assignOrganizationPlan(
+  organizationId: string,
+  planCode: string,
+  trial: boolean,
+): Promise<OrganizationSubscription> {
+  const response = await apiClient.post<OrganizationSubscription>(
+    `/organizations/${encodeURIComponent(organizationId)}/subscription`,
+    trial ? { planCode, trial: true } : { planCode },
+  );
+  return response.data;
+}
+
+export async function changeOrganizationPlan(
+  organizationId: string,
+  planCode: string,
+): Promise<OrganizationSubscriptionChange> {
+  const response = await apiClient.post<OrganizationSubscriptionChange>(
+    `/organizations/${encodeURIComponent(organizationId)}/subscription/change`,
+    { planCode },
+  );
+  return response.data;
+}
+
+export async function suspendOrganizationPlan(organizationId: string): Promise<OrganizationSubscription> {
+  const response = await apiClient.post<OrganizationSubscription>(
+    `/organizations/${encodeURIComponent(organizationId)}/subscription/suspend`,
+  );
+  return response.data;
+}
+
+export async function resumeOrganizationPlan(organizationId: string): Promise<OrganizationSubscription> {
+  const response = await apiClient.post<OrganizationSubscription>(
+    `/organizations/${encodeURIComponent(organizationId)}/subscription/resume`,
+  );
+  return response.data;
 }
 
 /** Activates a pending request, or renews an active subscription by one month. */

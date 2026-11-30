@@ -1,0 +1,37 @@
+"use client";
+
+import { memberCapabilities } from "@/components/owner/member-capabilities";
+import { MembersGate } from "@/components/owner/members-gate";
+import { MembershipManagement } from "@/components/owner/membership-management";
+import { ForbiddenBlock } from "@/components/layout/page-states";
+import { PageHeader } from "@/components/layout/page-header";
+import { PERMISSIONS } from "@/constants/permissions";
+import { useCurrentUser } from "@/hooks/use-auth";
+import { usePermissions } from "@/hooks/use-permissions";
+
+export default function OwnerMembershipsPage() {
+  const { can } = usePermissions();
+  const currentUser = useCurrentUser();
+
+  if (!currentUser.data) {
+    return null;
+  }
+
+  const capabilities = memberCapabilities(currentUser.data);
+
+  return (
+    <>
+      <PageHeader
+        title="Membership management"
+        description="One membership per member. Renew, extend, change plan, or decide a cancellation."
+      />
+      {capabilities.view || capabilities.create || capabilities.manage ? (
+        <MembersGate canReadGym={can(PERMISSIONS.MANAGE_GYM_SETUP)}>
+          <MembershipManagement />
+        </MembersGate>
+      ) : (
+        <ForbiddenBlock />
+      )}
+    </>
+  );
+}

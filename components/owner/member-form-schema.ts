@@ -12,19 +12,29 @@ const requiredText = (label: string, max: number) =>
     .max(max, `${label} must be ${max} characters or fewer`)
     .regex(NOT_ONLY_WHITESPACE, `${label} is required`);
 
+const TAG = /^[\w .,&-]{1,40}$/;
+
 export const memberFormSchema = z.object({
   // Stored exactly as submitted, so values are not trimmed.
   fullName: requiredText("Full name", 100),
   contact: requiredText("Contact", 254),
   notes: z.string().max(1000, "Notes must be 1000 characters or fewer"),
+  tags: z
+    .array(z.string().regex(TAG, "Member values are not valid").regex(NOT_ONLY_WHITESPACE, "Member values are not valid"))
+    .max(10, "Member values are not valid"),
 });
 
 export type MemberFormValues = z.infer<typeof memberFormSchema>;
 
-export const EMPTY_MEMBER_FORM: MemberFormValues = { fullName: "", contact: "", notes: "" };
+export const EMPTY_MEMBER_FORM: MemberFormValues = { fullName: "", contact: "", notes: "", tags: [] };
 
 export function toFormValues(member: Member): MemberFormValues {
-  return { fullName: member.fullName, contact: member.contact, notes: member.notes ?? "" };
+  return {
+    fullName: member.fullName,
+    contact: member.contact,
+    notes: member.notes ?? "",
+    tags: member.tags ?? [],
+  };
 }
 
 /** An empty notes field stores no notes. The duplicate flag is sent only after the owner confirms. */
@@ -33,6 +43,7 @@ export function toCreateRequest(values: MemberFormValues, allowDuplicate = false
     fullName: values.fullName,
     contact: values.contact,
     notes: values.notes.length > 0 ? values.notes : null,
+    ...(values.tags.length > 0 ? { tags: values.tags } : {}),
     ...(allowDuplicate ? { allowDuplicateContact: true } : {}),
   };
 }
@@ -52,6 +63,10 @@ export function toUpdateRequest(values: MemberFormValues, member: Member): Updat
   const notes = values.notes.length > 0 ? values.notes : null;
   if (notes !== member.notes) {
     body.notes = notes;
+  }
+  const currentTags = member.tags ?? [];
+  if (values.tags.length !== currentTags.length || values.tags.some((tag, index) => tag !== currentTags[index])) {
+    body.tags = values.tags;
   }
   return Object.keys(body).length > 0 ? body : null;
 }

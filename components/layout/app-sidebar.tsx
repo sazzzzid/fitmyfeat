@@ -1,11 +1,41 @@
 "use client";
 
+import {
+  Activity,
+  Boxes,
+  Building2,
+  Calendar,
+  CalendarCheck,
+  ChartColumn,
+  CircleUser,
+  CreditCard,
+  Dumbbell,
+  Gem,
+  Globe,
+  Headset,
+  IdCard,
+  LayoutGrid,
+  Mail,
+  Megaphone,
+  MessageCircle,
+  Package,
+  ScrollText,
+  Settings,
+  Shield,
+  ShieldCheck,
+  SlidersHorizontal,
+  Smartphone,
+  UserPlus,
+  UserRound,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogoTile } from "@/components/owner/gym-logo-tile";
-import type { NavGroups } from "@/lib/auth/navigation";
+import { activeNavHref, type NavGroups } from "@/lib/auth/navigation";
 import type { NavItem } from "@/constants/navigation";
-import { ROUTES } from "@/constants/routes";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
 
@@ -39,12 +69,44 @@ export function SidebarBrand({
   );
 }
 
-function isActive(pathname: string, href: string): boolean {
-  if (href === ROUTES.ownerProfile) {
-    return pathname === href || pathname.startsWith(`${href}/`);
-  }
-  return pathname === href;
-}
+const OWNER_ICONS: Record<string, LucideIcon> = {
+  Dashboard: LayoutGrid,
+  Members: Users,
+  "Membership Plans": Package,
+  "Membership management": IdCard,
+  Attendance: CalendarCheck,
+  "Staff & Trainers": UserRound,
+  "Workout & Diet": Dumbbell,
+  Classes: Calendar,
+  "Leads & CRM": UserPlus,
+  "Website Management": Globe,
+  "Member App": Smartphone,
+  Marketing: Megaphone,
+  Communications: Mail,
+  "Reports & Analytics": ChartColumn,
+  "Inventory & Equipment": Boxes,
+  "Feedback & Support": MessageCircle,
+  Finance: Wallet,
+  Subscription: CreditCard,
+  "Audit log": ScrollText,
+  "Gym Settings": Settings,
+  Profile: CircleUser,
+};
+
+const SUPER_ADMIN_ICONS: Record<string, LucideIcon> = {
+  Overview: LayoutGrid,
+  Organizations: Building2,
+  "Users & Owners": Users,
+  "SaaS Plans": Gem,
+  "Feature Management": SlidersHorizontal,
+  Subscriptions: Calendar,
+  "Domains & Websites": Globe,
+  "Roles & Permissions": Shield,
+  "Platform Settings": ShieldCheck,
+  "Technical Monitoring": Activity,
+  "Support Center": Headset,
+  "Audit Logs": ScrollText,
+};
 
 function NavLinks({
   items,
@@ -58,10 +120,13 @@ function NavLinks({
     return null;
   }
 
+  const activeHref = activeNavHref(pathname, items);
+
   return (
     <ul className="space-y-1">
       {items.map((item) => {
-        const active = isActive(pathname, item.href);
+        const active = item.href === activeHref;
+        const Icon = OWNER_ICONS[item.label] ?? SUPER_ADMIN_ICONS[item.label];
         return (
           <li key={item.href}>
             <Link
@@ -69,10 +134,11 @@ function NavLinks({
               aria-current={active ? "page" : undefined}
               onClick={onNavigate}
               className={cn(
-                "relative flex rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground",
+                "relative flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground",
                 active && "bg-accent text-foreground before:absolute before:top-1/2 before:left-0 before:h-4 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:bg-sidebar-primary",
               )}
             >
+              {Icon ? <Icon className="size-4 shrink-0" aria-hidden /> : null}
               {item.label}
             </Link>
           </li>
@@ -112,11 +178,11 @@ export function AppSidebar({
   platform: boolean;
 }) {
   return (
-    <aside className="hidden w-60 shrink-0 border-r border-border bg-surface md:flex md:flex-col">
+    <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r border-border bg-surface md:flex">
       <div className="px-4 py-4">
         <SidebarBrand gymName={gymName} logoValue={logoValue} hasGym={hasGym} platform={platform} />
       </div>
-      <div className="px-3 pb-6">
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">
         <SidebarNav navigation={navigation} />
       </div>
     </aside>

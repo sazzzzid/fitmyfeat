@@ -1,4 +1,4 @@
-import { MEMBER_FILTERS, type MemberFilter } from "@/types/member";
+import { ACCOUNT_STATUSES, MEMBER_FILTERS, type AccountStatus, type MemberFilter } from "@/types/member";
 
 /** `"current"` omits the query param. The other values are sent as `status`. */
 export type MemberListFilter = "current" | MemberFilter;
@@ -25,11 +25,32 @@ export function membersQueryStatus(filter: MemberListFilter): MemberFilter | und
   return filter === "current" ? undefined : filter;
 }
 
+export type AccountListFilter = "all" | AccountStatus;
+
+export const ACCOUNT_LIST_FILTERS: { value: AccountListFilter; label: string }[] = [
+  { value: "all", label: "All accounts" },
+  { value: "active", label: "Active account" },
+  { value: "inactive", label: "Inactive account" },
+  { value: "suspended", label: "Suspended account" },
+];
+
+export function parseAccountFilter(value: string | null): AccountListFilter {
+  if (value && (ACCOUNT_STATUSES as readonly string[]).includes(value)) {
+    return value as AccountStatus;
+  }
+  return "all";
+}
+
 /**
  * Query string for the members page. `status` is omitted for the current list.
  * `q` is the trimmed search and is omitted when blank. It is not sent to the API.
  */
-export function memberListQuery(filter: MemberListFilter, query: string): string {
+export function memberListQuery(
+  filter: MemberListFilter,
+  query: string,
+  account: AccountListFilter = "all",
+  tag = "",
+): string {
   const params = new URLSearchParams();
   if (filter !== "current") {
     params.set("status", filter);
@@ -37,6 +58,13 @@ export function memberListQuery(filter: MemberListFilter, query: string): string
   const trimmed = query.trim();
   if (trimmed.length > 0) {
     params.set("q", trimmed);
+  }
+  if (account !== "all") {
+    params.set("accountStatus", account);
+  }
+  const trimmedTag = tag.trim();
+  if (trimmedTag.length > 0) {
+    params.set("tag", trimmedTag);
   }
   const value = params.toString();
   return value.length === 0 ? "" : `?${value}`;

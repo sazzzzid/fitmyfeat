@@ -23,6 +23,10 @@ function member(id: string, overrides: Partial<Member> = {}, plan: string | null
     notes: null,
     leftAt: null,
     createdAt: "2026-11-10T10:00:00.000Z",
+    accountStatus: "active",
+    tags: [],
+    branchId: null,
+    imageValue: null,
     membership: plan
       ? {
           id: `m-${id}`,

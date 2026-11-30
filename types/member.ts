@@ -38,6 +38,9 @@ export interface Membership {
   frozenAt: string | null;
 }
 
+export const ACCOUNT_STATUSES = ["active", "inactive", "suspended"] as const;
+export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
+
 export interface Member {
   id: string;
   fullName: string;
@@ -46,7 +49,46 @@ export interface Member {
   /** `null` until the member is marked left. Left members are omitted from the default list. */
   leftAt: string | null;
   createdAt: string;
+  /** Separate from membership status and from `leftAt`. */
+  accountStatus: AccountStatus;
+  tags: string[];
+  branchId: string | null;
+  /** Public path such as `/uploads/member-images/{id}.png`, or null when the member was imported. */
+  imageValue: string | null;
   membership: Membership | null;
+}
+
+export interface MemberDocument {
+  id: string;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+  createdAt?: string;
+}
+
+export interface MemberNoteEntry {
+  id: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface MemberProfile extends Member {
+  branch: { id: string; name: string } | null;
+  documents: MemberDocument[];
+  entries: MemberNoteEntry[];
+}
+
+export interface MemberHistoryEvent {
+  kind: "registered" | "left" | "membership" | "status" | "note" | "document" | "transfer";
+  label: string;
+  createdAt: string;
+}
+
+export interface MemberImportRow {
+  fullName: string;
+  contact: string;
+  notes?: string | null;
+  tags?: string[];
 }
 
 export interface MembersResponse {
@@ -58,6 +100,7 @@ export interface CreateMemberRequest {
   fullName: string;
   contact: string;
   notes?: string | null;
+  tags?: string[];
   allowDuplicateContact?: boolean;
 }
 
@@ -65,4 +108,5 @@ export interface UpdateMemberRequest {
   fullName?: string;
   contact?: string;
   notes?: string | null;
+  tags?: string[];
 }

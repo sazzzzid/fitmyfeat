@@ -33,8 +33,8 @@ export default function OwnerMembershipProductsPage() {
   return (
     <>
       <PageHeader
-        title="Membership products"
-        description="What your gym sells to members."
+        title="Membership Plans"
+        description="What your gym sells. A saved membership keeps its own name, price, and length."
         actions={
           capabilities.create ? (
             <Button type="button" className="h-9" onClick={() => openDialog(null)}>

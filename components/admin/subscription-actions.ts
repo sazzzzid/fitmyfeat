@@ -23,6 +23,7 @@ export function subscriptionAction(status: SubscriptionStatus): SubscriptionActi
     case "trialing":
     case "expired":
     case "failed":
+    case "suspended":
       return null;
   }
 }

@@ -16,6 +16,27 @@ export function formatLimit(value: PlanLimit): string {
   return value === null ? "Unlimited" : number.format(value);
 }
 
+/** Storage quota. `null` is unlimited and `0` is none. Larger values stay in MB. */
+export function formatStorage(bytes: PlanLimit): string {
+  if (bytes === null) {
+    return "Unlimited";
+  }
+  if (bytes === 0) {
+    return "None";
+  }
+  if (bytes < 1024) {
+    return `${bytes} B`;
+  }
+  if (bytes < 1024 * 1024) {
+    return `${storageNumber(bytes / 1024)} KB`;
+  }
+  return `${storageNumber(bytes / (1024 * 1024))} MB`;
+}
+
+function storageNumber(value: number): string {
+  return (value >= 10 ? value.toFixed(0) : value.toFixed(1)).replace(/\.0$/, "");
+}
+
 const date = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" });
 
 /** An ISO timestamp from the API, shown in the user's local time. */

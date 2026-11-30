@@ -57,9 +57,9 @@ export function AdminKpiCard({
           aria-hidden="true"
         />
       </div>
-      <p className={cn("mt-3 text-3xl font-semibold tabular-nums tracking-tight", prominent && "text-primary-strong")}>
+      <div className={cn("mt-3 text-3xl font-semibold tabular-nums tracking-tight", prominent && "text-primary-strong")}>
         {value}
-      </p>
+      </div>
       <p className="mt-1 text-sm text-muted-foreground">{support}</p>
       {href && action ? (
         <Link href={href} className="mt-auto pt-3 text-xs font-medium text-foreground hover:underline">

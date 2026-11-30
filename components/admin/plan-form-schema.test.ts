@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   MAX_INT,
   paiseToRupees,
-  parseFeatureFlags,
   planFormSchema,
   rupeesToPaise,
   toCreateRequest,
@@ -17,10 +16,16 @@ const valid: PlanFormValues = {
   name: "Pro",
   priceRupees: "1499.99",
   trialDays: "14",
-  featureFlags: "advanced_reports, sms_alerts",
+  billingInterval: "monthly",
+  isActive: true,
   maxMembers: { value: "", unlimited: true },
   maxStaff: { value: "10", unlimited: false },
   maxBranches: { value: "1", unlimited: false },
+  maxStorageBytes: { value: "", unlimited: true },
+  customDomain: true,
+  memberApp: false,
+  crm: false,
+  analytics: true,
 };
 
 const createSchema = planFormSchema("create");
@@ -45,13 +50,6 @@ describe("planFormSchema", () => {
     ["a trial of 366 days", { trialDays: "366" }, "trialDays"],
     ["a negative trial", { trialDays: "-1" }, "trialDays"],
     ["a fractional trial", { trialDays: "1.5" }, "trialDays"],
-    ["a bad flag key", { featureFlags: "Advanced-Reports" }, "featureFlags"],
-    ["a duplicate flag", { featureFlags: "sms, sms" }, "featureFlags"],
-    [
-      "51 flags",
-      { featureFlags: Array.from({ length: 51 }, (_, index) => `flag_${index}`).join(",") },
-      "featureFlags",
-    ],
     ["a negative limit", { maxStaff: { value: "-1", unlimited: false } }, "maxStaff.value"],
     ["a non-integer limit", { maxStaff: { value: "2.5", unlimited: false } }, "maxStaff.value"],
     ["an empty limit", { maxStaff: { value: "", unlimited: false } }, "maxStaff.value"],
@@ -71,11 +69,6 @@ describe("planFormSchema", () => {
         maxStaff: { value: String(MAX_INT), unlimited: false },
       }).success,
     ).toBe(true);
-  });
-
-  it("allows 50 flags", () => {
-    const featureFlags = Array.from({ length: 50 }, (_, index) => `flag_${index}`).join(",");
-    expect(createSchema.safeParse({ ...valid, featureFlags }).success).toBe(true);
   });
 
   it("ignores the limit value when unlimited", () => {
@@ -114,58 +107,55 @@ describe("rupeesToPaise and paiseToRupees", () => {
   });
 });
 
-describe("parseFeatureFlags", () => {
-  it("trims keys and drops empty entries", () => {
-    expect(parseFeatureFlags(" a_b, ,c ")).toEqual(["a_b", "c"]);
-  });
-
-  it("returns no flags for empty text", () => {
-    expect(parseFeatureFlags("")).toEqual([]);
-  });
-});
-
 describe("request mapping", () => {
-  it("builds a create request with unlimited limits as null", () => {
+  const plan: Plan = {
+    code: "basic",
+    name: "Basic",
+    priceMonthlyPaise: 49950,
+    currency: "INR",
+    trialDays: 0,
+    featureFlags: ["sms_alerts", "analytics"],
+    features: { customDomain: false, memberApp: false, crm: false, analytics: true },
+    maxMembers: 100,
+    maxStaff: null,
+    maxBranches: 0,
+    maxStorageBytes: 2048,
+    billingInterval: "yearly",
+    isActive: false,
+  };
+
+  it("builds a create request with the four eligibility flags", () => {
     expect(toCreateRequest(valid)).toEqual({
       code: "pro",
       name: "Pro",
       priceMonthlyPaise: 149999,
       trialDays: 14,
-      featureFlags: ["advanced_reports", "sms_alerts"],
+      featureFlags: ["custom_domain", "analytics"],
+      features: { customDomain: true, memberApp: false, crm: false, analytics: true },
       maxMembers: null,
       maxStaff: 10,
       maxBranches: 1,
+      maxStorageBytes: null,
+      billingInterval: "monthly",
+      isActive: true,
     });
   });
 
-  it("never sends code in an update request", () => {
-    expect(toUpdateRequest(valid)).not.toHaveProperty("code");
+  it("sends only changed fields and never sends code", () => {
+    const values = toFormValues(plan);
+    expect(toUpdateRequest(values, plan)).toBeNull();
+    expect(toUpdateRequest({ ...values, name: "Basic Plus", customDomain: true }, plan)).toEqual({
+      name: "Basic Plus",
+      features: { customDomain: true, memberApp: false, crm: false, analytics: true },
+    });
+    expect(toUpdateRequest({ ...values, name: "Basic Plus" }, plan)).not.toHaveProperty("code");
   });
 
-  it("maps a plan to form values and back", () => {
-    const plan: Plan = {
-      code: "basic",
-      name: "Basic",
-      priceMonthlyPaise: 49950,
-      currency: "INR",
-      trialDays: 0,
-      featureFlags: ["sms_alerts"],
-      maxMembers: 100,
-      maxStaff: null,
-      maxBranches: 0,
-      isActive: false,
-    };
+  it("maps a plan to form values", () => {
     const values = toFormValues(plan);
     expect(values.priceRupees).toBe("499.50");
     expect(values.maxStaff).toEqual({ value: "", unlimited: true });
-    expect(toUpdateRequest(values)).toEqual({
-      name: "Basic",
-      priceMonthlyPaise: 49950,
-      trialDays: 0,
-      featureFlags: ["sms_alerts"],
-      maxMembers: 100,
-      maxStaff: null,
-      maxBranches: 0,
-    });
+    expect(values.billingInterval).toBe("yearly");
+    expect(values.analytics).toBe(true);
   });
 });

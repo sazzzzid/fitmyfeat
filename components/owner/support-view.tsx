@@ -1,0 +1,23 @@
+"use client";
+
+import { SupportAnnouncements, SupportFeedbackList, TrainerNotes } from "@/components/owner/support-boards";
+import { SupportTickets } from "@/components/owner/support-tickets";
+import { memberCapabilities } from "@/components/owner/member-capabilities";
+import { useCurrentUser } from "@/hooks/use-auth";
+
+export function SupportView() {
+  const user = useCurrentUser();
+  if (!user.data) return null;
+  const capabilities = memberCapabilities(user.data);
+
+  return (
+    <div className="space-y-6">
+      <SupportTickets canView={capabilities.view} canCreate={capabilities.create} canManage={capabilities.manage} />
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <SupportFeedbackList canView={capabilities.view} canCreate={capabilities.create} canManage={capabilities.manage} />
+        <TrainerNotes canView={capabilities.view} canManage={capabilities.manage} />
+      </div>
+      <SupportAnnouncements canView={capabilities.view} canCreate={capabilities.create} canManage={capabilities.manage} />
+    </div>
+  );
+}

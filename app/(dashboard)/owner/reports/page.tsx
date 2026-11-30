@@ -1,0 +1,35 @@
+"use client";
+
+import { ReportsView } from "@/components/owner/reports-view";
+import { memberCapabilities } from "@/components/owner/member-capabilities";
+import { MembersGate } from "@/components/owner/members-gate";
+import { ForbiddenBlock } from "@/components/layout/page-states";
+import { PageHeader } from "@/components/layout/page-header";
+import { PERMISSIONS } from "@/constants/permissions";
+import { useCurrentUser } from "@/hooks/use-auth";
+import { usePermissions } from "@/hooks/use-permissions";
+
+export default function OwnerReportsPage() {
+  const { can } = usePermissions();
+  const currentUser = useCurrentUser();
+
+  if (!currentUser.data) return null;
+
+  const capabilities = memberCapabilities(currentUser.data);
+
+  return (
+    <>
+      <PageHeader
+        title="Reports & Analytics"
+        description="One current snapshot. It has no date range and no payment amount."
+      />
+      {capabilities.view ? (
+        <MembersGate canReadGym={can(PERMISSIONS.MANAGE_GYM_SETUP)} blocked="Reports require an active gym.">
+          <ReportsView />
+        </MembersGate>
+      ) : (
+        <ForbiddenBlock />
+      )}
+    </>
+  );
+}

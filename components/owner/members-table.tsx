@@ -1,11 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
+import { ExternalLinkIcon, EyeIcon, UserRoundIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AssignMembershipDialog, type MembershipSaleMode } from "@/components/owner/assign-membership-dialog";
 import { isMemberGymBlocked } from "@/components/owner/member-access";
 import { canEditMember, visibleMembershipActions, type MemberCapabilities } from "@/components/owner/member-capabilities";
-import { membersQueryStatus, type MemberListFilter } from "@/components/owner/member-filter";
+import { membersQueryStatus, type AccountListFilter, type MemberListFilter } from "@/components/owner/member-filter";
+import { memberImageUrl } from "@/components/owner/member-image";
 import { MemberGymBlocked } from "@/components/owner/member-gym-blocked";
 import { membershipActions, type MembershipActionName } from "@/components/owner/membership-actions";
 import {
@@ -14,7 +17,8 @@ import {
 } from "@/components/owner/membership-action-dialog";
 import { EmptyBlock, QueryResult } from "@/components/layout/page-states";
 import { StatusText, type StatusTone } from "@/components/layout/status-text";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,10 +26,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { memberPath } from "@/constants/routes";
 import { getMembers } from "@/lib/api/members";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatDate, formatPaise } from "@/lib/format";
-import type { Member, MembershipStatus } from "@/types/member";
+import type { AccountStatus, Member, MembershipStatus } from "@/types/member";
 
 const STATUS_LABEL: Record<MembershipStatus, string> = {
   active: "Active",
@@ -37,6 +42,12 @@ const STATUS_TONE: Record<MembershipStatus, StatusTone> = {
   active: "success",
   frozen: "info",
   expired: "warning",
+};
+
+const ACCOUNT_LABEL: Record<AccountStatus, string> = {
+  active: "Active",
+  inactive: "Inactive",
+  suspended: "Suspended",
 };
 
 const ACTION_LABEL: Record<MembershipActionName, string> = {
@@ -65,11 +76,15 @@ function emptyState(filter: MemberListFilter): { title: string; description?: st
 export function MembersTable({
   filter,
   query,
+  account,
+  tag,
   capabilities,
   onEdit,
 }: {
   filter: MemberListFilter;
   query: string;
+  account: AccountListFilter;
+  tag: string;
   capabilities: MemberCapabilities;
   onEdit: (member: Member) => void;
 }) {
@@ -78,10 +93,12 @@ export function MembersTable({
     const timer = window.setTimeout(() => setSearch(query.trim()), 300);
     return () => window.clearTimeout(timer);
   }, [query]);
+  const accountStatus = account === "all" ? undefined : account;
   const members = useQuery({
-    queryKey: queryKeys.membersList(filter, search),
-    queryFn: () => getMembers(membersQueryStatus(filter), search),
+    queryKey: queryKeys.membersList(filter, search, accountStatus ?? "", tag.trim()),
+    queryFn: () => getMembers(membersQueryStatus(filter), search, { accountStatus, tag }),
   });
+  const [photo, setPhoto] = useState<Member | null>(null);
   const [sale, setSale] = useState<{ mode: MembershipSaleMode; member: Member } | null>(null);
   const [confirming, setConfirming] = useState<{ action: MembershipConfirmAction; member: Member } | null>(null);
 
@@ -114,13 +131,15 @@ export function MembersTable({
         />
       ) : members.data ? (
         <>
+          <p className="text-sm text-muted-foreground">{rows.length === 1 ? "1 member" : `${rows.length} members`}</p>
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Member</TableHead>
                 <TableHead>Contact</TableHead>
-                <TableHead>Membership</TableHead>
-                <TableHead>Product</TableHead>
+                <TableHead>Account</TableHead>
+                <TableHead>Plan</TableHead>
+                <TableHead>Status</TableHead>
                 <TableHead>Ends</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -133,40 +152,55 @@ export function MembersTable({
                 const allowEdit = canEditMember(capabilities);
                 return (
                   <TableRow key={member.id}>
-                    <TableCell className="font-medium">
-                      {member.fullName}
+                    <TableCell>
+                      <Link href={memberPath(member.id)} className="font-medium underline-offset-4 hover:underline">
+                        {member.fullName}
+                      </Link>
                       {member.leftAt ? (
-                        <span className="mt-0.5 block text-sm font-normal text-muted-foreground">
-                          Left {formatDate(member.leftAt)}
-                        </span>
+                        <span className="mt-0.5 block text-xs text-muted-foreground">Left {formatDate(member.leftAt)}</span>
                       ) : null}
-                      {member.notes ? (
-                        <span className="mt-0.5 block max-w-64 truncate text-sm font-normal text-muted-foreground">
-                          {member.notes}
+                      {member.tags.length > 0 ? (
+                        <span className="mt-0.5 block max-w-48 truncate text-xs text-muted-foreground">
+                          {member.tags.slice(0, 3).join(", ")}
                         </span>
                       ) : null}
                     </TableCell>
                     <TableCell>{member.contact}</TableCell>
                     <TableCell>
+                      <StatusText
+                        label={ACCOUNT_LABEL[member.accountStatus ?? "active"]}
+                        tone={member.accountStatus === "suspended" ? "warning" : member.accountStatus === "inactive" ? "muted" : "success"}
+                      />
+                    </TableCell>
+                    <TableCell>{membership ? membership.productName : "No membership"}</TableCell>
+                    <TableCell>
                       {membership ? (
                         <StatusText label={STATUS_LABEL[membership.status]} tone={STATUS_TONE[membership.status]} />
                       ) : (
-                        <span className="text-sm text-muted-foreground">No membership</span>
+                        <span className="text-muted-foreground">—</span>
                       )}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="tabular-nums">
                       {membership ? (
                         <span>
-                          {membership.productName}
+                          {formatDate(membership.currentPeriodEnd)}
                           <span className="text-muted-foreground"> · {formatPaise(membership.pricePaise)}</span>
                         </span>
                       ) : (
                         <span className="text-muted-foreground">—</span>
                       )}
                     </TableCell>
-                    <TableCell>{membership ? formatDate(membership.currentPeriodEnd) : "—"}</TableCell>
                     <TableCell className="text-right">
-                      <div className="flex flex-wrap justify-end gap-2">
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          aria-label={`View photo of ${member.fullName}`}
+                          onClick={() => setPhoto(member)}
+                        >
+                          <EyeIcon />
+                        </Button>
                         {visible.includes("assign") ? (
                           <Button type="button" className="h-8" onClick={() => runAction("assign", member)}>
                             Assign
@@ -198,6 +232,7 @@ export function MembersTable({
               })}
             </TableBody>
           </Table>
+          <MemberPhotoDialog member={photo} onOpenChange={(open) => { if (!open) setPhoto(null); }} />
           <AssignMembershipDialog
             mode={sale?.mode ?? "assign"}
             member={sale?.member ?? null}
@@ -221,5 +256,52 @@ export function MembersTable({
         </>
       ) : null}
     </QueryResult>
+  );
+}
+
+function MemberPhotoDialog({ member, onOpenChange }: { member: Member | null; onOpenChange: (open: boolean) => void }) {
+  const src = member ? memberImageUrl(member.imageValue) : null;
+  return (
+    <Dialog open={member !== null} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader className="pr-8">
+          <DialogTitle className="truncate">{member?.fullName ?? "Member"}</DialogTitle>
+          <DialogDescription className="truncate">{member?.contact ?? "Member photo"}</DialogDescription>
+        </DialogHeader>
+        <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/40">
+          {src ? (
+            // The photo is a user-uploaded file served by the API, not a bundled image.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={src} alt={`Photo of ${member?.fullName ?? "member"}`} className="size-full object-contain" />
+          ) : (
+            <div className="flex flex-col items-center gap-2 px-6 text-center">
+              <span className="flex size-14 items-center justify-center rounded-full border border-border bg-background">
+                <UserRoundIcon className="size-6 text-muted-foreground" aria-hidden />
+              </span>
+              <p className="text-sm font-medium">No photo</p>
+              <p className="text-xs text-muted-foreground">Members added by import start without a photo.</p>
+            </div>
+          )}
+        </div>
+        {member ? (
+          <DialogFooter>
+            {src ? (
+              <a
+                href={src}
+                target="_blank"
+                rel="noreferrer"
+                className={buttonVariants({ variant: "outline" })}
+              >
+                <ExternalLinkIcon aria-hidden />
+                Open original
+              </a>
+            ) : null}
+            <Link href={memberPath(member.id)} className={buttonVariants()}>
+              View profile
+            </Link>
+          </DialogFooter>
+        ) : null}
+      </DialogContent>
+    </Dialog>
   );
 }

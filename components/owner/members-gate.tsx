@@ -10,9 +10,11 @@ import { queryKeys } from "@/lib/api/query-keys";
 /** Both member pages need an active gym. The backend enforces the same rule. */
 export function MembersGate({
   canReadGym,
+  blocked = "Member management is available after your gym is approved.",
   children,
 }: {
   canReadGym: boolean;
+  blocked?: string;
   children: React.ReactNode;
 }) {
   const gym = useQuery({ queryKey: queryKeys.gym, queryFn: getMyGym, enabled: canReadGym });
@@ -28,7 +30,7 @@ export function MembersGate({
       error={gym.error}
       onRetry={() => void gym.refetch()}
     >
-      {gym.data?.status === GYM_STATUS.ACTIVE ? children : <MemberGymBlocked />}
+      {gym.data?.status === GYM_STATUS.ACTIVE ? children : <MemberGymBlocked message={blocked} />}
     </QueryResult>
   );
 }
