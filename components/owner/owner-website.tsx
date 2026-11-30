@@ -6,26 +6,22 @@ import { WebsiteDomainPanel } from "@/components/owner/website-domain-panel";
 import { WebsiteMedia } from "@/components/owner/website-media";
 import { LogoTile } from "@/components/owner/gym-logo-tile";
 import { DashboardCard } from "@/components/owner/dashboard-card";
-import { ForbiddenBlock, QueryResult } from "@/components/layout/page-states";
-import { PERMISSIONS } from "@/constants/permissions";
-import { useCurrentUser } from "@/hooks/use-auth";
-import { usePermissions } from "@/hooks/use-permissions";
+import { ActiveGymSetupGate } from "@/components/owner/active-gym-setup-gate";
+import { QueryResult } from "@/components/layout/page-states";
 import { getMyWebsite, getMyWebsiteTemplates } from "@/lib/api/gym-website";
 import { queryKeys } from "@/lib/api/query-keys";
 
 export function OwnerWebsite() {
-  const user = useCurrentUser();
-  const { can } = usePermissions();
-  const allowed = user.data ? can(PERMISSIONS.MANAGE_GYM_SETUP) : false;
-  const website = useQuery({ queryKey: queryKeys.gymWebsite, queryFn: getMyWebsite, enabled: allowed, retry: false });
-  const templates = useQuery({ queryKey: queryKeys.gymWebsiteTemplates, queryFn: getMyWebsiteTemplates, enabled: allowed, retry: false });
+  return (
+    <ActiveGymSetupGate>
+      <WebsiteBody />
+    </ActiveGymSetupGate>
+  );
+}
 
-  if (!user.data) {
-    return null;
-  }
-  if (!allowed) {
-    return <ForbiddenBlock />;
-  }
+function WebsiteBody() {
+  const website = useQuery({ queryKey: queryKeys.gymWebsite, queryFn: getMyWebsite, retry: false });
+  const templates = useQuery({ queryKey: queryKeys.gymWebsiteTemplates, queryFn: getMyWebsiteTemplates, retry: false });
 
   return (
     <QueryResult isLoading={website.isLoading} isError={website.isError} error={website.error} onRetry={() => void website.refetch()}>

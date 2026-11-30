@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { EmptyBlock, ForbiddenBlock, QueryResult } from "@/components/layout/page-states";
 import { StatusText } from "@/components/layout/status-text";
+import { memberCapabilities } from "@/components/owner/member-capabilities";
 import { DashboardSections } from "@/components/owner/dashboard-sections";
 import { firstName, greeting } from "@/components/owner/dashboard-summary";
 import { LogoTile } from "@/components/owner/gym-logo-tile";
@@ -87,7 +88,10 @@ export function OwnerDashboard() {
             <span className="text-foreground">{gym.data.gymName ?? "Your gym"}</span>
             <StatusText label="Active" tone="success" />
           </div>
-          <DashboardSections canViewFinance={can(PERMISSIONS.MANAGE_GYM_FINANCE)} />
+          <DashboardSections
+            canViewMembers={user.data ? memberCapabilities(user.data).view : false}
+            canViewFinance={can(PERMISSIONS.MANAGE_GYM_FINANCE)}
+          />
         </div>
       ) : null}
     </QueryResult>

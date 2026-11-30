@@ -1,3 +1,4 @@
+import { hasAnyMemberCapability, memberCapabilities } from "@/components/owner/member-capabilities";
 import { ADMIN_NAVIGATION, OWNER_NAVIGATION, SUPER_ADMIN_NAVIGATION, type NavItem } from "@/constants/navigation";
 import { PERMISSIONS, ROLES, type GymStatus, type Permission } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
@@ -19,6 +20,9 @@ const ACTIVE_GYM_HREFS: ReadonlySet<string> = new Set([
   ROUTES.ownerFinance,
   ROUTES.ownerCommunications,
   ROUTES.ownerMarketing,
+  ROUTES.ownerInventory,
+  ROUTES.ownerWebsite,
+  ROUTES.ownerMemberApp,
 ]);
 
 const STAFF_MEMBER_LINKS: readonly NavItem[] = [
@@ -101,9 +105,10 @@ export function navigationFor(input: {
   role?: string;
 }): NavGroups {
   if (input.staff) {
-    const allowed = input.staff.view || input.staff.create || input.staff.manage;
-    const view = input.staff.view;
-    const owner = allowed ? STAFF_MEMBER_LINKS.filter((item) => view || item.href !== ROUTES.ownerReports) : [];
+    const capabilities = memberCapabilities({ permissions: input.permissions, staff: input.staff });
+    const owner = hasAnyMemberCapability(capabilities)
+      ? STAFF_MEMBER_LINKS.filter((item) => capabilities.view || item.href !== ROUTES.ownerReports)
+      : [];
     return { owner, admin: [] };
   }
 

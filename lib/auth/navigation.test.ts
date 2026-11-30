@@ -43,6 +43,16 @@ describe("navigationFor", () => {
     }).owner)).toEqual(["Members", "Attendance", "Membership management", "Classes", "Workout & Diet", "Feedback & Support", "Leads & CRM", "Membership Plans"]);
   });
 
+  it("hides every member link when the staff account is disabled", () => {
+    const nav = navigationFor({
+      permissions: ownerPermissions,
+      staff: { ...staff({ view: true, create: true, manage: true }), disabled: true },
+      gymStatus: "active",
+    });
+    expect(nav.owner).toEqual([]);
+    expect(nav.admin).toEqual([]);
+  });
+
   it("hides member links when every staff flag is off", () => {
     const nav = navigationFor({
       permissions: ownerPermissions,
@@ -212,6 +222,18 @@ describe("navigationFor", () => {
       ROUTES.ownerConfiguration,
       ROUTES.ownerProfile,
     ]);
+  });
+
+  it("hides website, member app, and inventory until the gym is active", () => {
+    const pending = navigationFor({
+      permissions: [PERMISSIONS.MANAGE_GYM_SETUP],
+      staff: null,
+      gymStatus: "pending",
+    });
+    expect(labels(pending.owner)).toEqual(["Dashboard", "Gym Settings", "Profile"]);
+    expect(labels(pending.owner)).not.toContain("Website Management");
+    expect(labels(pending.owner)).not.toContain("Member App");
+    expect(labels(pending.owner)).not.toContain("Inventory & Equipment");
   });
 
   it("shows gym settings only with gym setup permission", () => {

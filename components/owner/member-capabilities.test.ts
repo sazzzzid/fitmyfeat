@@ -24,6 +24,14 @@ describe("memberCapabilities", () => {
     expect(memberCapabilities(user([]))).toEqual({ view: false, create: false, manage: false });
   });
 
+  it("gives a disabled staff account no member actions", () => {
+    expect(memberCapabilities(user([PERMISSIONS.MANAGE_MEMBERS], { ...session({ view: true, create: true, manage: true }), disabled: true }))).toEqual({
+      view: false,
+      create: false,
+      manage: false,
+    });
+  });
+
   it("copies staff flags independently", () => {
     expect(memberCapabilities(user([PERMISSIONS.MANAGE_MEMBERS], session({ view: false, create: true, manage: false })))).toEqual({
       view: false,
