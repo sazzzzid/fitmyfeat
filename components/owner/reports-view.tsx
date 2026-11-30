@@ -30,11 +30,10 @@ export function ReportsView() {
 function ReportBody({ report }: { report: GymReports }) {
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted-foreground">Generated {formatDateTime(report.generatedAt)}. This is the current snapshot. A chosen day or range stays on Attendance, Leads, and Classes.</p>
+      <p className="text-sm text-muted-foreground">Generated {formatDateTime(report.generatedAt)}. This is the current snapshot. A chosen day or range stays on Attendance and Leads.</p>
       <div className="flex flex-wrap gap-2">
         <Link className={buttonVariants({ variant: "outline", size: "sm" })} href={ROUTES.ownerAttendance}>Attendance reports</Link>
         <Link className={buttonVariants({ variant: "outline", size: "sm" })} href={ROUTES.ownerLeads}>Lead conversion</Link>
-        <Link className={buttonVariants({ variant: "outline", size: "sm" })} href={ROUTES.ownerClasses}>Class report</Link>
       </div>
       <div className="grid gap-4 sm:grid-cols-4">
         <Kpi label="Members" value={formatCount(report.members.total)} detail="Active, inactive, and left" />
@@ -74,14 +73,6 @@ function ReportBody({ report }: { report: GymReports }) {
           <Figure label="Today, UTC" value={formatCount(report.attendance.today)} />
           <p className="text-xs text-muted-foreground">Distinct members</p>
           <AttendanceDays days={report.attendance.month} />
-        </DashboardCard>
-        <DashboardCard title="Classes this month">
-          <p className="text-sm text-muted-foreground">Cancelled bookings are omitted. Attended counts bookings marked attended.</p>
-          <div className="grid grid-cols-3 gap-4">
-            <Figure label="Sessions" value={formatCount(report.classes.sessionCount)} />
-            <Figure label="Bookings" value={formatCount(report.classes.bookingCount)} />
-            <Figure label="Attended" value={formatCount(report.classes.attendedCount)} />
-          </div>
         </DashboardCard>
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-2">

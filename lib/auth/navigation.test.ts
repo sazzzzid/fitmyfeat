@@ -27,8 +27,8 @@ function labels(items: readonly { label: string }[]): string[] {
   return items.map((item) => item.label);
 }
 
-const STAFF_LINKS = ["Members", "Attendance", "Membership management", "Classes", "Workout & Diet", "Feedback & Support", "Leads & CRM", "Reports & Analytics", "Membership Plans"];
-const STAFF_LINKS_WITHOUT_REPORTS = ["Members", "Attendance", "Membership management", "Classes", "Workout & Diet", "Feedback & Support", "Leads & CRM", "Membership Plans"];
+const STAFF_LINKS = ["Members", "Attendance", "Membership management", "Feedback & Support", "Leads & CRM", "Reports & Analytics", "Membership Plans"];
+const STAFF_LINKS_WITHOUT_REPORTS = ["Members", "Attendance", "Membership management", "Feedback & Support", "Leads & CRM", "Membership Plans"];
 
 describe("navigationFor", () => {
   it("shows a staff member only the member links when any flag is on", () => {
@@ -223,7 +223,15 @@ describe("navigationFor", () => {
       staff: null,
       gymStatus: "pending",
     });
-    expect(labels(owner.owner)).toEqual(STAFF_LINKS);
+    expect(labels(owner.owner)).toEqual([
+      "Members",
+      "Attendance",
+      "Membership management",
+      "Leads & CRM",
+      "Membership Plans",
+      "Reports & Analytics",
+      "Feedback & Support",
+    ]);
     const creator = navigationFor({
       permissions: [],
       staff: staff({ view: false, create: true, manage: false }),
@@ -238,18 +246,16 @@ describe("navigationFor", () => {
       staff: null,
       gymStatus: "active",
     });
-    expect(labels(nav.owner)).toEqual(["Dashboard", "Inventory & Equipment", "Website Management", "Member App", "Gym Settings", "Profile"]);
+    expect(labels(nav.owner)).toEqual(["Dashboard", "Website Management", "Gym Settings", "Profile"]);
     expect(nav.owner.map((item) => item.href)).toEqual([
       ROUTES.ownerDashboard,
-      ROUTES.ownerInventory,
       ROUTES.ownerWebsite,
-      ROUTES.ownerMemberApp,
       ROUTES.ownerConfiguration,
       ROUTES.ownerProfile,
     ]);
   });
 
-  it("hides website, member app, and inventory until the gym is active", () => {
+  it("hides website management until the gym is active", () => {
     const pending = navigationFor({
       permissions: [PERMISSIONS.MANAGE_GYM_SETUP],
       staff: null,
@@ -257,8 +263,6 @@ describe("navigationFor", () => {
     });
     expect(labels(pending.owner)).toEqual(["Dashboard", "Gym Settings", "Profile"]);
     expect(labels(pending.owner)).not.toContain("Website Management");
-    expect(labels(pending.owner)).not.toContain("Member App");
-    expect(labels(pending.owner)).not.toContain("Inventory & Equipment");
   });
 
   it("shows gym settings only with gym setup permission", () => {

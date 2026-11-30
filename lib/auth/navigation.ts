@@ -20,9 +20,7 @@ const ACTIVE_GYM_HREFS: ReadonlySet<string> = new Set([
   ROUTES.ownerFinance,
   ROUTES.ownerCommunications,
   ROUTES.ownerMarketing,
-  ROUTES.ownerInventory,
   ROUTES.ownerWebsite,
-  ROUTES.ownerMemberApp,
 ]);
 
 const STAFF_MEMBER_LINKS: readonly NavItem[] = [
@@ -39,16 +37,6 @@ const STAFF_MEMBER_LINKS: readonly NavItem[] = [
   {
     label: "Membership management",
     href: ROUTES.ownerMemberships,
-    permissions: [],
-  },
-  {
-    label: "Classes",
-    href: ROUTES.ownerClasses,
-    permissions: [],
-  },
-  {
-    label: "Workout & Diet",
-    href: ROUTES.ownerWorkouts,
     permissions: [],
   },
   {

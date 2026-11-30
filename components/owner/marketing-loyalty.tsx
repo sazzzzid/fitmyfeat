@@ -90,7 +90,7 @@ export function MarketingChallenges() {
   const [error, setError] = useState<string | null>(null);
   return (
     <DashboardCard title="Challenges">
-      <p className="text-sm text-muted-foreground">Progress is entered by the gym. It is not calculated from workouts.</p>
+      <p className="text-sm text-muted-foreground">Progress is entered by the gym.</p>
       <form className="space-y-3" onSubmit={(event) => {
         event.preventDefault();
         const body = challengeBody(draft);

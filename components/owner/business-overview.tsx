@@ -80,7 +80,7 @@ function OverviewBody({ overview }: { overview: GymOverview }) {
 
       <Distribution overview={overview} />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-2">
         <RecordedSection recorded={overview.attendance.recorded} empty="Attendance is not recorded yet" title="Attendance">
           <p className="text-2xl font-semibold tabular-nums">{formatCount(overview.attendance.today)}</p>
           <p className="text-xs text-muted-foreground">Present today</p>
@@ -92,15 +92,6 @@ function OverviewBody({ overview }: { overview: GymOverview }) {
             <Figure label="Conversions" value={overview.leads.conversions} />
           </div>
           <p className="text-xs text-muted-foreground">Enquiries exclude converted and lost leads.</p>
-        </RecordedSection>
-        <RecordedSection
-          recorded={overview.classes.recorded}
-          empty="Classes are not recorded yet"
-          title="Classes"
-          action={<span className="text-sm text-muted-foreground">{formatCount(overview.classes.upcoming.length)} upcoming</span>}
-        >
-          <NameList names={overview.classes.upcoming} empty="No upcoming classes." />
-          <p className="text-xs text-muted-foreground">Next seven days. A booking does not send a message.</p>
         </RecordedSection>
       </div>
 
@@ -275,21 +266,6 @@ function barShare(value: number, peak: number): number {
     return 0;
   }
   return Math.max(8, Math.round((value / peak) * 100));
-}
-
-function NameList({ names, empty }: { names: readonly string[]; empty: string }) {
-  if (names.length === 0) {
-    return <p className="text-sm text-muted-foreground">{empty}</p>;
-  }
-  return (
-    <ul className="space-y-2">
-      {names.map((name) => (
-        <li key={name} className="text-sm">
-          {name}
-        </li>
-      ))}
-    </ul>
-  );
 }
 
 function Trainers({ overview }: { overview: GymOverview }) {

@@ -36,7 +36,6 @@ export function SupportFeedbackList({ canView, canCreate, canManage }: { canView
   const [error, setError] = useState<string | null>(null);
   return (
     <DashboardCard title="Feedback">
-      <p className="text-sm text-muted-foreground">This is separate from workout trainer feedback.</p>
       {canCreate ? <FeedbackForm onCreated={() => void client.invalidateQueries({ queryKey: queryKeys.memberSupportFeedback })} /> : null}
       {canView ? (
         <QueryResult isLoading={feedback.isLoading} isError={feedback.isError} error={feedback.error} onRetry={() => void feedback.refetch()}>

@@ -34,24 +34,19 @@ export const OWNER_NAVIGATION = [
     permissions: [PERMISSIONS.MANAGE_GYM_FINANCE],
   },
   {
-    label: "Classes",
-    href: ROUTES.ownerClasses,
-    permissions: [PERMISSIONS.MANAGE_MEMBERS],
-  },
-  {
-    label: "Workout & Diet",
-    href: ROUTES.ownerWorkouts,
-    permissions: [PERMISSIONS.MANAGE_MEMBERS],
-  },
-  {
-    label: "Feedback & Support",
-    href: ROUTES.ownerSupport,
-    permissions: [PERMISSIONS.MANAGE_MEMBERS],
-  },
-  {
     label: "Leads & CRM",
     href: ROUTES.ownerLeads,
     permissions: [PERMISSIONS.MANAGE_MEMBERS],
+  },
+  {
+    label: "Membership Plans",
+    href: ROUTES.ownerMembershipProducts,
+    permissions: [PERMISSIONS.MANAGE_MEMBERS],
+  },
+  {
+    label: "Staff & Trainers",
+    href: ROUTES.ownerStaff,
+    permissions: [PERMISSIONS.MANAGE_STAFF],
   },
   {
     label: "Communications",
@@ -64,33 +59,18 @@ export const OWNER_NAVIGATION = [
     permissions: [PERMISSIONS.MANAGE_COMMUNICATIONS],
   },
   {
-    label: "Staff & Trainers",
-    href: ROUTES.ownerStaff,
-    permissions: [PERMISSIONS.MANAGE_STAFF],
-  },
-  {
     label: "Reports & Analytics",
     href: ROUTES.ownerReports,
     permissions: [PERMISSIONS.MANAGE_MEMBERS],
   },
   {
-    label: "Membership Plans",
-    href: ROUTES.ownerMembershipProducts,
+    label: "Feedback & Support",
+    href: ROUTES.ownerSupport,
     permissions: [PERMISSIONS.MANAGE_MEMBERS],
-  },
-  {
-    label: "Inventory & Equipment",
-    href: ROUTES.ownerInventory,
-    permissions: [PERMISSIONS.MANAGE_GYM_SETUP],
   },
   {
     label: "Website Management",
     href: ROUTES.ownerWebsite,
-    permissions: [PERMISSIONS.MANAGE_GYM_SETUP],
-  },
-  {
-    label: "Member App",
-    href: ROUTES.ownerMemberApp,
     permissions: [PERMISSIONS.MANAGE_GYM_SETUP],
   },
   {
