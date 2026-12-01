@@ -1,0 +1,134 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "app/**"
+      - "components/**"
+      - "lib/**"
+      - "hooks/**"
+      - "providers/**"
+      - "public/**"
+      - "types/**"
+      - "constants/**"
+      - "scripts/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "next.config.ts"
+      - "tsconfig.json"
+      - "eslint.config.mjs"
+      - "proxy.ts"
+      - "Jenkinsfile"
+      - ".github/workflows/deploy.yml"
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: web-deps-${{ runner.arch }}-node-24-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: bash scripts/install-if-lockfile-changed.sh
+      - run: pnpm test
+      - run: pnpm exec tsc --noEmit
+      - run: pnpm lint
+
+  build:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: web-deps-${{ runner.arch }}-node-24-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install when the lockfile changed
+        run: bash scripts/install-if-lockfile-changed.sh
+      - name: Build
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          pnpm build
+          test -f .next/BUILD_ID
+      - name: Pack
+        run: |
+          set -euo pipefail
+          tar -czf "fitmyfeat-web-${{ matrix.arch }}.tar.gz" \
+            --exclude .git \
+            --exclude .github \
+            --exclude .next/cache \
+            --exclude node_modules/.cache \
+            --exclude '*.tar.gz' \
+            .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-${{ matrix.arch }}
+          retention-days: 5
+          path: fitmyfeat-web-${{ matrix.arch }}.tar.gz
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: web-*
+          merge-multiple: true
+          path: dist
+      - name: Publish the build for the server to download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="web-${GITHUB_SHA}"
+          gh release delete "$tag" --yes --cleanup-tag || true
+          gh release create "$tag" dist/*.tar.gz \
+            --target "$GITHUB_SHA" \
+            --title "Website ${GITHUB_SHA}" \
+            --notes "Built off the production server." \
+            --latest=false
+          old=$(
+            gh release list --limit 40 --json tagName --jq '.[].tagName' \
+              | grep '^web-' \
+              | grep -v "^${tag}$" \
+              | tail -n +5 || true
+          )
+          if [ -n "$old" ]; then
+            while read -r name; do
+              [ -n "$name" ] || continue
+              gh release delete "$name" --yes --cleanup-tag || true
+            done <<< "$old"
+          fi
