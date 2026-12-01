@@ -123,13 +123,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          shopt -s nullglob
+          mkdir -p archives
+          find dist -name '*.tar.gz' -exec cp {} archives/ \;
+          files=(archives/*.tar.gz)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No website archives were downloaded" >&2
+            find dist -maxdepth 3 -type f -print >&2 || true
+            exit 1
+          fi
           tag="web-${GITHUB_SHA}"
           gh release delete "$tag" --yes --cleanup-tag || true
-          gh release create "$tag" dist/*.tar.gz \
+          gh release create "$tag" "${files[@]}" \
             --target "$GITHUB_SHA" \
             --title "Website ${GITHUB_SHA}" \
-            --notes "Built off the production server." \
-            --latest=false
+            --notes "Built off the production server."
           old=$(
             gh release list --limit 40 --json tagName --jq '.[].tagName' \
               | grep '^web-' \
