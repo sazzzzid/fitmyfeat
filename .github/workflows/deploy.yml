@@ -46,7 +46,6 @@ jobs:
           key: web-deps-${{ runner.arch }}-node-24-${{ hashFiles('pnpm-lock.yaml') }}
       - run: bash scripts/install-if-lockfile-changed.sh
       - run: pnpm test
-      - run: pnpm exec tsc --noEmit
       - run: pnpm lint
 
   build:
@@ -81,6 +80,9 @@ jobs:
           test "$(uname -m)" = "${{ matrix.arch }}"
           pnpm build
           test -f .next/BUILD_ID
+          if [ "${{ matrix.arch }}" = "x86_64" ]; then
+            pnpm exec tsc --noEmit
+          fi
       - name: Pack
         run: |
           set -euo pipefail
