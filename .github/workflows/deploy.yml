@@ -86,6 +86,7 @@ jobs:
       - name: Pack
         run: |
           set -euo pipefail
+          set +e
           tar -czf "fitmyfeat-web-${{ matrix.arch }}.tar.gz" \
             --exclude .git \
             --exclude .github \
@@ -93,6 +94,13 @@ jobs:
             --exclude node_modules/.cache \
             --exclude '*.tar.gz' \
             .
+          status=$?
+          set -e
+          # tar exits 1 when a file changes while it is being read. The archive is still usable.
+          if [ "$status" -gt 1 ]; then
+            exit "$status"
+          fi
+          test -s "fitmyfeat-web-${{ matrix.arch }}.tar.gz"
       - uses: actions/upload-artifact@v4
         with:
           name: web-${{ matrix.arch }}
