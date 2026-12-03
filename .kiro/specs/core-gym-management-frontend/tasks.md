@@ -3,10 +3,10 @@
 The member contract below is the first Phase 3 build. Assign, renew, `leftAt`, switch, leave, restore, the status filter, and duplicate contacts have since changed. Follow `.kiro/specs/member-ledger-frontend/tasks.md` for the current API. Do not implement the endpoint table in this file.
 
 ## Overview
-Shark's frontend is built phase by phase against the Dolphin backend. Each phase starts only after its backend contract exists.
+Shark's frontend is built phase by phase against the FitMyFeat backend. Each phase starts only after its backend contract exists.
 - Phase 1: auth, owner profile, gym setup, gym approval, and administration of users and roles. Implemented.
 - Phase 2: plans and subscriptions. Implemented in code. Its manual checks (9.2 and 9.3) are still open and are not part of this phase.
-- Phase 3: member and membership management, described below. The source of truth is the backend spec in `dolphin-backend/.kiro/specs/core-gym-management/` (`requirements.md`, `design.md`, `tasks.md`), plus §64 of `dolphin-backend/AI_RULES.md`. The backend tasks are all complete.
+- Phase 3: member and membership management, described below. The source of truth is the backend spec in `fitmyfeat-backend/.kiro/specs/core-gym-management/` (`requirements.md`, `design.md`, `tasks.md`), plus §64 of `fitmyfeat-backend/AI_RULES.md`. The backend tasks are all complete.
 In Phase 3, a Gym_Owner whose gym is `active` keeps a member list, defines membership products, and assigns, renews, freezes, and unfreezes one membership per member. A member cannot sign in. No package is added. No new UI primitive is needed.
 ## Backend contract (Phase 3)
 Every route requires `manage_members` and the caller's own gym with status `active`. The request body never selects a gym.

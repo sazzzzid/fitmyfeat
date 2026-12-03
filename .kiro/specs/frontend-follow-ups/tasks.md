@@ -4,7 +4,7 @@
 
 Shark already implements Phases 1 to 3. This list is the follow-up from the frontend review on 2026-11-22. It does not add an endpoint, a permission, a query parameter, or a dependency.
 
-Source of truth stays the Dolphin API. `.kiro/steering/frontend-rules.md` still governs the screens. `.kiro/specs/member-ledger-frontend/tasks.md` decision D13 said the member row keeps separate buttons. This spec replaces that for the row actions only. Do not rewrite the checked tasks in the earlier specs. Their open manual checks (plan-subscription 9.2 and 9.3, member-ledger 9.2 and 9.3) stay in those files.
+Source of truth stays the FitMyFeat API. `.kiro/steering/frontend-rules.md` still governs the screens. `.kiro/specs/member-ledger-frontend/tasks.md` decision D13 said the member row keeps separate buttons. This spec replaces that for the row actions only. Do not rewrite the checked tasks in the earlier specs. Their open manual checks (plan-subscription 9.2 and 9.3, member-ledger 9.2 and 9.3) stay in those files.
 
 Three custom-role paths are wrong today:
 

@@ -7,7 +7,7 @@ pnpm install
 pnpm dev
 ```
 
-The app runs at http://localhost:3001. Set `NEXT_PUBLIC_API_URL` to the Dolphin API.
+The app runs at http://localhost:3001. Set `NEXT_PUBLIC_API_URL` to the FitMyFeat API.
 
 ```bash
 pnpm test

@@ -2,10 +2,10 @@
 
 ## Overview
 
-Shark's frontend is built phase by phase against the Dolphin backend. Each phase starts only after its backend contract exists.
+Shark's frontend is built phase by phase against the FitMyFeat backend. Each phase starts only after its backend contract exists.
 
 - Phase 1: auth, owner profile, gym setup, gym approval, and administration of users and roles. This phase is implemented.
-- Phase 2: the plans and subscriptions described below. The source of truth is the backend spec in `dolphin-backend/.kiro/specs/plan-subscription-engine/` (`requirements.md`, `design.md`, `tasks.md`), plus §63 of `dolphin-backend/AI_RULES.md`.
+- Phase 2: the plans and subscriptions described below. The source of truth is the backend spec in `fitmyfeat-backend/.kiro/specs/plan-subscription-engine/` (`requirements.md`, `design.md`, `tasks.md`), plus §63 of `fitmyfeat-backend/AI_RULES.md`.
 
 In Phase 2, a Super_Admin manages plans and records payments by hand. A Gym_Owner whose gym is `active` can start a trial or request a plan. There is no payment gateway. No package is added in this phase. The only new UI primitive is the shadcn Checkbox, which runs on the existing `@base-ui/react`.
 

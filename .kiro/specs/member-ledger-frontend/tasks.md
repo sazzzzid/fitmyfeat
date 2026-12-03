@@ -4,7 +4,7 @@
 
 The member API changed after the first Phase 3 frontend. This list is only that delta. Members, products, freeze, and unfreeze stay as they are, except where a task below says otherwise.
 
-Source of truth: `dolphin-backend/src/modules/members/` and §64 of `dolphin-backend/AI_RULES.md`. `dolphin-backend/.kiro/specs/core-gym-management/` and `.kiro/specs/core-gym-management-frontend/tasks.md` still describe the first contract (assign sends only `productId`, renew has no body, no `leftAt`, no switch). Do not follow those for the items in this file.
+Source of truth: `fitmyfeat-backend/src/modules/members/` and §64 of `fitmyfeat-backend/AI_RULES.md`. `fitmyfeat-backend/.kiro/specs/core-gym-management/` and `.kiro/specs/core-gym-management-frontend/tasks.md` still describe the first contract (assign sends only `productId`, renew has no body, no `leftAt`, no switch). Do not follow those for the items in this file.
 
 No new route, permission, or dependency. Payment rows are stored by the API and are not returned. Do not build a payment history, receipt, refund, or ledger screen.
 

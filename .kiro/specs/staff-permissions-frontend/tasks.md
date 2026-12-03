@@ -6,9 +6,9 @@ Phase 4 of the Shark frontend is staff accounts, role templates, and an audit lo
 
 Source of truth, in this order:
 
-- `dolphin-backend/src/modules/staff/` (controllers, `staff-values.ts`, `staff.service.ts`)
-- `dolphin-backend/.kiro/specs/staff-permissions/` (`requirements.md`, `design.md`)
-- §65 of `dolphin-backend/AI_RULES.md`
+- `fitmyfeat-backend/src/modules/staff/` (controllers, `staff-values.ts`, `staff.service.ts`)
+- `fitmyfeat-backend/.kiro/specs/staff-permissions/` (`requirements.md`, `design.md`)
+- §65 of `fitmyfeat-backend/AI_RULES.md`
 
 Do not follow Phase 1–3 notes that still list staff as out of scope. Do not invent endpoints, fields, screens, or a second sign-in.
 
@@ -155,7 +155,7 @@ The flags are independent. Create does not include view. Manage does not include
 ## Tasks
 
 - [x] 1. Record the contract
-  - [x] 1.1 In `.kiro/steering/frontend-rules.md`, add a Phase 4 section: source `dolphin-backend/.kiro/specs/staff-permissions/` and §65; permission `manage_staff` (not locked); role `Gym_Staff`; routes `/admin/role-templates`, `/admin/audit-log`, `/owner/staff`, `/owner/audit-log`, `/staff-disabled`; API names `getRoleTemplates`, `updateRoleTemplate`, `getStaff`, `createStaff`, `updateStaff`, `disableStaff`, `enableStaff`, `getAuditLog`; query keys from D19.
+  - [x] 1.1 In `.kiro/steering/frontend-rules.md`, add a Phase 4 section: source `fitmyfeat-backend/.kiro/specs/staff-permissions/` and §65; permission `manage_staff` (not locked); role `Gym_Staff`; routes `/admin/role-templates`, `/admin/audit-log`, `/owner/staff`, `/owner/audit-log`, `/staff-disabled`; API names `getRoleTemplates`, `updateRoleTemplate`, `getStaff`, `createStaff`, `updateStaff`, `disableStaff`, `enableStaff`, `getAuditLog`; query keys from D19.
   - [x] 1.2 State the staff shell: `staff` on `/auth/me` selects it; the three flags gate member screens; the owner ignores the flags; a disabled staff session is cleared and sent to `/staff-disabled`; sign-in 403 stays on the login form.
   - [x] 1.3 Remove staff from the out-of-scope list. Leave attendance, QR, branches, payroll, invite email, password reset, delete, and a Super Admin gym-staff list out of scope.
   - [x] 1.4 Navigation line: owner gains Staff and Audit log when `manage_staff` and the gym is active; admin gains Role templates and Audit log when `manage_roles`; staff see only the member links their flags allow.

@@ -1,6 +1,6 @@
 # FitMyFeat Gym SaaS: Frontend Engineering Rules
 
-Mandatory unless the project owner explicitly overrides them. The frontend is a Next.js app that consumes the Dolphin Backend Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, and Phase 6 API.
+Mandatory unless the project owner explicitly overrides them. The frontend is a Next.js app that consumes the FitMyFeat Backend Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, and Phase 6 API.
 
 ## Source of truth
 - The backend API contract is the source of truth. Never invent endpoints, request/response fields, permissions, roles, status values, validation rules, business rules, or auth behavior.
@@ -15,13 +15,13 @@ Mandatory unless the project owner explicitly overrides them. The frontend is a 
 - Super admin: dashboard (counts of users, gyms in setup, pending gyms, active gyms), users, assign roles, roles, permissions, pending gyms, activate gyms.
 
 ### Phase 2: plans and subscriptions
-- Source of truth: `dolphin-backend/.kiro/specs/plan-subscription-engine/` and §63 of `dolphin-backend/AI_RULES.md`. Task list: `.kiro/specs/plan-subscription-frontend/tasks.md`.
+- Source of truth: `fitmyfeat-backend/.kiro/specs/plan-subscription-engine/` and §63 of `fitmyfeat-backend/AI_RULES.md`. Task list: `.kiro/specs/plan-subscription-frontend/tasks.md`.
 - Super admin: list all plans, create a plan, edit a plan, activate or deactivate a plan, list subscriptions with a status filter, and mark a subscription paid (activates a plan request or renews an active subscription).
 - Gym owner (gym must be `active`): view available plans, view own subscription and pending request, start a free trial, request a plan or switch the request.
 - Payment is recorded by hand by a Super Admin. There is no payment gateway.
 
 ### Phase 3: members and memberships
-- Source of truth: `dolphin-backend/src/modules/members/` and §64 of `dolphin-backend/AI_RULES.md`. Task list: `.kiro/specs/member-ledger-frontend/tasks.md`. `.kiro/specs/core-gym-management-frontend/tasks.md` describes the first contract and is not current for payments, leave, or switch.
+- Source of truth: `fitmyfeat-backend/src/modules/members/` and §64 of `fitmyfeat-backend/AI_RULES.md`. Task list: `.kiro/specs/member-ledger-frontend/tasks.md`. `.kiro/specs/core-gym-management-frontend/tasks.md` describes the first contract and is not current for payments, leave, or switch.
 - Gym owner (gym must be `active`): members, membership products, and assign, renew, switch, freeze, unfreeze, leave, and restore.
 - Assign, renew, and switch send a payment: `amountReceivedPaise` (whole paise), `paidOn` (`YYYY-MM-DD`), and `method` (`cash`, `upi`, or `card`). Renew does not send `productId`. The API stores the payment and does not return it. There is no payment history screen. The member row shows the snapshot list price, not the amount received.
 - `leftAt` is `null` until the member is marked left. Leave hides them from the default list and frees their seat. The membership stays. Restore brings them back.
@@ -29,7 +29,7 @@ Mandatory unless the project owner explicitly overrides them. The frontend is a 
 - Creating a member whose contact is already used returns 409 `Contact is already used by <name>`. Confirm, then resend with `allowDuplicateContact: true`. Edit does not send that flag.
 
 ### Phase 4: staff, role templates, and audit
-- Source of truth: `dolphin-backend/.kiro/specs/staff-permissions/` and §65 of `dolphin-backend/AI_RULES.md`. Task list: `.kiro/specs/staff-permissions-frontend/tasks.md`.
+- Source of truth: `fitmyfeat-backend/.kiro/specs/staff-permissions/` and §65 of `fitmyfeat-backend/AI_RULES.md`. Task list: `.kiro/specs/staff-permissions-frontend/tasks.md`.
 - Permission `manage_staff` is enabled on Gym_Owner by default, disabled on Super_Admin and Gym_Staff, and not locked. The role `Gym_Staff` is assigned only by staff creation.
 - Super admin with `manage_roles`: role templates (`/admin/role-templates`) and the platform audit log (`/admin/audit-log`).
 - Gym owner with `manage_staff`, and only when the gym is `active`: staff (`/owner/staff`) and the gym audit log (`/owner/audit-log`).

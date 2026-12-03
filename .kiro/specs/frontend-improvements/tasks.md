@@ -2,9 +2,9 @@
 
 ## Overview
 
-Follow-up from the frontend review on 2026-11-30. FitMyFeat already loads, gates, and edits the Dolphin API. This list makes the existing screens faster, consistent, and checkable. It does not add an endpoint, a permission, a query parameter, or a product module.
+Follow-up from the frontend review on 2026-11-30. FitMyFeat already loads, gates, and edits the FitMyFeat API. This list makes the existing screens faster, consistent, and checkable. It does not add an endpoint, a permission, a query parameter, or a product module.
 
-Source of truth stays the Dolphin API. `.kiro/steering/frontend-rules.md` still governs the screens. This spec replaces two sentences in that file, and only those sentences: the list-paging bullet under Out of scope, and the testing bullet under Hygiene. Do not rewrite the checked tasks in earlier specs.
+Source of truth stays the FitMyFeat API. `.kiro/steering/frontend-rules.md` still governs the screens. This spec replaces two sentences in that file, and only those sentences: the list-paging bullet under Out of scope, and the testing bullet under Hygiene. Do not rewrite the checked tasks in earlier specs.
 
 The product name is FitMyFeat (`PLATFORM_NAME` in `components/layout/tab-brand.ts`). The package, the logo file, the CSS tokens, the theme key, and the steering docs use it too. Only the backend cookie `shark.access-token` and the legacy token and theme keys keep the old name.
 
@@ -51,7 +51,7 @@ The product name is FitMyFeat (`PLATFORM_NAME` in `components/layout/tab-brand.t
 
 - [x] 5. FitMyFeat copy and the README
   - [x] 5.1 In `components/owner/staff-form.tsx`, the password hint reads "Give this password to them. FitMyFeat does not email it."
-  - [x] 5.2 `README.md` uses this structure and no other claims. Title `FitMyFeat`. One sentence: the frontend for FitMyFeat, a gym SaaS. Setup: `pnpm install`, then `pnpm dev`, which serves http://localhost:3001. Environment: `NEXT_PUBLIC_API_URL` points at the Dolphin API. Checks: `pnpm test`, `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm build`. Roles: a super admin lands on `/admin`, a gym owner on `/owner`, a staff member with a member flag on `/owner/members`, and a disabled staff member on `/staff-disabled`. Do not list unbuilt phases as available.
+  - [x] 5.2 `README.md` uses this structure and no other claims. Title `FitMyFeat`. One sentence: the frontend for FitMyFeat, a gym SaaS. Setup: `pnpm install`, then `pnpm dev`, which serves http://localhost:3001. Environment: `NEXT_PUBLIC_API_URL` points at the FitMyFeat API. Checks: `pnpm test`, `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm build`. Roles: a super admin lands on `/admin`, a gym owner on `/owner`, a staff member with a member flag on `/owner/members`, and a disabled staff member on `/staff-disabled`. Do not list unbuilt phases as available.
 
 - [x] 6. Tests for the three risky screens
   - [x] 6.1 Add `@testing-library/react` as a devDependency. In `vitest.config.mts`, keep the node project on `**/*.test.ts` and add a jsdom project on `**/*.test.tsx`. `pnpm test` runs both.
