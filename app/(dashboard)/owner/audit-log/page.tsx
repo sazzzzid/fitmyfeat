@@ -11,7 +11,7 @@ export default function OwnerAuditLogPage() {
 
   return (
     <>
-      <PageHeader title="Audit log" description="Staff changes for this gym." />
+      <PageHeader title="Audit Log" description="Staff changes for this gym." />
       <StaffGate canReadGym={can(PERMISSIONS.MANAGE_GYM_SETUP)}>
         <AuditLogTable scope="gym" />
       </StaffGate>

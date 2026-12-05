@@ -22,7 +22,7 @@ export default function OwnerMembershipsPage() {
   return (
     <>
       <PageHeader
-        title="Membership management"
+        title="Membership Management"
         description="One membership per member. Renew, extend, change plan, or decide a cancellation."
       />
       {capabilities.view || capabilities.create || capabilities.manage ? (

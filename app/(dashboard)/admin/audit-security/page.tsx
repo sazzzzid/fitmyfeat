@@ -18,7 +18,7 @@ export default function SecurityAuditPage() {
   return (
     <>
       <PageHeader
-        title="Audit & security"
+        title="Audit & Security"
         description="Audit rows, sign-ins, sessions, access in this API process, and staff template changes. Organization history and user sessions stay on their own screens."
       />
       {user.isPending ? <LoadingBlock /> : null}

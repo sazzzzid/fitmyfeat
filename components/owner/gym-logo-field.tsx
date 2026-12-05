@@ -6,6 +6,7 @@ import { logoFileError, logoImageUrl } from "@/components/owner/gym-identity";
 import { LogoTile } from "@/components/owner/gym-logo-tile";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
+import { optimizeImage } from "@/lib/images/optimize";
 import { getErrorMessage } from "@/lib/api/client";
 import { uploadGymLogo } from "@/lib/api/gyms";
 import { queryKeys } from "@/lib/api/query-keys";
@@ -20,10 +21,11 @@ export function GymLogoField({ gym }: { gym: Gym }) {
   const canUpload = gym.status === GYM_STATUS.SETUP_IN_PROGRESS;
   const current = logoImageUrl(gym.logoValue);
 
-  async function onFile(file: File | undefined) {
-    if (!file || !canUpload) {
+  async function onFile(picked: File | undefined) {
+    if (!picked || !canUpload) {
       return;
     }
+    const file = await optimizeImage(picked, "logo");
     const problem = logoFileError(file);
     if (problem) {
       setError(problem);

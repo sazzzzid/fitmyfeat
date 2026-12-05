@@ -20,6 +20,7 @@ import { toast } from "@/components/ui/toast";
 import { PERMISSIONS } from "@/constants/permissions";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { usePermissions } from "@/hooks/use-permissions";
+import { optimizeImage } from "@/lib/images/optimize";
 import { getErrorMessage } from "@/lib/api/client";
 import { getGymConfiguration, updateGymConfiguration, uploadConfigurationLogo } from "@/lib/api/gym-configuration";
 import { queryKeys } from "@/lib/api/query-keys";
@@ -134,10 +135,11 @@ function ConfigurationForm({ configuration }: { configuration: GymConfiguration 
     }
   }
 
-  async function replaceLogo(file: File | undefined) {
-    if (!file) {
+  async function replaceLogo(picked: File | undefined) {
+    if (!picked) {
       return;
     }
+    const file = await optimizeImage(picked, "logo");
     const problem = logoFileError(file);
     if (problem) {
       setLogoError(problem);

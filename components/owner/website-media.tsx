@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
+import { optimizeImage } from "@/lib/images/optimize";
 import { getErrorMessage } from "@/lib/api/client";
 import { addTestimonial, deleteGalleryImage, deleteTestimonial, getOwnedGalleryImage, uploadGalleryImage } from "@/lib/api/gym-website";
 import { queryKeys } from "@/lib/api/query-keys";
@@ -28,17 +29,19 @@ export function WebsiteMedia({ gallery, testimonials }: { gallery: WebsiteImage[
       <DashboardCard title="Gallery">
         <p className="text-sm text-muted-foreground">Up to 12 images. There is no public file address. Visitors see an image only while the site is published.</p>
         <Input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => {
-          const file = event.target.files?.[0];
-          if (!file) return;
-          const invalid = galleryFileError(file);
-          if (invalid) {
-            setError(invalid);
-            return;
-          }
-          setError(null);
-          void uploadGalleryImage(file).then(() => {
-            refresh();
-            toast.add({ title: "Image added", type: "success" });
+          const picked = event.target.files?.[0];
+          if (!picked) return;
+          void optimizeImage(picked, "photo").then((file) => {
+            const invalid = galleryFileError(file);
+            if (invalid) {
+              setError(invalid);
+              return;
+            }
+            setError(null);
+            return uploadGalleryImage(file).then(() => {
+              refresh();
+              toast.add({ title: "Image added", type: "success" });
+            });
           }).catch((caught: unknown) => setError(getErrorMessage(caught)));
         }} />
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">

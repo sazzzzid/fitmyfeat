@@ -2,6 +2,7 @@ import axios, { type AxiosError } from "axios";
 import { ROUTES } from "@/constants/routes";
 import { shouldLeaveDisabledStaff, shouldRedirectToSignIn } from "@/lib/auth/flow";
 import { clearSession, leaveDisabledStaff } from "@/lib/auth/session";
+import { getAccessToken } from "@/lib/auth/token";
 
 export class ApiError extends Error {
   readonly statusCode: number;
@@ -58,6 +59,10 @@ export const apiClient = axios.create({
 
 apiClient.interceptors.request.use((config) => {
   config.baseURL = baseUrl();
+  const token = getAccessToken();
+  if (token) {
+    config.headers.set("Authorization", `Bearer ${token}`);
+  }
   return config;
 });
 

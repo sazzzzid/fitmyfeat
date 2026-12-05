@@ -17,6 +17,7 @@ import { DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { optimizeImage } from "@/lib/images/optimize";
 import { getErrorMessage } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 
@@ -180,7 +181,7 @@ export function MemberForm({
             if (!picked) {
               return;
             }
-            void keepMemberImage(picked).then((next) => {
+            void optimizeImage(picked, "photo").then(keepMemberImage).then((next) => {
               input.value = "";
               if (!next) {
                 form.setError("root", { message: MEMBER_IMAGE_INVALID });

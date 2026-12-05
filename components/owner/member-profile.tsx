@@ -19,6 +19,7 @@ import { PERMISSIONS } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { usePermissions } from "@/hooks/use-permissions";
+import { optimizeImage } from "@/lib/images/optimize";
 import { getErrorMessage } from "@/lib/api/client";
 import { getGymConfiguration } from "@/lib/api/gym-configuration";
 import {
@@ -222,10 +223,11 @@ function Documents({ member, canManage }: { member: MemberProfile; canManage: bo
   const [pending, setPending] = useState(false);
   const left = member.leftAt !== null;
 
-  async function upload(file: File | undefined) {
-    if (!file) {
+  async function upload(picked: File | undefined) {
+    if (!picked) {
       return;
     }
+    const file = await optimizeImage(picked, "screenshot");
     const problem = documentFileError(file);
     if (problem) {
       setError(problem);

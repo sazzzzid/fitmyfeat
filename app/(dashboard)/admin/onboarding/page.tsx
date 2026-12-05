@@ -15,7 +15,7 @@ export default function SaasOnboardingPage() {
   return (
     <>
       <PageHeader
-        title="SaaS onboarding"
+        title="SaaS Onboarding"
         description="Where each gym is in the nine-stage pipeline. Creating an owner, a gym, a plan, modules, a subdomain, or an active status stays on those screens."
       />
       {user.isPending ? <LoadingBlock /> : null}

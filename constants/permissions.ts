@@ -28,6 +28,8 @@ export const PERMISSIONS = {
   MANAGE_GYM_FINANCE: "manage_gym_finance",
   MANAGE_MESSAGE_TEMPLATES: "manage_message_templates",
   MANAGE_COMMUNICATIONS: "manage_communications",
+  MANAGE_MARKETPLACE: "manage_marketplace",
+  MANAGE_GYM_MARKETPLACE: "manage_gym_marketplace",
 } as const;
 
 /** Reported by the backend. Only `expired` is computed on read. `failed` is stored and terminal. */

@@ -1,5 +1,6 @@
 import { PERMISSIONS, ROLES, type Permission } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
+import { clearAccessToken } from "@/lib/auth/token";
 import type { CurrentUser } from "@/types/auth";
 
 const LEGACY_ACCESS_TOKEN_KEY = "shark.access-token";
@@ -15,6 +16,7 @@ export function dropLegacyAccessToken(): void {
 
 export function clearSession(): void {
   dropLegacyAccessToken();
+  clearAccessToken();
 }
 
 export function isPublicAuthPath(pathname: string): boolean {

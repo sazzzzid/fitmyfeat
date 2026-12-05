@@ -67,6 +67,7 @@ export function DashboardShell({
     : null;
 
   const platform = user.data?.role === ROLES.SUPER_ADMIN;
+  const brandSubtitle = user.data?.role === ROLES.GYM_OWNER ? "Gym Owner Admin" : null;
 
   useLayoutEffect(() => {
     const brand = user.data
@@ -120,9 +121,10 @@ export function DashboardShell({
           logoValue={gym.data?.logoValue ?? null}
           hasGym={gym.data != null}
           platform={platform}
+          subtitle={brandSubtitle}
         />
       ) : (
-        <div className="hidden w-60 border-r border-border md:block" />
+        <div className="hidden w-64 border-r border-border md:block" />
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         <Header
@@ -145,6 +147,7 @@ export function DashboardShell({
                 logoValue={gym.data?.logoValue ?? null}
                 hasGym={gym.data != null}
                 platform={platform}
+                subtitle={brandSubtitle}
               />
               {children}
             </>

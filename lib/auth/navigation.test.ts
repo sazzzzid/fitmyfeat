@@ -27,8 +27,8 @@ function labels(items: readonly { label: string }[]): string[] {
   return items.map((item) => item.label);
 }
 
-const STAFF_LINKS = ["Members", "Attendance", "Membership management", "Feedback & Support", "Leads & CRM", "Reports & Analytics", "Membership Plans"];
-const STAFF_LINKS_WITHOUT_REPORTS = ["Members", "Attendance", "Membership management", "Feedback & Support", "Leads & CRM", "Membership Plans"];
+const STAFF_LINKS = ["Members", "Attendance", "Membership Management", "Leads & CRM", "Feedback & Support", "Membership Plans", "Reports & Analytics"];
+const STAFF_LINKS_WITHOUT_REPORTS = ["Members", "Attendance", "Membership Management", "Leads & CRM", "Feedback & Support", "Membership Plans"];
 
 describe("navigationFor", () => {
   it("shows a staff member only the member links when any flag is on", () => {
@@ -71,7 +71,7 @@ describe("navigationFor", () => {
     (gymStatus) => {
       const nav = navigationFor({ permissions: ownerPermissions, staff: null, gymStatus });
       expect(labels(nav.owner)).not.toContain("Staff & Trainers");
-      expect(labels(nav.owner)).not.toContain("Audit log");
+      expect(labels(nav.owner)).not.toContain("Audit Log");
       expect(labels(nav.owner)).toContain("Members");
     },
   );
@@ -79,7 +79,7 @@ describe("navigationFor", () => {
   it("shows staff admin links for an active gym and when the gym cannot be read", () => {
     for (const gymStatus of ["active", "unknown"] as const) {
       const nav = navigationFor({ permissions: [PERMISSIONS.MANAGE_STAFF], staff: null, gymStatus });
-      expect(labels(nav.owner)).toEqual(["Staff & Trainers", "Audit log"]);
+      expect(labels(nav.owner)).toEqual(["Staff & Trainers", "Audit Log"]);
     }
   });
 
@@ -90,25 +90,26 @@ describe("navigationFor", () => {
       gymStatus: "unknown",
       role: ROLES.SUPER_ADMIN,
     });
-    expect(labels(nav.owner)).toEqual([]);
+    expect(labels(nav.owner)).toEqual(["Marketplace"]);
     expect(labels(nav.admin)).toEqual([
       "Overview",
       "Operations",
+      "Technical Monitoring",
       "Organizations",
-      "SaaS onboarding",
+      "SaaS Onboarding",
       "Users & Owners",
       "SaaS Plans",
-      "Feature Management",
       "Subscriptions",
       "Finance",
-      "Communications",
+      "Feature Management",
+      "Marketplace",
       "Domains & Websites",
-      "Roles & Permissions",
-      "Role templates",
-      "Platform Settings",
-      "Technical Monitoring",
+      "Communications",
       "Support Center",
-      "Audit & security",
+      "Roles & Permissions",
+      "Role Templates",
+      "Platform Settings",
+      "Audit & Security",
     ]);
   });
 
@@ -138,16 +139,16 @@ describe("navigationFor", () => {
     });
     expect(labels(allowed.admin)).toEqual([
       "Roles & Permissions",
-      "Role templates",
+      "Role Templates",
       "Platform Settings",
-      "Audit & security",
+      "Audit & Security",
     ]);
     const denied = navigationFor({
       permissions: [PERMISSIONS.VIEW_DASHBOARD],
       staff: null,
       gymStatus: "unknown",
     });
-    expect(labels(denied.admin)).toEqual(["Overview", "Operations", "Technical Monitoring", "Audit & security"]);
+    expect(labels(denied.admin)).toEqual(["Overview", "Operations", "Technical Monitoring", "Audit & Security"]);
     expect(denied.admin.map((item) => item.href)).not.toContain(ROUTES.adminRoleTemplates);
   });
 
@@ -226,11 +227,11 @@ describe("navigationFor", () => {
     expect(labels(owner.owner)).toEqual([
       "Members",
       "Attendance",
-      "Membership management",
+      "Membership Management",
       "Leads & CRM",
+      "Feedback & Support",
       "Membership Plans",
       "Reports & Analytics",
-      "Feedback & Support",
     ]);
     const creator = navigationFor({
       permissions: [],
@@ -342,6 +343,73 @@ describe("navigationFor", () => {
     expect(labels(nav.owner)).toEqual(STAFF_LINKS);
     expect(nav.admin).toEqual([]);
   });
+
+  it("keeps marketplace in a dropdown and shows both consoles only when both permissions are present", () => {
+    const owner = navigationFor({
+      permissions: [PERMISSIONS.MANAGE_GYM_MARKETPLACE],
+      staff: null,
+      gymStatus: "pending",
+      role: ROLES.GYM_OWNER,
+    });
+    expect(labels(owner.owner)).toEqual(["Marketplace", "Subscription"]);
+    expect(owner.owner.find((item) => item.label === "Marketplace")?.children?.map((child) => child.label)).toEqual([
+      "Overview",
+      "Products",
+      "Inventory Management",
+      "Reservations",
+      "Payment Verification",
+      "Pickup Management",
+      "Product Requests",
+      "Cancellations & Refunds",
+      "Customer Complaints",
+      "Payment Settings (UPI)",
+      "Reports & Analytics",
+      "Notifications",
+      "Audit Log",
+      "Marketplace Settings",
+    ]);
+    expect(owner.admin).toEqual([]);
+
+    const admin = navigationFor({
+      permissions: [PERMISSIONS.MANAGE_MARKETPLACE],
+      staff: null,
+      gymStatus: "unknown",
+      role: ROLES.SUPER_ADMIN,
+    });
+    expect(admin.owner).toEqual([]);
+    expect(labels(admin.admin)).toEqual(["Marketplace"]);
+    expect(admin.admin[0]?.children?.map((child) => child.label)).toEqual([
+      "Overview",
+      "Gym Access",
+      "Categories",
+      "Product Moderation",
+      "Payment Reviews",
+      "Marketplace Policies",
+      "Complaints",
+      "Add-on Management",
+      "Notifications",
+      "History",
+      "Audit Log",
+      "Marketplace Settings",
+    ]);
+
+    const both = navigationFor({
+      permissions: [PERMISSIONS.MANAGE_GYM_MARKETPLACE, PERMISSIONS.MANAGE_MARKETPLACE],
+      staff: null,
+      gymStatus: "pending",
+      role: ROLES.GYM_OWNER,
+    });
+    expect(labels(both.owner)).toEqual(["Marketplace", "Subscription"]);
+    expect(labels(both.admin)).toEqual(["Marketplace"]);
+
+    const staffNav = navigationFor({
+      permissions: [PERMISSIONS.MANAGE_GYM_MARKETPLACE, PERMISSIONS.MANAGE_MARKETPLACE],
+      staff: staff({ view: true, create: false, manage: false }),
+      gymStatus: "active",
+    });
+    expect(labels(staffNav.owner)).not.toContain("Marketplace");
+    expect(staffNav.admin).toEqual([]);
+  });
 });
 
 describe("resolveGymNavStatus", () => {
@@ -379,5 +447,28 @@ describe("activeNavHref", () => {
     expect(activeNavHref(ROUTES.admin, admin)).toBe(ROUTES.admin);
     expect(activeNavHref("/admin/organizations-old", admin)).toBe(ROUTES.admin);
     expect(activeNavHref("/elsewhere", admin)).toBeNull();
+  });
+
+  it("selects the marketplace child rather than the parent group", () => {
+    const items = [
+      {
+        href: ROUTES.adminMarketplace,
+        children: [
+          { href: ROUTES.adminMarketplaceSettings },
+          { href: ROUTES.adminMarketplaceCategories },
+        ],
+      },
+      { href: ROUTES.admin },
+    ];
+    expect(activeNavHref(ROUTES.adminMarketplaceCategories, items)).toBe(ROUTES.adminMarketplaceCategories);
+    expect(activeNavHref(ROUTES.ownerMarketplaceProducts, [
+      {
+        href: ROUTES.ownerMarketplace,
+        children: [
+          { href: ROUTES.ownerMarketplace },
+          { href: ROUTES.ownerMarketplaceProducts },
+        ],
+      },
+    ])).toBe(ROUTES.ownerMarketplaceProducts);
   });
 });
