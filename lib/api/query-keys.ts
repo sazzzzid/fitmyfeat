@@ -84,6 +84,10 @@ export const queryKeys = {
     ["subscriptions", "list", status, query.trim(), cursor] as const,
   /** Every subscription row. Not a table page. */
   subscriptionsCollected: ["subscriptions", "collected"] as const,
+  /** Prefix of the gym join code and request list. */
+  gymJoin: ["gym-join"] as const,
+  joinCode: ["gym-join", "code"] as const,
+  joinRequests: (status: string, cursor = "") => ["gym-join", "requests", status, cursor] as const,
   /** Prefix of every member list. Invalidating this refreshes every filter. */
   members: ["members"] as const,
   membersList: (filter: MemberListFilter, query = "", accountStatus = "", tag = "", cursor = "") =>

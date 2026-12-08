@@ -27,7 +27,7 @@ function labels(items: readonly { label: string }[]): string[] {
   return items.map((item) => item.label);
 }
 
-const STAFF_LINKS = ["Members", "Attendance", "Membership Management", "Leads & CRM", "Feedback & Support", "Membership Plans", "Reports & Analytics"];
+const STAFF_LINKS = ["Members", "Join", "Attendance", "Membership Management", "Leads & CRM", "Feedback & Support", "Membership Plans", "Reports & Analytics"];
 const STAFF_LINKS_WITHOUT_REPORTS = ["Members", "Attendance", "Membership Management", "Leads & CRM", "Feedback & Support", "Membership Plans"];
 
 describe("navigationFor", () => {
@@ -226,6 +226,7 @@ describe("navigationFor", () => {
     });
     expect(labels(owner.owner)).toEqual([
       "Members",
+      "Join",
       "Attendance",
       "Membership Management",
       "Leads & CRM",

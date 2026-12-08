@@ -27,6 +27,7 @@ export function isPublicAuthPath(pathname: string): boolean {
     pathname === ROUTES.register ||
     pathname === ROUTES.staffDisabled ||
     pathname === ROUTES.enquire ||
+    pathname === ROUTES.join ||
     pathname.startsWith("/sites/")
   );
 }

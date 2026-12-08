@@ -31,6 +31,12 @@ export const OWNER_NAVIGATION = [
     section: "Gym Operations",
   },
   {
+    label: "Join",
+    href: ROUTES.ownerJoin,
+    permissions: [PERMISSIONS.MANAGE_MEMBERS],
+    section: "Gym Operations",
+  },
+  {
     label: "Attendance",
     href: ROUTES.ownerAttendance,
     permissions: [PERMISSIONS.MANAGE_MEMBERS],

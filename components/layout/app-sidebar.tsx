@@ -26,6 +26,7 @@ import {
   MessageSquareText,
   Package,
   PackageCheck,
+  QrCode,
   RefreshCcw,
   Rocket,
   ScrollText,
@@ -98,6 +99,7 @@ export function SidebarBrand({
 const OWNER_ICONS: Record<string, LucideIcon> = {
   Dashboard: LayoutGrid,
   Members: Users,
+  Join: QrCode,
   "Membership Plans": Package,
   "Membership Management": IdCard,
   Attendance: CalendarCheck,

@@ -31,6 +31,12 @@ const STAFF_MEMBER_LINKS: readonly NavItem[] = [
     section: "Gym Operations",
   },
   {
+    label: "Join",
+    href: ROUTES.ownerJoin,
+    permissions: [],
+    section: "Gym Operations",
+  },
+  {
     label: "Attendance",
     href: ROUTES.ownerAttendance,
     permissions: [],
@@ -102,7 +108,12 @@ export function navigationFor(input: {
   if (input.staff) {
     const capabilities = memberCapabilities({ permissions: input.permissions, staff: input.staff });
     const links = hasAnyMemberCapability(capabilities)
-      ? STAFF_MEMBER_LINKS.filter((item) => capabilities.view || item.href !== ROUTES.ownerReports)
+      ? STAFF_MEMBER_LINKS.filter((item) => {
+          if (item.href === ROUTES.ownerReports || item.href === ROUTES.ownerJoin) {
+            return capabilities.view;
+          }
+          return true;
+        })
       : [];
     return { owner: links, admin: [] };
   }

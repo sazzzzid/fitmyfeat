@@ -4,6 +4,13 @@ import { shouldLeaveDisabledStaff, shouldRedirectToSignIn } from "@/lib/auth/flo
 import { clearSession, leaveDisabledStaff } from "@/lib/auth/session";
 import { getAccessToken } from "@/lib/auth/token";
 
+declare module "axios" {
+  interface AxiosRequestConfig {
+    /** Omit `Authorization`. Used by the public join submit. */
+    skipAuth?: boolean;
+  }
+}
+
 export class ApiError extends Error {
   readonly statusCode: number;
 
@@ -59,6 +66,11 @@ export const apiClient = axios.create({
 
 apiClient.interceptors.request.use((config) => {
   config.baseURL = baseUrl();
+  // A public join submit must not send the signed-in token. The gym comes from the code.
+  if (config.skipAuth === true) {
+    config.headers.delete("Authorization");
+    return config;
+  }
   const token = getAccessToken();
   if (token) {
     config.headers.set("Authorization", `Bearer ${token}`);

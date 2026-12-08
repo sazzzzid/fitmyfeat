@@ -11,6 +11,8 @@ export const ROUTES = {
   ownerProfile: "/owner/profile",
   ownerSubscription: "/owner/subscription",
   ownerMembers: "/owner/members",
+  ownerJoin: "/owner/join",
+  join: "/join",
   ownerMembershipProducts: "/owner/membership-products",
   ownerMemberships: "/owner/memberships",
   ownerAttendance: "/owner/attendance",
