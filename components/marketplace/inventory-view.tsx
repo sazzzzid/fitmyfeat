@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
@@ -20,8 +21,12 @@ import { getGymConfiguration } from "@/lib/api/gym-configuration";
 import { adjustInventory, getInventory, getInventoryMovements, saveBranchStock } from "@/lib/api/marketplace-inventory";
 import { queryKeys } from "@/lib/api/query-keys";
 import {
+  BELOW_RESERVED_MESSAGE,
   OWNER_STOCK_ACTIONS,
   adjustmentBody,
+  branchFreeUnits,
+  branchStockTotal,
+  stockedPerBranch,
   branchStockBody,
   inventoryIdempotencyKey,
   inventoryRowIsOut,
@@ -39,7 +44,11 @@ export function InventoryView() {
   const queryClient = useQueryClient();
   const { can } = usePermissions();
   const inventory = useQuery({ queryKey: queryKeys.inventory, queryFn: getInventory });
-  const [dialog, setDialog] = useState<StockDialog | null>(null);
+  const linkedProductId = useSearchParams().get("branchStock") ?? "";
+  const [chosenDialog, setChosenDialog] = useState<StockDialog | null>(null);
+  const [linkClosed, setLinkClosed] = useState(false);
+  const linkedProduct = linkedProductId.length > 0 && !linkClosed ? inventory.data?.products.find((product) => product.id === linkedProductId) : undefined;
+  const dialog: StockDialog | null = chosenDialog ?? (linkedProduct ? { kind: "branch", product: linkedProduct } : null);
   const movementProductId = dialog?.kind === "movements" ? dialog.product.id : "";
   const movements = useQuery({
     queryKey: queryKeys.inventoryMovements(movementProductId),
@@ -57,6 +66,11 @@ export function InventoryView() {
     await queryClient.invalidateQueries({ queryKey: queryKeys.inventory });
   }
 
+  function setDialog(next: StockDialog | null) {
+    setChosenDialog(next);
+    setLinkClosed(true);
+  }
+
   if (inventory.isPending) {
     return <LoadingBlock />;
   }
@@ -72,6 +86,7 @@ export function InventoryView() {
   const products = inventory.data.products;
   const showBranches = can(PERMISSIONS.MANAGE_GYM_SETUP) && !configuration.isError && configuration.data !== undefined;
   const selected = dialog === null ? null : products.find((product) => product.id === dialog.product.id) ?? dialog.product;
+  const branchNames = new Map((configuration.data?.branches ?? []).map((branch) => [branch.id, branch.name]));
 
   async function saved() {
     await refresh();
@@ -104,7 +119,12 @@ export function InventoryView() {
               const out = inventoryRowIsOut(product);
               return (
                 <TableRow key={product.id}>
-                  <TableCell>{product.name}</TableCell>
+                  <TableCell className="whitespace-normal">
+                    {product.name}
+                    {stockedPerBranch(product) ? (
+                      <p className="mt-1 text-xs text-muted-foreground">Per branch · {product.branches.length} {product.branches.length === 1 ? "branch" : "branches"}, total {branchStockTotal(product)}</p>
+                    ) : null}
+                  </TableCell>
                   <TableCell>{product.sku ?? ""}</TableCell>
                   <TableCell>{marketplaceWords(product.status)}</TableCell>
                   <TableCell>{product.availability ? "On" : "Off"}</TableCell>
@@ -141,7 +161,7 @@ export function InventoryView() {
             <DialogHeader>
               <DialogTitle>Adjust stock</DialogTitle>
             </DialogHeader>
-            <AdjustmentForm product={selected} onChanged={saved} />
+            <AdjustmentForm product={selected} branchNames={branchNames} onChanged={saved} onStale={refresh} />
           </DialogContent>
         </Dialog>
       ) : null}
@@ -151,7 +171,7 @@ export function InventoryView() {
             <DialogHeader>
               <DialogTitle>Branch stock</DialogTitle>
             </DialogHeader>
-            <BranchStockForm product={selected} branches={configuration.data.branches} onChanged={saved} />
+            <BranchStockForm product={selected} branches={configuration.data.branches} onChanged={saved} onStale={refresh} />
           </DialogContent>
         </Dialog>
       ) : null}
@@ -211,11 +231,18 @@ function Count({ label, value }: { label: string; value: number }) {
 
 function AdjustmentForm({
   product,
+  branchNames,
   onChanged,
+  onStale,
 }: {
   product: InventoryProduct;
+  branchNames: ReadonlyMap<string, string>;
   onChanged: () => Promise<void>;
+  onStale: () => Promise<void>;
 }) {
+  const perBranch = stockedPerBranch(product);
+  const [branchId, setBranchId] = useState("");
+  const branchRow = product.branches.find((row) => row.branchId === branchId) ?? null;
   const [action, setAction] = useState<OwnerStockAction>("purchase");
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
@@ -231,9 +258,17 @@ function AdjustmentForm({
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        const signature = JSON.stringify({ productId, action, amount, reason });
+        const signature = JSON.stringify({ productId, branchId, action, amount, reason });
         const key = attempt?.signature === signature ? attempt.key : inventoryIdempotencyKey();
-        const body = adjustmentBody({ action, productId, amount, reason, idempotencyKey: key });
+        const body = adjustmentBody({
+          action,
+          productId,
+          amount,
+          reason,
+          idempotencyKey: key,
+          requireBranch: perBranch,
+          ...(perBranch ? { branchId } : {}),
+        });
         if ("error" in body) {
           setMessage(body.error);
           return;
@@ -249,16 +284,35 @@ function AdjustmentForm({
             toast.add({ title: "Stock updated", type: "success" });
             await onChanged();
           })
-          .catch((error: unknown) => {
+          .catch(async (error: unknown) => {
             if (!isStatus(error, 0)) {
               setAttempt(null);
             }
             setMessage(getErrorMessage(error));
+            if (isStatus(error, 400) || isStatus(error, 404) || isStatus(error, 409)) {
+              await onStale();
+            }
           })
           .finally(() => setPending(false));
       }}
     >
+      <p className="text-sm font-medium">{product.name}</p>
       {message ? <p className="text-sm text-destructive" role="alert">{message}</p> : null}
+      {perBranch ? (
+        <div className="space-y-2">
+          <ChoiceSelect
+            id="adjust-branch"
+            label="Branch"
+            value={branchId}
+            items={product.branches.map((row) => ({ value: row.branchId, label: branchNames.get(row.branchId) ?? row.branchId }))}
+            placeholder="Choose a branch"
+            onChange={setBranchId}
+          />
+          <p className="text-sm text-muted-foreground">
+            Stock for this product is set per branch. Only branches that already have stock are listed. Add a new branch with Branch stock.
+          </p>
+        </div>
+      ) : null}
       <ChoiceSelect
         id="adjust-action"
         label="Action"
@@ -269,7 +323,15 @@ function AdjustmentForm({
       <div className="space-y-2">
         <Label htmlFor="adjust-amount">{signed ? "Quantity change" : "Quantity"}</Label>
         <input id="adjust-amount" inputMode="numeric" value={amount} onChange={(event) => setAmount(event.target.value)} className="h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm" />
-        <p className="text-sm text-muted-foreground">Reserved now: {product.reservedQuantity}. Stock on hand cannot fall below that.</p>
+        {perBranch ? (
+          branchRow ? (
+            <p className="text-sm text-muted-foreground">
+              This branch: {branchRow.stockOnHand} on hand, {branchRow.reservedQuantity} reserved, {branchFreeUnits(branchRow)} free. Stock on hand cannot fall below the reserved count.
+            </p>
+          ) : null
+        ) : (
+          <p className="text-sm text-muted-foreground">Reserved now: {product.reservedQuantity}. Stock on hand cannot fall below that.</p>
+        )}
       </div>
       <div className="space-y-2">
         <Label htmlFor="adjust-reason">Reason</Label>
@@ -284,13 +346,16 @@ function BranchStockForm({
   product,
   branches,
   onChanged,
+  onStale,
 }: {
   product: InventoryProduct;
   branches: { id: string; name: string }[];
   onChanged: () => Promise<void>;
+  onStale: () => Promise<void>;
 }) {
   const productId = product.id;
   const [branchId, setBranchId] = useState("");
+  const branchRow = product.branches.find((row) => row.branchId === branchId) ?? null;
   const [stockOnHand, setStockOnHand] = useState("");
   const [availability, setAvailability] = useState(true);
   const [reason, setReason] = useState("");
@@ -315,6 +380,10 @@ function BranchStockForm({
       setMessage("error" in body ? body.error : "Choose a branch.");
       return;
     }
+    if (branchRow && body.stockOnHand < branchRow.reservedQuantity) {
+      setMessage(BELOW_RESERVED_MESSAGE);
+      return;
+    }
     setAttempt({ key, signature });
     setPending(true);
     setMessage(null);
@@ -322,14 +391,17 @@ function BranchStockForm({
     void saveBranchStock(productId, branchId, body)
       .then(async () => {
         setAttempt(null);
-        toast.add({ title: "Branch stock saved", type: "success" });
+        toast.add({ title: "Branch stock saved. The product total was recalculated.", type: "success" });
         await onChanged();
       })
-      .catch((error: unknown) => {
+      .catch(async (error: unknown) => {
         if (!isStatus(error, 0)) {
           setAttempt(null);
         }
         setMessage(getErrorMessage(error));
+        if (isStatus(error, 400) || isStatus(error, 404) || isStatus(error, 409)) {
+          await onStale();
+        }
       })
       .finally(() => setPending(false));
   }
@@ -349,7 +421,15 @@ function BranchStockForm({
       <div className="space-y-2">
         <Label htmlFor="branch-stock">Stock on hand</Label>
         <input id="branch-stock" inputMode="numeric" value={stockOnHand} onChange={(event) => setStockOnHand(event.target.value)} className="h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm" />
-        <p className="text-sm text-muted-foreground">Product reserved: {product.reservedQuantity}.</p>
+        {branchRow ? (
+          <p className="text-sm text-muted-foreground">
+            This branch now: {branchRow.stockOnHand} on hand, {branchRow.reservedQuantity} reserved. Stock cannot go below the reserved count.
+          </p>
+        ) : branchId.length > 0 ? (
+          <p className="text-sm text-muted-foreground">This branch has no stock for this product yet. Saving adds it.</p>
+        ) : (
+          <p className="text-sm text-muted-foreground">Product reserved: {product.reservedQuantity}.</p>
+        )}
       </div>
       <Label className="font-normal">
         <Checkbox checked={availability} onCheckedChange={(checked) => setAvailability(checked === true)} />

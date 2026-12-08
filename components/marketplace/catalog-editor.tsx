@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { catalogFormSchema, type CatalogFormValues } from "@/components/marketplace/catalog-form";
@@ -12,9 +13,21 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { getErrorMessage } from "@/lib/api/client";
-import { selectableCategories } from "@/lib/marketplace/catalog";
+import { ADD_STOCK_FIRST_MESSAGE, selectableCategories } from "@/lib/marketplace/catalog";
 import { expiryFromLocal, expiryWarning } from "@/lib/marketplace/compliance";
+import { BELOW_RESERVED_MESSAGE, NEGATIVE_STOCK_MESSAGE, productStockError } from "@/lib/marketplace/inventory";
 import type { MarketplaceCategory, ProductVariant } from "@/types/marketplace";
+
+/** Stock shown on the edit form. Without it the form leaves stock alone. */
+export interface CatalogStock {
+  perBranch: boolean;
+  total: number;
+  reservedQuantity: number;
+  branchStockHref: string;
+  outOfStockWithNoUnits: boolean;
+}
+
+const STOCK_FIELD_MESSAGES = new Set([BELOW_RESERVED_MESSAGE, NEGATIVE_STOCK_MESSAGE]);
 
 export function CatalogEditor({
   categories,
@@ -23,6 +36,7 @@ export function CatalogEditor({
   currentCategoryId = "",
   submitLabel,
   openingStock = false,
+  stock = null,
   sellerLicense = null,
   onSubmit,
 }: {
@@ -32,6 +46,7 @@ export function CatalogEditor({
   currentCategoryId?: string;
   submitLabel: string;
   openingStock?: boolean;
+  stock?: CatalogStock | null;
   sellerLicense?: string | null;
   onSubmit: (values: CatalogFormValues, variants: ProductVariant[]) => Promise<void>;
 }) {
@@ -58,6 +73,13 @@ export function CatalogEditor({
       noValidate
       onSubmit={form.handleSubmit(async (values) => {
         setMessage(null);
+        if (stock && !stock.perBranch) {
+          const stockMessage = productStockError(values.quantity, stock.reservedQuantity);
+          if (stockMessage) {
+            form.setError("quantity", { message: stockMessage });
+            return;
+          }
+        }
         try {
           await onSubmit(
             { ...values, categoryId, availability: available, nonDiscounted, foodCompliance: food },
@@ -67,6 +89,10 @@ export function CatalogEditor({
           const text = error instanceof Error && !("statusCode" in error) ? error.message : getErrorMessage(error);
           if (text === "Product SKU is already used") {
             form.setError("sku", { message: text });
+            return;
+          }
+          if (stock && !stock.perBranch && STOCK_FIELD_MESSAGES.has(text)) {
+            form.setError("quantity", { message: text });
             return;
           }
           setMessage(text);
@@ -110,6 +136,22 @@ export function CatalogEditor({
       </Label>
       {openingStock ? (
         <FormField id="catalog-quantity" label="Opening quantity" inputMode="numeric" error={errors.quantity?.message} {...form.register("quantity")} />
+      ) : stock?.perBranch ? (
+        <div className="space-y-1">
+          <p className="text-sm font-medium">Stock on hand</p>
+          <p className="text-base font-semibold tabular-nums">{stock.total}</p>
+          <p className="text-sm text-muted-foreground">
+            Stock for this product is set per branch. This is the total of all branches.{" "}
+            <Link href={stock.branchStockHref} className="text-primary-strong underline-offset-4 hover:underline">Change branch stock</Link>
+          </p>
+        </div>
+      ) : stock ? (
+        <div className="space-y-1">
+          <FormField id="catalog-quantity" label="Stock on hand" inputMode="numeric" error={errors.quantity?.message} {...form.register("quantity")} />
+          <p className="text-sm text-muted-foreground">
+            Reserved now: {stock.reservedQuantity}. Stock cannot go below that. A change is recorded in the stock history as a correction.
+          </p>
+        </div>
       ) : (
         <p className="text-sm text-muted-foreground">Stock changes are recorded in Inventory. This form does not change stock on hand.</p>
       )}
@@ -124,6 +166,7 @@ export function CatalogEditor({
         />
         Available
       </Label>
+      {stock?.outOfStockWithNoUnits ? <p className="text-sm text-muted-foreground">{ADD_STOCK_FIRST_MESSAGE}</p> : null}
       <FormField id="catalog-pickup" label="Pickup text" error={errors.pickupLocation?.message} {...form.register("pickupLocation")} />
       <div className="flex items-center justify-between gap-3">
         <Label htmlFor="catalog-food" className="font-normal">Food product</Label>

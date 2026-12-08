@@ -13,18 +13,23 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { ROUTES } from "@/constants/routes";
 import { optimizeImage } from "@/lib/images/optimize";
-import { getErrorMessage } from "@/lib/api/client";
+import { getErrorMessage, isStatus } from "@/lib/api/client";
+import { getGymReservation } from "@/lib/api/marketplace-reservations";
 import { getCancellations, updateCancellationStatus, updateRefund, uploadRefundScreenshot } from "@/lib/api/marketplace-support";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatPaise } from "@/lib/format";
 import { datetimeLocalValue } from "@/lib/marketplace/manual-upi";
 import { formatMarketplaceTime } from "@/lib/marketplace/rules";
+import { reservationStatusLabel } from "@/lib/marketplace/reservation-flow";
 import { paiseToRupees } from "@/components/admin/plan-form-schema";
 import {
+  NO_REFUND_NEEDED,
   canAttachRefundScreenshot,
+  cancellationMoves,
   cancellationReasonLabel,
   cancellationStatusLabel,
-  nextCancellationStatuses,
+  noRefundNeeded,
+  reservationClosedForCancellation,
   nextRefundStatuses,
   readSupportImageError,
   REFUND_METHODS,
@@ -39,6 +44,12 @@ export function CancellationDetail({ cancellationId }: { cancellationId: string 
     queryFn: () => getCancellations(""),
     enabled: cancellationId.length > 0,
   });
+  const reservationId = list.data?.cancellations.find((row) => row.id === cancellationId)?.reservationId ?? "";
+  const reservation = useQuery({
+    queryKey: queryKeys.gymReservation(reservationId),
+    queryFn: () => getGymReservation(reservationId),
+    enabled: reservationId.length > 0,
+  });
   const [status, setStatus] = useState("");
   const [reason, setReason] = useState("");
   const [message, setMessage] = useState<string | null>(null);
@@ -48,6 +59,7 @@ export function CancellationDetail({ cancellationId }: { cancellationId: string 
     await queryClient.invalidateQueries({ queryKey: ["gym-marketplace", "cancellations"] });
     await queryClient.invalidateQueries({ queryKey: queryKeys.gymMarketplaceReservations });
     await queryClient.invalidateQueries({ queryKey: queryKeys.inventory });
+    await queryClient.invalidateQueries({ queryKey: ["gym-marketplace", "reservation"] });
   }
 
   if (cancellationId.length === 0) {
@@ -63,8 +75,10 @@ export function CancellationDetail({ cancellationId }: { cancellationId: string 
   if (!item) {
     return <EmptyBlock title="Cancellation was not found" />;
   }
-  const moves = nextCancellationStatuses(item.status);
-  const selected = status || moves[0] || "";
+  const reservationStatus = reservation.data?.status ?? null;
+  const reservationClosed = reservationClosedForCancellation(reservationStatus);
+  const moves = cancellationMoves(item.status, reservationStatus);
+  const selected = moves.includes(status as (typeof moves)[number]) ? status : moves[0] || "";
 
   return (
     <div className="space-y-8">
@@ -76,11 +90,17 @@ export function CancellationDetail({ cancellationId }: { cancellationId: string 
         </div>
         <p className="text-sm">{cancellationReasonLabel(item.reason)}</p>
         {item.note ? <p className="text-sm">{item.note}</p> : null}
-        <p className="text-sm text-muted-foreground">Reservation {item.reservationId}</p>
+        <p className="text-sm text-muted-foreground">
+          Reservation {item.reservationId}
+          {reservationStatus ? ` · ${reservationStatusLabel(reservationStatus)}` : ""}
+        </p>
         {item.escalated ? <p className="text-sm">Open for 7 days. It was not closed automatically.</p> : null}
         <p className="text-sm text-muted-foreground">Approving cancels the reservation and releases the stock hold. It does not mark money as refunded.</p>
       </section>
       {message ? <p className="text-sm text-destructive" role="alert">{message}</p> : null}
+      {reservationClosed && reservationStatus && item.status !== "approved" && item.status !== "rejected" ? (
+        <p className="text-sm">This reservation is {reservationStatusLabel(reservationStatus).toLowerCase()}, so it can no longer be cancelled. You can still reject this request.</p>
+      ) : null}
       {moves.length > 0 ? (
         <form
           className="grid max-w-xl gap-4"
@@ -99,7 +119,7 @@ export function CancellationDetail({ cancellationId }: { cancellationId: string 
               .then(async (next) => {
                 if (selected === "approved") {
                   toast.add({
-                    title: next.refund ? "Reservation cancelled. A refund is requested, not transferred." : "Reservation cancelled. No money had been received.",
+                    title: next.refund ? "Reservation cancelled. A refund is requested, not transferred." : `Reservation cancelled. ${NO_REFUND_NEEDED}`,
                     type: "success",
                   });
                 } else {
@@ -108,7 +128,13 @@ export function CancellationDetail({ cancellationId }: { cancellationId: string 
                 setReason("");
                 await refresh();
               })
-              .catch((error: unknown) => setMessage(getErrorMessage(error)))
+              .catch(async (error: unknown) => {
+                setMessage(getErrorMessage(error));
+                if (isStatus(error, 409)) {
+                  setStatus("");
+                  await refresh();
+                }
+              })
               .finally(() => setPending(false));
           }}
         >
@@ -128,6 +154,7 @@ export function CancellationDetail({ cancellationId }: { cancellationId: string 
           <Button type="submit" disabled={pending}>{pending ? "Saving" : "Update cancellation"}</Button>
         </form>
       ) : null}
+      {noRefundNeeded(item) ? <p className="text-sm">{NO_REFUND_NEEDED}</p> : null}
       {item.refund ? (
         <RefundCard
           cancellationId={cancellationId}
@@ -170,6 +197,9 @@ function RefundCard({
         <p className="text-sm">{refundStatusLabel(refund.status)}</p>
         <p className="text-sm">Advance received {formatPaise(refund.advancePaise)}</p>
         <p className="text-sm">Refundable total {formatPaise(refund.amountPaise)}</p>
+        {refund.amountPaise > refund.advancePaise ? (
+          <p className="text-sm text-muted-foreground">Includes {formatPaise(refund.amountPaise - refund.advancePaise)} of balance paid at the counter.</p>
+        ) : null}
         {refund.refundedAt ? <p className="text-sm">Transferred {formatMarketplaceTime(refund.refundedAt)}</p> : null}
         {refund.status !== "refunded" ? <p className="text-sm text-muted-foreground">Nothing here marks the money as transferred until you confirm the transfer.</p> : null}
         {refund.screenshotAvailable ? <p className="text-sm">A screenshot is attached. It is not proof by itself.</p> : null}
@@ -224,6 +254,7 @@ function RefundCard({
           {selected === "refunded" ? (
             <>
               <FormField id="refund-amount" label="Amount transferred (₹)" inputMode="decimal" value={amountRupees} onChange={(event) => setAmountRupees(event.target.value)} />
+              <p className="text-sm text-muted-foreground">At most {formatPaise(refund.amountPaise)}: the advance received plus balance paid at the counter.</p>
               <ChoiceSelect id="refund-method" label="Method" value={method} items={REFUND_METHODS} onChange={setMethod} />
               <FormField id="refund-reference" label="UPI reference" value={reference} onChange={(event) => setReference(event.target.value)} autoComplete="off" />
               <FormField id="refund-when" label="Transferred at" type="datetime-local" value={refundedAt} onChange={(event) => setRefundedAt(event.target.value)} />

@@ -149,6 +149,26 @@ export function nextCancellationStatuses(status: string): CancellationStatus[] {
   return [...(CANCELLATION_MOVES[status as CancellationStatus] ?? [])];
 }
 
+export const NO_REFUND_NEEDED = "No payment was received, so no refund is needed.";
+export const RESERVATION_NOT_CANCELLABLE = "Reservation cannot be cancelled";
+
+const CLOSED_RESERVATIONS = new Set(["picked_up", "fulfilled", "cancelled", "expired"]);
+
+/** Picked-up or closed reservations cannot be cancelled, so the cancellation cannot be approved. */
+export function reservationClosedForCancellation(status: string | null | undefined): boolean {
+  return typeof status === "string" && CLOSED_RESERVATIONS.has(status);
+}
+
+export function cancellationMoves(status: string, reservationStatus: string | null | undefined): CancellationStatus[] {
+  const moves = nextCancellationStatuses(status);
+  return reservationClosedForCancellation(reservationStatus) ? moves.filter((move) => move !== "approved") : moves;
+}
+
+/** An approved cancellation has a refund only when money was received. */
+export function noRefundNeeded(cancellation: { status: string; refund: unknown }): boolean {
+  return cancellation.status === "approved" && cancellation.refund === null;
+}
+
 export function nextRefundStatuses(status: string): RefundStatus[] {
   return [...(REFUND_MOVES[status as RefundStatus] ?? [])];
 }

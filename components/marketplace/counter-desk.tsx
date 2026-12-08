@@ -16,7 +16,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
-import { ROUTES } from "@/constants/routes";
+import { ROUTES, marketplaceBranchStockPath } from "@/constants/routes";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
 import { cancelGymMarketplaceReservation } from "@/lib/api/marketplace";
 import {
@@ -27,7 +27,7 @@ import {
   recordBalancePayment,
   unreadyPickup,
 } from "@/lib/api/marketplace-pickups";
-import { markReservationReady } from "@/lib/api/marketplace-reservations";
+import { getGymReservation, markReservationReady } from "@/lib/api/marketplace-reservations";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatPaise } from "@/lib/format";
 import { formatMarketplaceTime } from "@/lib/marketplace/rules";
@@ -123,6 +123,11 @@ export function CounterDesk({ reservationId }: { reservationId: string }) {
   const [deskForm, setDeskForm] = useState<"adjustment" | "balance" | "handover" | null>(null);
   const [unreadying, setUnreadying] = useState(false);
   const [stockBlocked, setStockBlocked] = useState(false);
+  const reservation = useQuery({
+    queryKey: queryKeys.gymReservation(reservationId),
+    queryFn: () => getGymReservation(reservationId),
+    enabled: stockBlocked && reservationId.length > 0,
+  });
 
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: ["gym-marketplace", "pickups"] });
@@ -131,6 +136,14 @@ export function CounterDesk({ reservationId }: { reservationId: string }) {
     await queryClient.invalidateQueries({ queryKey: queryKeys.gymMarketplaceReservations });
     await queryClient.invalidateQueries({ queryKey: queryKeys.gymReservation(reservationId) });
     await queryClient.invalidateQueries({ queryKey: queryKeys.inventory });
+  }
+
+  /** Overlapping actions on one reservation can fail with 409 against the newer state, so reload it first. */
+  async function failed(error: unknown) {
+    setMessage(getErrorMessage(error));
+    if (isStatus(error, 409)) {
+      await refresh();
+    }
   }
 
   if (reservationId.length === 0) {
@@ -183,6 +196,29 @@ export function CounterDesk({ reservationId }: { reservationId: string }) {
         {card.adjustmentPaise !== 0 ? ` Adjustments ${formatPaise(card.adjustmentPaise)}.` : ""}
       </p>
       {message ? <p className="text-sm text-destructive" role="alert">{message}</p> : null}
+      {stockBlocked && canRecordBalance(card.status) ? (
+        <div className="max-w-xl space-y-3 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+          <p className="font-medium">{card.branchName ?? "This branch"} does not have enough stock for this pickup. Nothing changed on the reservation.</p>
+          <p className="text-muted-foreground">Fix it one of two ways:</p>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>
+              Add stock to this branch in the{" "}
+              <Link
+                href={reservation.data ? marketplaceBranchStockPath(reservation.data.productId) : ROUTES.ownerMarketplaceInventory}
+                className="text-primary-strong underline-offset-4 hover:underline"
+              >
+                branch stock editor
+              </Link>
+              , then hand over again.
+            </li>
+            <li>Send it back to confirmed with Not at the counter.</li>
+          </ul>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" size="sm" variant="outline" onClick={() => { setStockBlocked(false); void refresh(); }}>I added stock</Button>
+            <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => setUnreadying(true)}>Not at the counter</Button>
+          </div>
+        </div>
+      ) : null}
       <div className="flex flex-wrap gap-2">
         {canMarkReady(card.status) ? (
           <Button
@@ -196,7 +232,7 @@ export function CounterDesk({ reservationId }: { reservationId: string }) {
                   toast.add({ title: "Marked ready for pickup. Stock has not changed.", type: "success" });
                   await refresh();
                 })
-                .catch((error: unknown) => setMessage(getErrorMessage(error)))
+                .catch(failed)
                 .finally(() => setPending(false));
             }}
           >
@@ -219,7 +255,7 @@ export function CounterDesk({ reservationId }: { reservationId: string }) {
                   toast.add({ title: "Reservation cancelled. Recorded payments stay.", type: "success" });
                   await refresh();
                 })
-                .catch((error: unknown) => setMessage(getErrorMessage(error)))
+                .catch(failed)
                 .finally(() => setPending(false));
             }}
           >
@@ -253,6 +289,7 @@ export function CounterDesk({ reservationId }: { reservationId: string }) {
                 await refresh();
               }}
               onError={setMessage}
+              onConflict={refresh}
             />
           ) : null}
           {deskForm === "balance" ? (
@@ -263,6 +300,7 @@ export function CounterDesk({ reservationId }: { reservationId: string }) {
                 await refresh();
               }}
               onError={setMessage}
+              onConflict={refresh}
             />
           ) : null}
           {deskForm === "handover" ? (
@@ -279,6 +317,7 @@ export function CounterDesk({ reservationId }: { reservationId: string }) {
                 await refresh();
               }}
               onError={setMessage}
+              onConflict={refresh}
             />
           ) : null}
         </DialogContent>
@@ -298,7 +337,14 @@ export function CounterDesk({ reservationId }: { reservationId: string }) {
         description="This returns the reservation to payment verified. Stock does not change. Balance rows already recorded stay."
         onOpenChange={setUnreadying}
         onConfirm={async (reason) => {
-          await unreadyPickup(reservationId, reason);
+          try {
+            await unreadyPickup(reservationId, reason);
+          } catch (error) {
+            if (isStatus(error, 409)) {
+              await refresh();
+            }
+            throw error;
+          }
           setUnreadying(false);
           setStockBlocked(false);
           toast.add({ title: "Returned to payment verified. Stock has not changed.", type: "success" });
@@ -354,10 +400,12 @@ function AdjustmentForm({
   reservationId,
   onSaved,
   onError,
+  onConflict,
 }: {
   reservationId: string;
   onSaved: () => Promise<void>;
   onError: (message: string | null) => void;
+  onConflict: () => Promise<void>;
 }) {
   const form = useForm<{ amountRupees: string; reason: string }>({
     resolver: zodResolver(adjustmentSchema),
@@ -381,6 +429,9 @@ function AdjustmentForm({
         } catch (error) {
           const message = error instanceof Error && error.message ? error.message : "Something went wrong.";
           onError(message);
+          if (isStatus(error, 409)) {
+            await onConflict();
+          }
         }
       })}
     >
@@ -400,10 +451,12 @@ function BalanceForm({
   reservationId,
   onSaved,
   onError,
+  onConflict,
 }: {
   reservationId: string;
   onSaved: () => Promise<void>;
   onError: (message: string | null) => void;
+  onConflict: () => Promise<void>;
 }) {
   const storageKey = `fitmyfeat.counter-balance.${reservationId}`;
   const idempotencyKey = useStoredKey(storageKey, "bal");
@@ -433,6 +486,9 @@ function BalanceForm({
         } catch (error) {
           const message = error instanceof Error && error.message ? error.message : "Something went wrong.";
           onError(message);
+          if (isStatus(error, 409)) {
+            await onConflict();
+          }
         }
       })}
     >
@@ -462,6 +518,7 @@ function HandoverForm({
   onStockBlocked,
   onSaved,
   onError,
+  onConflict,
 }: {
   reservationId: string;
   ready: boolean;
@@ -469,6 +526,7 @@ function HandoverForm({
   onStockBlocked: () => void;
   onSaved: () => Promise<void>;
   onError: (message: string | null) => void;
+  onConflict: () => Promise<void>;
 }) {
   const idempotencyKey = useStoredKey(`fitmyfeat.counter-handover.${reservationId}`, "hnd");
   const [memberConfirmed, setMemberConfirmed] = useState(true);
@@ -496,15 +554,18 @@ function HandoverForm({
         onError(null);
         void handoverPickup(reservationId, body)
           .then(async () => {
-            toast.add({ title: "Handed over. Stock was reduced once.", type: "success" });
+            toast.add({ title: "Handed over. Branch and product stock were reduced once.", type: "success" });
             await onSaved();
           })
-          .catch((error: unknown) => {
+          .catch(async (error: unknown) => {
             const message = getErrorMessage(error);
             if (message === STOCK_UNAVAILABLE) {
               onStockBlocked();
             }
             onError(message);
+            if (isStatus(error, 409)) {
+              await onConflict();
+            }
           })
           .finally(() => setPending(false));
       }}

@@ -75,6 +75,11 @@ export const ROUTES = {
   staffDisabled: "/staff-disabled",
 } as const;
 
+/** Inventory Management with the branch stock editor open for one product. */
+export function marketplaceBranchStockPath(productId: string): string {
+  return `${ROUTES.ownerMarketplaceInventory}?branchStock=${encodeURIComponent(productId)}`;
+}
+
 export function organizationPath(id: string): string {
   return `${ROUTES.adminOrganizations}/${id}`;
 }

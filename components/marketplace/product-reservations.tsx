@@ -34,6 +34,7 @@ import {
 } from "@/lib/api/marketplace-reservations";
 import { getSellerProfile } from "@/lib/api/marketplace-seller";
 import { collectMemberPages } from "@/lib/api/members";
+import { branchFreeUnits, branchReservationProblem, stockedPerBranch } from "@/lib/marketplace/inventory";
 import { queryKeys } from "@/lib/api/query-keys";
 import { paymentLinkLabel } from "@/lib/marketplace/manual-upi";
 import { counterLinkLabel } from "@/lib/marketplace/counter";
@@ -48,6 +49,7 @@ import {
 import { formatMarketplaceTime } from "@/lib/marketplace/rules";
 import { foodListingIssue, foodListingMessage } from "@/lib/marketplace/compliance";
 import type { MarketplaceProduct, MarketplaceReservation } from "@/types/marketplace";
+import type { InventoryProduct } from "@/types/marketplace-inventory";
 
 export function ProductReservations() {
   const { can } = usePermissions();
@@ -140,9 +142,10 @@ export function ProductReservations() {
             members={reservingMembers(members.data.members)}
             products={reservable}
             blocked={blockedFood}
-            availableFor={(productId) => inventory.data?.products.find((product) => product.id === productId)?.available}
+            stockFor={(productId) => inventory.data?.products.find((product) => product.id === productId)}
             branches={branches}
             onCreated={refresh}
+            onStale={refresh}
           />
         ) : null}
         <OpenReservation onOpen={async (id) => setDetail(await getGymReservation(id))} />
@@ -169,16 +172,18 @@ function NewReservation({
   members,
   products,
   blocked,
-  availableFor,
+  stockFor,
   branches,
   onCreated,
+  onStale,
 }: {
   members: { id: string; fullName: string }[];
   products: MarketplaceProduct[];
   blocked: { id: string; name: string; message: string }[];
-  availableFor: (productId: string) => number | undefined;
+  stockFor: (productId: string) => InventoryProduct | undefined;
   branches: { id: string; name: string; address: string }[];
   onCreated: () => Promise<void>;
+  onStale: () => Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -194,12 +199,13 @@ function NewReservation({
               members={members}
               products={products}
               blocked={blocked}
-              availableFor={availableFor}
+              stockFor={stockFor}
               branches={branches}
               onCreated={async () => {
                 setOpen(false);
                 await onCreated();
               }}
+              onStale={onStale}
             />
           ) : null}
         </DialogContent>
@@ -212,16 +218,18 @@ function ReservationQuoteForm({
   members,
   products,
   blocked,
-  availableFor,
+  stockFor,
   branches,
   onCreated,
+  onStale,
 }: {
   members: { id: string; fullName: string }[];
   products: MarketplaceProduct[];
   blocked: { id: string; name: string; message: string }[];
-  availableFor: (productId: string) => number | undefined;
+  stockFor: (productId: string) => InventoryProduct | undefined;
   branches: { id: string; name: string; address: string }[];
   onCreated: () => Promise<void>;
+  onStale: () => Promise<void>;
 }) {
   const [memberId, setMemberId] = useState("");
   const [productId, setProductId] = useState("");
@@ -234,7 +242,12 @@ function ReservationQuoteForm({
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const product = products.find((item) => item.id === productId) ?? null;
-  const available = product ? availableFor(product.id) : undefined;
+  const stock = product ? stockFor(product.id) : undefined;
+  const available = stock?.available;
+  const perBranch = stockedPerBranch(stock);
+  const branchRow = perBranch ? stock?.branches.find((row) => row.branchId === branchId) ?? null : null;
+  const requested = Number(quantity);
+  const branchProblem = branchReservationProblem(stock, branchId, Number.isInteger(requested) && requested > 0 ? requested : 1);
   const branch = branches.find((item) => item.id === branchId);
 
   function clearQuote() {
@@ -263,6 +276,14 @@ function ReservationQuoteForm({
           setMessage("Confirm the terms before creating the reservation.");
           return;
         }
+        if (branchId.length === 0) {
+          setMessage("Choose a pickup branch.");
+          return;
+        }
+        if (branchProblem) {
+          setMessage(branchProblem);
+          return;
+        }
         setPending(true);
         setMessage(null);
         void createMemberReservation({
@@ -280,7 +301,12 @@ function ReservationQuoteForm({
             toast.add({ title: "Reservation created", type: "success" });
             await onCreated();
           })
-          .catch((error: unknown) => setMessage(getErrorMessage(error)))
+          .catch(async (error: unknown) => {
+            setMessage(getErrorMessage(error));
+            if (isStatus(error, 409)) {
+              await onStale();
+            }
+          })
           .finally(() => setPending(false));
       }}
     >
@@ -290,7 +316,8 @@ function ReservationQuoteForm({
       {message ? <p className="text-sm text-destructive" role="alert">{message}</p> : null}
       <ChoiceSelect id="reserve-member" label="Member" value={memberId} items={members.map((member) => ({ value: member.id, label: member.fullName }))} placeholder="Choose a member" onChange={(value) => { setMemberId(value); clearQuote(); }} />
       <ChoiceSelect id="reserve-product" label="Product" value={productId} items={products.map((item) => ({ value: item.id, label: item.name }))} placeholder="Choose a product" onChange={(value) => { setProductId(value); setVariantKey(""); clearQuote(); }} />
-      {product ? <p className="text-sm text-muted-foreground">Available to reserve: {available ?? "not loaded"}.</p> : null}
+      {product && !perBranch ? <p className="text-sm text-muted-foreground">Available to reserve: {available ?? "not loaded"}.</p> : null}
+      {product && perBranch ? <p className="text-sm text-muted-foreground">Stock for this product is set per branch. Choose a branch to see its free units.</p> : null}
       {product && product.variants.length > 0 ? (
         <ChoiceSelect
           id="reserve-variant"
@@ -305,7 +332,16 @@ function ReservationQuoteForm({
         <Label htmlFor="reserve-quantity">Quantity</Label>
         <input id="reserve-quantity" inputMode="numeric" value={quantity} onChange={(event) => { setQuantity(event.target.value); clearQuote(); }} className="h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm" />
       </div>
-      <ChoiceSelect id="reserve-branch" label="Pickup branch" value={branchId} items={branches.map((item) => ({ value: item.id, label: item.name }))} placeholder="Choose a branch" onChange={(value) => { setBranchId(value); clearQuote(); }} />
+      <ChoiceSelect
+        id="reserve-branch"
+        label="Pickup branch"
+        value={branchId}
+        items={branches.map((item) => ({ value: item.id, label: branchChoiceLabel(item.name, perBranch ? stock?.branches.find((row) => row.branchId === item.id) : undefined, perBranch) }))}
+        placeholder="Choose a branch"
+        onChange={(value) => { setBranchId(value); clearQuote(); }}
+      />
+      {branchRow ? <p className="text-sm text-muted-foreground">Free at this branch: {branchFreeUnits(branchRow)} ({branchRow.stockOnHand} on hand, {branchRow.reservedQuantity} reserved).</p> : null}
+      {branchProblem ? <p className="text-sm text-warning" role="status">{branchProblem}</p> : null}
       <Button
         type="button"
         variant="outline"
@@ -373,11 +409,28 @@ function ReservationQuoteForm({
             <Checkbox checked={terms} onCheckedChange={(checked) => setTerms(checked === true)} />
             <span>{RESERVATION_TERMS}</span>
           </Label>
-          <Button type="submit" disabled={pending || !terms}>{pending ? "Saving" : "Create reservation"}</Button>
+          <Button type="submit" disabled={pending || !terms || branchId.length === 0 || branchProblem !== null}>{pending ? "Saving" : "Create reservation"}</Button>
         </div>
       ) : null}
     </form>
   );
+}
+
+function branchChoiceLabel(
+  name: string,
+  row: { stockOnHand: number; reservedQuantity: number; availability: boolean } | undefined,
+  perBranch: boolean,
+): string {
+  if (!perBranch) {
+    return name;
+  }
+  if (!row) {
+    return `${name} · no stock`;
+  }
+  if (!row.availability) {
+    return `${name} · turned off`;
+  }
+  return `${name} · ${branchFreeUnits(row)} free`;
 }
 
 function OpenReservation({ onOpen }: { onOpen: (id: string) => Promise<void> }) {
@@ -482,6 +535,11 @@ function ReservationCard({
       await onChanged();
     } catch (error) {
       setMessage(getErrorMessage(error));
+      if (isStatus(error, 409)) {
+        // The refreshed row remounts when its status changed, so the message also goes in a toast.
+        toast.add({ title: getErrorMessage(error), type: "error" });
+        await onChanged();
+      }
     } finally {
       setPending(false);
     }

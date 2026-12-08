@@ -18,8 +18,10 @@ import { queryKeys } from "@/lib/api/query-keys";
 import { formatMarketplaceTime } from "@/lib/marketplace/rules";
 import {
   CANCELLATION_REASONS,
+  NO_REFUND_NEEDED,
   cancellationReasonLabel,
   cancellationStatusLabel,
+  noRefundNeeded,
 } from "@/lib/marketplace/support";
 import type { CancellationStatus, MarketplaceCancellation } from "@/types/marketplace-support";
 
@@ -154,6 +156,7 @@ function CancellationRow({ item }: { item: MarketplaceCancellation }) {
       <p className="text-sm text-muted-foreground">{formatMarketplaceTime(item.createdAt)}</p>
       {item.escalated ? <p className="text-sm">Open for 7 days. It was not closed automatically.</p> : null}
       {item.refund ? <p className="text-sm">Refund {item.refund.status.replaceAll("_", " ")}. Money is not marked refunded until the transfer is confirmed.</p> : null}
+      {noRefundNeeded(item) ? <p className="text-sm">{NO_REFUND_NEEDED}</p> : null}
       <Link href={marketplaceCancellationPath(item.id)} className="text-sm text-primary-strong underline-offset-4 hover:underline">Open</Link>
     </article>
   );

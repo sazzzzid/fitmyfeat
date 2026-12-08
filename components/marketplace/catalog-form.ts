@@ -186,8 +186,17 @@ function normalizeLicense(value: string): string | null {
   return text.length === 0 ? null : text.toUpperCase();
 }
 
-export function catalogPatch(current: MarketplaceProduct, next: CatalogWrite): Partial<CatalogWrite> | { error: string } {
+/**
+ * `quantity` is sent only for product-level stock. A product stocked per branch takes its total from the
+ * branch rows, and the API refuses a quantity for it.
+ */
+export function catalogPatch(
+  current: MarketplaceProduct,
+  next: CatalogWrite,
+  stock: { perBranch: boolean } | null = null,
+): Partial<CatalogWrite> | { error: string } {
   const patch: Partial<CatalogWrite> = {};
+  if (stock && !stock.perBranch && next.quantity !== current.quantity) patch.quantity = next.quantity;
   if (next.name !== current.name) patch.name = next.name;
   if (next.categoryId !== current.categoryId) patch.categoryId = next.categoryId;
   if (next.sku !== (current.sku ?? "")) patch.sku = next.sku;

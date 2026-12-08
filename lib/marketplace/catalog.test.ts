@@ -39,23 +39,25 @@ describe("product catalog rules", () => {
   });
 
   it("chooses publish, review, resume, pause, and archive from the status", () => {
-    expect(catalogActions({ status: "draft" }, category())).toEqual([
+    expect(catalogActions({ status: "draft", quantity: 3 }, category())).toEqual([
       { action: "publish", label: "Publish" },
       { action: "archive", label: "Archive" },
     ]);
-    expect(catalogActions({ status: "draft" }, category({ requiresApproval: true }))).toEqual([
+    expect(catalogActions({ status: "draft", quantity: 3 }, category({ requiresApproval: true }))).toEqual([
       { action: "submit", label: "Submit for review" },
       { action: "archive", label: "Archive" },
     ]);
-    expect(catalogActions({ status: "approved" }, category({ requiresApproval: true })).map((item) => item.label)).toContain("Publish");
-    expect(catalogActions({ status: "pending_review" }, category()).map((item) => item.action)).toEqual(["archive"]);
-    expect(catalogActions({ status: "published" }, category()).map((item) => item.action)).toEqual(["pause", "archive"]);
-    expect(catalogActions({ status: "paused" }, category()).map((item) => item.action)).toEqual(["resume", "archive"]);
-    expect(catalogActions({ status: "out_of_stock" }, category()).map((item) => item.action)).toEqual(["resume", "archive"]);
-    expect(catalogActions({ status: "suspended" }, category()).map((item) => item.action)).toEqual(["archive"]);
-    expect(catalogActions({ status: "archived" }, category())).toEqual([]);
-    expect(catalogStatusNote({ status: "suspended", rejectionReason: null })).toBe("Blocked by the platform.");
-    expect(catalogStatusNote({ status: "draft", rejectionReason: "Fix the claim." })).toBe("Fix the claim.");
+    expect(catalogActions({ status: "approved", quantity: 3 }, category({ requiresApproval: true })).map((item) => item.label)).toContain("Publish");
+    expect(catalogActions({ status: "pending_review", quantity: 3 }, category()).map((item) => item.action)).toEqual(["archive"]);
+    expect(catalogActions({ status: "published", quantity: 3 }, category()).map((item) => item.action)).toEqual(["pause", "archive"]);
+    expect(catalogActions({ status: "paused", quantity: 3 }, category()).map((item) => item.action)).toEqual(["resume", "archive"]);
+    expect(catalogActions({ status: "out_of_stock", quantity: 3 }, category()).map((item) => item.action)).toEqual(["resume", "archive"]);
+    expect(catalogActions({ status: "out_of_stock", quantity: 0 }, category()).map((item) => item.action)).toEqual(["archive"]);
+    expect(catalogStatusNote({ status: "out_of_stock", quantity: 0, rejectionReason: null })).toContain("Add stock");
+    expect(catalogActions({ status: "suspended", quantity: 3 }, category()).map((item) => item.action)).toEqual(["archive"]);
+    expect(catalogActions({ status: "archived", quantity: 3 }, category())).toEqual([]);
+    expect(catalogStatusNote({ status: "suspended", quantity: 3, rejectionReason: null })).toBe("Blocked by the platform.");
+    expect(catalogStatusNote({ status: "draft", quantity: 3, rejectionReason: "Fix the claim." })).toBe("Fix the claim.");
   });
 
   it("keeps the first live action on the row and the rest in the menu", () => {

@@ -7,6 +7,9 @@ import {
   requestStatusBody,
   toProductRequest,
   toRefundUpdate,
+  cancellationMoves,
+  noRefundNeeded,
+  reservationClosedForCancellation,
 } from "@/lib/marketplace/support";
 
 const memberId = "11111111-1111-4111-8111-111111111111";
@@ -87,5 +90,21 @@ describe("marketplace support", () => {
     expect(canAttachRefundScreenshot("refunded")).toBe(false);
     expect(nextComplaintStatuses("submitted")).toEqual(["investigating", "escalated"]);
     expect(nextComplaintStatuses("resolved")).toEqual(["closed"]);
+  });
+
+  it("does not offer approval once the reservation is picked up or closed", () => {
+    for (const status of ["picked_up", "fulfilled", "cancelled", "expired"]) {
+      expect(reservationClosedForCancellation(status)).toBe(true);
+      expect(cancellationMoves("requested", status)).toEqual(["in_review", "rejected"]);
+    }
+    expect(reservationClosedForCancellation("payment_verified")).toBe(false);
+    expect(reservationClosedForCancellation(undefined)).toBe(false);
+    expect(cancellationMoves("requested", "awaiting_payment")).toEqual(["in_review", "approved", "rejected"]);
+  });
+
+  it("says no refund is needed only for an approved cancellation without one", () => {
+    expect(noRefundNeeded({ status: "approved", refund: null })).toBe(true);
+    expect(noRefundNeeded({ status: "approved", refund: { status: "requested" } })).toBe(false);
+    expect(noRefundNeeded({ status: "requested", refund: null })).toBe(false);
   });
 });

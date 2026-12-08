@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { paiseToRupees } from "@/components/admin/plan-form-schema";
-import { CatalogEditor } from "@/components/marketplace/catalog-editor";
+import { CatalogEditor, type CatalogStock } from "@/components/marketplace/catalog-editor";
 import { catalogPatch, catalogWrite, changedReviewField, emptyCatalogForm, type CatalogFormValues } from "@/components/marketplace/catalog-form";
 import { RestrictionList } from "@/components/marketplace/restrictions";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
@@ -28,18 +28,23 @@ import {
   createCatalogProduct,
   type ProductImageUpload,
 } from "@/lib/api/marketplace-catalog";
+import { getInventory } from "@/lib/api/marketplace-inventory";
 import { getSellerProfile } from "@/lib/api/marketplace-seller";
 import { queryKeys } from "@/lib/api/query-keys";
-import { ARCHIVE_MESSAGE, REVIEW_AGAIN_MESSAGE, catalogActions, catalogStatusNote, needsReviewAgain, ownerCatalogRow } from "@/lib/marketplace/catalog";
+import { ARCHIVE_MESSAGE, REVIEW_AGAIN_MESSAGE, catalogActions, catalogStatusNote, needsReviewAgain, outOfStockWithNoUnits, ownerCatalogRow } from "@/lib/marketplace/catalog";
+import { branchStockTotal, stockedPerBranch } from "@/lib/marketplace/inventory";
+import { marketplaceBranchStockPath } from "@/constants/routes";
 import { expiryLocalInput, expiryWarning, foodListingIssue, foodListingMessage } from "@/lib/marketplace/compliance";
 import { marketplaceImageError, readMarketplaceImage } from "@/lib/marketplace/seller";
 import { marketplaceWords } from "@/lib/marketplace/rules";
 import type { MarketplaceCategory, MarketplaceProduct } from "@/types/marketplace";
+import type { InventoryProduct } from "@/types/marketplace-inventory";
 
 export function OwnerMarketplaceProducts() {
   const queryClient = useQueryClient();
   const status = useQuery({ queryKey: queryKeys.gymMarketplace, queryFn: getGymMarketplace });
   const products = useQuery({ queryKey: queryKeys.gymMarketplaceProducts, queryFn: getGymMarketplaceProducts });
+  const inventory = useQuery({ queryKey: queryKeys.inventory, queryFn: getInventory });
   const allowed = status.data?.productManagementAllowed === true;
   const categories = useQuery({
     queryKey: queryKeys.gymMarketplaceCategories,
@@ -88,7 +93,14 @@ export function OwnerMarketplaceProducts() {
         <p className="text-sm text-muted-foreground">Product changes are blocked. The list is read only.</p>
       )}
       {products.data.products.length === 0 ? <EmptyBlock title="No products yet." /> : (
-        <ProductTable products={products.data.products} categories={categoryList} editable={allowed} sellerLicense={sellerLicense} onChanged={refresh} />
+        <ProductTable
+          products={products.data.products}
+          stockRows={inventory.data?.products ?? null}
+          categories={categoryList}
+          editable={allowed}
+          sellerLicense={sellerLicense}
+          onChanged={refresh}
+        />
       )}
     </div>
   );
@@ -161,14 +173,30 @@ function CreateCatalog({
   );
 }
 
+function editStock(product: MarketplaceProduct, row: InventoryProduct | undefined): CatalogStock | null {
+  if (!row) {
+    return null;
+  }
+  const perBranch = stockedPerBranch(row);
+  return {
+    perBranch,
+    total: perBranch ? branchStockTotal(row) : row.stockOnHand,
+    reservedQuantity: row.reservedQuantity,
+    branchStockHref: marketplaceBranchStockPath(product.id),
+    outOfStockWithNoUnits: outOfStockWithNoUnits(product),
+  };
+}
+
 function ProductTable({
   products,
+  stockRows,
   categories,
   editable,
   sellerLicense,
   onChanged,
 }: {
   products: MarketplaceProduct[];
+  stockRows: InventoryProduct[] | null;
   categories: MarketplaceCategory[];
   editable: boolean;
   sellerLicense: string | null;
@@ -306,6 +334,7 @@ function ProductTable({
           {editing ? (
             <CatalogEditor
               key={editing.id}
+              stock={editStock(editing, stockRows?.find((row) => row.id === editing.id))}
               categories={categories}
               currentCategoryId={editing.categoryId}
               initial={formValues(editing)}
@@ -317,11 +346,20 @@ function ProductTable({
                 if ("error" in next) {
                   throw new Error(next.error);
                 }
-                const patch = catalogPatch(editing, next);
+                const stockRow = stockRows?.find((row) => row.id === editing.id);
+                const patch = catalogPatch(editing, next, stockRow ? { perBranch: stockedPerBranch(stockRow) } : null);
                 if ("error" in patch) {
                   throw new Error(patch.error);
                 }
-                const saved = await updateCatalogProduct(editing.id, patch);
+                let saved: MarketplaceProduct;
+                try {
+                  saved = await updateCatalogProduct(editing.id, patch);
+                } catch (error) {
+                  if (isStatus(error, 400) || isStatus(error, 404) || isStatus(error, 409)) {
+                    await onChanged();
+                  }
+                  throw error;
+                }
                 const category = categories.find((item) => item.id === saved.categoryId);
                 if (needsReviewAgain({
                   previousStatus: editing.status,

@@ -1,4 +1,4 @@
-import type { InventoryAdjustmentBody, InventoryProduct, OwnerStockAction } from "@/types/marketplace-inventory";
+import type { InventoryAdjustmentBody, InventoryBranchStock, InventoryProduct, OwnerStockAction } from "@/types/marketplace-inventory";
 
 export const HOLD_MS = 30 * 60 * 1000;
 
@@ -45,6 +45,59 @@ export function replacesGymWideStock(product: Pick<InventoryProduct, "stockOnHan
   return product.branches.length === 0 && product.stockOnHand > 0;
 }
 
+export const PER_BRANCH_STOCK_MESSAGE = "Stock for this product is set per branch";
+export const BELOW_RESERVED_MESSAGE = "Stock cannot fall below reserved quantity";
+export const NEGATIVE_STOCK_MESSAGE = "Stock cannot be negative";
+export const BRANCH_STOCK_MISSING_MESSAGE = "Branch stock was not found";
+
+/** A product with any branch stock row is stocked per branch. Its product total is the sum of the rows. */
+export function stockedPerBranch(product: Pick<InventoryProduct, "branches"> | null | undefined): boolean {
+  return (product?.branches.length ?? 0) > 0;
+}
+
+export function branchStockTotal(product: Pick<InventoryProduct, "branches">): number {
+  return product.branches.reduce((total, row) => total + row.stockOnHand, 0);
+}
+
+export function branchFreeUnits(row: Pick<InventoryBranchStock, "stockOnHand" | "reservedQuantity">): number {
+  return Math.max(0, row.stockOnHand - row.reservedQuantity);
+}
+
+/** Null when this branch can take the reservation, or when the product is not stocked per branch. */
+export function branchReservationProblem(
+  product: Pick<InventoryProduct, "branches"> | null | undefined,
+  branchId: string,
+  quantity: number,
+): string | null {
+  if (!product || !stockedPerBranch(product) || branchId.length === 0) {
+    return null;
+  }
+  const row = product.branches.find((item) => item.branchId === branchId);
+  if (!row) {
+    return "This branch has no stock for this product. Add it in the branch stock editor, or choose another branch.";
+  }
+  if (!row.availability) {
+    return "This product is turned off at this branch. Choose another branch.";
+  }
+  const free = branchFreeUnits(row);
+  if (free < quantity) {
+    return free === 0 ? "No free units at this branch. Choose another branch." : `Only ${free} free at this branch. Lower the quantity or choose another branch.`;
+  }
+  return null;
+}
+
+/** Product-level stock typed into the product edit form. */
+export function productStockError(value: string, reservedQuantity: number): string | null {
+  const text = value.trim();
+  if (!/^\d+$/.test(text)) {
+    return /^-\d+$/.test(text) ? NEGATIVE_STOCK_MESSAGE : "Enter a quantity from 0 through 2147483647.";
+  }
+  if (Number(text) < reservedQuantity) {
+    return BELOW_RESERVED_MESSAGE;
+  }
+  return null;
+}
+
 export function movementLabel(action: string): string {
   const labels: Record<string, string> = {
     purchase: "Purchase",
@@ -75,9 +128,13 @@ export function adjustmentBody(input: {
   reason: string;
   idempotencyKey: string;
   branchId?: string;
+  requireBranch?: boolean;
 }): InventoryAdjustmentBody | { error: string } {
   if (input.productId.length === 0) {
     return { error: "Choose a product." };
+  }
+  if (input.requireBranch && (input.branchId?.trim() ?? "").length === 0) {
+    return { error: "Choose a branch. Stock for this product is set per branch." };
   }
   const reasonErrorMessage = reasonError(input.reason);
   if (reasonErrorMessage) {

@@ -120,6 +120,9 @@ describe("catalog form", () => {
     }
     expect(catalogPatch(product(), body)).toEqual({ error: "Change a product field." });
     expect(catalogPatch(product(), { ...body, quantity: 2 })).toEqual({ error: "Change a product field." });
+    expect(catalogPatch(product(), { ...body, quantity: 2 }, { perBranch: true })).toEqual({ error: "Change a product field." });
+    expect(catalogPatch(product(), { ...body, quantity: 2 }, { perBranch: false })).toEqual({ quantity: 2 });
+    expect(catalogPatch(product(), body, { perBranch: false })).toEqual({ error: "Change a product field." });
     expect(catalogPatch(product(), { ...body, availability: false })).toEqual({ availability: false });
     expect(catalogPatch(product(), { ...body, availability: false })).not.toHaveProperty("quantity");
   });

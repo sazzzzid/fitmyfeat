@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+  BELOW_RESERVED_MESSAGE,
+  NEGATIVE_STOCK_MESSAGE,
   adjustmentBody,
+  branchFreeUnits,
+  branchReservationProblem,
   branchStockBody,
+  branchStockTotal,
+  productStockError,
+  stockedPerBranch,
   canReserveStock,
   holdDeadline,
   inventoryRowIsOut,
@@ -93,5 +100,50 @@ describe("inventory", () => {
       reason: "Counted shelf",
       idempotencyKey: "branch-shaker-001",
     })).toMatchObject({ stockOnHand: 4 });
+  });
+
+  it("tells product-level stock from branch stock and totals the branch rows", () => {
+    const perBranch = product({
+      branches: [
+        { branchId: "north", stockOnHand: 4, availability: true, reservedQuantity: 1 },
+        { branchId: "south", stockOnHand: 2, availability: false, reservedQuantity: 0 },
+      ],
+    });
+    expect(stockedPerBranch(product())).toBe(false);
+    expect(stockedPerBranch(perBranch)).toBe(true);
+    expect(stockedPerBranch(undefined)).toBe(false);
+    expect(branchStockTotal(perBranch)).toBe(6);
+    expect(branchFreeUnits({ stockOnHand: 4, reservedQuantity: 1 })).toBe(3);
+    expect(branchFreeUnits({ stockOnHand: 1, reservedQuantity: 3 })).toBe(0);
+  });
+
+  it("checks the chosen branch before a reservation", () => {
+    const perBranch = product({
+      branches: [
+        { branchId: "north", stockOnHand: 4, availability: true, reservedQuantity: 1 },
+        { branchId: "south", stockOnHand: 2, availability: false, reservedQuantity: 0 },
+        { branchId: "east", stockOnHand: 1, availability: true, reservedQuantity: 1 },
+      ],
+    });
+    expect(branchReservationProblem(perBranch, "north", 3)).toBeNull();
+    expect(branchReservationProblem(perBranch, "north", 4)).toContain("Only 3 free");
+    expect(branchReservationProblem(perBranch, "south", 1)).toContain("turned off");
+    expect(branchReservationProblem(perBranch, "east", 1)).toContain("No free units");
+    expect(branchReservationProblem(perBranch, "west", 1)).toContain("no stock");
+    expect(branchReservationProblem(product(), "west", 99)).toBeNull();
+    expect(branchReservationProblem(perBranch, "", 1)).toBeNull();
+  });
+
+  it("keeps product-level stock at or above the reserved count", () => {
+    expect(productStockError("2", 2)).toBeNull();
+    expect(productStockError("1", 2)).toBe(BELOW_RESERVED_MESSAGE);
+    expect(productStockError("-1", 0)).toBe(NEGATIVE_STOCK_MESSAGE);
+    expect(productStockError("x", 0)).toBe("Enter a quantity from 0 through 2147483647.");
+  });
+
+  it("requires a branch when the product is stocked per branch", () => {
+    const base = { action: "purchase" as const, productId: "product-1", amount: "1", reason: "Delivery", idempotencyKey: "adj-00000001" };
+    expect(adjustmentBody({ ...base, requireBranch: true })).toEqual({ error: "Choose a branch. Stock for this product is set per branch." });
+    expect(adjustmentBody({ ...base, requireBranch: true, branchId: "north" })).toMatchObject({ branchId: "north", quantity: 1 });
   });
 });

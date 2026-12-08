@@ -55,12 +55,19 @@ export function priceRuleError(input: { regularPaise: number; sellingPaise: numb
 
 export type CatalogAction = "publish" | "submit" | "resume" | "pause" | "archive";
 
+export const ADD_STOCK_FIRST_MESSAGE = "Out of stock with no units. Add stock in Inventory Management before it can come back.";
+
+/** An out-of-stock product with no units stays out of stock even when availability is turned on. */
+export function outOfStockWithNoUnits(product: Pick<MarketplaceProduct, "status" | "quantity">): boolean {
+  return product.status === "out_of_stock" && product.quantity <= 0;
+}
+
 export function catalogActions(
-  product: Pick<MarketplaceProduct, "status">,
+  product: Pick<MarketplaceProduct, "status" | "quantity">,
   category: Pick<MarketplaceCategory, "requiresApproval"> | undefined,
 ): { action: CatalogAction; label: string }[] {
   const actions: { action: CatalogAction; label: string }[] = [];
-  if (product.status === "paused" || product.status === "out_of_stock") {
+  if (product.status === "paused" || (product.status === "out_of_stock" && !outOfStockWithNoUnits(product))) {
     actions.push({ action: "resume", label: "Resume" });
   } else if (product.status === "draft" || product.status === "approved") {
     const review = category?.requiresApproval === true && product.status === "draft";
@@ -75,7 +82,10 @@ export function catalogActions(
   return actions;
 }
 
-export function catalogStatusNote(product: Pick<MarketplaceProduct, "status" | "rejectionReason">): string | null {
+export function catalogStatusNote(product: Pick<MarketplaceProduct, "status" | "rejectionReason" | "quantity">): string | null {
+  if (outOfStockWithNoUnits(product)) {
+    return ADD_STOCK_FIRST_MESSAGE;
+  }
   if (product.status === "pending_review") {
     return "Waiting for review.";
   }
