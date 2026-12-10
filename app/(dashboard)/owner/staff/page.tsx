@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { StaffDialog } from "@/components/owner/staff-dialog";
 import { StaffGate } from "@/components/owner/staff-gate";
-import { StaffManagement } from "@/components/owner/staff-management";
 import { StaffTable } from "@/components/owner/staff-table";
 import { ForbiddenBlock } from "@/components/layout/page-states";
 import { PageHeader } from "@/components/layout/page-header";
@@ -33,21 +32,18 @@ export default function OwnerStaffPage() {
     <>
       <PageHeader
         title="Staff & Trainers"
-        description="Accounts, rosters, shifts, attendance, leave, and one trainer per member."
+        description="People who can sign in. Edit someone to change their name, phone, access, or password."
+        actions={
+          allowed ? (
+            <Button type="button" onClick={() => openDialog(null)}>
+              Add staff
+            </Button>
+          ) : undefined
+        }
       />
       {allowed ? (
         <StaffGate canReadGym={can(PERMISSIONS.MANAGE_GYM_SETUP)}>
-          <div className="space-y-8">
-            <div className="space-y-4">
-              <div className="flex justify-end">
-                <Button type="button" className="h-9" onClick={() => openDialog(null)}>
-                  Add staff
-                </Button>
-              </div>
-              <StaffTable onEdit={(staff) => openDialog(staff)} />
-            </div>
-            <StaffManagement />
-          </div>
+          <StaffTable onEdit={(staff) => openDialog(staff)} />
         </StaffGate>
       ) : (
         <ForbiddenBlock />

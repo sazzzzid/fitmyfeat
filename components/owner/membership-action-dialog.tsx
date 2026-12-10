@@ -128,6 +128,9 @@ export function MembershipActionDialog({
     },
     onSuccess: async (_member, input) => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.members });
+      if (input.action === "renew") {
+        await queryClient.invalidateQueries({ queryKey: queryKeys.gymFinance });
+      }
       onSaved?.();
       toast.add({ title: COPY[input.action].toast, type: "success" });
       onOpenChange(false);

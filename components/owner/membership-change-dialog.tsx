@@ -169,6 +169,7 @@ export function MembershipChangeDialog({
                   return;
                 }
                 await refresh();
+                await queryClient.invalidateQueries({ queryKey: queryKeys.gymFinance });
                 toast.add({ title, type: "success" });
                 onOpenChange(false);
               } catch (saveError) {

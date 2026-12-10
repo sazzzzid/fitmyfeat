@@ -8,6 +8,7 @@ import {
   toFlagsPatch,
   toPasswordPatch,
   toTemplatePatch,
+  staffEditPlan,
   type CreateStaffValues,
 } from "@/components/owner/staff-form-schema";
 
@@ -88,6 +89,62 @@ describe("staff patches", () => {
     expect(toDetailsPatch(staff, staff)).toBeNull();
     expect(toDetailsPatch({ ...staff, fullName: "Ria S." }, staff)).toEqual({ fullName: "Ria S." });
     expect(toDetailsPatch({ ...staff, title: "accountant" }, staff)).toEqual({ title: "accountant" });
+  });
+});
+
+describe("staffEditPlan", () => {
+  const staff = {
+    fullName: "Ria Sen",
+    title: "trainer" as const,
+    template: "Staff" as const,
+    view: true,
+    create: false,
+    manage: false,
+  };
+  const values = { ...staff, password: "" };
+
+  it("sends nothing when the form is unchanged", () => {
+    expect(staffEditPlan(staff, values, null)).toEqual({ accounts: [] });
+  });
+
+  it("puts a changed name and flag in one body, without the template", () => {
+    const plan = staffEditPlan(staff, { ...values, fullName: "Ria S.", view: false }, null);
+    expect(plan).toEqual({ accounts: [{ fullName: "Ria S.", view: false }] });
+  });
+
+  it("sends only the template when the switches match that template", () => {
+    const plan = staffEditPlan(
+      staff,
+      { ...values, template: "Manager", view: true, create: true, manage: true },
+      { view: true, create: true, manage: true },
+    );
+    expect(plan).toEqual({ accounts: [{ template: "Manager" }] });
+  });
+
+  it("sends the template first, then the switches, when both differ", () => {
+    const plan = staffEditPlan(
+      staff,
+      { ...values, template: "Manager", password: "next-secret", manage: true },
+      { view: true, create: true, manage: true },
+    );
+    expect(plan).toEqual({
+      accounts: [
+        { template: "Manager", password: "next-secret" },
+        { view: true, create: false, manage: true },
+      ],
+    });
+    const [first, second] = "accounts" in plan ? plan.accounts : [];
+    expect(first).not.toHaveProperty("view");
+    expect(second).not.toHaveProperty("template");
+  });
+
+  it("rejects a password that is too long and ignores a blank one", () => {
+    expect(staffEditPlan(staff, { ...values, password: "a".repeat(129) }, null)).toEqual({
+      error: "Password must be 128 characters or fewer",
+    });
+    expect(staffEditPlan(staff, { ...values, fullName: "Ria S.", password: "" }, null)).toEqual({
+      accounts: [{ fullName: "Ria S." }],
+    });
   });
 });
 

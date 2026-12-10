@@ -1,3 +1,4 @@
+import { formatCount } from "@/lib/format";
 import type { OutstandingMember } from "@/types/finance";
 
 export const OUTSTANDING_SORTS = [
@@ -23,6 +24,14 @@ export function sortOutstanding(
     }
     return right.unpaidAmount - left.unpaidAmount || left.fullName.localeCompare(right.fullName);
   });
+}
+
+/** The API has no member count, so a list with more pages to load reads "100+ members". */
+export function loadedMembersLabel(count: number, hasMore: boolean): string {
+  if (hasMore) {
+    return `${formatCount(count)}+ members`;
+  }
+  return count === 1 ? "1 member" : `${formatCount(count)} members`;
 }
 
 /** Share of the tallest bar, with a floor so a small amount stays visible. */

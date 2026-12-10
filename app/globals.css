@@ -244,6 +244,65 @@
   }
 }
 
+/* react-calendar (components/ui/calendar.tsx). Range ends use the neon fill, days between a light tint. */
+@layer components {
+  .calendar {
+    @apply text-sm text-foreground;
+  }
+  .calendar button {
+    @apply cursor-pointer outline-none disabled:cursor-default;
+  }
+  .calendar .react-calendar__navigation {
+    @apply mb-2 flex items-center gap-1;
+  }
+  .calendar .react-calendar__navigation button {
+    @apply inline-flex h-8 min-w-8 items-center justify-center rounded-lg transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40 disabled:hover:bg-transparent;
+  }
+  .calendar .react-calendar__navigation__label {
+    @apply grow font-medium;
+  }
+  .calendar .react-calendar__month-view,
+  .calendar .react-calendar__year-view,
+  .calendar .react-calendar__decade-view {
+    @apply w-64;
+  }
+  .calendar .react-calendar__month-view__weekdays {
+    @apply mb-1 text-center text-xs text-muted-foreground;
+  }
+  .calendar .react-calendar__month-view__weekdays abbr {
+    @apply no-underline;
+  }
+  .calendar .react-calendar__tile {
+    @apply h-9 tabular-nums transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:text-muted-foreground disabled:opacity-40 disabled:hover:bg-transparent;
+  }
+  .calendar .react-calendar__year-view .react-calendar__tile,
+  .calendar .react-calendar__decade-view .react-calendar__tile {
+    @apply h-11 rounded-lg;
+  }
+  .calendar .react-calendar__month-view__days__day {
+    @apply rounded-lg;
+  }
+  .calendar .react-calendar__tile--now {
+    @apply font-semibold text-primary-strong;
+  }
+  .calendar .react-calendar__tile--range,
+  .calendar .react-calendar__tile--hover {
+    @apply rounded-none bg-primary/15 text-foreground hover:bg-primary/25;
+  }
+  .calendar .react-calendar__tile--rangeStart,
+  .calendar .react-calendar__tile--hoverStart {
+    @apply rounded-l-lg;
+  }
+  .calendar .react-calendar__tile--rangeEnd,
+  .calendar .react-calendar__tile--hoverEnd {
+    @apply rounded-r-lg;
+  }
+  .calendar .react-calendar__tile--rangeStart,
+  .calendar .react-calendar__tile--rangeEnd {
+    @apply bg-primary font-medium text-primary-foreground hover:bg-primary/90;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

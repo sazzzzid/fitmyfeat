@@ -1,29 +1,11 @@
 import { csvCell } from "@/lib/csv";
-import { currentLocalMonthRange, type FinanceRange } from "@/lib/finance-range";
+import type { FinanceRange } from "@/lib/finance-range";
 import { formatMonth } from "@/lib/format";
-import type { Expense, GymIncome } from "@/types/finance";
+import type { Expense, GymIncome, GymTransaction } from "@/types/finance";
 import type { PaymentMethod } from "@/types/member";
 
-export const FINANCE_PRESETS = [
-  { value: "month", label: "This month" },
-  { value: "7d", label: "Last 7 days" },
-  { value: "30d", label: "Last 30 days" },
-  { value: "3m", label: "Last 3 months" },
-  { value: "6m", label: "Last 6 months" },
-  { value: "1y", label: "Last 12 months" },
-] as const;
-
-export type FinancePreset = (typeof FINANCE_PRESETS)[number]["value"];
-
-export const CHART_RANGES = [
-  { value: "7d", label: "7D" },
-  { value: "30d", label: "30D" },
-  { value: "3m", label: "3M" },
-  { value: "6m", label: "6M" },
-  { value: "1y", label: "1Y" },
-] as const;
-
-export type ChartRange = (typeof CHART_RANGES)[number]["value"];
+/** Rows added to a finance table each time Load more is pressed. */
+export const ROW_STEP = 50;
 
 export const ACTIVITY_KINDS = [
   { value: "all", label: "All types" },
@@ -76,12 +58,6 @@ function formatUtc(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-function localDay(now: Date): string {
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const date = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${date}`;
-}
-
 /** Shifts a calendar date by whole months and clamps the day to the target month. */
 export function shiftMonths(day: string, months: number): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
@@ -97,45 +73,26 @@ function addDays(day: string, days: number): string {
   return formatUtc(new Date(parseUtc(day).getTime() + days * 86_400_000));
 }
 
-export function presetRange(preset: FinancePreset | ChartRange, now = new Date()): FinanceRange {
-  if (preset === "month") {
-    return currentLocalMonthRange(now);
-  }
-  const today = localDay(now);
-  if (preset === "7d") {
-    return { from: addDays(today, -6), to: today };
-  }
-  if (preset === "30d") {
-    return { from: addDays(today, -29), to: today };
-  }
-  const months = preset === "3m" ? -3 : preset === "6m" ? -6 : -12;
-  return { from: shiftMonths(today, months), to: today };
+function dayCount(range: FinanceRange): number {
+  return Math.round((parseUtc(range.to).getTime() - parseUtc(range.from).getTime()) / 86_400_000) + 1;
 }
 
-/** The period used for "vs last month" or "vs previous period". */
-export function comparisonRange(preset: FinancePreset, range: FinanceRange): FinanceRange {
-  if (preset === "month") {
+/** From the 1st through a day of the same month, such as "this month so far" or a full month. */
+function isWithinOneMonth(range: FinanceRange): boolean {
+  return range.from.endsWith("-01") && range.from.slice(0, 7) === range.to.slice(0, 7);
+}
+
+/** The same dates last month for a range inside one month, otherwise the same number of days just before. */
+export function comparisonRange(range: FinanceRange): FinanceRange {
+  if (isWithinOneMonth(range)) {
     return { from: shiftMonths(range.from, -1), to: shiftMonths(range.to, -1) };
   }
-  const start = parseUtc(range.from).getTime();
-  const end = parseUtc(range.to).getTime();
-  const days = Math.round((end - start) / 86_400_000) + 1;
   const previousEnd = addDays(range.from, -1);
-  return { from: addDays(previousEnd, -(days - 1)), to: previousEnd };
+  return { from: addDays(previousEnd, -(dayCount(range) - 1)), to: previousEnd };
 }
 
-export function comparisonLabel(preset: FinancePreset): string {
-  return preset === "month" ? "vs last month" : "vs previous period";
-}
-
-export function parseFinancePreset(value: unknown): FinancePreset {
-  const match = FINANCE_PRESETS.find((item) => item.value === value);
-  return match ? match.value : "month";
-}
-
-export function parseChartRange(value: unknown): ChartRange {
-  const match = CHART_RANGES.find((item) => item.value === value);
-  return match ? match.value : "30d";
+export function comparisonLabel(range: FinanceRange): string {
+  return isWithinOneMonth(range) ? "vs last month" : "vs previous period";
 }
 
 export function parseActivityKind(value: unknown): ActivityKind {
@@ -241,40 +198,40 @@ export function toActivities(income: readonly GymIncome[], expenses: readonly Ex
   ];
 }
 
-function byRecent(left: FinanceActivity, right: FinanceActivity): number {
-  return right.paidOn.localeCompare(left.paidOn) || right.createdAt.localeCompare(left.createdAt);
-}
-
-export function recentActivities(rows: readonly FinanceActivity[], limit = 8): FinanceActivity[] {
-  return [...rows].sort(byRecent).slice(0, limit);
-}
-
-export function filterActivities(
-  rows: readonly FinanceActivity[],
-  options: { query: string; kind: ActivityKind; method: ActivityMethod; sort: ActivitySort },
-): FinanceActivity[] {
-  const query = options.query.trim().toLowerCase();
-  const matched = rows.filter((row) => {
-    if (options.kind !== "all" && row.kind !== options.kind) {
-      return false;
-    }
-    if (options.method !== "all" && row.method !== options.method) {
-      return false;
-    }
-    if (query.length === 0) {
-      return true;
-    }
-    return `${row.title} ${row.detail}`.toLowerCase().includes(query);
-  });
-  return matched.sort((left, right) => {
-    if (options.sort === "amount") {
-      return right.amount - left.amount || byRecent(left, right);
-    }
-    if (options.sort === "oldest") {
-      return left.paidOn.localeCompare(right.paidOn) || left.createdAt.localeCompare(right.createdAt);
-    }
-    return byRecent(left, right);
-  });
+/** Maps a `GET /gym-finance/transactions` row onto the row the finance tables and detail sheet show. */
+export function transactionActivity(row: GymTransaction): FinanceActivity {
+  if (row.kind === "income") {
+    return {
+      id: `income:${row.id}`,
+      paymentId: row.id,
+      kind: "income",
+      paidOn: row.paidOn,
+      createdAt: row.createdAt,
+      title: row.memberName ?? "—",
+      detail: row.productName ?? "—",
+      method: row.method,
+      amount: row.amount,
+      memberId: row.memberId,
+      listPrice: row.listPrice,
+      notes: null,
+      category: null,
+    };
+  }
+  return {
+    id: `expense:${row.id}`,
+    paymentId: null,
+    kind: "expense",
+    paidOn: row.paidOn,
+    createdAt: row.createdAt,
+    title: row.category ?? "—",
+    detail: row.notes && row.notes.length > 0 ? row.notes : "—",
+    method: null,
+    amount: row.amount,
+    memberId: null,
+    listPrice: null,
+    notes: row.notes,
+    category: row.category,
+  };
 }
 
 export interface CashflowPoint {
@@ -344,8 +301,9 @@ export function cashflowSeries(
   return [...points.values()];
 }
 
-export function chartBucket(range: ChartRange): "day" | "month" {
-  return range === "7d" || range === "30d" ? "day" : "month";
+/** Daily bars up to about two months, monthly bars beyond that. */
+export function chartBucket(range: FinanceRange): "day" | "month" {
+  return dayCount(range) <= 62 ? "day" : "month";
 }
 
 export function seriesHasActivity(points: readonly CashflowPoint[]): boolean {

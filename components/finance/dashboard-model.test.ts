@@ -3,20 +3,19 @@ import {
   activitiesCsv,
   cashflowSeries,
   categoryTotals,
+  chartBucket,
+  comparisonLabel,
   comparisonRange,
   expenseTrend,
-  filterActivities,
   highestCollectionDay,
   methodShares,
   periodChange,
-  presetRange,
   toActivities,
   topPlan,
+  transactionActivity,
 } from "@/components/finance/dashboard-model";
-import { financeRangeError } from "@/lib/finance-range";
 import type { Expense, GymIncome } from "@/types/finance";
 
-const now = new Date(2026, 10, 23);
 
 function payment(partial: Partial<GymIncome> & Pick<GymIncome, "id" | "paidOn" | "amountReceived">): GymIncome {
   return {
@@ -31,28 +30,28 @@ function payment(partial: Partial<GymIncome> & Pick<GymIncome, "id" | "paidOn" |
   };
 }
 
-describe("preset ranges", () => {
-  it("uses the current month through today and compares the same dates last month", () => {
-    const range = presetRange("month", now);
-    expect(range).toEqual({ from: "2026-11-01", to: "2026-11-23" });
-    expect(comparisonRange("month", range)).toEqual({ from: "2026-10-01", to: "2026-10-23" });
-    expect(financeRangeError(range.from, range.to)).toBeNull();
+describe("comparison ranges", () => {
+  it("compares this month so far with the same dates last month", () => {
+    const range = { from: "2026-11-01", to: "2026-11-23" };
+    expect(comparisonRange(range)).toEqual({ from: "2026-10-01", to: "2026-10-23" });
+    expect(comparisonLabel(range)).toBe("vs last month");
   });
-
-  it("keeps a 12 month range inside the ledger limit", () => {
-    const range = presetRange("1y", now);
-    expect(range.to).toBe("2026-11-23");
-    expect(financeRangeError(range.from, range.to)).toBeNull();
-  });
-
   it("clamps a month shift that would land past the end of February", () => {
-    expect(comparisonRange("month", { from: "2026-03-01", to: "2026-03-31" })).toEqual({
+    expect(comparisonRange({ from: "2026-03-01", to: "2026-03-31" })).toEqual({
       from: "2026-02-01",
       to: "2026-02-28",
     });
   });
+  it("compares any other range with the same number of days just before it", () => {
+    const range = { from: "2026-12-04", to: "2026-12-10" };
+    expect(comparisonRange(range)).toEqual({ from: "2026-11-27", to: "2026-12-03" });
+    expect(comparisonLabel(range)).toBe("vs previous period");
+  });
+  it("uses daily bars up to 62 days and monthly bars beyond", () => {
+    expect(chartBucket({ from: "2026-10-01", to: "2026-12-01" })).toBe("day");
+    expect(chartBucket({ from: "2026-01-01", to: "2026-12-31" })).toBe("month");
+  });
 });
-
 describe("period comparisons", () => {
   it("hides a percent when the previous period is zero", () => {
     expect(periodChange("income", 100, 0, "vs last month")).toBeNull();
@@ -116,15 +115,33 @@ describe("activities", () => {
     createdAt: "2026-11-21T00:00:00.000Z",
   };
 
-  it("filters expenses out when a payment method is selected", () => {
-    const rows = toActivities(
-      [payment({ id: "a", paidOn: "2026-11-23", amountReceived: 100000, method: "upi" })],
-      [expense],
-    );
-    expect(filterActivities(rows, { query: "sazid", kind: "all", method: "upi", sort: "newest" })).toHaveLength(1);
-    expect(filterActivities(rows, { query: "", kind: "expense", method: "all", sort: "amount" })[0]?.title).toBe("Electricity");
+  it("maps server transactions onto table rows", () => {
+    const base = { paidOn: "2026-11-23", createdAt: "2026-11-23T00:00:00.000Z", amount: 1000, action: null, listPrice: null };
+    const income = transactionActivity({
+      ...base,
+      id: "p1",
+      kind: "income",
+      method: "upi",
+      memberId: "m1",
+      memberName: "Sazid",
+      productName: "Monthly",
+      category: null,
+      notes: null,
+    });
+    expect(income).toMatchObject({ id: "income:p1", paymentId: "p1", title: "Sazid", detail: "Monthly", memberId: "m1" });
+    const spent = transactionActivity({
+      ...base,
+      id: "e1",
+      kind: "expense",
+      method: null,
+      memberId: null,
+      memberName: null,
+      productName: null,
+      category: "Rent",
+      notes: "",
+    });
+    expect(spent).toMatchObject({ id: "expense:e1", paymentId: null, title: "Rent", detail: "—", method: null });
   });
-
   it("escapes commas in exported names", () => {
     const rows = toActivities(
       [payment({ id: "a", paidOn: "2026-11-23", amountReceived: 100, memberName: "Khan, Sazid" })],

@@ -1,30 +1,28 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Download, RefreshCw } from "lucide-react";
 import {
   activitiesCsv,
   comparisonRange,
-  FINANCE_PRESETS,
   inPaidRange,
-  parseFinancePreset,
-  presetRange,
   toActivities,
+  transactionActivity,
   type FinanceActivity,
-  type FinancePreset,
 } from "@/components/finance/dashboard-model";
+import { DateRangePicker } from "@/components/finance/date-range-picker";
+import { loadedMembersLabel } from "@/components/finance/ledger-view";
 import { FinanceDues } from "@/components/owner/finance-dues";
 import { FinanceExpenses } from "@/components/owner/finance-expenses";
 import { FinanceOverview } from "@/components/owner/finance-overview";
+import { FINANCE_STALE_TIME, useOutstanding } from "@/components/owner/finance-queries";
 import { FinanceTransactionSheet } from "@/components/owner/finance-transaction-sheet";
 import { FinanceTransactions } from "@/components/owner/finance-transactions";
-import { useListCursor } from "@/components/layout/list-cursor";
-import { LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { collectExpenses, collectGymIncome, getExpenses, getGymReport, getOutstanding } from "@/lib/api/finance";
+import { collectExpenses, collectGymIncome, getGymReport, getTransactions } from "@/lib/api/finance";
 import { downloadCsv } from "@/lib/csv";
+import { currentLocalMonthRange, type FinanceRange } from "@/lib/finance-range";
 import { queryKeys } from "@/lib/api/query-keys";
 import { cn } from "@/lib/utils";
 
@@ -37,54 +35,60 @@ const TABS = [
 
 type FinanceTab = (typeof TABS)[number]["id"];
 
-export function GymFinanceView() {
-  return (
-    <Suspense fallback={<LoadingBlock />}>
-      <GymFinanceBody />
-    </Suspense>
-  );
-}
+/** Rows in the overview "Recent transactions". View all opens the Transactions tab, which pages by 100. */
+const RECENT_LIMIT = 10;
 
-function GymFinanceBody() {
+/**
+ * Income and expenses are loaded once per date range for the overview charts and the expenses tab, which
+ * need every row. Recent transactions and the Transactions tab page through `GET /gym-finance/transactions`.
+ */
+export function GymFinanceView() {
   const queryClient = useQueryClient();
-  const [preset, setPreset] = useState<FinancePreset>("month");
+  const [range, setRange] = useState<FinanceRange>(currentLocalMonthRange);
   const [tab, setTab] = useState<FinanceTab>("overview");
-  const { cursor, setCursor } = useListCursor();
   const [opened, setOpened] = useState<FinanceActivity | null>(null);
-  const range = presetRange(preset);
-  const priorRange = comparisonRange(preset, range);
-  const listKey = `${tab}|${range.from}|${range.to}`;
-  const seen = useRef(listKey);
-  useEffect(() => {
-    if (seen.current === listKey) {
-      return;
-    }
-    seen.current = listKey;
-    setCursor(null);
-  }, [listKey, setCursor]);
-  // Transactions merges and sorts both lists, so it needs every row. Only the expenses table pages.
-  const pagedExpenses = tab === "expenses";
+  const priorRange = comparisonRange(range);
   const income = useQuery({
     queryKey: queryKeys.gymIncomeCollected(range.from, range.to),
     queryFn: () => collectGymIncome(range),
-    enabled: tab === "overview" || tab === "transactions",
+    enabled: tab === "overview",
+    staleTime: FINANCE_STALE_TIME,
   });
   const expenses = useQuery({
-    queryKey: pagedExpenses
-      ? queryKeys.gymExpensesRange(range.from, range.to, cursor)
-      : queryKeys.gymExpensesCollected(range.from, range.to),
-    queryFn: () => (pagedExpenses ? getExpenses(range, cursor) : collectExpenses(range)),
-    enabled: tab !== "dues",
+    queryKey: queryKeys.gymExpensesCollected(range.from, range.to),
+    queryFn: () => collectExpenses(range),
+    enabled: tab === "overview" || tab === "expenses",
+    staleTime: FINANCE_STALE_TIME,
   });
-  const outstanding = useQuery({ queryKey: queryKeys.gymOutstandingQuery(), queryFn: () => getOutstanding() });
   const report = useQuery({
     queryKey: queryKeys.gymReport(range.from, range.to),
     queryFn: () => getGymReport(range.from, range.to),
+    enabled: tab === "overview",
+    staleTime: FINANCE_STALE_TIME,
   });
   const prior = useQuery({
     queryKey: queryKeys.gymReport(priorRange.from, priorRange.to),
     queryFn: () => getGymReport(priorRange.from, priorRange.to),
+    enabled: tab === "overview",
+    staleTime: FINANCE_STALE_TIME,
   });
+  const recent = useQuery({
+    queryKey: queryKeys.gymRecentTransactions(range.from, range.to),
+    queryFn: () => getTransactions(range, undefined, RECENT_LIMIT),
+    enabled: tab === "overview",
+    staleTime: FINANCE_STALE_TIME,
+  });
+  const outstanding = useOutstanding("", tab === "overview");
+  const outstandingPages = outstanding.data?.pages;
+  const outstandingSummary = outstandingPages
+    ? {
+        total: outstandingPages[0]?.total ?? 0,
+        members: loadedMembersLabel(
+          outstandingPages.reduce((count, page) => count + page.members.length, 0),
+          outstanding.hasNextPage,
+        ),
+      }
+    : undefined;
   const listsError = income.error ?? expenses.error;
   const listsLoading = income.isLoading || expenses.isLoading;
   const periodRows = income.data && expenses.data
@@ -106,30 +110,18 @@ function GymFinanceBody() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Select items={FINANCE_PRESETS} value={preset} onValueChange={(value) => setPreset(parseFinancePreset(value))}>
-            <SelectTrigger aria-label="Date range" className="w-44">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {FINANCE_PRESETS.map((item) => (
-                <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={periodRows.length === 0}
-            onClick={() => {
-              void Promise.all([collectGymIncome(range), collectExpenses(range)]).then(([incomePage, expensePage]) => {
-                const rows = inPaidRange(toActivities(incomePage.payments, expensePage.expenses), range);
-                downloadCsv(`finance-${range.from}-${range.to}.csv`, activitiesCsv(rows));
-              });
-            }}
-          >
-            <Download />
-            Export
-          </Button>
+          <DateRangePicker range={range} onChange={setRange} />
+          {tab === "overview" ? (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={periodRows.length === 0}
+              onClick={() => downloadCsv(`finance-${range.from}-${range.to}.csv`, activitiesCsv(periodRows))}
+            >
+              <Download />
+              Export
+            </Button>
+          ) : null}
           <Button
             type="button"
             variant="outline"
@@ -162,7 +154,6 @@ function GymFinanceBody() {
 
       {tab === "overview" ? (
         <FinanceOverview
-          preset={preset}
           range={range}
           report={report.data}
           prior={prior.data}
@@ -174,21 +165,18 @@ function GymFinanceBody() {
           listsLoading={listsLoading}
           listsError={listsError}
           onRetryLists={retryLists}
-          outstanding={outstanding.data}
+          outstanding={outstandingSummary}
+          outstandingFailed={outstanding.isError}
+          recent={recent.data?.transactions.map(transactionActivity)}
+          recentLoading={recent.isLoading}
+          recentError={recent.error}
+          onRetryRecent={() => void recent.refetch()}
           onViewAll={() => setTab("transactions")}
           onOpen={setOpened}
         />
       ) : null}
       {tab === "transactions" ? (
-        <FinanceTransactions
-          range={range}
-          income={income.data?.payments}
-          expenses={expenses.data?.expenses}
-          loading={listsLoading}
-          error={listsError}
-          onRetry={retryLists}
-          onOpen={setOpened}
-        />
+        <FinanceTransactions range={range} onOpen={setOpened} />
       ) : null}
       {tab === "dues" ? <FinanceDues /> : null}
       {tab === "expenses" ? (
@@ -198,10 +186,6 @@ function GymFinanceBody() {
           loading={expenses.isLoading}
           error={expenses.error}
           onRetry={() => void expenses.refetch()}
-          cursor={cursor}
-          nextCursor={expenses.data?.nextCursor ?? null}
-          onFirst={() => setCursor(null)}
-          onNext={() => setCursor(expenses.data?.nextCursor ?? null)}
         />
       ) : null}
       <FinanceTransactionSheet activity={opened} onOpenChange={(open) => { if (!open) setOpened(null); }} />

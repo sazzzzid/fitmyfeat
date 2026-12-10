@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { categoryTotals, inPaidRange } from "@/components/finance/dashboard-model";
+import { categoryTotals, inPaidRange, ROW_STEP } from "@/components/finance/dashboard-model";
 import { barShare } from "@/components/finance/ledger-view";
-import { PageControls } from "@/components/layout/page-controls";
+import { LoadMoreButton } from "@/components/layout/load-more-button";
 import { EmptyBlock, ErrorBlock } from "@/components/layout/page-states";
 import { ExpenseDialog } from "@/components/owner/expense-dialog";
 import { Button } from "@/components/ui/button";
@@ -14,29 +14,27 @@ import { formatDay, formatRupees } from "@/lib/format";
 import type { FinanceRange } from "@/lib/finance-range";
 import type { Expense } from "@/types/finance";
 
+/** `expenses` is every row in the range, so the category totals cover the whole period. */
 export function FinanceExpenses({
   range,
   expenses,
   loading,
   error,
   onRetry,
-  cursor,
-  nextCursor,
-  onFirst,
-  onNext,
 }: {
   range: FinanceRange;
   expenses: readonly Expense[] | undefined;
   loading: boolean;
   error: unknown;
   onRetry: () => void;
-  cursor: string;
-  nextCursor: string | null;
-  onFirst: () => void;
-  onNext: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const rows = expenses ? [...inPaidRange(expenses, range)].sort((left, right) => left.paidOn.localeCompare(right.paidOn)) : [];
+  const [shown, setShown] = useState(ROW_STEP);
+  const rows = expenses
+    ? inPaidRange(expenses, range).sort(
+        (left, right) => right.paidOn.localeCompare(left.paidOn) || right.createdAt.localeCompare(left.createdAt),
+      )
+    : [];
   const categories = expenses ? categoryTotals(expenses, range) : [];
   const peak = Math.max(...categories.map((category) => category.amount), 1);
 
@@ -50,7 +48,7 @@ export function FinanceExpenses({
       {loading ? <Skeleton className="h-40 w-full rounded-xl" /> : null}
       {error ? <ErrorBlock message={getErrorMessage(error)} onRetry={onRetry} /> : null}
       {expenses && rows.length === 0 ? (
-        <EmptyBlock title="No expenses yet." description="No expenses have been recorded for this period." />
+        <EmptyBlock title="No expenses in this period." description="Expenses you record for these dates show up here." />
       ) : null}
       {categories.length > 0 ? (
         <section className="rounded-xl border border-border bg-card px-4 py-4">
@@ -82,7 +80,7 @@ export function FinanceExpenses({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {rows.map((expense) => (
+            {rows.slice(0, shown).map((expense) => (
               <TableRow key={expense.id} className="h-12">
                 <TableCell className="tabular-nums">{formatDay(expense.paidOn)}</TableCell>
                 <TableCell>{expense.category}</TableCell>
@@ -95,7 +93,7 @@ export function FinanceExpenses({
           </TableBody>
         </Table>
       ) : null}
-      <PageControls cursor={cursor} nextCursor={nextCursor} onFirst={onFirst} onNext={onNext} />
+      {rows.length > shown ? <LoadMoreButton onClick={() => setShown(shown + ROW_STEP)} /> : null}
     </div>
   );
 }

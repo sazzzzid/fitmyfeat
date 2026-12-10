@@ -1,42 +1,29 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
 import { CashflowChart } from "@/components/finance/cashflow-chart";
 import {
   cashflowSeries,
   chartBucket,
-  CHART_RANGES,
   comparisonLabel,
   expenseTrend,
   highestCollectionDay,
-  inPaidRange,
-  parseChartRange,
   periodChange,
-  presetRange,
-  recentActivities,
   seriesHasActivity,
-  toActivities,
   topPlan,
-  type ChartRange,
   type FinanceActivity,
-  type FinancePreset,
 } from "@/components/finance/dashboard-model";
 import { MethodBreakdown } from "@/components/finance/method-breakdown";
 import { FinanceActivityTable } from "@/components/owner/finance-activity-table";
 import { EmptyBlock, ErrorBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatCount, formatDay, formatRupees } from "@/lib/format";
+import { formatDay, formatRupees } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { Expense, GymIncome, GymReport, OutstandingResponse } from "@/types/finance";
+import type { Expense, GymIncome, GymReport } from "@/types/finance";
 import type { FinanceRange } from "@/lib/finance-range";
 import { getErrorMessage } from "@/lib/api/client";
-import { collectExpenses, collectGymIncome } from "@/lib/api/finance";
-import { queryKeys } from "@/lib/api/query-keys";
 
 export function FinanceOverview({
-  preset,
   range,
   report,
   prior,
@@ -49,10 +36,14 @@ export function FinanceOverview({
   listsError,
   onRetryLists,
   outstanding,
+  outstandingFailed,
+  recent,
+  recentLoading,
+  recentError,
+  onRetryRecent,
   onViewAll,
   onOpen,
 }: {
-  preset: FinancePreset;
   range: FinanceRange;
   report: GymReport | undefined;
   prior: GymReport | undefined;
@@ -64,12 +55,18 @@ export function FinanceOverview({
   listsLoading: boolean;
   listsError: unknown;
   onRetryLists: () => void;
-  outstanding: OutstandingResponse | undefined;
+  /** `members` is a label such as "3 members" or "100+ members". */
+  outstanding: { total: number; members: string } | undefined;
+  outstandingFailed: boolean;
+  /** The newest rows from `GET /gym-finance/transactions`. */
+  recent: readonly FinanceActivity[] | undefined;
+  recentLoading: boolean;
+  recentError: unknown;
+  onRetryRecent: () => void;
   onViewAll: () => void;
   onOpen: (row: FinanceActivity) => void;
 }) {
-  const comparedWith = comparisonLabel(preset);
-  const activities = income && expenses ? recentActivities(inPaidRange(toActivities(income, expenses), range)) : [];
+  const comparedWith = comparisonLabel(range);
 
   return (
     <div className="flex flex-col gap-6">
@@ -91,13 +88,7 @@ export function FinanceOverview({
           <Kpi
             label="Pending dues"
             value={formatRupees(outstanding?.total ?? report.outstanding)}
-            detail={
-              outstanding
-                ? outstanding.members.length === 1
-                  ? "1 member, current"
-                  : `${formatCount(outstanding.members.length)} members, current`
-                : undefined
-            }
+            detail={outstanding ? `${outstanding.members}, current` : undefined}
           />
           <Kpi
             label="Expenses"
@@ -114,7 +105,14 @@ export function FinanceOverview({
       ) : null}
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(16rem,0.8fr)]">
-        <RevenueCard />
+        <RevenueCard
+          range={range}
+          income={income}
+          expenses={expenses}
+          loading={listsLoading}
+          error={listsError}
+          onRetry={onRetryLists}
+        />
         <section className="rounded-xl border border-border bg-card px-4 py-4">
           <h2 className="text-base font-semibold">Payment methods</h2>
           <div className="mt-4">
@@ -134,8 +132,10 @@ export function FinanceOverview({
             title="Pending members"
             value={
               outstanding
-                ? `${outstanding.members.length === 1 ? "1 member" : `${formatCount(outstanding.members.length)} members`} · ${formatRupees(outstanding.total)}`
-                : "Loading"
+                ? `${outstanding.members} · ${formatRupees(outstanding.total)}`
+                : outstandingFailed
+                  ? "Unavailable"
+                  : "Loading"
             }
           />
           <Insight
@@ -152,53 +152,37 @@ export function FinanceOverview({
             View all
           </Button>
         </div>
-        {listsLoading ? <Skeleton className="h-40 w-full rounded-xl" /> : null}
-        {listsError ? <ErrorBlock message={getErrorMessage(listsError)} onRetry={onRetryLists} /> : null}
-        {income && expenses && activities.length === 0 ? (
+        {recentLoading ? <Skeleton className="h-40 w-full rounded-xl" /> : null}
+        {recentError ? <ErrorBlock message={getErrorMessage(recentError)} onRetry={onRetryRecent} /> : null}
+        {recent && recent.length === 0 ? (
           <EmptyBlock title="No transactions in this period." description="Collections and expenses for the selected dates show up here." />
         ) : null}
-        {activities.length > 0 ? <FinanceActivityTable rows={activities} onOpen={onOpen} /> : null}
+        {recent && recent.length > 0 ? <FinanceActivityTable rows={recent} onOpen={onOpen} /> : null}
       </section>
     </div>
   );
 }
 
-function RevenueCard() {
-  const [chartRange, setChartRange] = useState<ChartRange>("30d");
-  const range = presetRange(chartRange);
-  const income = useQuery({
-    queryKey: queryKeys.gymIncomeCollected(range.from, range.to),
-    queryFn: () => collectGymIncome(range),
-  });
-  const expenses = useQuery({
-    queryKey: queryKeys.gymExpensesCollected(range.from, range.to),
-    queryFn: () => collectExpenses(range),
-  });
-  const loading = income.isLoading || expenses.isLoading;
-  const error = income.error ?? expenses.error;
-  const payments = income.data?.payments;
-  const expenseRows = expenses.data?.expenses;
-  const points = payments && expenseRows ? cashflowSeries(payments, expenseRows, range, chartBucket(chartRange)) : [];
+function RevenueCard({
+  range,
+  income,
+  expenses,
+  loading,
+  error,
+  onRetry,
+}: {
+  range: FinanceRange;
+  income: readonly GymIncome[] | undefined;
+  expenses: readonly Expense[] | undefined;
+  loading: boolean;
+  error: unknown;
+  onRetry: () => void;
+}) {
+  const points = income && expenses ? cashflowSeries(income, expenses, range, chartBucket(range)) : [];
 
   return (
     <section className="rounded-xl border border-border bg-card px-4 py-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-base font-semibold">Revenue vs expenses</h2>
-        <div className="flex flex-wrap gap-1" role="group" aria-label="Chart range">
-          {CHART_RANGES.map((item) => (
-            <Button
-              key={item.value}
-              type="button"
-              size="sm"
-              variant={chartRange === item.value ? "secondary" : "ghost"}
-              aria-pressed={chartRange === item.value}
-              onClick={() => setChartRange(parseChartRange(item.value))}
-            >
-              {item.label}
-            </Button>
-          ))}
-        </div>
-      </div>
+      <h2 className="text-base font-semibold">Revenue vs expenses</h2>
       <div className="mt-3 flex flex-wrap gap-4 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-primary" /> Revenue</span>
         <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-foreground/30" /> Expenses</span>
@@ -206,8 +190,8 @@ function RevenueCard() {
       </div>
       <div className="mt-2">
         {loading ? <Skeleton className="h-56 w-full" /> : null}
-        {error ? <ErrorBlock message={getErrorMessage(error)} onRetry={() => { void income.refetch(); void expenses.refetch(); }} /> : null}
-        {payments && expenseRows && !seriesHasActivity(points) ? (
+        {error ? <ErrorBlock message={getErrorMessage(error)} onRetry={onRetry} /> : null}
+        {income && expenses && !seriesHasActivity(points) ? (
           <p className="py-10 text-sm text-muted-foreground">No collections or expenses in this range.</p>
         ) : null}
         {points.length > 0 && seriesHasActivity(points) ? <CashflowChart points={points} /> : null}

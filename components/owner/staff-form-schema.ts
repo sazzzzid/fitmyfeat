@@ -2,6 +2,7 @@ import { z } from "zod";
 import type {
   CreateStaffRequest,
   RoleTemplateName,
+  StaffMember,
   StaffTitle,
   UpdateStaffRequest,
 } from "@/types/staff";
@@ -138,4 +139,57 @@ export function toPasswordPatch(password: string): Pick<UpdateStaffRequest, "pas
     return null;
   }
   return { password };
+}
+
+export interface StaffEditPlan {
+  /**
+   * Sent in order. `template` is never in the same body as `view`, `create`, or `manage`:
+   * the API rejects that combination.
+   */
+  accounts: UpdateStaffRequest[];
+}
+
+/**
+ * One save. A blank password is left unchanged. When the template changes and the switches
+ * still match that template, only the template is sent, because applying it sets the flags.
+ */
+export function staffEditPlan(
+  staff: Pick<StaffMember, "fullName" | "title" | "template" | "view" | "create" | "manage">,
+  values: EditStaffValues,
+  templateFlags: { view: boolean; create: boolean; manage: boolean } | null,
+): StaffEditPlan | { error: string } {
+  const shared: UpdateStaffRequest = {};
+  if (values.fullName !== staff.fullName) {
+    shared.fullName = values.fullName;
+  }
+  if (values.title !== staff.title) {
+    shared.title = values.title;
+  }
+  if (values.password.length > 0) {
+    const parsed = staffPasswordSchema.safeParse(values.password);
+    if (!parsed.success) {
+      return { error: parsed.error.issues[0]?.message ?? "Password is required" };
+    }
+    shared.password = parsed.data;
+  }
+
+  const flags = { view: values.view, create: values.create, manage: values.manage };
+  const templateChanged = values.template !== staff.template;
+  if (templateChanged) {
+    const withTemplate: UpdateStaffRequest = { ...shared, template: values.template };
+    const followsTemplate =
+      templateFlags !== null &&
+      flags.view === templateFlags.view &&
+      flags.create === templateFlags.create &&
+      flags.manage === templateFlags.manage;
+    if (followsTemplate) {
+      return { accounts: [withTemplate] };
+    }
+    const flagsChanged = flags.view !== staff.view || flags.create !== staff.create || flags.manage !== staff.manage;
+    return { accounts: flagsChanged ? [withTemplate, flags] : [withTemplate] };
+  }
+
+  const flagPatch = toFlagsPatch(flags, staff);
+  const body: UpdateStaffRequest = { ...shared, ...(flagPatch ?? {}) };
+  return { accounts: Object.keys(body).length > 0 ? [body] : [] };
 }

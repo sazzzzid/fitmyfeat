@@ -119,7 +119,6 @@ export const queryKeys = {
   staffReception: ["staff", "reception"] as const,
   staffManagers: ["staff", "managers"] as const,
   staffProfile: (id: string) => ["staff", "profile", id] as const,
-  staffAttendanceDay: (day: string) => ["staff", "attendance", day] as const,
   /** Prefix of both audit lists. Invalidating this refreshes platform and gym. */
   auditLog: ["audit-log"] as const,
   securityAuditLogs: (category: string, gymId: string) => ["security-audit", "logs", category, gymId] as const,
@@ -142,13 +141,17 @@ export const queryKeys = {
   /** Prefix of every gym finance query. */
   gymFinance: ["gym-finance"] as const,
   gymIncome: ["gym-finance", "income"] as const,
-  gymIncomeRange: (from: string, to: string, cursor = "") => ["gym-finance", "income", from, to, cursor] as const,
   gymIncomeCollected: (from: string, to: string) => ["gym-finance", "income", "collected", from, to] as const,
   gymExpenses: ["gym-finance", "expenses"] as const,
-  gymExpensesRange: (from: string, to: string, cursor = "") => ["gym-finance", "expenses", from, to, cursor] as const,
   gymExpensesCollected: (from: string, to: string) => ["gym-finance", "expenses", "collected", from, to] as const,
+  /** Overview "Recent transactions", the first `limit=10` page for the range. */
+  gymRecentTransactions: (from: string, to: string) => ["gym-finance", "transactions", "recent", from, to] as const,
+  /** Pages of the Transactions tab for one set of filters. */
+  gymTransactionsList: (from: string, to: string, kind: string, method: string, q: string, sort: string) =>
+    ["gym-finance", "transactions", "list", from, to, kind, method, q.trim(), sort] as const,
   gymOutstanding: ["gym-finance", "outstanding"] as const,
-  gymOutstandingQuery: (query = "", cursor = "") => ["gym-finance", "outstanding", query.trim(), cursor] as const,
+  /** Pages of outstanding members for one name search. The overview and the dues tab share the empty search. */
+  gymOutstandingQuery: (query: string) => ["gym-finance", "outstanding", query.trim()] as const,
   gymLedger: (from: string, to: string) => ["gym-finance", "ledger", from, to] as const,
   gymReport: (from: string, to: string) => ["gym-finance", "report", from, to] as const,
   gymInvoice: (id: string) => ["gym-finance", "invoice", id] as const,

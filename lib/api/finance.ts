@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api/client";
-import { collectPages, pageCursor, pageParams, parsePage } from "@/lib/api/pages";
+import { collectPages, LIST_LIMIT, pageCursor, pageParams, parsePage } from "@/lib/api/pages";
 import type {
   ChargeStatus,
   CreateExpenseRequest,
@@ -9,6 +9,8 @@ import type {
   GymIncome,
   GymIncomeResponse,
   GymReport,
+  GymTransaction,
+  GymTransactionsResponse,
   Invoice,
   LedgerResponse,
   OutstandingResponse,
@@ -19,6 +21,7 @@ import type {
   Settlement,
   SettlementsResponse,
 } from "@/types/finance";
+import type { PaymentMethod } from "@/types/member";
 
 export interface PlatformPaymentQuery {
   status?: ChargeStatus;
@@ -119,6 +122,38 @@ export async function collectExpenses(range?: { from: string; to: string }): Pro
     return { items: page.expenses, nextCursor: page.nextCursor };
   });
   return { expenses };
+}
+
+export interface TransactionQuery {
+  from: string;
+  to: string;
+  kind?: "income" | "expense";
+  /** The server leaves expenses out when a method is set, because they have no method. */
+  method?: PaymentMethod;
+  q?: string;
+  sort?: "newest" | "oldest" | "amount";
+}
+
+/**
+ * Income and expenses merged, filtered, and sorted by the server. One page of at most `limit` rows.
+ * A cursor only works with the filters it was issued for, so a filter change starts from the first page.
+ */
+export async function getTransactions(
+  query: TransactionQuery,
+  cursor?: string,
+  limit = LIST_LIMIT,
+): Promise<GymTransactionsResponse> {
+  const response = await apiClient.get<unknown>("/gym-finance/transactions", {
+    params: {
+      ...pageParams(
+        { from: query.from, to: query.to, kind: query.kind, method: query.method, q: query.q?.trim(), sort: query.sort },
+        pageCursor(cursor),
+      ),
+      limit,
+    },
+  });
+  const page = parsePage<GymTransaction>(response.data, "transactions");
+  return { transactions: page.items, nextCursor: page.nextCursor };
 }
 
 export async function createExpense(body: CreateExpenseRequest): Promise<Expense> {

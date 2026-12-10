@@ -3,28 +3,26 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
+import { profilePatch } from "@/components/owner/staff-management-form";
 import {
   ROLE_TEMPLATE_NAMES,
   STAFF_TITLES,
   createStaffSchema,
   editStaffSchema,
-  staffPasswordSchema,
+  staffEditPlan,
   staffTitleLabel,
   toCreateRequest,
-  toDetailsPatch,
-  toFlagsPatch,
-  toPasswordPatch,
-  toTemplatePatch,
   type CreateStaffValues,
   type EditStaffValues,
 } from "@/components/owner/staff-form-schema";
 import { FormField } from "@/components/layout/form-field";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { getErrorMessage } from "@/lib/api/client";
-import type { CreateStaffRequest, StaffMember, UpdateStaffRequest } from "@/types/staff";
+import type { CreateStaffRequest, RoleTemplate, StaffMember, StaffProfilePatch, UpdateStaffRequest } from "@/types/staff";
 
 const TITLE_ITEMS = STAFF_TITLES.map((title) => ({ value: title, label: staffTitleLabel(title) }));
 const TEMPLATE_ITEMS = ROLE_TEMPLATE_NAMES.map((name) => ({ value: name, label: name }));
@@ -52,18 +50,31 @@ export function staffEditValues(staff: StaffMember): EditStaffValues {
 export function StaffForm({
   mode,
   staff,
+  contact = null,
+  templates = [],
   onCreate,
-  onPatch,
+  onSave,
   onCancel,
 }: {
   mode: "create" | "edit";
   staff: StaffMember | null;
+  /** Phone and bio. Null when the profile could not be loaded. */
+  contact?: { phone: string | null; bio: string | null } | null;
+  templates?: readonly RoleTemplate[];
   onCreate: (body: CreateStaffRequest) => Promise<void>;
-  onPatch: (body: UpdateStaffRequest, kind: "details" | "template" | "flags" | "password") => Promise<void>;
+  onSave?: (input: { accounts: UpdateStaffRequest[]; contact: StaffProfilePatch | null }) => Promise<void>;
   onCancel: () => void;
 }) {
-  if (mode === "edit" && staff) {
-    return <EditStaffForm staff={staff} onPatch={onPatch} onCancel={onCancel} />;
+  if (mode === "edit" && staff && onSave) {
+    return (
+      <EditStaffForm
+        staff={staff}
+        contact={contact}
+        templates={templates}
+        onSave={onSave}
+        onCancel={onCancel}
+      />
+    );
   }
   return <CreateStaffForm onCreate={onCreate} onCancel={onCancel} />;
 }
@@ -160,57 +171,91 @@ function CreateStaffForm({
 
 function EditStaffForm({
   staff,
-  onPatch,
+  contact,
+  templates,
+  onSave,
   onCancel,
 }: {
   staff: StaffMember;
-  onPatch: (body: UpdateStaffRequest, kind: "details" | "template" | "flags" | "password") => Promise<void>;
+  contact: { phone: string | null; bio: string | null } | null;
+  templates: readonly RoleTemplate[];
+  onSave: (input: { accounts: UpdateStaffRequest[]; contact: StaffProfilePatch | null }) => Promise<void>;
   onCancel: () => void;
 }) {
   const form = useForm<EditStaffValues>({
     resolver: zodResolver(editStaffSchema),
     defaultValues: staffEditValues(staff),
   });
-  const [pending, setPending] = useState<"details" | "template" | "flags" | "password" | null>(null);
+  const [phone, setPhone] = useState(contact?.phone ?? "");
+  const [bio, setBio] = useState(contact?.bio ?? "");
+  const [pending, setPending] = useState(false);
   const values = useWatch({ control: form.control });
   const errors = form.formState.errors;
-  const details = toDetailsPatch(
-    { fullName: values.fullName ?? "", title: values.title ?? staff.title },
-    staff,
-  );
-  const flags = toFlagsPatch(
-    {
-      view: values.view ?? staff.view,
-      create: values.create ?? staff.create,
-      manage: values.manage ?? staff.manage,
-    },
-    staff,
-  );
+  const draft: EditStaffValues = {
+    fullName: values.fullName ?? "",
+    title: values.title ?? staff.title,
+    template: values.template ?? staff.template,
+    view: values.view ?? staff.view,
+    create: values.create ?? staff.create,
+    manage: values.manage ?? staff.manage,
+    password: values.password ?? "",
+  };
+  const selectedTemplate = templates.find((template) => template.name === draft.template) ?? null;
+  const accountPlan = staffEditPlan(staff, draft, selectedTemplate);
+  const contactChanged = contact !== null && (phone !== (contact.phone ?? "") || bio !== (contact.bio ?? ""));
+  const unchanged = "accounts" in accountPlan && accountPlan.accounts.length === 0 && !contactChanged;
 
-  async function run(
-    kind: "details" | "template" | "flags" | "password",
-    body: UpdateStaffRequest | null,
-  ) {
-    if (!body) {
+  function applyTemplate(name: string) {
+    if (name !== "Owner" && name !== "Manager" && name !== "Staff") {
       return;
     }
-    setPending(kind);
+    form.setValue("template", name, { shouldDirty: true });
+    const template = templates.find((item) => item.name === name);
+    if (!template) {
+      return;
+    }
+    form.setValue("view", template.view);
+    form.setValue("create", template.create);
+    form.setValue("manage", template.manage);
+  }
+
+  async function save() {
+    const valid = await form.trigger(["fullName", "title", "template"]);
+    if (!valid || "error" in accountPlan) {
+      if ("error" in accountPlan) {
+        form.setError("password", { message: accountPlan.error });
+      }
+      return;
+    }
+    let nextContact: StaffProfilePatch | null = null;
+    if (contactChanged && contact) {
+      const parsed = profilePatch(contact, { phone, bio });
+      if ("error" in parsed) {
+        form.setError("root", { message: parsed.error });
+        return;
+      }
+      nextContact = parsed;
+    }
+    if (accountPlan.accounts.length === 0 && !nextContact) {
+      return;
+    }
+    setPending(true);
     form.clearErrors("root");
     try {
-      await onPatch(body, kind);
+      await onSave({ accounts: accountPlan.accounts, contact: nextContact });
     } catch (error) {
       form.setError("root", { message: getErrorMessage(error) });
     } finally {
-      setPending(null);
+      setPending(false);
     }
   }
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       {errors.root ? (
         <p className="text-sm text-destructive" role="alert">{errors.root.message}</p>
       ) : null}
-      <section className="space-y-4">
+      <section className="flex flex-col gap-4">
         <h2 className="text-sm font-medium">Details</h2>
         <FormField
           id="staff-edit-name"
@@ -233,28 +278,30 @@ function EditStaffForm({
             />
           )}
         />
-        <div className="flex justify-end">
-          <Button
-            type="button"
-            variant="outline"
-            className="h-9"
-            disabled={details === null || pending !== null}
-            onClick={() => {
-              void form.trigger(["fullName", "title"]).then((valid) => {
-                if (valid) {
-                  void run("details", toDetailsPatch(form.getValues(), staff));
-                }
-              });
-            }}
-          >
-            {pending === "details" ? "Saving" : "Save details"}
-          </Button>
-        </div>
+        {contact ? (
+          <>
+            <FormField
+              id="staff-edit-phone"
+              label="Phone"
+              autoComplete="tel"
+              maxLength={40}
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+            />
+            <div className="space-y-2">
+              <Label htmlFor="staff-edit-bio">Bio</Label>
+              <Textarea id="staff-edit-bio" value={bio} maxLength={500} onChange={(event) => setBio(event.target.value)} />
+              <p className="text-xs text-muted-foreground">Clear a field and save to remove it.</p>
+            </div>
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">Phone and bio could not be loaded. The rest can still be saved.</p>
+        )}
       </section>
-      <section className="space-y-4 border-t border-border pt-5">
-        <h2 className="text-sm font-medium">Template</h2>
+      <section className="flex flex-col gap-4 border-t border-border pt-6">
+        <h2 className="text-sm font-medium">Access</h2>
         <p className="text-sm text-muted-foreground">
-          This replaces their view, create, and manage flags with the template&apos;s current flags.
+          Choosing a template fills the switches. Change a switch if this person should differ from the template.
         </p>
         <Controller
           control={form.control}
@@ -266,50 +313,19 @@ function EditStaffForm({
               value={field.value}
               items={TEMPLATE_ITEMS}
               error={fieldState.error?.message}
-              onChange={(template) => field.onChange(template)}
+              onChange={applyTemplate}
             />
           )}
         />
-        <div className="flex justify-end">
-          <Button
-            type="button"
-            variant="outline"
-            className="h-9"
-            disabled={pending !== null}
-            onClick={() => {
-              void form.trigger("template").then((valid) => {
-                if (valid) {
-                  void run("template", toTemplatePatch(form.getValues("template")));
-                }
-              });
-            }}
-          >
-            {pending === "template" ? "Applying" : "Apply template"}
-          </Button>
-        </div>
-      </section>
-      <section className="space-y-4 border-t border-border pt-5">
-        <h2 className="text-sm font-medium">Access</h2>
         <div className="flex flex-wrap gap-6">
-          <FlagField control={form.control} name="view" label="View" disabled={pending !== null} />
-          <FlagField control={form.control} name="create" label="Create" disabled={pending !== null} />
-          <FlagField control={form.control} name="manage" label="Manage" disabled={pending !== null} />
-        </div>
-        <div className="flex justify-end">
-          <Button
-            type="button"
-            variant="outline"
-            className="h-9"
-            disabled={flags === null || pending !== null}
-            onClick={() => void run("flags", toFlagsPatch(form.getValues(), staff))}
-          >
-            {pending === "flags" ? "Saving" : "Save access"}
-          </Button>
+          <FlagField control={form.control} name="view" label="View" disabled={pending} />
+          <FlagField control={form.control} name="create" label="Create" disabled={pending} />
+          <FlagField control={form.control} name="manage" label="Manage" disabled={pending} />
         </div>
       </section>
-      <section className="space-y-4 border-t border-border pt-5">
+      <section className="flex flex-col gap-4 border-t border-border pt-6">
         <h2 className="text-sm font-medium">Password</h2>
-        <p className="text-sm text-muted-foreground">Give them the new password. It is not shown again.</p>
+        <p className="text-sm text-muted-foreground">Leave this blank to keep the current password.</p>
         <FormField
           id="staff-edit-password"
           label="New password"
@@ -318,29 +334,15 @@ function EditStaffForm({
           error={errors.password?.message}
           {...form.register("password")}
         />
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            className="h-9"
-            disabled={pending !== null}
-            onClick={() => {
-              const password = form.getValues("password");
-              const parsed = staffPasswordSchema.safeParse(password);
-              if (!parsed.success) {
-                form.setError("password", { message: parsed.error.issues[0]?.message ?? "Password is required" });
-                return;
-              }
-              form.clearErrors("password");
-              void run("password", toPasswordPatch(parsed.data));
-            }}
-          >
-            {pending === "password" ? "Saving" : "Set password"}
-          </Button>
-        </div>
       </section>
+      <div className="flex justify-end gap-2 border-t border-border pt-4">
+        <Button type="button" variant="outline" disabled={pending} onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="button" disabled={pending || unchanged} onClick={() => void save()}>
+          {pending ? "Saving" : "Save"}
+        </Button>
+      </div>
     </div>
   );
 }

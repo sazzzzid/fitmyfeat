@@ -22,8 +22,11 @@ import { queryKeys } from "@/lib/api/query-keys";
 import { disableStaff, enableStaff, getStaff } from "@/lib/api/staff";
 import type { StaffMember } from "@/types/staff";
 
-function flagWord(on: boolean): string {
-  return on ? "On" : "Off";
+function accessLine(member: StaffMember): string {
+  const flags = [member.view ? "View" : null, member.create ? "Create" : null, member.manage ? "Manage" : null].filter(
+    (flag) => flag !== null,
+  );
+  return `${member.template} · ${flags.length > 0 ? flags.join(", ") : "No access"}`;
 }
 
 export function StaffTable({ onEdit }: { onEdit: (staff: StaffMember) => void }) {
@@ -48,12 +51,8 @@ export function StaffTable({ onEdit }: { onEdit: (staff: StaffMember) => void })
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
                 <TableHead>Title</TableHead>
-                <TableHead>Template</TableHead>
-                <TableHead>View</TableHead>
-                <TableHead>Create</TableHead>
-                <TableHead>Manage</TableHead>
+                <TableHead>Access</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -61,25 +60,24 @@ export function StaffTable({ onEdit }: { onEdit: (staff: StaffMember) => void })
             <TableBody>
               {staff.data.staff.map((member) => (
                 <TableRow key={member.id}>
-                  <TableCell className="font-medium">{member.fullName}</TableCell>
-                  <TableCell>{member.email}</TableCell>
-                  <TableCell>{staffTitleLabel(member.title)}</TableCell>
-                  <TableCell>{member.template}</TableCell>
-                  <TableCell>{flagWord(member.view)}</TableCell>
-                  <TableCell>{flagWord(member.create)}</TableCell>
-                  <TableCell>{flagWord(member.manage)}</TableCell>
-                  <TableCell>
+                  <TableCell className="py-3 whitespace-normal">
+                    <span className="block font-medium">{member.fullName}</span>
+                    <span className="mt-0.5 block text-muted-foreground">{member.email}</span>
+                  </TableCell>
+                  <TableCell className="py-3">{staffTitleLabel(member.title)}</TableCell>
+                  <TableCell className="py-3 whitespace-normal text-muted-foreground">{accessLine(member)}</TableCell>
+                  <TableCell className="py-3">
                     <StatusText
                       label={member.disabled ? "Disabled" : "Active"}
                       tone={member.disabled ? "muted" : "success"}
                     />
                   </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex flex-wrap justify-end gap-2">
-                      <Button type="button" variant="outline" className="h-8" onClick={() => onEdit(member)}>
+                  <TableCell className="py-3 text-right whitespace-nowrap">
+                    <div className="flex justify-end gap-2">
+                      <Button type="button" variant="outline" size="sm" onClick={() => onEdit(member)}>
                         Edit
                       </Button>
-                      <Button type="button" variant="outline" className="h-8" onClick={() => setStatusChange(member)}>
+                      <Button type="button" variant="outline" size="sm" onClick={() => setStatusChange(member)}>
                         {member.disabled ? "Enable" : "Disable"}
                       </Button>
                     </div>

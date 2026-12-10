@@ -83,6 +83,29 @@ export interface ExpensesResponse {
   nextCursor?: string | null;
 }
 
+/** One row of `GET /gym-finance/transactions`. `id` is the payment id for income. Amounts are rupees. */
+export interface GymTransaction {
+  id: string;
+  kind: "income" | "expense";
+  paidOn: string;
+  createdAt: string;
+  amount: number;
+  /** Null for an expense. */
+  method: PaymentMethod | null;
+  memberId: string | null;
+  memberName: string | null;
+  productName: string | null;
+  action: IncomeAction | null;
+  listPrice: number | null;
+  category: string | null;
+  notes: string | null;
+}
+
+export interface GymTransactionsResponse {
+  transactions: GymTransaction[];
+  nextCursor?: string | null;
+}
+
 export interface CreateExpenseRequest {
   category: string;
   amount: number;

@@ -107,6 +107,7 @@ function AssignMembershipForm({
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.members });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.gymFinance });
       onSaved?.();
       toast.add({
         title: mode === "switch" ? "Membership switched." : "Membership assigned.",
