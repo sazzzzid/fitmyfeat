@@ -13,7 +13,7 @@ export default function OwnerSupportPage() {
   const { can } = usePermissions();
   const currentUser = useCurrentUser();
   if (!currentUser.data) return null;
-  const capabilities = memberCapabilities(currentUser.data);
+  const capabilities = memberCapabilities(currentUser.data, PERMISSIONS.MEMBER_SUPPORT);
 
   return (
     <>

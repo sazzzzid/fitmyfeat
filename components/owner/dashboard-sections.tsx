@@ -1,7 +1,7 @@
 import { CollectionSnapshot } from "@/components/owner/dashboard-collection";
 import { ExpiringSoon } from "@/components/owner/dashboard-expiring";
 import { RecentActivity } from "@/components/owner/dashboard-activity";
-import { DashboardKpis } from "@/components/owner/dashboard-kpis";
+import { MemberStatusCards } from "@/components/owner/member-status-cards";
 import { MembershipActivity, MembershipOverview } from "@/components/owner/dashboard-membership";
 
 /** Gym health first, a single money figure last. Detailed finance lives on the Finance page. */
@@ -10,7 +10,7 @@ export function DashboardSections({ canViewMembers, canViewFinance }: { canViewM
     <div className="space-y-8">
       {canViewMembers ? (
         <>
-          <DashboardKpis />
+          <MemberStatusCards />
           <div className="grid gap-6 lg:grid-cols-2">
             <MembershipOverview />
             <MembershipActivity />

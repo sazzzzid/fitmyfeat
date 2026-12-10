@@ -9,7 +9,8 @@ import { isMemberGymBlocked } from "@/components/owner/member-access";
 import { documentFileError, noteBody } from "@/components/owner/member-record-form";
 import { MemberGymBlocked } from "@/components/owner/member-gym-blocked";
 import { DashboardCard } from "@/components/owner/dashboard-card";
-import { ForbiddenBlock, QueryResult } from "@/components/layout/page-states";
+import { ForbiddenBlock } from "@/components/layout/page-states";
+import { MemberQueryResult } from "@/components/owner/member-query";
 import { StatusText, type StatusTone } from "@/components/layout/status-text";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -34,6 +35,8 @@ import {
 } from "@/lib/api/members";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { genderLabel } from "@/components/owner/member-gender";
+import { memberContactText } from "@/components/owner/member-contact";
 import type { AccountStatus, MemberProfile } from "@/types/member";
 
 const ACCOUNT_LABEL: Record<AccountStatus, string> = {
@@ -42,11 +45,12 @@ const ACCOUNT_LABEL: Record<AccountStatus, string> = {
   suspended: "Suspended",
 };
 
-const MEMBERSHIP_LABEL = { active: "Active", frozen: "Frozen", expired: "Expired" } as const;
+const MEMBERSHIP_LABEL = { active: "Active", expiringSoon: "Expiring Soon", frozen: "Frozen", expired: "Expired" } as const;
 const MEMBERSHIP_TONE: Record<keyof typeof MEMBERSHIP_LABEL, StatusTone> = {
   active: "success",
+  expiringSoon: "warning",
   frozen: "info",
-  expired: "warning",
+  expired: "destructive",
 };
 
 export function MemberProfileScreen({ id }: { id: string }) {
@@ -70,7 +74,7 @@ export function MemberProfileScreen({ id }: { id: string }) {
   }
 
   return (
-    <QueryResult isLoading={profile.isLoading} isError={profile.isError} error={profile.error} onRetry={() => void profile.refetch()}>
+    <MemberQueryResult isLoading={profile.isLoading} isError={profile.isError} error={profile.error} onRetry={() => void profile.refetch()}>
       {profile.data ? (
         <div className="space-y-6">
           <p className="text-sm">
@@ -83,7 +87,7 @@ export function MemberProfileScreen({ id }: { id: string }) {
           <Transfer member={profile.data} canManage={capabilities.manage} />
         </div>
       ) : null}
-    </QueryResult>
+    </MemberQueryResult>
   );
 }
 
@@ -109,9 +113,27 @@ function ProfileHeader({ member, canManage }: { member: MemberProfile; canManage
   }
 
   return (
-    <DashboardCard title={member.fullName} action={canManage ? <Button type="button" variant="outline" onClick={() => setEditing(true)}>Edit</Button> : undefined}>
+    <DashboardCard
+      title={
+        <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span>{member.fullName}</span>
+          <span className="text-sm font-normal text-muted-foreground">
+            Member code <span className="tabular-nums text-foreground">{member.memberCode}</span>
+          </span>
+        </span>
+      }
+      action={canManage ? <Button type="button" variant="outline" onClick={() => setEditing(true)}>Edit</Button> : undefined}
+    >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <p className="text-sm text-muted-foreground">{member.contact}</p>
+        <p className="text-sm text-muted-foreground">{memberContactText(member.contact)}</p>
+        <p className="text-sm">
+          <span className="text-muted-foreground">Gender </span>
+          {genderLabel(member.gender)}
+        </p>
+        <p className="text-sm">
+          <span className="text-muted-foreground">Joining date </span>
+          {formatDate(member.createdAt)}
+        </p>
         <StatusText label={ACCOUNT_LABEL[member.accountStatus]} tone={member.accountStatus === "active" ? "success" : member.accountStatus === "inactive" ? "muted" : "warning"} />
         {member.membership ? (
           <StatusText label={MEMBERSHIP_LABEL[member.membership.status]} tone={MEMBERSHIP_TONE[member.membership.status]} />
@@ -299,7 +321,7 @@ function History({ memberId }: { memberId: string }) {
   });
   return (
     <DashboardCard title="History">
-      <QueryResult isLoading={history.isLoading} isError={history.isError} error={history.error} onRetry={() => void history.refetch()}>
+      <MemberQueryResult isLoading={history.isLoading} isError={history.isError} error={history.error} onRetry={() => void history.refetch()}>
         {history.data && history.data.events.length === 0 ? <p className="text-sm text-muted-foreground">No history.</p> : null}
         {history.data ? (
           <ul className="space-y-3">
@@ -311,7 +333,7 @@ function History({ memberId }: { memberId: string }) {
             ))}
           </ul>
         ) : null}
-      </QueryResult>
+      </MemberQueryResult>
     </DashboardCard>
   );
 }

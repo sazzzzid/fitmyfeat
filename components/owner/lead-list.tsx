@@ -5,7 +5,7 @@ import { ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
 import { leadCreate, SOURCE_LABEL, STAGE_LABEL } from "@/components/owner/lead-form";
 import { DashboardCard } from "@/components/owner/dashboard-card";
-import { QueryResult } from "@/components/layout/page-states";
+import { MemberQueryResult } from "@/components/owner/member-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -40,7 +40,7 @@ export function LeadList({
           <Filter label="Stage" value={stage} onChange={(value) => setStage(value as "" | LeadStage)} options={LEAD_STAGES.map((item) => ({ value: item, label: STAGE_LABEL[item] }))} />
           <Filter label="Source" value={source} onChange={(value) => setSource(value as "" | LeadSource)} options={LEAD_SOURCES.map((item) => ({ value: item, label: SOURCE_LABEL[item] }))} />
         </div>
-        <QueryResult isLoading={leads.isLoading} isError={leads.isError} error={leads.error} onRetry={() => void leads.refetch()}>
+        <MemberQueryResult isLoading={leads.isLoading} isError={leads.isError} error={leads.error} onRetry={() => void leads.refetch()}>
           {count === 0 ? (
             <p className="text-sm text-muted-foreground">No leads.</p>
           ) : (
@@ -62,7 +62,7 @@ export function LeadList({
               </ul>
             </>
           )}
-        </QueryResult>
+        </MemberQueryResult>
       </DashboardCard>
       <div className="space-y-6">
         {canCreate ? <CreateLead /> : null}
@@ -128,7 +128,7 @@ export function ConversionReport() {
   const report = useQuery({ queryKey: queryKeys.leadReport, queryFn: getLeadConversion });
   return (
     <DashboardCard title="Conversion">
-      <QueryResult isLoading={report.isLoading} isError={report.isError} error={report.error} onRetry={() => void report.refetch()}>
+      <MemberQueryResult isLoading={report.isLoading} isError={report.isError} error={report.error} onRetry={() => void report.refetch()}>
         {report.data ? (
           <div className="space-y-4 text-sm">
             <p className="text-2xl font-semibold tabular-nums">{formatCount(report.data.conversionPercent)}%</p>
@@ -137,7 +137,7 @@ export function ConversionReport() {
             <CountList title="Source" rows={LEAD_SOURCES.map((source) => ({ label: SOURCE_LABEL[source], count: report.data?.bySource[source] ?? 0 }))} />
           </div>
         ) : null}
-      </QueryResult>
+      </MemberQueryResult>
     </DashboardCard>
   );
 }

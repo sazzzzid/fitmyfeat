@@ -15,15 +15,30 @@ describe("member records", () => {
   });
 
   it("imports 1 to 100 rows and omits the duplicate flag unless asked", () => {
-    expect(importBody([{ fullName: "Asha", contact: "555", notes: "", tag: "Morning" }], false)).toEqual({
-      members: [{ fullName: "Asha", contact: "555", tags: ["Morning"] }],
+    expect(importBody([{ fullName: "Asha", contact: "555", gender: "female", notes: "", tag: "Morning" }], false)).toEqual({
+      members: [{ fullName: "Asha", contact: "555", gender: "female", tags: ["Morning"] }],
     });
-    expect(importBody([{ fullName: "", contact: "", notes: "", tag: "" }], true)).toEqual({
+    expect(importBody([{ fullName: "", contact: "", gender: "", notes: "", tag: "" }], true)).toEqual({
       error: "Member values are not valid",
     });
-    expect(importBody([{ fullName: "Asha", contact: "555", notes: "", tag: "" }], true)).toEqual({
-      members: [{ fullName: "Asha", contact: "555" }],
+    expect(importBody([{ fullName: "Asha", contact: "555", gender: "male", notes: "", tag: "" }], true)).toEqual({
+      members: [{ fullName: "Asha", contact: "555", gender: "male" }],
       allowDuplicateContact: true,
+    });
+    expect(importBody([{ fullName: "Asha", contact: "555", gender: "", notes: "", tag: "" }], false)).toEqual({
+      error: "Member values are not valid",
+    });
+    expect(
+      importBody(
+        [
+          { fullName: "Asha", contact: "555", gender: "other", notes: "", tag: "" },
+          { fullName: "Bea", contact: "556", gender: "Female", notes: "", tag: "" },
+        ],
+        false,
+      ),
+    ).toEqual({ error: "Member values are not valid" });
+    expect(importBody([{ fullName: "Asha", contact: "555", gender: "M", notes: "", tag: "" }], false)).toEqual({
+      error: "Member values are not valid",
     });
   });
 });

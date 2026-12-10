@@ -51,6 +51,7 @@ export function SelectPlanDialog({
     mutationFn: ({ kind, plan }: PlanSelection) => (kind === "trial" ? startTrial(plan.code) : requestPlan(plan.code)),
     onSuccess: async (_subscription, { kind, plan }) => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.subscriptionsMe });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.currentUser });
       toast.add({ title: copy({ kind, plan }).success, type: "success" });
       onOpenChange(false);
     },

@@ -17,7 +17,7 @@ export default function OwnerMembershipsPage() {
     return null;
   }
 
-  const capabilities = memberCapabilities(currentUser.data);
+  const capabilities = memberCapabilities(currentUser.data, PERMISSIONS.MEMBERSHIP_MANAGEMENT);
 
   return (
     <>

@@ -3,7 +3,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { OrganizationEntitlement } from "@/components/admin/organization-entitlement";
-import { OrganizationModules } from "@/components/admin/organization-modules";
 import { OrganizationWebsite } from "@/components/admin/organization-website";
 import {
   AssignOwnerDialog,
@@ -37,6 +36,7 @@ import {
 } from "@/lib/api/organizations";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatDateTime } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 function shown(value: string | null): string {
   return value && value.length > 0 ? value : "—";
@@ -51,7 +51,7 @@ const STATUS_TONE: Record<string, StatusTone> = {
   archived: "muted",
 };
 
-export function OrganizationProfile({ id }: { id: string }) {
+export function OrganizationProfile({ id, gymFeatures }: { id: string; gymFeatures?: React.ReactNode }) {
   const queryClient = useQueryClient();
   const user = useCurrentUser();
   const { can } = usePermissions();
@@ -161,6 +161,7 @@ export function OrganizationProfile({ id }: { id: string }) {
         </DashboardCard>
         <DashboardCard title="Record">
           <dl className="grid gap-4 sm:grid-cols-2">
+            <Detail label="Gym code" value={profile.gymCode} className="tabular-nums" />
             <Detail label="Submitted" value={profile.submittedAt ? formatDateTime(profile.submittedAt) : "—"} />
             <Detail label="Activated" value={profile.activatedAt ? formatDateTime(profile.activatedAt) : "—"} />
             <Detail label="Verified" value={profile.verifiedAt ? formatDateTime(profile.verifiedAt) : "Not verified"} />
@@ -169,7 +170,7 @@ export function OrganizationProfile({ id }: { id: string }) {
         </DashboardCard>
       </div>
       <OrganizationEntitlement organizationId={profile.id} archived={archived} />
-      <OrganizationModules organizationId={profile.id} archived={archived} />
+      {gymFeatures}
       <OrganizationWebsite organizationId={profile.id} archived={archived} />
       <div className="space-y-6">
       {lifecycleActions(profile.status).length > 0 ? (
@@ -235,11 +236,11 @@ export function OrganizationProfile({ id }: { id: string }) {
   );
 }
 
-function Detail({ label, value }: { label: string; value: string }) {
+function Detail({ label, value, className }: { label: string; value: string; className?: string }) {
   return (
     <div>
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-sm">{value}</dd>
+      <dd className={cn("text-sm", className)}>{value}</dd>
     </div>
   );
 }

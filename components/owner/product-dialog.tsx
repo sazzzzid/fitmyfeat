@@ -35,6 +35,7 @@ export function ProductDialog({
       }
     } else {
       await createMembershipProduct(toCreateRequest(values));
+      await queryClient.invalidateQueries({ queryKey: queryKeys.currentUser });
     }
     await queryClient.invalidateQueries({ queryKey: queryKeys.membershipProducts });
     toast.add({ title: product ? "Product updated." : "Product created.", type: "success" });

@@ -88,6 +88,10 @@ function staffAdminVisible(gymStatus: GymNavStatus): boolean {
   return gymStatus === "active" || gymStatus === "unknown";
 }
 
+function ownerHasGym(status: GymNavStatus): boolean {
+  return status === "setup_in_progress" || status === "pending" || status === "active";
+}
+
 /**
  * Staff with any flag see only the member links. Their platform permissions are ignored,
  * including a staff title such as accountant. Staff and trainer links need an active gym
@@ -115,8 +119,15 @@ export function navigationFor(input: {
   }
 
   const owner = OWNER_NAVIGATION.filter((item) => {
-    const gymOwnerSubscription = item.href === ROUTES.ownerSubscription && input.role === ROLES.GYM_OWNER;
-    if (!gymOwnerSubscription && !canAny(input.permissions, item.permissions)) {
+    const alwaysForOwner =
+      input.role === ROLES.GYM_OWNER &&
+      (item.href === ROUTES.ownerDashboard || item.href === ROUTES.ownerSubscription || item.href === ROUTES.ownerProfile);
+    if (!alwaysForOwner && !canAny(input.permissions, item.permissions)) {
+      return false;
+    }
+    // Without a gym, GET /auth/me still returns the Gym_Owner role permissions.
+    // Those must not open gym screens. Dashboard, Subscription, and Profile stay.
+    if (input.role === ROLES.GYM_OWNER && !alwaysForOwner && !ownerHasGym(input.gymStatus)) {
       return false;
     }
     if (ACTIVE_GYM_HREFS.has(item.href)) {

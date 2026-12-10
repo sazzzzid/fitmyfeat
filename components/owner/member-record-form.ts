@@ -1,4 +1,5 @@
 import type { MemberImportRow } from "@/types/member";
+import { isMemberGender } from "@/components/owner/member-gender";
 
 export const MEMBER_VALUES_INVALID = "Member values are not valid";
 const TAG = /^[\w .,&-]{1,40}$/;
@@ -7,6 +8,7 @@ const TEXT = /[^ \t\r\n]/;
 export interface ImportDraftRow {
   fullName: string;
   contact: string;
+  gender: string;
   notes: string;
   tag: string;
 }
@@ -30,16 +32,23 @@ export function importBody(
   rows: ImportDraftRow[],
   allowDuplicateContact: boolean,
 ): { members: MemberImportRow[]; allowDuplicateContact?: boolean } | { error: string } {
-  const filled = rows.filter((row) => row.fullName.length > 0 || row.contact.length > 0 || row.notes.length > 0 || row.tag.length > 0);
+  const filled = rows.filter(
+    (row) =>
+      row.fullName.length > 0 ||
+      row.contact.length > 0 ||
+      row.gender.length > 0 ||
+      row.notes.length > 0 ||
+      row.tag.length > 0,
+  );
   if (filled.length < 1 || filled.length > 100) {
     return { error: MEMBER_VALUES_INVALID };
   }
   const members: MemberImportRow[] = [];
   for (const row of filled) {
-    if (!isText(row.fullName, 100) || !isText(row.contact, 254)) {
+    if (!isText(row.fullName, 100) || !isText(row.contact, 254) || !isMemberGender(row.gender)) {
       return { error: MEMBER_VALUES_INVALID };
     }
-    const member: MemberImportRow = { fullName: row.fullName, contact: row.contact };
+    const member: MemberImportRow = { fullName: row.fullName, contact: row.contact, gender: row.gender };
     if (row.notes.length > 0) {
       if (!isText(row.notes, 1000)) {
         return { error: MEMBER_VALUES_INVALID };

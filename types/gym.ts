@@ -3,6 +3,8 @@ import type { GymStatus } from "@/constants/permissions";
 export interface Gym {
   id: string;
   status: GymStatus;
+  /** Exactly four digits, including leading zeros. Set by the server on create. Not accepted on create, profile, or setup. */
+  gymCode: string;
   gymName: string | null;
   address: string | null;
   contact: string | null;

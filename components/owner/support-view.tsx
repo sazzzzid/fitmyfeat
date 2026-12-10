@@ -3,12 +3,13 @@
 import { SupportAnnouncements, SupportFeedbackList, TrainerNotes } from "@/components/owner/support-boards";
 import { SupportTickets } from "@/components/owner/support-tickets";
 import { memberCapabilities } from "@/components/owner/member-capabilities";
+import { PERMISSIONS } from "@/constants/permissions";
 import { useCurrentUser } from "@/hooks/use-auth";
 
 export function SupportView() {
   const user = useCurrentUser();
   if (!user.data) return null;
-  const capabilities = memberCapabilities(user.data);
+  const capabilities = memberCapabilities(user.data, PERMISSIONS.MEMBER_SUPPORT);
 
   return (
     <div className="space-y-6">

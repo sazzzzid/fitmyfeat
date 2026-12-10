@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { paiseToRupees, rupeesToPaise } from "@/components/admin/plan-form-schema";
+import { rupeeInput } from "@/lib/format";
 import {
   PLAN_INTERVALS,
   type MembershipProduct,
@@ -31,7 +31,7 @@ export const productFormSchema = z.object({
     const price = value.trim();
     if (!RUPEES.test(price)) {
       ctx.addIssue({ code: "custom", message: "Enter a price in rupees with up to 2 decimals" });
-    } else if (rupeesToPaise(price) > MAX_INT) {
+    } else if (Number(price) > MAX_INT) {
       ctx.addIssue({ code: "custom", message: "Price is too high" });
     }
   }),
@@ -65,7 +65,7 @@ export const EMPTY_PRODUCT_FORM: ProductFormValues = {
 export function toFormValues(product: MembershipProduct): ProductFormValues {
   return {
     name: product.name,
-    priceRupees: paiseToRupees(product.pricePaise),
+    priceRupees: rupeeInput(product.price),
     durationDays: String(product.durationDays),
     planInterval: product.planInterval ?? "custom",
     benefits: product.benefits ?? [],
@@ -76,7 +76,7 @@ export function toFormValues(product: MembershipProduct): ProductFormValues {
 export function toCreateRequest(values: ProductFormValues): CreateMembershipProductRequest {
   const body: CreateMembershipProductRequest = {
     name: values.name,
-    pricePaise: rupeesToPaise(values.priceRupees),
+    price: Number(values.priceRupees.trim()),
   };
   if (values.planInterval === "custom") {
     body.durationDays = Number(values.durationDays.trim());
@@ -102,8 +102,8 @@ export function toUpdateRequest(
   if (next.name !== product.name) {
     body.name = next.name;
   }
-  if (next.pricePaise !== product.pricePaise) {
-    body.pricePaise = next.pricePaise;
+  if (next.price !== product.price) {
+    body.price = next.price;
   }
   const currentInterval = product.planInterval ?? "custom";
   if (values.planInterval !== currentInterval) {

@@ -13,6 +13,7 @@ import type { OrganizationProfile } from "@/types/organization";
 const organization: OrganizationProfile = {
   id: "org-1",
   status: "active",
+  gymCode: "0042",
   gymName: "Iron Works",
   address: "1 Main Street",
   contact: "555-0100",

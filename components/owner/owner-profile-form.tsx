@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { FormField } from "@/components/layout/form-field";
 import { QueryResult } from "@/components/layout/page-states";
+import { ownerProfileIsCreated } from "@/components/owner/owner-profile-lock";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { useCurrentUser } from "@/hooks/use-auth";
@@ -54,12 +55,17 @@ export function OwnerProfileForm() {
   }, [profile.data, form]);
 
   const onSubmit = form.handleSubmit(async (values) => {
+    if (ownerProfileIsCreated(profile.data)) {
+      return;
+    }
     try {
       await save.mutateAsync(values);
     } catch (error) {
       form.setError("root", { message: getErrorMessage(error) });
     }
   });
+
+  const locked = ownerProfileIsCreated(profile.data);
 
   return (
     <QueryResult
@@ -74,32 +80,52 @@ export function OwnerProfileForm() {
             id="display-name"
             label="Owner name"
             autoComplete="name"
+            disabled={locked}
+            className={locked ? "disabled:opacity-100" : undefined}
             error={form.formState.errors.displayName?.message}
             {...form.register("displayName")}
           />
           <div className="space-y-2">
-            <FormField id="account-email" label="Email" type="email" disabled value={user.data?.email ?? ""} />
-            <p className="text-xs text-subtle-foreground">Your sign-in email. It can&apos;t be changed here.</p>
+            <FormField
+              id="account-email"
+              label="Email"
+              type="email"
+              disabled
+              className="disabled:opacity-100"
+              value={user.data?.email ?? ""}
+            />
+            {locked ? null : (
+              <p className="text-xs text-subtle-foreground">Your sign-in email. It can&apos;t be changed here.</p>
+            )}
           </div>
           <div className="space-y-2">
             <FormField
               id="contact"
               label="Contact"
               autoComplete="tel"
+              disabled={locked}
+              className={locked ? "disabled:opacity-100" : undefined}
               error={form.formState.errors.contact?.message}
               {...form.register("contact")}
             />
-            <p className="text-xs text-subtle-foreground">A phone number or another way to reach you.</p>
+            {locked ? null : (
+              <p className="text-xs text-subtle-foreground">A phone number or another way to reach you.</p>
+            )}
           </div>
         </div>
+        {locked ? (
+          <p className="text-sm text-muted-foreground">Owner name, email, and contact can&apos;t be changed.</p>
+        ) : null}
         {form.formState.errors.root ? (
           <p className="text-sm text-destructive" role="alert">
             {form.formState.errors.root.message}
           </p>
         ) : null}
-        <Button type="submit" className="h-9" disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting ? "Saving" : "Save changes"}
-        </Button>
+        {locked ? null : (
+          <Button type="submit" className="h-9" disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting ? "Saving" : "Save changes"}
+          </Button>
+        )}
       </form>
     </QueryResult>
   );

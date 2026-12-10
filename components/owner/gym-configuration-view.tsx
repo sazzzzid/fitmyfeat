@@ -29,7 +29,7 @@ import type { GymConfiguration } from "@/types/gym-configuration";
 export function GymConfigurationScreen() {
   const user = useCurrentUser();
   const { can } = usePermissions();
-  const allowed = user.data ? can(PERMISSIONS.MANAGE_GYM_SETUP) : false;
+  const allowed = user.data ? can(PERMISSIONS.GYM_SETTINGS) : false;
   const configuration = useQuery({
     queryKey: queryKeys.gymConfiguration,
     queryFn: getGymConfiguration,

@@ -20,6 +20,18 @@ describe("memberCapabilities", () => {
     });
   });
 
+  it("uses the named screen permission instead of a shared one", () => {
+    expect(memberCapabilities(user([PERMISSIONS.ATTENDANCE]), PERMISSIONS.ATTENDANCE)).toEqual({
+      view: true,
+      create: true,
+      manage: true,
+    });
+    expect(memberCapabilities(user([PERMISSIONS.ATTENDANCE]))).toEqual({ view: false, create: false, manage: false });
+    expect(
+      memberCapabilities(user([], session({ view: true, create: false, manage: false })), PERMISSIONS.ATTENDANCE),
+    ).toEqual({ view: true, create: false, manage: false });
+  });
+
   it("gives an owner without manage_members nothing", () => {
     expect(memberCapabilities(user([]))).toEqual({ view: false, create: false, manage: false });
   });

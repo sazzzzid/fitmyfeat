@@ -4,7 +4,7 @@ import { Controller, type Control, type FieldErrors, type UseFormRegister } from
 import { FormField } from "@/components/layout/form-field";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import { PAYMENT_METHODS, type PaymentMethod } from "@/types/member";
 import type { MembershipPaymentValues } from "@/components/owner/membership-payment-schema";
 
@@ -23,12 +23,12 @@ export function MembershipPaymentFields({
   register,
   control,
   errors,
-  listPricePaise,
+  listPrice,
 }: {
   register: UseFormRegister<MembershipPaymentValues>;
   control: Control<MembershipPaymentValues>;
   errors: FieldErrors<MembershipPaymentValues>;
-  listPricePaise: number | null;
+  listPrice: number | null;
 }) {
   return (
     <div className="space-y-5">
@@ -41,8 +41,8 @@ export function MembershipPaymentFields({
           error={errors.amountRupees?.message}
           {...register("amountRupees")}
         />
-        {listPricePaise !== null ? (
-          <p className="text-xs text-muted-foreground">List price {formatPaise(listPricePaise)}</p>
+        {listPrice !== null ? (
+          <p className="text-xs text-muted-foreground">List price {formatRupees(listPrice)}</p>
         ) : null}
       </div>
       <FormField

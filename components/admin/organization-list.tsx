@@ -157,6 +157,7 @@ function OrganizationListBody() {
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
+                <TableHead>Gym code</TableHead>
                 <TableHead>Owner email</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Verified</TableHead>
@@ -172,6 +173,7 @@ function OrganizationListBody() {
                       {organization.gymName && organization.gymName.length > 0 ? organization.gymName : "Unnamed gym"}
                     </Link>
                   </TableCell>
+                  <TableCell className="tabular-nums">{organization.gymCode}</TableCell>
                   <TableCell>{organization.ownerEmail}</TableCell>
                   <TableCell>{organizationStatusLabel(organization.status)}</TableCell>
                   <TableCell>{organization.verifiedAt ? "Verified" : "Not verified"}</TableCell>

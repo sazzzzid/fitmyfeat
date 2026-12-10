@@ -58,7 +58,7 @@ export interface PublicGymPage {
   facilities: string[];
   gallery: WebsiteImage[];
   trainers: { id: string; fullName: string; bio: string | null }[];
-  plans: { id: string; name: string; planInterval: "monthly" | "quarterly" | "yearly" | null; durationDays: number; benefits: string[]; pricePaise: number }[];
+  plans: { id: string; name: string; planInterval: "monthly" | "quarterly" | "yearly" | null; durationDays: number; benefits: string[]; price: number }[];
   testimonials: WebsiteQuote[];
   seo: { title: string | null; description: string | null };
   enquiriesEnabled: boolean;

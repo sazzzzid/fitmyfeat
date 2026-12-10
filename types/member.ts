@@ -1,18 +1,19 @@
 export const MEMBERSHIP_STATUS = {
   ACTIVE: "active",
+  EXPIRING_SOON: "expiringSoon",
   FROZEN: "frozen",
   EXPIRED: "expired",
 } as const;
 
-/** Reported by the backend. `expired` is computed on read; the frontend never derives it. */
+/** Reported by the backend. `expiringSoon` and `expired` are computed on read; the frontend never derives them. */
 export type MembershipStatus = (typeof MEMBERSHIP_STATUS)[keyof typeof MEMBERSHIP_STATUS];
 
 export const PAYMENT_METHODS = ["cash", "upi", "card"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
-/** Sent on assign, renew, and switch. The API stores it and does not return it. */
+/** Sent on assign, renew, and switch. Rupees, not paise. `1000` is ₹1,000. */
 export interface MembershipPayment {
-  amountReceivedPaise: number;
+  amountReceived: number;
   paidOn: string;
   method: PaymentMethod;
 }
@@ -31,7 +32,8 @@ export interface Membership {
   status: MembershipStatus;
   productId: string;
   productName: string;
-  pricePaise: number;
+  /** Rupees. `1000` is ₹1,000. Up to two decimal places. */
+  price: number;
   durationDays: number;
   currentPeriodStart: string;
   currentPeriodEnd: string;
@@ -41,10 +43,19 @@ export interface Membership {
 export const ACCOUNT_STATUSES = ["active", "inactive", "suspended"] as const;
 export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
 
+/** Exact values accepted by create, import, and update. `null` is only a stored value from before this field existed. */
+export const MEMBER_GENDERS = ["male", "female", "other"] as const;
+export type MemberGender = (typeof MEMBER_GENDERS)[number];
+
 export interface Member {
   id: string;
+  /** Exactly four digits from `0001` to `9999`, including leading zeros. Unique only inside this gym. Set by the server. Not accepted on create, import, or update. */
+  memberCode: string;
   fullName: string;
-  contact: string;
+  /** `null` when the number was not stored, usually because another member already uses it. */
+  contact: string | null;
+  /** `null` only for members created before gender was stored. Never send `null` to clear it. */
+  gender: MemberGender | null;
   notes: string | null;
   /** `null` until the member is marked left. Left members are omitted from the default list. */
   leftAt: string | null;
@@ -87,6 +98,7 @@ export interface MemberHistoryEvent {
 export interface MemberImportRow {
   fullName: string;
   contact: string;
+  gender: MemberGender;
   notes?: string | null;
   tags?: string[];
 }
@@ -96,9 +108,21 @@ export interface MembersResponse {
   nextCursor?: string | null;
 }
 
+/** Counts from `GET /members/summary`. `active` does not include `expiringSoon`. `total` excludes `left`. */
+export interface MemberSummary {
+  total: number;
+  active: number;
+  expiringSoon: number;
+  expired: number;
+  frozen: number;
+  none: number;
+  left: number;
+}
+
 export interface CreateMemberRequest {
   fullName: string;
   contact: string;
+  gender: MemberGender;
   notes?: string | null;
   tags?: string[];
   allowDuplicateContact?: boolean;
@@ -109,4 +133,6 @@ export interface UpdateMemberRequest {
   contact?: string;
   notes?: string | null;
   tags?: string[];
+  /** Omitted when unchanged. `null` is not sent and does not clear a stored gender. */
+  gender?: MemberGender;
 }

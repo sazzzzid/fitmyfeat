@@ -54,12 +54,13 @@ export const queryKeys = {
   organization: (id: string) => ["organizations", id] as const,
   organizationHistory: (id: string) => ["organizations", id, "history"] as const,
   organizationBranches: (id: string) => ["organizations", id, "branches"] as const,
+  /** Gym feature switches for one organization. Invalidating this also refreshes its audit pages. */
+  gymPermissions: (id: string) => ["organizations", id, "permissions"] as const,
+  gymPermissionAudit: (id: string, cursor = "") => ["organizations", id, "permissions", "audit", cursor] as const,
   organizationSubscriptions: (id: string) => ["organizations", id, "subscriptions"] as const,
   /** Available plans. Also the prefix of `plansAll`, so invalidating it refreshes both lists. */
   plans: ["plans"] as const,
   plansAll: ["plans", "all"] as const,
-  modules: ["modules"] as const,
-  organizationModules: (id: string) => ["organizations", id, "modules"] as const,
   websiteSettings: ["website", "settings"] as const,
   websiteTemplates: ["website", "templates"] as const,
   websiteHostnames: ["website", "hostnames"] as const,
@@ -88,8 +89,10 @@ export const queryKeys = {
   members: ["members"] as const,
   membersList: (filter: MemberListFilter, query = "", accountStatus = "", tag = "", cursor = "") =>
     ["members", filter, query.trim(), accountStatus, tag, cursor] as const,
-  /** Every member row for one filter. Dashboard counts use this, not a table page. */
+  /** Every member row for one filter. Not a count. */
   membersCollected: (filter: MemberListFilter) => ["members", "collected", filter] as const,
+  /** Counts from `GET /members/summary`. Not derived from a member list. */
+  membersSummary: ["members", "summary"] as const,
   reservationMembers: ["members", "reservation-picker"] as const,
   memberProfile: (id: string) => ["members", "profile", id] as const,
   memberHistory: (id: string) => ["members", "history", id] as const,

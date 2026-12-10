@@ -28,7 +28,7 @@ import {
 import { renewMembership } from "@/lib/api/members";
 import { getMemberProfile } from "@/lib/api/members";
 import { queryKeys } from "@/lib/api/query-keys";
-import { formatDate, formatPaise } from "@/lib/format";
+import { formatDate, formatRupees } from "@/lib/format";
 
 export type MembershipChangeMode = "renew" | "upgrade" | "downgrade" | "extend" | "cancel";
 
@@ -66,12 +66,12 @@ export function MembershipChangeDialog({
     queryFn: getMembershipProducts,
     enabled: open && needsPlan,
   });
-  const snapshot = profile.data?.membership?.pricePaise ?? null;
+  const snapshot = profile.data?.membership?.price ?? null;
   const choices = (products.data?.products ?? []).filter((product) => {
     if (!product.isActive || snapshot === null) {
       return product.isActive;
     }
-    return mode === "upgrade" ? product.pricePaise >= snapshot : product.pricePaise <= snapshot;
+    return mode === "upgrade" ? product.price >= snapshot : product.price <= snapshot;
   });
   const [productId, setProductId] = useState("");
   const [days, setDays] = useState("7");
@@ -144,17 +144,17 @@ export function MembershipChangeDialog({
         {needsPlan ? (
           <div className="space-y-2">
             <Label id="change-plan-label">Plan</Label>
-            <Select items={choices.map((product) => ({ value: product.id, label: `${product.name} · ${formatPaise(product.pricePaise)}` }))} value={productId} onValueChange={(value) => setProductId(typeof value === "string" ? value : "")}>
+            <Select items={choices.map((product) => ({ value: product.id, label: `${product.name} · ${formatRupees(product.price)}` }))} value={productId} onValueChange={(value) => setProductId(typeof value === "string" ? value : "")}>
               <SelectTrigger className="h-9 w-full" aria-labelledby="change-plan-label">
                 <SelectValue placeholder="Choose a plan" />
               </SelectTrigger>
               <SelectContent>
                 {choices.map((product) => (
-                  <SelectItem key={product.id} value={product.id}>{product.name} · {formatPaise(product.pricePaise)}</SelectItem>
+                  <SelectItem key={product.id} value={product.id}>{product.name} · {formatRupees(product.price)}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            {snapshot !== null ? <p className="text-xs text-muted-foreground">Current membership price {formatPaise(snapshot)}</p> : null}
+            {snapshot !== null ? <p className="text-xs text-muted-foreground">Current membership price {formatRupees(snapshot)}</p> : null}
           </div>
         ) : null}
         {needsPayment ? (
@@ -178,7 +178,7 @@ export function MembershipChangeDialog({
               }
             })}
           >
-            <MembershipPaymentFields register={form.register} control={form.control} errors={form.formState.errors} listPricePaise={selected?.pricePaise ?? snapshot} />
+            <MembershipPaymentFields register={form.register} control={form.control} errors={form.formState.errors} listPrice={selected?.price ?? snapshot} />
             <Button type="submit" disabled={pending}>{pending ? "Saving" : TITLE[mode]}</Button>
           </form>
         ) : (

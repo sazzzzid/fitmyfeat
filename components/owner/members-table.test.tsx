@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MembersTable } from "@/components/owner/members-table";
 import type { Member } from "@/types/member";
@@ -29,8 +29,10 @@ vi.mock("@/lib/api/members", async (importOriginal: () => Promise<typeof import(
 
 const member: Member = {
   id: "member-1",
+  memberCode: "0001",
   fullName: "Asha Rao",
   contact: "9000000000",
+  gender: "female",
   notes: null,
   leftAt: null,
   createdAt: "2026-01-01T00:00:00.000Z",
@@ -60,34 +62,25 @@ function renderTable() {
 }
 
 describe("MembersTable pages", () => {
-  it("shows the first page and requests the next cursor", async () => {
+  it("shows the first page and appends the next page", async () => {
     nav.cursor = "";
     getMembers.mockReset();
     collectMemberPages.mockReset();
     replace.mockReset();
     getMembers.mockResolvedValue({ members: [member], nextCursor: "page-2" });
 
-    const view = renderTable();
+    renderTable();
     expect(await screen.findByText("Asha Rao")).toBeTruthy();
+    expect(screen.queryByText("1 member")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "First" })).toBeNull();
     expect(collectMemberPages).not.toHaveBeenCalled();
     expect(getMembers).toHaveBeenCalledWith(undefined, "", { accountStatus: undefined, tag: "" }, "");
 
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(replace).toHaveBeenCalledWith("/owner/members?cursor=page-2", { scroll: false });
-
-    nav.cursor = "page-2";
-    getMembers.mockClear();
-    view.rerender(
-      <MembersTable
-        filter="current"
-        query=""
-        account="all"
-        tag=""
-        capabilities={{ view: true, create: false, manage: false }}
-        onEdit={() => undefined}
-      />,
-    );
-    await screen.findByText("Asha Rao");
-    expect(getMembers).toHaveBeenCalledWith(undefined, "", { accountStatus: undefined, tag: "" }, "page-2");
+    fireEvent.click(screen.getByRole("button", { name: "Load more" }));
+    await waitFor(() => {
+      expect(getMembers).toHaveBeenCalledWith(undefined, "", { accountStatus: undefined, tag: "" }, "page-2");
+    });
+    expect(replace).not.toHaveBeenCalled();
   });
 });

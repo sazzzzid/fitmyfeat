@@ -15,7 +15,7 @@ export default function OwnerReportsPage() {
 
   if (!currentUser.data) return null;
 
-  const capabilities = memberCapabilities(currentUser.data);
+  const capabilities = memberCapabilities(currentUser.data, PERMISSIONS.REPORTS);
 
   return (
     <>

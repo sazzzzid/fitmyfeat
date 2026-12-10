@@ -14,6 +14,8 @@ export type LifecycleAction = "activate" | "deactivate" | "suspend" | "restore" 
 export interface OrganizationListItem {
   id: string;
   status: OrganizationStatus;
+  /** Exactly four digits, including leading zeros. Set by the server. Not accepted on create or edit. */
+  gymCode: string;
   gymName: string | null;
   ownerEmail: string;
   verifiedAt: string | null;

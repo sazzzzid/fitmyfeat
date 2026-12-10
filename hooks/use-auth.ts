@@ -14,6 +14,7 @@ export function useCurrentUser(initialUser?: CurrentUser | null) {
     queryKey: queryKeys.currentUser,
     queryFn: getCurrentUser,
     retry: false,
+    refetchOnWindowFocus: true,
     initialData: initialUser ?? undefined,
   });
 }

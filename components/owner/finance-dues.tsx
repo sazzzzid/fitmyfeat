@@ -27,6 +27,7 @@ import type { OutstandingMember } from "@/types/finance";
 
 const STATUS_LABEL: Record<OutstandingMember["membershipStatus"], string> = {
   active: "Active",
+  expiringSoon: "Expiring Soon",
   frozen: "Frozen",
   expired: "Expired",
   none: "No membership",

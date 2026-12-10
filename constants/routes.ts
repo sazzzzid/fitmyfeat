@@ -54,7 +54,6 @@ export const ROUTES = {
   adminSupport: "/admin/support",
   adminOrganizationNew: "/admin/organizations/new",
   adminPlans: "/admin/plans",
-  adminModules: "/admin/modules",
   adminSubscriptions: "/admin/subscriptions",
   adminFinance: "/admin/finance",
   adminCommunications: "/admin/communications",

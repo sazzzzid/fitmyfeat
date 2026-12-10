@@ -17,7 +17,7 @@ export default function OwnerAttendancePage() {
     return null;
   }
 
-  const capabilities = memberCapabilities(currentUser.data);
+  const capabilities = memberCapabilities(currentUser.data, PERMISSIONS.ATTENDANCE);
 
   return (
     <>

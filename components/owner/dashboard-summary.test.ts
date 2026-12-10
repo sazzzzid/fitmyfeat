@@ -18,8 +18,10 @@ import type { Member } from "@/types/member";
 function member(id: string, overrides: Partial<Member> = {}, plan: string | null = "Basic", end = "2026-11-25T10:00:00.000Z"): Member {
   return {
     id,
+    memberCode: "0001",
     fullName: `Member ${id}`,
     contact: "9999999999",
+    gender: null,
     notes: null,
     leftAt: null,
     createdAt: "2026-11-10T10:00:00.000Z",
@@ -33,7 +35,7 @@ function member(id: string, overrides: Partial<Member> = {}, plan: string | null
           status: "active",
           productId: "p",
           productName: plan,
-          pricePaise: 1000,
+          price: 1000,
           durationDays: 30,
           currentPeriodStart: "2026-11-01T00:00:00.000Z",
           currentPeriodEnd: end,

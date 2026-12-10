@@ -5,7 +5,7 @@ import type { AccountStatus } from "@/types/member";
 export interface ExpiredMembership {
   memberId: string;
   fullName: string;
-  contact: string;
+  contact: string | null;
   productName: string;
   currentPeriodEnd: string;
   accountStatus: AccountStatus;
@@ -23,7 +23,7 @@ export interface MembershipCancellation {
 export interface MembershipPlanEvent {
   action: "assign" | "renew" | "switch";
   productName: string;
-  pricePaise: number;
+  price: number;
   paidOn: string;
   createdAt: string;
 }

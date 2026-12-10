@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GYM_STATUS, type GymStatus } from "@/constants/permissions";
 import type { Gym, UpdateGymProfileRequest, UpdateGymSetupRequest } from "@/types/gym";
 
 const required = (label: string) => z.string().min(1, `${label} is required`);
@@ -106,4 +107,15 @@ export function missingGymFields(gym: Gym): string[] {
     ["Opening hours", gym.timing],
   ];
   return fields.filter(([, value]) => value === null || value.length === 0).map(([label]) => label);
+}
+
+/**
+ * Submit for approval is offered only while setup is in progress.
+ * It stays disabled until every required detail is present. Pending and active gyms have no action.
+ */
+export function submitApprovalAction(status: GymStatus, missingCount: number): { shown: boolean; enabled: boolean } {
+  if (status !== GYM_STATUS.SETUP_IN_PROGRESS) {
+    return { shown: false, enabled: false };
+  }
+  return { shown: true, enabled: missingCount === 0 };
 }

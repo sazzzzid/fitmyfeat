@@ -3,6 +3,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { importBody, type ImportDraftRow } from "@/components/owner/member-record-form";
+import { GENDER_CHOICES, isMemberGender } from "@/components/owner/member-gender";
+import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -13,7 +15,7 @@ import { getErrorMessage } from "@/lib/api/client";
 import { importMembers } from "@/lib/api/members";
 import { queryKeys } from "@/lib/api/query-keys";
 
-const EMPTY_ROW: ImportDraftRow = { fullName: "", contact: "", notes: "", tag: "" };
+const EMPTY_ROW: ImportDraftRow = { fullName: "", contact: "", gender: "", notes: "", tag: "" };
 
 export function MemberImportDialog({
   open,
@@ -66,6 +68,19 @@ export function MemberImportDialog({
             <div key={index} className="grid gap-2 rounded-lg border border-border p-3 sm:grid-cols-2">
               <FormField id={`import-name-${index}`} label="Full name" value={row.fullName} onChange={(event) => update(index, { fullName: event.target.value })} />
               <FormField id={`import-contact-${index}`} label="Contact" value={row.contact} onChange={(event) => update(index, { contact: event.target.value })} />
+              <ChoiceSelect
+                id={`import-gender-${index}`}
+                label="Gender"
+                value={row.gender}
+                items={GENDER_CHOICES}
+                placeholder="Select gender"
+                onChange={(next) => {
+                  if (next !== "" && !isMemberGender(next)) {
+                    return;
+                  }
+                  update(index, { gender: next });
+                }}
+              />
               <FormField id={`import-notes-${index}`} label="Notes" value={row.notes} onChange={(event) => update(index, { notes: event.target.value })} />
               <FormField id={`import-tag-${index}`} label="Tag" value={row.tag} onChange={(event) => update(index, { tag: event.target.value })} />
             </div>

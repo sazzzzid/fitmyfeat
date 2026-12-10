@@ -5,7 +5,7 @@ import { useState } from "react";
 import { announcementCreate, announcementPatch, feedbackBody, trainerMessageBody } from "@/components/owner/support-form";
 import { MemberChoice, SupportSelect } from "@/components/owner/support-members";
 import { DashboardCard } from "@/components/owner/dashboard-card";
-import { QueryResult } from "@/components/layout/page-states";
+import { MemberQueryResult } from "@/components/owner/member-query";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -38,7 +38,7 @@ export function SupportFeedbackList({ canView, canCreate, canManage }: { canView
     <DashboardCard title="Feedback">
       {canCreate ? <FeedbackForm onCreated={() => void client.invalidateQueries({ queryKey: queryKeys.memberSupportFeedback })} /> : null}
       {canView ? (
-        <QueryResult isLoading={feedback.isLoading} isError={feedback.isError} error={feedback.error} onRetry={() => void feedback.refetch()}>
+        <MemberQueryResult isLoading={feedback.isLoading} isError={feedback.isError} error={feedback.error} onRetry={() => void feedback.refetch()}>
           <ul className="text-sm">
             {feedback.data?.feedback.map((row) => (
               <li key={row.id} className="space-y-1 border-t border-border py-3 first:border-t-0 first:pt-0">
@@ -54,7 +54,7 @@ export function SupportFeedbackList({ canView, canCreate, canManage }: { canView
               </li>
             ))}
           </ul>
-        </QueryResult>
+        </MemberQueryResult>
       ) : null}
       {error ? <p className="text-sm text-destructive" role="alert">{error}</p> : null}
     </DashboardCard>
@@ -101,7 +101,7 @@ export function TrainerNotes({ canView, canManage }: { canView: boolean; canMana
     <DashboardCard title="Trainer notes">
       <p className="text-sm text-muted-foreground">Stored only. delivery stays recorded and sent stays false.</p>
       {canView ? (
-        <QueryResult isLoading={messages.isLoading} isError={messages.isError} error={messages.error} onRetry={() => void messages.refetch()}>
+        <MemberQueryResult isLoading={messages.isLoading} isError={messages.isError} error={messages.error} onRetry={() => void messages.refetch()}>
           <ul className="text-sm">
             {messages.data?.messages.map((message) => (
               <li key={message.id} className="border-t border-border py-3 first:border-t-0 first:pt-0">
@@ -111,7 +111,7 @@ export function TrainerNotes({ canView, canManage }: { canView: boolean; canMana
               </li>
             ))}
           </ul>
-        </QueryResult>
+        </MemberQueryResult>
       ) : null}
       {canManage ? (
         <form className="space-y-3" onSubmit={(event) => {
@@ -184,9 +184,9 @@ export function SupportAnnouncements({ canView, canCreate, canManage }: { canVie
         </form>
       ) : null}
       {canView ? (
-        <QueryResult isLoading={notices.isLoading} isError={notices.isError} error={notices.error} onRetry={() => void notices.refetch()}>
+        <MemberQueryResult isLoading={notices.isLoading} isError={notices.isError} error={notices.error} onRetry={() => void notices.refetch()}>
           <ul>{notices.data?.announcements.map((item) => <NoticeRow key={item.id} item={item} canManage={canManage} />)}</ul>
-        </QueryResult>
+        </MemberQueryResult>
       ) : null}
     </DashboardCard>
   );

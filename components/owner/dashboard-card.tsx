@@ -6,7 +6,7 @@ export function DashboardCard({
   className,
   children,
 }: {
-  title: string;
+  title: React.ReactNode;
   action?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
@@ -14,7 +14,7 @@ export function DashboardCard({
   return (
     <section className={cn("space-y-4 rounded-xl border border-border bg-card px-6 py-5", className)}>
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-base font-semibold">{title}</h2>
+        <h2 className="min-w-0 text-base font-semibold">{title}</h2>
         {action}
       </div>
       {children}

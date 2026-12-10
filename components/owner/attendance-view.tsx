@@ -5,6 +5,7 @@ import { AttendanceDesk } from "@/components/owner/attendance-desk";
 import { AttendanceReports } from "@/components/owner/attendance-reports";
 import { hasAnyMemberCapability, memberCapabilities } from "@/components/owner/member-capabilities";
 import { ForbiddenBlock } from "@/components/layout/page-states";
+import { PERMISSIONS } from "@/constants/permissions";
 import { useCurrentUser } from "@/hooks/use-auth";
 
 export function AttendanceView() {
@@ -14,7 +15,7 @@ export function AttendanceView() {
   if (!user.data) {
     return null;
   }
-  const capabilities = memberCapabilities(user.data);
+  const capabilities = memberCapabilities(user.data, PERMISSIONS.ATTENDANCE);
   if (!hasAnyMemberCapability(capabilities)) {
     return <ForbiddenBlock />;
   }

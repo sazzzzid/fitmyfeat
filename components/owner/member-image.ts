@@ -45,6 +45,7 @@ export function memberCreateForm(body: CreateMemberRequest, image: File): FormDa
   const form = new FormData();
   form.append("fullName", body.fullName);
   form.append("contact", body.contact);
+  form.append("gender", body.gender);
   if (typeof body.notes === "string") {
     form.append("notes", body.notes);
   }
@@ -69,6 +70,9 @@ export function memberUpdateForm(body: UpdateMemberRequest, image: File): FormDa
   }
   if (body.contact !== undefined) {
     form.append("contact", body.contact);
+  }
+  if (body.gender !== undefined) {
+    form.append("gender", body.gender);
   }
   if (typeof body.notes === "string") {
     form.append("notes", body.notes);

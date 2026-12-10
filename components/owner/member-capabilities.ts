@@ -18,13 +18,16 @@ const MANAGE_ACTIONS = new Set<MembershipActionName>([
 ]);
 
 /**
- * Staff use their own flags. Anyone else uses `manage_members` for all three.
- * The flags are independent: create does not include view, and manage does not include either.
+ * Staff use their own flags. Anyone else uses the screen permission for all three.
+ * Members use `manage_members`. The flags are independent of that permission.
  */
-export function memberCapabilities(user: {
-  permissions: readonly Permission[];
-  staff?: StaffSession | null;
-}): MemberCapabilities {
+export function memberCapabilities(
+  user: {
+    permissions: readonly Permission[];
+    staff?: StaffSession | null;
+  },
+  screen: Permission = PERMISSIONS.MANAGE_MEMBERS,
+): MemberCapabilities {
   if (user.staff) {
     if (user.staff.disabled) {
       return { view: false, create: false, manage: false };
@@ -35,7 +38,7 @@ export function memberCapabilities(user: {
       manage: user.staff.manage,
     };
   }
-  const allowed = user.permissions.includes(PERMISSIONS.MANAGE_MEMBERS);
+  const allowed = user.permissions.includes(screen);
   return { view: allowed, create: allowed, manage: allowed };
 }
 

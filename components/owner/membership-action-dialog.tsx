@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
-import { paiseToRupees } from "@/components/admin/plan-form-schema";
+import { rupeeInput } from "@/lib/format";
 import {
   emptyPayment,
   membershipPaymentSchema,
@@ -223,8 +223,8 @@ function RenewPaymentForm({
 
   return (
     <RenewPaymentFields
-      defaultAmount={product ? paiseToRupees(product.pricePaise) : ""}
-      listPricePaise={product?.pricePaise ?? null}
+      defaultAmount={product ? rupeeInput(product.price) : ""}
+      listPrice={product?.price ?? null}
       pending={pending}
       error={error}
       onSubmit={onSubmit}
@@ -234,13 +234,13 @@ function RenewPaymentForm({
 
 function RenewPaymentFields({
   defaultAmount,
-  listPricePaise,
+  listPrice,
   pending,
   error,
   onSubmit,
 }: {
   defaultAmount: string;
-  listPricePaise: number | null;
+  listPrice: number | null;
   pending: boolean;
   error: string | null;
   onSubmit: (payment: MembershipPayment) => void;
@@ -258,7 +258,7 @@ function RenewPaymentFields({
           register={form.register}
           control={form.control}
           errors={form.formState.errors}
-          listPricePaise={listPricePaise}
+          listPrice={listPrice}
         />
       </form>
       {error ? (

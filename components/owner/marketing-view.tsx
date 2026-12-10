@@ -15,7 +15,7 @@ import { queryKeys } from "@/lib/api/query-keys";
 export function OwnerMarketing() {
   const user = useCurrentUser();
   const { can } = usePermissions();
-  const allowed = user.data ? can(PERMISSIONS.MANAGE_COMMUNICATIONS) : false;
+  const allowed = user.data ? can(PERMISSIONS.MARKETING) : false;
   const settings = useQuery({ queryKey: queryKeys.marketing, queryFn: getMarketing, enabled: allowed });
 
   if (!user.data) return null;

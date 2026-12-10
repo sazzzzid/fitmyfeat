@@ -59,6 +59,14 @@ describe("filterMembers", () => {
     expect(filterMembers(members, "555")).toEqual([members[0]]);
   });
 
+  it("finds a member with no phone number by name and not by a phone search", () => {
+    const missing = { fullName: "Asha Rao", contact: null };
+    const dev = { fullName: "Dev Shah", contact: "asha@gym.test" };
+    expect(filterMembers([missing, dev], "rao")).toEqual([missing]);
+    expect(filterMembers([missing], "555")).toEqual([]);
+    expect(filterMembers([missing], "-")).toEqual([]);
+  });
+
   it("ignores surrounding spaces and returns nothing on a miss", () => {
     expect(filterMembers(members, "  dev  ")).toEqual([members[1]]);
     expect(filterMembers(members, "nobody")).toEqual([]);

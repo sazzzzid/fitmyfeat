@@ -5,6 +5,7 @@ import { LeadDetailPanel } from "@/components/owner/lead-detail";
 import { CreateLead, LeadList } from "@/components/owner/lead-list";
 import { memberCapabilities } from "@/components/owner/member-capabilities";
 import { ForbiddenBlock } from "@/components/layout/page-states";
+import { PERMISSIONS } from "@/constants/permissions";
 import { useCurrentUser } from "@/hooks/use-auth";
 
 export function LeadsView() {
@@ -13,7 +14,7 @@ export function LeadsView() {
   if (!user.data) {
     return null;
   }
-  const capabilities = memberCapabilities(user.data);
+  const capabilities = memberCapabilities(user.data, PERMISSIONS.LEADS);
   if (!capabilities.view && !capabilities.create) {
     return <ForbiddenBlock />;
   }

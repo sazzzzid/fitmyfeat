@@ -47,10 +47,7 @@ export function stageLinks(stage: OnboardingStage, gymId: string): Array<{ label
     return [{ label: "Assign a plan", href: organization }];
   }
   if (stage === "features") {
-    return [
-      { label: "Plan module grants", href: ROUTES.adminModules },
-      { label: "Gym module exceptions", href: organization },
-    ];
+    return [{ label: "Gym features", href: organization }];
   }
   if (stage === "subdomain") {
     return [{ label: "Set the subdomain", href: organization }];

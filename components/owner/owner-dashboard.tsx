@@ -9,7 +9,7 @@ import { DashboardSections } from "@/components/owner/dashboard-sections";
 import { firstName, greeting } from "@/components/owner/dashboard-summary";
 import { LogoTile } from "@/components/owner/gym-logo-tile";
 import { buttonVariants } from "@/components/ui/button";
-import { GYM_STATUS, PERMISSIONS, type GymStatus } from "@/constants/permissions";
+import { GYM_STATUS, PERMISSIONS, ROLES, type GymStatus } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -35,6 +35,7 @@ export function OwnerDashboard() {
   const user = useCurrentUser();
   const { can } = usePermissions();
   const isStaff = user.data?.staff !== undefined;
+  const isGymOwner = user.data?.role === ROLES.GYM_OWNER;
   const canReadGym = !isStaff && can(PERMISSIONS.MANAGE_GYM_SETUP);
   const gym = useQuery({ queryKey: queryKeys.gym, queryFn: getMyGym, enabled: canReadGym });
   const profile = useQuery({
@@ -43,7 +44,7 @@ export function OwnerDashboard() {
     enabled: !isStaff && can(PERMISSIONS.MANAGE_OWNER_PROFILE),
   });
 
-  if (isStaff || !(can(PERMISSIONS.MANAGE_GYM_SETUP) || can(PERMISSIONS.CREATE_GYM))) {
+  if (isStaff || !(isGymOwner || can(PERMISSIONS.MANAGE_GYM_SETUP) || can(PERMISSIONS.CREATE_GYM))) {
     return <ForbiddenBlock />;
   }
 

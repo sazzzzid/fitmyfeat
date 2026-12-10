@@ -4,7 +4,7 @@ import { Info } from "lucide-react";
 import { useState } from "react";
 import { StatusText, type StatusTone } from "@/components/layout/status-text";
 import { GymEditDialog } from "@/components/owner/gym-edit-dialog";
-import { isMapsUrl, missingGymFields } from "@/components/owner/gym-form-schema";
+import { isMapsUrl, missingGymFields, submitApprovalAction } from "@/components/owner/gym-form-schema";
 import { LogoTile } from "@/components/owner/gym-logo-tile";
 import { SubmitGymDialog } from "@/components/owner/submit-gym-dialog";
 import { Button } from "@/components/ui/button";
@@ -66,6 +66,8 @@ export function GymDetails({ gym }: { gym: Gym }) {
   const [submitOpen, setSubmitOpen] = useState(false);
   const editable = gym.status === GYM_STATUS.SETUP_IN_PROGRESS;
   const missing = missingGymFields(gym);
+  const approval = submitApprovalAction(gym.status, missing.length);
+  const code = gym.gymCode;
 
   return (
     <div className="space-y-6">
@@ -78,9 +80,33 @@ export function GymDetails({ gym }: { gym: Gym }) {
           </p>
         </div>
         {editable ? (
-          <Button type="button" className="h-9" onClick={() => setEditOpen(true)}>
+          <Button type="button" variant="outline" className="h-9" onClick={() => setEditOpen(true)}>
             Edit gym
           </Button>
+        ) : null}
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-muted/40 px-4 py-3">
+        <div className="min-w-0">
+          <p className="text-xs text-muted-foreground">Gym code</p>
+          <p
+            className={
+              code.length > 0
+                ? "mt-1 text-xl font-semibold tabular-nums text-primary-strong"
+                : "mt-1 text-sm text-muted-foreground"
+            }
+          >
+            {code.length > 0 ? code : "Not set"}
+          </p>
+        </div>
+        {approval.shown ? (
+          <div className="flex flex-col items-start gap-2">
+            <Button type="button" className="h-9" disabled={!approval.enabled} onClick={() => setSubmitOpen(true)}>
+              Submit for approval
+            </Button>
+            {approval.enabled ? null : (
+              <p className="text-xs text-muted-foreground">Add {missing.join(", ").toLowerCase()} to submit.</p>
+            )}
+          </div>
         ) : null}
       </div>
       <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
@@ -95,24 +121,8 @@ export function GymDetails({ gym }: { gym: Gym }) {
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         {NOTICE[gym.status]}
       </p>
-      {editable ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            className="h-9"
-            disabled={missing.length > 0}
-            onClick={() => setSubmitOpen(true)}
-          >
-            Submit for approval
-          </Button>
-          {missing.length > 0 ? (
-            <p className="text-xs text-muted-foreground">Add {missing.join(", ").toLowerCase()} to submit.</p>
-          ) : null}
-        </div>
-      ) : null}
       {editable ? <GymEditDialog open={editOpen} gym={gym} onOpenChange={setEditOpen} /> : null}
-      {editable ? <SubmitGymDialog open={submitOpen} onOpenChange={setSubmitOpen} /> : null}
+      {approval.shown ? <SubmitGymDialog open={submitOpen} onOpenChange={setSubmitOpen} /> : null}
     </div>
   );
 }

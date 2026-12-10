@@ -78,9 +78,28 @@ describe("navigationFor", () => {
 
   it("shows staff admin links for an active gym and when the gym cannot be read", () => {
     for (const gymStatus of ["active", "unknown"] as const) {
-      const nav = navigationFor({ permissions: [PERMISSIONS.MANAGE_STAFF], staff: null, gymStatus });
+      const nav = navigationFor({
+        permissions: [PERMISSIONS.MANAGE_STAFF, PERMISSIONS.AUDIT_LOG],
+        staff: null,
+        gymStatus,
+      });
       expect(labels(nav.owner)).toEqual(["Staff & Trainers", "Audit Log"]);
     }
+  });
+
+  it("hides gym screens for a gym owner who has not created a gym", () => {
+    const nav = navigationFor({
+      permissions: [
+        PERMISSIONS.MANAGE_MEMBERS,
+        PERMISSIONS.MANAGE_GYM_MARKETPLACE,
+        PERMISSIONS.MANAGE_STAFF,
+        PERMISSIONS.MANAGE_GYM_FINANCE,
+      ],
+      staff: null,
+      gymStatus: "error",
+      role: ROLES.GYM_OWNER,
+    });
+    expect(labels(nav.owner)).toEqual(["Dashboard", "Subscription", "Profile"]);
   });
 
   it("uses the super admin menu", () => {
@@ -101,7 +120,6 @@ describe("navigationFor", () => {
       "SaaS Plans",
       "Subscriptions",
       "Finance",
-      "Feature Management",
       "Marketplace",
       "Domains & Websites",
       "Communications",
@@ -224,15 +242,7 @@ describe("navigationFor", () => {
       staff: null,
       gymStatus: "pending",
     });
-    expect(labels(owner.owner)).toEqual([
-      "Members",
-      "Attendance",
-      "Membership Management",
-      "Leads & CRM",
-      "Feedback & Support",
-      "Membership Plans",
-      "Reports & Analytics",
-    ]);
+    expect(labels(owner.owner)).toEqual(["Members"]);
     const creator = navigationFor({
       permissions: [],
       staff: staff({ view: false, create: true, manage: false }),
@@ -247,27 +257,31 @@ describe("navigationFor", () => {
       staff: null,
       gymStatus: "active",
     });
-    expect(labels(nav.owner)).toEqual(["Dashboard", "Website Management", "Gym Settings", "Profile"]);
+    expect(labels(nav.owner)).toEqual(["Dashboard", "Profile"]);
     expect(nav.owner.map((item) => item.href)).toEqual([
       ROUTES.ownerDashboard,
-      ROUTES.ownerWebsite,
-      ROUTES.ownerConfiguration,
       ROUTES.ownerProfile,
     ]);
   });
 
   it("hides website management until the gym is active", () => {
     const pending = navigationFor({
-      permissions: [PERMISSIONS.MANAGE_GYM_SETUP],
+      permissions: [PERMISSIONS.GYM_WEBSITE, PERMISSIONS.MANAGE_GYM_SETUP],
       staff: null,
       gymStatus: "pending",
     });
-    expect(labels(pending.owner)).toEqual(["Dashboard", "Gym Settings", "Profile"]);
+    expect(labels(pending.owner)).toEqual(["Dashboard", "Profile"]);
     expect(labels(pending.owner)).not.toContain("Website Management");
+    const active = navigationFor({
+      permissions: [PERMISSIONS.GYM_WEBSITE],
+      staff: null,
+      gymStatus: "active",
+    });
+    expect(labels(active.owner)).toContain("Website Management");
   });
 
-  it("shows gym settings only with gym setup permission", () => {
-    const setup = navigationFor({ permissions: [PERMISSIONS.MANAGE_GYM_SETUP], staff: null, gymStatus: "unknown" });
+  it("shows gym settings only with the gym settings permission", () => {
+    const setup = navigationFor({ permissions: [PERMISSIONS.GYM_SETTINGS], staff: null, gymStatus: "unknown" });
     expect(labels(setup.owner)).toContain("Gym Settings");
     const profile = navigationFor({ permissions: [PERMISSIONS.MANAGE_OWNER_PROFILE], staff: null, gymStatus: "unknown" });
     expect(labels(profile.owner)).toEqual(["Profile"]);
@@ -280,7 +294,7 @@ describe("navigationFor", () => {
       staff: null,
       gymStatus: "active",
     });
-    expect(labels(nav.owner)).toEqual(["Finance", "Communications", "Marketing"]);
+    expect(labels(nav.owner)).toEqual(["Finance", "Communications"]);
     expect(nav.admin).toEqual([]);
   });
 
@@ -315,7 +329,7 @@ describe("navigationFor", () => {
       staff: null,
       gymStatus: "active",
     });
-    expect(labels(active.owner)).toEqual(["Communications", "Marketing"]);
+    expect(labels(active.owner)).toEqual(["Communications"]);
     const pending = navigationFor({
       permissions: [PERMISSIONS.MANAGE_COMMUNICATIONS],
       staff: null,
@@ -351,7 +365,7 @@ describe("navigationFor", () => {
       gymStatus: "pending",
       role: ROLES.GYM_OWNER,
     });
-    expect(labels(owner.owner)).toEqual(["Marketplace", "Subscription"]);
+    expect(labels(owner.owner)).toEqual(["Dashboard", "Marketplace", "Subscription", "Profile"]);
     expect(owner.owner.find((item) => item.label === "Marketplace")?.children?.map((child) => child.label)).toEqual([
       "Overview",
       "Products",
@@ -399,7 +413,7 @@ describe("navigationFor", () => {
       gymStatus: "pending",
       role: ROLES.GYM_OWNER,
     });
-    expect(labels(both.owner)).toEqual(["Marketplace", "Subscription"]);
+    expect(labels(both.owner)).toEqual(["Dashboard", "Marketplace", "Subscription", "Profile"]);
     expect(labels(both.admin)).toEqual(["Marketplace"]);
 
     const staffNav = navigationFor({

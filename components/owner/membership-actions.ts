@@ -21,6 +21,7 @@ export function membershipActions(member: MembershipActionMember): MembershipAct
   }
   switch (member.membership.status) {
     case MEMBERSHIP_STATUS.ACTIVE:
+    case MEMBERSHIP_STATUS.EXPIRING_SOON:
       return ["renew", "switch", "freeze", "leave"];
     case MEMBERSHIP_STATUS.FROZEN:
       return ["switch", "unfreeze", "leave"];

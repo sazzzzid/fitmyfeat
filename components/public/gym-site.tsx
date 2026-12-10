@@ -9,7 +9,7 @@ import { LogoTile } from "@/components/owner/gym-logo-tile";
 import { WEBSITE_NOT_FOUND } from "@/components/owner/lead-form";
 import { getPublicGalleryImage, getPublicWebsite } from "@/lib/api/gym-website";
 import { queryKeys } from "@/lib/api/query-keys";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import type { PublicGymPage } from "@/types/gym-website";
 
 export function GymSiteRoute() {
@@ -89,7 +89,7 @@ function PublishedPage({ subdomain, page }: { subdomain: string; page: PublicGym
           {page.plans.map((plan) => (
             <article key={plan.id} className="rounded-xl border border-border px-4 py-3">
               <p className="font-medium">{plan.name}</p>
-              <p className="text-sm">{formatPaise(plan.pricePaise)} · {plan.planInterval ?? `${plan.durationDays} days`}</p>
+              <p className="text-sm">{formatRupees(plan.price)} · {plan.planInterval ?? `${plan.durationDays} days`}</p>
               {plan.benefits.length > 0 ? <p className="text-sm text-muted-foreground">{plan.benefits.join(" · ")}</p> : null}
             </article>
           ))}

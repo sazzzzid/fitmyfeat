@@ -6,7 +6,7 @@ export type CounterMethod = "cash" | "upi" | "card" | "other";
 
 export type CounterPaymentKind = "advance" | "balance";
 
-export type MembershipCounterStatus = "active" | "frozen" | "expired" | "none";
+export type MembershipCounterStatus = "active" | "expiringSoon" | "frozen" | "expired" | "none";
 
 export interface PickupSummary {
   reservationId: string;
@@ -68,7 +68,7 @@ export interface PickupReceipt {
   status: string;
   pickedUpAt: string;
   memberName: string;
-  memberContact: string;
+  memberContact: string | null;
   membershipStatus: string;
   collectedBy: string | null;
   productName: string;

@@ -4,9 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { memberCapabilities } from "@/components/owner/member-capabilities";
 import { DashboardCard, Kpi } from "@/components/owner/dashboard-card";
-import { QueryResult } from "@/components/layout/page-states";
+import { MemberQueryResult } from "@/components/owner/member-query";
 import { buttonVariants } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
+import { PERMISSIONS } from "@/constants/permissions";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { getReports } from "@/lib/api/reports";
 import { queryKeys } from "@/lib/api/query-keys";
@@ -15,15 +16,15 @@ import type { GymReports } from "@/types/reports";
 
 export function ReportsView() {
   const user = useCurrentUser();
-  const canView = user.data ? memberCapabilities(user.data).view : false;
+  const canView = user.data ? memberCapabilities(user.data, PERMISSIONS.REPORTS).view : false;
   const reports = useQuery({ queryKey: queryKeys.reports, queryFn: getReports, enabled: canView });
 
   if (!user.data || !canView) return null;
 
   return (
-    <QueryResult isLoading={reports.isLoading} isError={reports.isError} error={reports.error} onRetry={() => void reports.refetch()}>
+    <MemberQueryResult isLoading={reports.isLoading} isError={reports.isError} error={reports.error} onRetry={() => void reports.refetch()}>
       {reports.data ? <ReportBody report={reports.data} /> : null}
-    </QueryResult>
+    </MemberQueryResult>
   );
 }
 

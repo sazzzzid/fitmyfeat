@@ -5,7 +5,7 @@ import { useState } from "react";
 import { noteBody, resolutionBody, ticketClosed, ticketCreate, ticketPatch } from "@/components/owner/support-form";
 import { MemberChoice, SupportSelect } from "@/components/owner/support-members";
 import { DashboardCard } from "@/components/owner/dashboard-card";
-import { QueryResult } from "@/components/layout/page-states";
+import { MemberQueryResult } from "@/components/owner/member-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -46,7 +46,7 @@ export function SupportTickets({ canView, canCreate, canManage }: { canView: boo
             <Select label="Status" value={status} options={{ "": "All", ...STATUS_LABEL }} onChange={setStatus} />
             <Select label="Kind" value={kind} options={{ "": "All", ...KIND_LABEL }} onChange={setKind} />
           </div>
-          <QueryResult isLoading={tickets.isLoading} isError={tickets.isError} error={tickets.error} onRetry={() => void tickets.refetch()}>
+          <MemberQueryResult isLoading={tickets.isLoading} isError={tickets.isError} error={tickets.error} onRetry={() => void tickets.refetch()}>
             <ul className="text-sm">
               {tickets.data?.tickets.map((ticket) => (
                 <li key={ticket.id} className="flex items-center justify-between gap-3 border-t border-border py-3 first:border-t-0 first:pt-0">
@@ -58,7 +58,7 @@ export function SupportTickets({ canView, canCreate, canManage }: { canView: boo
                 </li>
               ))}
             </ul>
-          </QueryResult>
+          </MemberQueryResult>
           {selected ? <TicketDetail id={selected} canManage={canManage} /> : null}
         </>
       ) : null}
@@ -102,9 +102,9 @@ function TicketDetail({ id, canManage }: { id: string; canManage: boolean }) {
     void client.invalidateQueries({ queryKey: queryKeys.memberSupportTicket(id) });
   }
   return (
-    <QueryResult isLoading={ticket.isLoading} isError={ticket.isError} error={ticket.error} onRetry={() => void ticket.refetch()}>
+    <MemberQueryResult isLoading={ticket.isLoading} isError={ticket.isError} error={ticket.error} onRetry={() => void ticket.refetch()}>
       {ticket.data ? <TicketEditor ticket={ticket.data} canManage={canManage} onSaved={refresh} /> : null}
-    </QueryResult>
+    </MemberQueryResult>
   );
 }
 

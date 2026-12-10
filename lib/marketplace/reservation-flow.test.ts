@@ -11,8 +11,10 @@ import type { Member } from "@/types/member";
 function member(overrides: Partial<Member> = {}): Member {
   return {
     id: "member-1",
+    memberCode: "0001",
     fullName: "Asha",
     contact: "9876543210",
+    gender: null,
     notes: null,
     leftAt: null,
     createdAt: "2026-01-01T00:00:00.000Z",

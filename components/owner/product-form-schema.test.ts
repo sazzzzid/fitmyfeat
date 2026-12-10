@@ -21,7 +21,7 @@ function product(overrides: Partial<MembershipProduct> = {}): MembershipProduct 
   return {
     id: "product-1",
     name: "Monthly",
-    pricePaise: 150000,
+    price: 1500,
     durationDays: 30,
     planInterval: null,
     benefits: [],
@@ -46,12 +46,13 @@ describe("productFormSchema", () => {
     expect(productFormSchema.safeParse({ ...valid, durationDays: "3650" }).success).toBe(true);
   });
 
-  it("rejects a price above the paise ceiling", () => {
-    expect(productFormSchema.safeParse({ ...valid, priceRupees: "21474836.48" }).success).toBe(false);
+  it("rejects more than two decimal places", () => {
+    expect(productFormSchema.safeParse({ ...valid, priceRupees: "9.999" }).success).toBe(false);
   });
 
-  it("accepts the largest price the backend stores", () => {
-    expect(productFormSchema.safeParse({ ...valid, priceRupees: paiseToRupees(2_147_483_647) }).success).toBe(true);
+  it("accepts a whole rupee amount and a two-decimal amount", () => {
+    expect(productFormSchema.safeParse({ ...valid, priceRupees: "1000" }).success).toBe(true);
+    expect(productFormSchema.safeParse({ ...valid, priceRupees: "9.99" }).success).toBe(true);
   });
 
   it.each(["", "   ", "a".repeat(65)])("rejects a name of %j", (name) => {
@@ -73,12 +74,14 @@ describe("rupee conversion", () => {
 });
 
 describe("toCreateRequest", () => {
-  it("converts rupees to paise and days to a number", () => {
+  it("sends the rupee amount unchanged and days as a number", () => {
     expect(toCreateRequest({ ...valid, priceRupees: "1499.50", durationDays: " 30 " })).toEqual({
       name: "Monthly",
-      pricePaise: 149950,
+      price: 1499.5,
       durationDays: 30,
     });
+    expect(toCreateRequest({ ...valid, priceRupees: "1000" }).price).toBe(1000);
+    expect(toCreateRequest({ ...valid, priceRupees: "9.99" }).price).toBe(9.99);
   });
 
   it("does not send isActive, so the backend defaults it to true", () => {
@@ -88,7 +91,7 @@ describe("toCreateRequest", () => {
   it("sends an interval without a day count", () => {
     expect(toCreateRequest({ ...valid, planInterval: "yearly" })).toEqual({
       name: "Monthly",
-      pricePaise: 150000,
+      price: 1500,
       planInterval: "yearly",
     });
   });
@@ -101,7 +104,7 @@ describe("toUpdateRequest", () => {
 
   it("sends only the changed fields", () => {
     expect(toUpdateRequest({ ...valid, priceRupees: "1800", durationDays: "45" }, product())).toEqual({
-      pricePaise: 180000,
+      price: 1800,
       durationDays: 45,
     });
   });

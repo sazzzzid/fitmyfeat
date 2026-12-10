@@ -5,7 +5,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { paiseToRupees } from "@/components/admin/plan-form-schema";
 import {
   emptyPayment,
   membershipPaymentSchema,
@@ -31,7 +30,7 @@ import { getErrorMessage } from "@/lib/api/client";
 import { getMembershipProducts } from "@/lib/api/membership-products";
 import { assignMembership, switchMembership } from "@/lib/api/members";
 import { queryKeys } from "@/lib/api/query-keys";
-import { formatDays, formatPaise } from "@/lib/format";
+import { formatDays, formatRupees, rupeeInput } from "@/lib/format";
 import type { Member } from "@/types/member";
 
 export type MembershipSaleMode = "assign" | "switch";
@@ -122,7 +121,7 @@ function AssignMembershipForm({
     setProductId(id);
     const product = active.find((item) => item.id === id);
     if (product) {
-      form.setValue("amountRupees", paiseToRupees(product.pricePaise), {
+      form.setValue("amountRupees", rupeeInput(product.price), {
         shouldValidate: form.formState.isSubmitted,
       });
     }
@@ -172,7 +171,7 @@ function AssignMembershipForm({
                   <SelectItem key={product.id} value={product.id}>
                     {product.name}
                     <span className="text-muted-foreground">
-                      {" "}· {formatPaise(product.pricePaise)} · {formatDays(product.durationDays)}
+                      {" "}· {formatRupees(product.price)} · {formatDays(product.durationDays)}
                     </span>
                   </SelectItem>
                 ))}
@@ -183,7 +182,7 @@ function AssignMembershipForm({
             register={form.register}
             control={form.control}
             errors={form.formState.errors}
-            listPricePaise={selected?.pricePaise ?? null}
+            listPrice={selected?.price ?? null}
           />
         </form>
       )}

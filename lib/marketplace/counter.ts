@@ -55,6 +55,9 @@ export function membershipCounterLabel(status: string): string {
   if (status === "active") {
     return "Active";
   }
+  if (status === "expiringSoon") {
+    return "Expiring Soon";
+  }
   if (status === "frozen") {
     return "Frozen";
   }
@@ -102,6 +105,9 @@ export function counterWarnings(input: {
   memberBranchName: string | null;
 }): string[] {
   const warnings: string[] = [];
+  if (input.membershipStatus === "expiringSoon") {
+    warnings.push("Membership is expiring soon. Pickup is still allowed.");
+  }
   if (input.membershipStatus === "expired") {
     warnings.push("Membership is expired. Pickup is still allowed.");
   }

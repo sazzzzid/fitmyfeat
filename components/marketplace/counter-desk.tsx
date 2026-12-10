@@ -7,6 +7,7 @@ import { useState, useSyncExternalStore } from "react";
 import { useForm } from "react-hook-form";
 import { CounterReceipt } from "@/components/marketplace/counter-receipt";
 import { ReasonDialog } from "@/components/marketplace/reason-dialog";
+import { memberContactText } from "@/components/owner/member-contact";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
@@ -174,7 +175,7 @@ export function CounterDesk({ reservationId }: { reservationId: string }) {
           <h2 className="text-lg font-semibold">{card.reservationNumber || card.reservationId}</h2>
           <p className="text-sm">{reservationStatusLabel(card.status)}</p>
         </div>
-        <p className="text-sm">{card.memberName ?? "Member"}{card.memberContact ? ` · ${card.memberContact}` : ""}</p>
+        <p className="text-sm">{card.memberName ?? "Member"} · {memberContactText(card.memberContact)}</p>
         <p className="text-sm">{card.productName ?? "Product"}{card.productSku ? ` · ${card.productSku}` : ""}{typeof card.quantity === "number" ? ` · Quantity ${card.quantity}` : ""}</p>
         <p className="text-sm">Membership {membershipCounterLabel(card.membershipStatus)}</p>
         <p className="text-sm">Pickup branch {card.branchName ?? "Not stored"}</p>

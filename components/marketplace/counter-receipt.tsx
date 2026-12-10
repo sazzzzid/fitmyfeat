@@ -1,4 +1,5 @@
 import { formatPaise } from "@/lib/format";
+import { memberContactText } from "@/components/owner/member-contact";
 import { formatMarketplaceTime } from "@/lib/marketplace/rules";
 import {
   collectedByLabel,
@@ -17,7 +18,7 @@ export function CounterReceipt({ receipt }: { receipt: PickupReceipt }) {
       </div>
       <dl className="space-y-2 text-sm">
         <Row label="Picked up" value={formatMarketplaceTime(receipt.pickedUpAt)} />
-        <Row label="Member" value={`${receipt.memberName} · ${receipt.memberContact}`} />
+        <Row label="Member" value={`${receipt.memberName} · ${memberContactText(receipt.memberContact)}`} />
         <Row label="Membership" value={membershipCounterLabel(receipt.membershipStatus)} />
         <Row label="Collected by" value={collectedByLabel(receipt.collectedBy)} />
         <Row label="Product" value={receipt.productSku ? `${receipt.productName} · ${receipt.productSku}` : receipt.productName} />

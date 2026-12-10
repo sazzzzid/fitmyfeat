@@ -21,7 +21,7 @@ vi.mock("@/lib/api/membership-products", () => ({
         {
           id: "product-1",
           name: "Monthly",
-          pricePaise: 100000,
+          price: 1000,
           durationDays: 30,
           planInterval: "monthly",
           benefits: [],
@@ -35,8 +35,10 @@ vi.mock("@/lib/api/membership-products", () => ({
 
 const member: Member = {
   id: "member-1",
+  memberCode: "0001",
   fullName: "Asha Rao",
   contact: "9000000000",
+  gender: null,
   notes: null,
   leftAt: null,
   createdAt: "2026-01-01T00:00:00.000Z",

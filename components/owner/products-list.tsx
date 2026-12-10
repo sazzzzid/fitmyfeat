@@ -5,14 +5,15 @@ import { useState } from "react";
 import { DeactivateProductDialog } from "@/components/owner/deactivate-product-dialog";
 import { isMemberGymBlocked } from "@/components/owner/member-access";
 import { MemberGymBlocked } from "@/components/owner/member-gym-blocked";
-import { EmptyBlock, QueryResult } from "@/components/layout/page-states";
+import { EmptyBlock } from "@/components/layout/page-states";
+import { MemberQueryResult } from "@/components/owner/member-query";
 import { StatusText } from "@/components/layout/status-text";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
 import { getMembershipProducts, updateMembershipProduct } from "@/lib/api/membership-products";
 import { queryKeys } from "@/lib/api/query-keys";
-import { formatDays, formatPaise } from "@/lib/format";
+import { formatDays, formatRupees } from "@/lib/format";
 import type { MembershipProduct } from "@/types/membership-product";
 
 export function ProductsList({
@@ -41,7 +42,7 @@ export function ProductsList({
   }
 
   return (
-    <QueryResult
+    <MemberQueryResult
       isLoading={products.isLoading}
       isError={products.isError}
       error={products.error}
@@ -64,7 +65,7 @@ export function ProductsList({
                     />
                   </div>
                   <div className="space-y-1">
-                    <p className="text-2xl font-semibold tabular-nums">{formatPaise(product.pricePaise)}</p>
+                    <p className="text-2xl font-semibold tabular-nums">{formatRupees(product.price)}</p>
                     <p className="text-sm text-muted-foreground">
                       {product.planInterval ? `${product.planInterval} · ` : ""}
                       {formatDays(product.durationDays)}
@@ -107,6 +108,6 @@ export function ProductsList({
           />
         </>
       ) : null}
-    </QueryResult>
+    </MemberQueryResult>
   );
 }

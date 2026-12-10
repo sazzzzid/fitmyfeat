@@ -16,7 +16,7 @@ import {
 } from "@/components/owner/lead-form";
 import { DashboardCard } from "@/components/owner/dashboard-card";
 import { LeadSelect } from "@/components/owner/lead-list";
-import { QueryResult } from "@/components/layout/page-states";
+import { MemberQueryResult } from "@/components/owner/member-query";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -49,11 +49,11 @@ export function LeadDetailPanel({ leadId, canManage }: { leadId: string; canMana
 
   return (
     <div className="space-y-6">
-      <QueryResult isLoading={lead.isLoading} isError={lead.isError} error={lead.error} onRetry={() => void lead.refetch()}>
+      <MemberQueryResult isLoading={lead.isLoading} isError={lead.isError} error={lead.error} onRetry={() => void lead.refetch()}>
         {lead.data ? <LeadBody lead={lead.data} canManage={canManage} /> : null}
-      </QueryResult>
+      </MemberQueryResult>
       <DashboardCard title="History">
-        <QueryResult isLoading={history.isLoading} isError={history.isError} error={history.error} onRetry={() => void history.refetch()}>
+        <MemberQueryResult isLoading={history.isLoading} isError={history.isError} error={history.error} onRetry={() => void history.refetch()}>
           {(history.data?.events.length ?? 0) === 0 ? (
             <p className="text-sm text-muted-foreground">No history.</p>
           ) : (
@@ -66,7 +66,7 @@ export function LeadDetailPanel({ leadId, canManage }: { leadId: string; canMana
               ))}
             </ul>
           )}
-        </QueryResult>
+        </MemberQueryResult>
       </DashboardCard>
     </div>
   );

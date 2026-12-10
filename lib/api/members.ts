@@ -1,3 +1,4 @@
+import { memberExportCsv } from "@/components/owner/member-contact";
 import { apiClient } from "@/lib/api/client";
 import { collectPages, pageCursor, pageParams, parsePage } from "@/lib/api/pages";
 import type {
@@ -10,6 +11,7 @@ import type {
   MemberImportRow,
   MemberNoteEntry,
   MemberProfile,
+  MemberSummary,
   MembershipPayment,
   MembersResponse,
   UpdateMemberRequest,
@@ -47,6 +49,11 @@ export async function collectMemberPages(
     return { items: page.members, nextCursor: page.nextCursor };
   });
   return { members };
+}
+
+export async function getMemberSummary(): Promise<MemberSummary> {
+  const response = await apiClient.get<MemberSummary>("/members/summary");
+  return response.data;
 }
 
 export async function getMemberProfile(id: string): Promise<MemberProfile> {
@@ -104,7 +111,8 @@ export async function exportMembers(accountStatus?: AccountStatus): Promise<void
     params: accountStatus ? { accountStatus } : undefined,
     responseType: "blob",
   });
-  saveBlob(response.data, "members.csv");
+  const csv = memberExportCsv(await response.data.text());
+  saveBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), "members.csv");
 }
 
 export async function transferMember(id: string, branchId: string): Promise<MemberProfile> {

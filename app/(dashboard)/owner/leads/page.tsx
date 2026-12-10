@@ -17,7 +17,7 @@ export default function OwnerLeadsPage() {
     return null;
   }
 
-  const capabilities = memberCapabilities(currentUser.data);
+  const capabilities = memberCapabilities(currentUser.data, PERMISSIONS.LEADS);
 
   return (
     <>

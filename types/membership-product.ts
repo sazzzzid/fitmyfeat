@@ -4,7 +4,7 @@ export type PlanInterval = (typeof PLAN_INTERVALS)[number];
 export interface MembershipProduct {
   id: string;
   name: string;
-  pricePaise: number;
+  price: number;
   durationDays: number;
   planInterval: PlanInterval | null;
   benefits: string[];
@@ -19,7 +19,7 @@ export interface MembershipProductsResponse {
 
 export interface CreateMembershipProductRequest {
   name: string;
-  pricePaise: number;
+  price: number;
   durationDays?: number;
   planInterval?: PlanInterval;
   benefits?: string[];
@@ -29,7 +29,7 @@ export interface CreateMembershipProductRequest {
 
 export interface UpdateMembershipProductRequest {
   name?: string;
-  pricePaise?: number;
+  price?: number;
   durationDays?: number;
   planInterval?: PlanInterval | null;
   benefits?: string[];

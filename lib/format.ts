@@ -8,6 +8,19 @@ export function formatPaise(paise: number): string {
   return currency.format(paise / 100);
 }
 
+/** Membership amounts are already rupees. `1000` is ₹1,000 and `9.99` is ₹9.99. */
+export function formatRupees(rupees: number): string {
+  return currency.format(rupees);
+}
+
+/** Text for a rupee input. Whole amounts stay whole. */
+export function rupeeInput(amount: number): string {
+  if (!Number.isFinite(amount)) {
+    return "";
+  }
+  return Number.isInteger(amount) ? String(amount) : amount.toFixed(2);
+}
+
 export function formatCount(value: number): string {
   return number.format(value);
 }

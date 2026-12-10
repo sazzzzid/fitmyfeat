@@ -53,31 +53,44 @@ describe("member forms", () => {
 
   it("sends create fields as multipart and tags as one JSON field", () => {
     const form = memberCreateForm(
-      { fullName: "Asha Rao", contact: "555-0100", notes: null, tags: ["Morning"], allowDuplicateContact: true },
+      { fullName: "Asha Rao", contact: "555-0100", gender: "female", notes: null, tags: ["Morning"], allowDuplicateContact: true },
       image,
     );
     expect(form.get("fullName")).toBe("Asha Rao");
     expect(form.get("contact")).toBe("555-0100");
+    expect(form.get("gender")).toBe("female");
     expect(form.has("notes")).toBe(false);
     expect(form.get("tags")).toBe('["Morning"]');
     expect(form.get("allowDuplicateContact")).toBe("true");
     expect(form.get("image")).toBe(image);
+    expect(form.has("memberCode")).toBe(false);
+    expect(form.has("createdAt")).toBe(false);
+    expect(form.has("joiningDate")).toBe(false);
+    expect(form.has("joinedAt")).toBe(false);
   });
 
   it("omits tags and the duplicate flag when they are not set", () => {
-    const form = memberCreateForm({ fullName: "Asha Rao", contact: "555-0100", notes: "mornings" }, image);
+    const form = memberCreateForm({ fullName: "Asha Rao", contact: "555-0100", gender: "male", notes: "mornings" }, image);
     expect(form.has("tags")).toBe(false);
     expect(form.has("allowDuplicateContact")).toBe(false);
+    expect(form.has("memberCode")).toBe(false);
+    expect(form.get("gender")).toBe("male");
     expect(form.get("notes")).toBe("mornings");
   });
 
   it("sends an image-only update and leaves a cleared note out of the form", () => {
     const onlyImage = memberUpdateForm({}, image);
     expect([...onlyImage.keys()]).toEqual(["image"]);
+    expect(onlyImage.has("memberCode")).toBe(false);
+    expect(onlyImage.has("gender")).toBe(false);
+    expect(onlyImage.has("createdAt")).toBe(false);
 
-    const cleared = memberUpdateForm({ fullName: "Bea", notes: null, tags: [] }, image);
+    const cleared = memberUpdateForm({ fullName: "Bea", notes: null, tags: [], gender: "other" }, image);
     expect(cleared.get("fullName")).toBe("Bea");
     expect(cleared.has("notes")).toBe(false);
     expect(cleared.get("tags")).toBe("[]");
+    expect(cleared.get("gender")).toBe("other");
+    expect(cleared.has("joiningDate")).toBe(false);
+    expect(cleared.has("joinedAt")).toBe(false);
   });
 });

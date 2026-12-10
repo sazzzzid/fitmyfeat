@@ -3,12 +3,13 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
+import { EmptyBlock } from "@/components/layout/page-states";
 import { ATTENDANCE_INVALID, isUtcDay, isUtcMonth, utcMonth, utcToday } from "@/components/owner/attendance-form";
 import { useRefreshAttendance } from "@/components/owner/attendance-desk";
-import { isMemberGymBlocked } from "@/components/owner/member-access";
+import { isGymFeatureDisabled, isMemberGymBlocked } from "@/components/owner/member-access";
 import { MemberGymBlocked } from "@/components/owner/member-gym-blocked";
 import { DashboardCard } from "@/components/owner/dashboard-card";
-import { QueryResult } from "@/components/layout/page-states";
+import { MemberQueryResult } from "@/components/owner/member-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -57,6 +58,9 @@ export function AttendanceReports({
   if ([history.error, daily.error, monthly.error].some(isMemberGymBlocked)) {
     return <MemberGymBlocked />;
   }
+  if ([history.error, daily.error, monthly.error].some(isGymFeatureDisabled)) {
+    return <EmptyBlock title="This gym screen is turned off." />;
+  }
 
   return (
     <div className="space-y-6">
@@ -82,9 +86,9 @@ export function AttendanceReports({
           <Button type="submit" variant="outline">Show</Button>
         </form>
         {filterError ? <p className="text-sm text-destructive" role="alert">{filterError}</p> : null}
-        <QueryResult isLoading={history.isLoading} isError={history.isError} error={history.error} onRetry={() => void history.refetch()}>
+        <MemberQueryResult isLoading={history.isLoading} isError={history.isError} error={history.error} onRetry={() => void history.refetch()}>
           <VisitList visits={history.data?.visits ?? []} canManage={canManage} onCorrect={onCorrect} empty="No visits." />
-        </QueryResult>
+        </MemberQueryResult>
       </DashboardCard>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
@@ -95,7 +99,7 @@ export function AttendanceReports({
           </Field>
         </div>
         {isUtcDay(day) ? null : <p className="text-sm text-destructive" role="alert">{ATTENDANCE_INVALID}</p>}
-        <QueryResult isLoading={daily.isLoading} isError={daily.isError} error={daily.error} onRetry={() => void daily.refetch()}>
+        <MemberQueryResult isLoading={daily.isLoading} isError={daily.isError} error={daily.error} onRetry={() => void daily.refetch()}>
           {daily.data ? (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
@@ -105,7 +109,7 @@ export function AttendanceReports({
               <VisitList visits={daily.data.visits} canManage={canManage} onCorrect={onCorrect} empty="No visits this day." />
             </div>
           ) : null}
-        </QueryResult>
+        </MemberQueryResult>
       </DashboardCard>
 
       <DashboardCard title="Monthly report">
@@ -115,7 +119,7 @@ export function AttendanceReports({
           </Field>
         </div>
         {isUtcMonth(month) ? null : <p className="text-sm text-destructive" role="alert">{ATTENDANCE_INVALID}</p>}
-        <QueryResult isLoading={monthly.isLoading} isError={monthly.isError} error={monthly.error} onRetry={() => void monthly.refetch()}>
+        <MemberQueryResult isLoading={monthly.isLoading} isError={monthly.isError} error={monthly.error} onRetry={() => void monthly.refetch()}>
           {monthly.data ? (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
@@ -136,7 +140,7 @@ export function AttendanceReports({
               )}
             </div>
           ) : null}
-        </QueryResult>
+        </MemberQueryResult>
       </DashboardCard>
       </div>
 
@@ -199,6 +203,9 @@ function Alerts({ canManage }: { canManage: boolean }) {
   if (isMemberGymBlocked(alerts.error)) {
     return <MemberGymBlocked />;
   }
+  if (isGymFeatureDisabled(alerts.error)) {
+    return <EmptyBlock title="This gym screen is turned off." />;
+  }
 
   async function checkOut(memberId: string) {
     setPendingId(memberId);
@@ -217,7 +224,7 @@ function Alerts({ canManage }: { canManage: boolean }) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <DashboardCard title="Absent">
-        <QueryResult isLoading={alerts.isLoading} isError={alerts.isError} error={alerts.error} onRetry={() => void alerts.refetch()}>
+        <MemberQueryResult isLoading={alerts.isLoading} isError={alerts.isError} error={alerts.error} onRetry={() => void alerts.refetch()}>
           {(alerts.data?.absent.length ?? 0) === 0 ? (
             <p className="text-sm text-muted-foreground">No members have been absent for 7 days.</p>
           ) : (
@@ -234,10 +241,10 @@ function Alerts({ canManage }: { canManage: boolean }) {
               ))}
             </ul>
           )}
-        </QueryResult>
+        </MemberQueryResult>
       </DashboardCard>
       <DashboardCard title="Open overnight">
-        <QueryResult isLoading={alerts.isLoading} isError={alerts.isError} error={alerts.error} onRetry={() => void alerts.refetch()}>
+        <MemberQueryResult isLoading={alerts.isLoading} isError={alerts.isError} error={alerts.error} onRetry={() => void alerts.refetch()}>
           {(alerts.data?.openOvernight.length ?? 0) === 0 ? (
             <p className="text-sm text-muted-foreground">No one is still checked in from before today.</p>
           ) : (
@@ -257,7 +264,7 @@ function Alerts({ canManage }: { canManage: boolean }) {
               ))}
             </ul>
           )}
-        </QueryResult>
+        </MemberQueryResult>
         {error ? <p className="text-sm text-destructive" role="alert">{error}</p> : null}
       </DashboardCard>
     </div>

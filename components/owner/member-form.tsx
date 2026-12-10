@@ -5,12 +5,15 @@ import { PlusIcon, UploadIcon, UserRoundIcon, XIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
+  createMemberFormSchema,
   isDuplicateContactError,
   memberFormSchema,
   type MemberFormValues,
 } from "@/components/owner/member-form-schema";
+import { GENDER_CHOICES, isMemberGender } from "@/components/owner/member-gender";
 import { MEMBER_IMAGE_INVALID, keepMemberImage, memberImageProblem, memberImageUrl } from "@/components/owner/member-image";
 import { isTag } from "@/components/owner/member-record-form";
+import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
@@ -35,11 +38,12 @@ export function MemberForm({
   onCancel: () => void;
 }) {
   const form = useForm<MemberFormValues>({
-    resolver: zodResolver(memberFormSchema),
+    resolver: zodResolver(mode === "create" ? createMemberFormSchema : memberFormSchema),
     defaultValues,
   });
   const [tag, setTag] = useState("");
   const [tags, setTags] = useState(defaultValues.tags);
+  const [gender, setGender] = useState(defaultValues.gender);
   const [image, setImage] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const currentPhoto = memberImageUrl(imageValue);
@@ -215,6 +219,21 @@ export function MemberForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField id="member-name" label="Full name" autoComplete="off" error={errors.fullName?.message} {...form.register("fullName")} />
         <FormField id="member-contact" label="Contact" autoComplete="off" error={errors.contact?.message} {...form.register("contact")} />
+        <ChoiceSelect
+          id="member-gender"
+          label="Gender"
+          value={gender}
+          items={GENDER_CHOICES}
+          placeholder={mode === "create" ? "Select gender" : "Unset"}
+          error={errors.gender?.message}
+          onChange={(next) => {
+            if (next !== "" && !isMemberGender(next)) {
+              return;
+            }
+            setGender(next);
+            form.setValue("gender", next, { shouldDirty: true, shouldValidate: true });
+          }}
+        />
       </div>
       <div className="space-y-2">
         <Label htmlFor="member-notes">

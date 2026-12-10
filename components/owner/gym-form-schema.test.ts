@@ -4,6 +4,7 @@ import {
   isGymEmail,
   isMapsUrl,
   missingGymFields,
+  submitApprovalAction,
   toGymFormValues,
   toGymUpdates,
   type GymFormValues,
@@ -18,6 +19,7 @@ const gym: Gym = {
   contact: "8287321504",
   timing: "10:00 AM – 2:00 PM",
   logoValue: "/uploads/gym-logos/gym-1.png",
+  gymCode: "0042",
   contactEmail: null,
   description: null,
   mapsUrl: null,
@@ -160,5 +162,21 @@ describe("missingGymFields", () => {
   it("treats a text logo as missing until an image is uploaded", () => {
     expect(missingGymFields({ ...gym, logoValue: "IW" })).toEqual(["Logo"]);
     expect(missingGymFields({ ...gym, logoValue: null })).toEqual(["Logo"]);
+  });
+});
+
+describe("submitApprovalAction", () => {
+  it("enables submit only when setup is in progress and nothing required is missing", () => {
+    expect(submitApprovalAction("setup_in_progress", 0)).toEqual({ shown: true, enabled: true });
+  });
+
+  it("keeps the action visible but disabled while required details are missing", () => {
+    expect(submitApprovalAction("setup_in_progress", 2)).toEqual({ shown: true, enabled: false });
+  });
+
+  it("hides the action once the gym is pending or active", () => {
+    expect(submitApprovalAction("pending", 0)).toEqual({ shown: false, enabled: false });
+    expect(submitApprovalAction("active", 0)).toEqual({ shown: false, enabled: false });
+    expect(submitApprovalAction("pending", 3)).toEqual({ shown: false, enabled: false });
   });
 });

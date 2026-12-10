@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { EmptyBlock, QueryResult } from "@/components/layout/page-states";
 import { DashboardCard } from "@/components/owner/dashboard-card";
-import { useMemberList, useMembershipPayments } from "@/components/owner/dashboard-queries";
+import { useMemberList, useMembershipPayments, useMemberSummary } from "@/components/owner/dashboard-queries";
 import { membershipDistribution, monthlyMembershipActivity } from "@/components/owner/dashboard-summary";
 import { PERMISSIONS } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
@@ -73,21 +73,19 @@ function ActivityRow({ label, value, detail }: { label: string; value: string; d
 
 export function MembershipActivity() {
   const { can } = usePermissions();
-  const expiring = useMemberList("expiring");
-  const expired = useMemberList("expired");
+  const summary = useMemberSummary();
   const payments = useMembershipPayments(can(PERMISSIONS.MANAGE_GYM_FINANCE));
   const monthly = payments.data ? monthlyMembershipActivity(payments.data.payments, new Date()) : null;
-  const queries = [expiring, expired];
 
   return (
     <DashboardCard title="Membership activity">
       <QueryResult
-        isLoading={queries.some((query) => query.isLoading)}
-        isError={queries.some((query) => query.isError)}
-        error={queries.find((query) => query.isError)?.error}
-        onRetry={() => queries.forEach((query) => void query.refetch())}
+        isLoading={summary.isLoading}
+        isError={summary.isError}
+        error={summary.error}
+        onRetry={() => void summary.refetch()}
       >
-        {expiring.data && expired.data ? (
+        {summary.data ? (
           <ul className="divide-y divide-border">
             <ActivityRow
               label="New memberships"
@@ -99,8 +97,8 @@ export function MembershipActivity() {
               value={monthly ? formatCount(monthly.renewals) : "—"}
               detail="This month"
             />
-            <ActivityRow label="Expiring this week" value={formatCount(expiring.data.members.length)} detail="Next 7 days" />
-            <ActivityRow label="Expired memberships" value={formatCount(expired.data.members.length)} detail="Not renewed" />
+            <ActivityRow label="Expiring soon" value={formatCount(summary.data.expiringSoon)} detail="7 days or less" />
+            <ActivityRow label="Expired" value={formatCount(summary.data.expired)} detail="End date has passed" />
           </ul>
         ) : null}
       </QueryResult>

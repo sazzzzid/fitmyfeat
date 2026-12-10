@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { rupeesToPaise } from "@/components/admin/plan-form-schema";
 import { PAYMENT_METHODS, type MembershipPayment, type PaymentMethod } from "@/types/member";
 
 /** Mirrors the backend payment rules. The amount is not compared with the list price. */
@@ -18,7 +17,7 @@ export const membershipPaymentSchema = z.object({
     const amount = value.trim();
     if (!RUPEES.test(amount)) {
       ctx.addIssue({ code: "custom", message: "Enter an amount in rupees with up to 2 decimals" });
-    } else if (rupeesToPaise(amount) > MAX_INT) {
+    } else if (Number(amount) > MAX_INT) {
       ctx.addIssue({ code: "custom", message: "Amount is too high" });
     }
   }),
@@ -51,7 +50,7 @@ export function toPaymentRequest(values: MembershipPaymentValues): MembershipPay
     throw new Error("Choose a method");
   }
   return {
-    amountReceivedPaise: rupeesToPaise(parsed.amountRupees.trim()),
+    amountReceived: Number(parsed.amountRupees.trim()),
     paidOn: parsed.paidOn,
     method: parsed.method,
   };

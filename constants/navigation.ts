@@ -33,19 +33,19 @@ export const OWNER_NAVIGATION = [
   {
     label: "Attendance",
     href: ROUTES.ownerAttendance,
-    permissions: [PERMISSIONS.MANAGE_MEMBERS],
+    permissions: [PERMISSIONS.ATTENDANCE],
     section: "Gym Operations",
   },
   {
     label: "Membership Management",
     href: ROUTES.ownerMemberships,
-    permissions: [PERMISSIONS.MANAGE_MEMBERS],
+    permissions: [PERMISSIONS.MEMBERSHIP_MANAGEMENT],
     section: "Gym Operations",
   },
   {
     label: "Leads & CRM",
     href: ROUTES.ownerLeads,
-    permissions: [PERMISSIONS.MANAGE_MEMBERS],
+    permissions: [PERMISSIONS.LEADS],
     section: "Gym Operations",
   },
   {
@@ -57,7 +57,7 @@ export const OWNER_NAVIGATION = [
   {
     label: "Feedback & Support",
     href: ROUTES.ownerSupport,
-    permissions: [PERMISSIONS.MANAGE_MEMBERS],
+    permissions: [PERMISSIONS.MEMBER_SUPPORT],
     section: "Gym Operations",
   },
   {
@@ -69,7 +69,7 @@ export const OWNER_NAVIGATION = [
   {
     label: "Membership Plans",
     href: ROUTES.ownerMembershipProducts,
-    permissions: [PERMISSIONS.MANAGE_MEMBERS],
+    permissions: [PERMISSIONS.MEMBERSHIP_PLANS],
     section: "Business Management",
   },
   {
@@ -109,31 +109,31 @@ export const OWNER_NAVIGATION = [
   {
     label: "Marketing",
     href: ROUTES.ownerMarketing,
-    permissions: [PERMISSIONS.MANAGE_COMMUNICATIONS],
+    permissions: [PERMISSIONS.MARKETING],
     section: "Growth & Engagement",
   },
   {
     label: "Website Management",
     href: ROUTES.ownerWebsite,
-    permissions: [PERMISSIONS.MANAGE_GYM_SETUP],
+    permissions: [PERMISSIONS.GYM_WEBSITE],
     section: "Growth & Engagement",
   },
   {
     label: "Reports & Analytics",
     href: ROUTES.ownerReports,
-    permissions: [PERMISSIONS.MANAGE_MEMBERS],
+    permissions: [PERMISSIONS.REPORTS],
     section: "Insights & Administration",
   },
   {
     label: "Gym Settings",
     href: ROUTES.ownerConfiguration,
-    permissions: [PERMISSIONS.MANAGE_GYM_SETUP],
+    permissions: [PERMISSIONS.GYM_SETTINGS],
     section: "Insights & Administration",
   },
   {
     label: "Audit Log",
     href: ROUTES.ownerAuditLog,
-    permissions: [PERMISSIONS.MANAGE_STAFF],
+    permissions: [PERMISSIONS.AUDIT_LOG],
     section: "Insights & Administration",
   },
   {
@@ -158,7 +158,6 @@ export const ADMIN_NAVIGATION = [
   { label: "SaaS Plans", href: ROUTES.adminPlans, permissions: [PERMISSIONS.MANAGE_PLANS], section: "SaaS & Revenue" },
   { label: "Subscriptions", href: ROUTES.adminSubscriptions, permissions: [PERMISSIONS.MANAGE_SUBSCRIPTIONS], section: "SaaS & Revenue" },
   { label: "Finance", href: ROUTES.adminFinance, permissions: [PERMISSIONS.MANAGE_PLATFORM_FINANCE], section: "SaaS & Revenue" },
-  { label: "Feature Management", href: ROUTES.adminModules, permissions: [PERMISSIONS.MANAGE_PLANS], section: "Platform Features" },
   {
     label: "Marketplace",
     href: ROUTES.adminMarketplace,

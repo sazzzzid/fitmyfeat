@@ -45,7 +45,11 @@ export function MemberDialog({
         await updateMember(member.id, body);
       }
     } else if (image) {
-      await createMember(memberCreateForm(toCreateRequest(values, allowDuplicate), image));
+      const body = toCreateRequest(values, allowDuplicate);
+      if (!body) {
+        return;
+      }
+      await createMember(memberCreateForm(body, image));
     } else {
       return;
     }

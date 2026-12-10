@@ -1,3 +1,4 @@
+import { memberMatchesSearch } from "@/components/owner/member-contact";
 import { ACCOUNT_STATUSES, MEMBER_FILTERS, type AccountStatus, type MemberFilter } from "@/types/member";
 
 /** `"current"` omits the query param. The other values are sent as `status`. */
@@ -71,15 +72,13 @@ export function memberListQuery(
 }
 
 /** Narrows the rows already loaded for the current status. It does not call the API. */
-export function filterMembers<T extends { fullName: string; contact: string }>(
+export function filterMembers<T extends { fullName: string; contact: string | null }>(
   members: readonly T[],
   query: string,
 ): readonly T[] {
-  const needle = query.trim().toLowerCase();
+  const needle = query.trim();
   if (needle.length === 0) {
     return members;
   }
-  return members.filter(
-    (member) => member.fullName.toLowerCase().includes(needle) || member.contact.toLowerCase().includes(needle),
-  );
+  return members.filter((member) => memberMatchesSearch(member, needle));
 }

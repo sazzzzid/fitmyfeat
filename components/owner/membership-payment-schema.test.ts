@@ -8,23 +8,25 @@ import {
 const valid = { amountRupees: "1500", paidOn: "2026-11-22", method: "cash" };
 
 describe("membershipPaymentSchema", () => {
-  it("converts rupees, including zero", () => {
-    expect(toPaymentRequest({ ...valid, amountRupees: "0" }).amountReceivedPaise).toBe(0);
-    expect(toPaymentRequest({ ...valid, amountRupees: "0.00" }).amountReceivedPaise).toBe(0);
-    expect(toPaymentRequest({ ...valid, amountRupees: "1500.50" }).amountReceivedPaise).toBe(150050);
+  it("sends the rupee amount unchanged, including zero and two decimals", () => {
+    expect(toPaymentRequest({ ...valid, amountRupees: "0" }).amountReceived).toBe(0);
+    expect(toPaymentRequest({ ...valid, amountRupees: "0.00" }).amountReceived).toBe(0);
+    expect(toPaymentRequest({ ...valid, amountRupees: "9.99" }).amountReceived).toBe(9.99);
+    expect(toPaymentRequest({ ...valid, amountRupees: "1000" }).amountReceived).toBe(1000);
   });
 
-  it("rejects an amount above the paise ceiling", () => {
-    expect(membershipPaymentSchema.safeParse({ ...valid, amountRupees: "21474836.47" }).success).toBe(true);
-    expect(membershipPaymentSchema.safeParse({ ...valid, amountRupees: "21474836.48" }).success).toBe(false);
+  it("rejects an amount above the stored maximum", () => {
+    expect(membershipPaymentSchema.safeParse({ ...valid, amountRupees: "2147483647" }).success).toBe(true);
+    expect(membershipPaymentSchema.safeParse({ ...valid, amountRupees: "2147483648" }).success).toBe(false);
+    expect(membershipPaymentSchema.safeParse({ ...valid, amountRupees: "9.999" }).success).toBe(false);
   });
 
   it("accepts an amount below or above a list price", () => {
-    const listPricePaise = 150_000;
+    const listPrice = 1500;
     const below = toPaymentRequest({ ...valid, amountRupees: "1" });
     const above = toPaymentRequest({ ...valid, amountRupees: "5000", method: "upi" });
-    expect(below.amountReceivedPaise).toBeLessThan(listPricePaise);
-    expect(above.amountReceivedPaise).toBeGreaterThan(listPricePaise);
+    expect(below.amountReceived).toBeLessThan(listPrice);
+    expect(above.amountReceived).toBeGreaterThan(listPrice);
   });
 
   it("accepts cash, UPI, and card only", () => {

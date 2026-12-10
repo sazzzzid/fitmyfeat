@@ -18,6 +18,10 @@ describe("membershipActions", () => {
     expect(membershipActions(row(MEMBERSHIP_STATUS.ACTIVE))).toEqual(["renew", "switch", "freeze", "leave"]);
   });
 
+  it("offers the same actions for a membership expiring within 7 days", () => {
+    expect(membershipActions(row(MEMBERSHIP_STATUS.EXPIRING_SOON))).toEqual(["renew", "switch", "freeze", "leave"]);
+  });
+
   it("offers switch, unfreeze, and leave for a frozen membership, and not renew", () => {
     expect(membershipActions(row(MEMBERSHIP_STATUS.FROZEN))).toEqual(["switch", "unfreeze", "leave"]);
   });

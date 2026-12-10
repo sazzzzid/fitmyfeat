@@ -96,7 +96,7 @@ export interface OutstandingMember {
   productName: string | null;
   /** YYYY-MM-DD. Null when the member has no membership. */
   dueOn: string | null;
-  membershipStatus: "active" | "frozen" | "expired" | "none";
+  membershipStatus: "active" | "expiringSoon" | "frozen" | "expired" | "none";
 }
 
 export interface OutstandingResponse {

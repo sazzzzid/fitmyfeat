@@ -1,13 +1,14 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { ExternalLinkIcon, EyeIcon, UserRoundIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { EllipsisVerticalIcon, ExternalLinkIcon, EyeIcon, PencilIcon, UserRoundIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 import { AssignMembershipDialog, type MembershipSaleMode } from "@/components/owner/assign-membership-dialog";
 import { isMemberGymBlocked } from "@/components/owner/member-access";
 import { canEditMember, visibleMembershipActions, type MemberCapabilities } from "@/components/owner/member-capabilities";
 import { membersQueryStatus, type AccountListFilter, type MemberListFilter } from "@/components/owner/member-filter";
+import { memberContactText } from "@/components/owner/member-contact";
 import { memberImageUrl } from "@/components/owner/member-image";
 import { MemberGymBlocked } from "@/components/owner/member-gym-blocked";
 import { membershipActions, type MembershipActionName } from "@/components/owner/membership-actions";
@@ -15,9 +16,8 @@ import {
   MembershipActionDialog,
   type MembershipConfirmAction,
 } from "@/components/owner/membership-action-dialog";
-import { useListCursor } from "@/components/layout/list-cursor";
-import { PageControls } from "@/components/layout/page-controls";
-import { EmptyBlock, QueryResult } from "@/components/layout/page-states";
+import { EmptyBlock } from "@/components/layout/page-states";
+import { MemberQueryResult } from "@/components/owner/member-query";
 import { StatusText, type StatusTone } from "@/components/layout/status-text";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -31,25 +31,21 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { memberPath } from "@/constants/routes";
 import { getMembers } from "@/lib/api/members";
 import { queryKeys } from "@/lib/api/query-keys";
-import { formatDate, formatPaise } from "@/lib/format";
-import type { AccountStatus, Member, MembershipStatus } from "@/types/member";
+import { formatDate } from "@/lib/format";
+import type { Member, MembershipStatus } from "@/types/member";
 
 const STATUS_LABEL: Record<MembershipStatus, string> = {
   active: "Active",
+  expiringSoon: "Expiring Soon",
   frozen: "Frozen",
   expired: "Expired",
 };
 
 const STATUS_TONE: Record<MembershipStatus, StatusTone> = {
   active: "success",
+  expiringSoon: "warning",
   frozen: "info",
-  expired: "warning",
-};
-
-const ACCOUNT_LABEL: Record<AccountStatus, string> = {
-  active: "Active",
-  inactive: "Inactive",
-  suspended: "Suspended",
+  expired: "destructive",
 };
 
 const ACTION_LABEL: Record<MembershipActionName, string> = {
@@ -91,24 +87,16 @@ export function MembersTable({
   onEdit: (member: Member) => void;
 }) {
   const [search, setSearch] = useState(() => query.trim());
-  const { cursor, setCursor } = useListCursor();
   useEffect(() => {
     const timer = window.setTimeout(() => setSearch(query.trim()), 300);
     return () => window.clearTimeout(timer);
   }, [query]);
   const accountStatus = account === "all" ? undefined : account;
-  const listKey = `${filter}|${search}|${accountStatus ?? ""}|${tag.trim()}`;
-  const seenList = useRef(listKey);
-  useEffect(() => {
-    if (seenList.current === listKey) {
-      return;
-    }
-    seenList.current = listKey;
-    setCursor(null);
-  }, [listKey, setCursor]);
-  const members = useQuery({
-    queryKey: queryKeys.membersList(filter, search, accountStatus ?? "", tag.trim(), cursor),
-    queryFn: () => getMembers(membersQueryStatus(filter), search, { accountStatus, tag }, cursor),
+  const members = useInfiniteQuery({
+    queryKey: queryKeys.membersList(filter, search, accountStatus ?? "", tag.trim()),
+    queryFn: ({ pageParam }) => getMembers(membersQueryStatus(filter), search, { accountStatus, tag }, pageParam),
+    initialPageParam: "",
+    getNextPageParam: (page) => (typeof page.nextCursor === "string" && page.nextCursor.length > 0 ? page.nextCursor : undefined),
   });
   const [photo, setPhoto] = useState<Member | null>(null);
   const [sale, setSale] = useState<{ mode: MembershipSaleMode; member: Member } | null>(null);
@@ -123,14 +111,14 @@ export function MembersTable({
   }
 
   const empty = emptyState(filter);
-  const rows = members.data?.members ?? [];
+  const rows = members.data?.pages.flatMap((page) => page.members) ?? [];
 
   if (members.isError && isMemberGymBlocked(members.error)) {
     return <MemberGymBlocked />;
   }
 
   return (
-    <QueryResult
+    <MemberQueryResult
       isLoading={members.isLoading}
       isError={members.isError}
       error={members.error}
@@ -143,13 +131,23 @@ export function MembersTable({
         />
       ) : members.data ? (
         <>
-          <p className="text-sm text-muted-foreground">{rows.length === 1 ? "1 member" : `${rows.length} members`}</p>
-          <Table>
+          <Table className="table-fixed">
+            <colgroup>
+              <col className="w-[7.5rem]" />
+              <col />
+              <col className="w-[9.5rem]" />
+              <col className="w-[8.5rem]" />
+              <col className="w-[8.5rem]" />
+              <col className="w-[8.5rem]" />
+              <col className="w-[8.5rem]" />
+              <col className="w-[8.75rem]" />
+            </colgroup>
             <TableHeader>
               <TableRow>
+                <TableHead>Member Id</TableHead>
                 <TableHead>Member</TableHead>
                 <TableHead>Contact</TableHead>
-                <TableHead>Account</TableHead>
+                <TableHead>Joined</TableHead>
                 <TableHead>Plan</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Ends</TableHead>
@@ -160,31 +158,33 @@ export function MembersTable({
               {rows.map((member) => {
                 const membership = member.membership;
                 const visible = visibleMembershipActions(membershipActions(member), capabilities);
-                const menuActions = visible.filter((action) => action !== "assign");
                 const allowEdit = canEditMember(capabilities);
                 return (
                   <TableRow key={member.id}>
-                    <TableCell>
-                      <Link href={memberPath(member.id)} className="font-medium underline-offset-4 hover:underline">
-                        {member.fullName}
-                      </Link>
-                      {member.leftAt ? (
-                        <span className="mt-0.5 block text-xs text-muted-foreground">Left {formatDate(member.leftAt)}</span>
-                      ) : null}
-                      {member.tags.length > 0 ? (
-                        <span className="mt-0.5 block max-w-48 truncate text-xs text-muted-foreground">
-                          {member.tags.slice(0, 3).join(", ")}
+                    <TableCell className="tabular-nums">{member.memberCode}</TableCell>
+                    <TableCell className="min-w-0 whitespace-normal">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted/40">
+                          <MemberPhoto member={member} />
                         </span>
-                      ) : null}
+                        <div className="min-w-0">
+                          <Link href={memberPath(member.id)} className="font-medium underline-offset-4 hover:underline">
+                            {member.fullName}
+                          </Link>
+                          {member.leftAt ? (
+                            <span className="mt-0.5 block text-xs text-muted-foreground">Left {formatDate(member.leftAt)}</span>
+                          ) : null}
+                          {member.tags.length > 0 ? (
+                            <span className="mt-0.5 block max-w-48 truncate text-xs text-muted-foreground">
+                              {member.tags.slice(0, 3).join(", ")}
+                            </span>
+                          ) : null}
+                        </div>
+                      </div>
                     </TableCell>
-                    <TableCell>{member.contact}</TableCell>
-                    <TableCell>
-                      <StatusText
-                        label={ACCOUNT_LABEL[member.accountStatus ?? "active"]}
-                        tone={member.accountStatus === "suspended" ? "warning" : member.accountStatus === "inactive" ? "muted" : "success"}
-                      />
-                    </TableCell>
-                    <TableCell>{membership ? membership.productName : "No membership"}</TableCell>
+                    <TableCell>{memberContactText(member.contact)}</TableCell>
+                    <TableCell>{formatDate(member.createdAt)}</TableCell>
+                    <TableCell>{membership ? membership.productName : <span className="text-muted-foreground">—</span>}</TableCell>
                     <TableCell>
                       {membership ? (
                         <StatusText label={STATUS_LABEL[membership.status]} tone={STATUS_TONE[membership.status]} />
@@ -193,16 +193,9 @@ export function MembersTable({
                       )}
                     </TableCell>
                     <TableCell className="tabular-nums">
-                      {membership ? (
-                        <span>
-                          {formatDate(membership.currentPeriodEnd)}
-                          <span className="text-muted-foreground"> · {formatPaise(membership.pricePaise)}</span>
-                        </span>
-                      ) : (
-                        <span className="text-muted-foreground">—</span>
-                      )}
+                      {membership ? formatDate(membership.currentPeriodEnd) : <span className="text-muted-foreground">—</span>}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="whitespace-nowrap text-right">
                       <div className="flex justify-end gap-2">
                         <Button
                           type="button"
@@ -213,27 +206,37 @@ export function MembersTable({
                         >
                           <EyeIcon />
                         </Button>
-                        {visible.includes("assign") ? (
-                          <Button type="button" className="h-8" onClick={() => runAction("assign", member)}>
-                            Assign
+                        {allowEdit ? (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            aria-label={`Edit ${member.fullName}`}
+                            onClick={() => onEdit(member)}
+                          >
+                            <PencilIcon />
                           </Button>
                         ) : null}
-                        {menuActions.length > 0 || allowEdit ? (
+                        {visible.length > 0 ? (
                           <DropdownMenu>
                             <DropdownMenuTrigger
-                              render={<Button type="button" variant="outline" className="h-8" />}
+                              render={
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="icon"
+                                  aria-label={`More actions for ${member.fullName}`}
+                                />
+                              }
                             >
-                              Actions
+                              <EllipsisVerticalIcon />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              {menuActions.map((action) => (
+                              {visible.map((action) => (
                                 <DropdownMenuItem key={action} onClick={() => runAction(action, member)}>
                                   {ACTION_LABEL[action]}
                                 </DropdownMenuItem>
                               ))}
-                              {allowEdit ? (
-                                <DropdownMenuItem onClick={() => onEdit(member)}>Edit</DropdownMenuItem>
-                              ) : null}
                             </DropdownMenuContent>
                           </DropdownMenu>
                         ) : null}
@@ -244,12 +247,13 @@ export function MembersTable({
               })}
             </TableBody>
           </Table>
-          <PageControls
-            cursor={cursor}
-            nextCursor={members.data?.nextCursor}
-            onFirst={() => setCursor(null)}
-            onNext={() => setCursor(members.data?.nextCursor ?? null)}
-          />
+          {members.hasNextPage ? (
+            <div className="flex justify-center">
+              <Button type="button" variant="outline" disabled={members.isFetchingNextPage} onClick={() => void members.fetchNextPage()}>
+                {members.isFetchingNextPage ? "Loading" : "Load more"}
+              </Button>
+            </div>
+          ) : null}
           <MemberPhotoDialog member={photo} onOpenChange={(open) => { if (!open) setPhoto(null); }} />
           <AssignMembershipDialog
             mode={sale?.mode ?? "assign"}
@@ -260,7 +264,7 @@ export function MembersTable({
                 setSale(null);
               }
             }}
-            onSaved={() => setCursor(null)}
+            onSaved={() => void members.refetch()}
           />
           <MembershipActionDialog
             action={confirming?.action ?? null}
@@ -271,11 +275,23 @@ export function MembersTable({
                 setConfirming(null);
               }
             }}
-            onSaved={() => setCursor(null)}
+            onSaved={() => void members.refetch()}
           />
         </>
       ) : null}
-    </QueryResult>
+    </MemberQueryResult>
+  );
+}
+
+function MemberPhoto({ member }: { member: Member }) {
+  const src = memberImageUrl(member.imageValue);
+  if (!src) {
+    return <UserRoundIcon className="size-4 text-muted-foreground" aria-hidden />;
+  }
+  return (
+    // The photo is a user-uploaded file served by the API, not a bundled image.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt="" width={36} height={36} className="size-full object-cover" />
   );
 }
 
@@ -286,7 +302,7 @@ function MemberPhotoDialog({ member, onOpenChange }: { member: Member | null; on
       <DialogContent className="sm:max-w-md">
         <DialogHeader className="pr-8">
           <DialogTitle className="truncate">{member?.fullName ?? "Member"}</DialogTitle>
-          <DialogDescription className="truncate">{member?.contact ?? "Member photo"}</DialogDescription>
+          <DialogDescription className="truncate">{member ? memberContactText(member.contact) : "Member photo"}</DialogDescription>
         </DialogHeader>
         <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/40">
           {src ? (

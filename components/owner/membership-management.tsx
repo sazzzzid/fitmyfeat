@@ -8,12 +8,14 @@ import { memberCapabilities } from "@/components/owner/member-capabilities";
 import { MemberGymBlocked } from "@/components/owner/member-gym-blocked";
 import { MembershipChangeDialog, type MembershipChangeMode } from "@/components/owner/membership-change-dialog";
 import { DashboardCard } from "@/components/owner/dashboard-card";
-import { ForbiddenBlock, QueryResult } from "@/components/layout/page-states";
+import { ForbiddenBlock } from "@/components/layout/page-states";
+import { MemberQueryResult } from "@/components/owner/member-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
 import { ROUTES } from "@/constants/routes";
+import { PERMISSIONS } from "@/constants/permissions";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { getErrorMessage } from "@/lib/api/client";
 import {
@@ -25,11 +27,11 @@ import {
   type ExpiredMembership,
 } from "@/lib/api/membership-records";
 import { queryKeys } from "@/lib/api/query-keys";
-import { formatDate, formatDateTime, formatPaise } from "@/lib/format";
+import { formatDate, formatDateTime, formatRupees } from "@/lib/format";
 
 export function MembershipManagement() {
   const user = useCurrentUser();
-  const capabilities = user.data ? memberCapabilities(user.data) : null;
+  const capabilities = user.data ? memberCapabilities(user.data, PERMISSIONS.MEMBERSHIP_MANAGEMENT) : null;
   const expired = useQuery({
     queryKey: queryKeys.expiredMemberships,
     queryFn: getExpiredMemberships,
@@ -93,7 +95,7 @@ function Expired({
   return (
     <DashboardCard title="Expired memberships">
       <p className="text-sm text-muted-foreground">Members who have not left and whose period has ended. Expired is the reported state, not a stored status.</p>
-      <QueryResult isLoading={loading} isError={isError} error={error} onRetry={onRetry}>
+      <MemberQueryResult isLoading={loading} isError={isError} error={error} onRetry={onRetry}>
         {memberships.length === 0 ? <p className="text-sm text-muted-foreground">No expired memberships.</p> : null}
         <ul className="text-sm">
           {memberships.map((membership) => (
@@ -114,7 +116,7 @@ function Expired({
             </li>
           ))}
         </ul>
-      </QueryResult>
+      </MemberQueryResult>
       {action ? (
         <MembershipChangeDialog
           mode={action.mode}
@@ -164,7 +166,7 @@ function Cancellations({
   return (
     <DashboardCard title="Cancellation requests">
       <p className="text-sm text-muted-foreground">Approval ends the period now. It does not delete the membership or mark the member as left.</p>
-      <QueryResult isLoading={loading} isError={isError} error={error} onRetry={onRetry}>
+      <MemberQueryResult isLoading={loading} isError={isError} error={error} onRetry={onRetry}>
         {rows.length === 0 ? <p className="text-sm text-muted-foreground">No cancellation requests.</p> : null}
         <ul className="text-sm">
           {rows.map((row) => (
@@ -184,7 +186,7 @@ function Cancellations({
             </li>
           ))}
         </ul>
-      </QueryResult>
+      </MemberQueryResult>
       {message ? <p className="text-sm text-destructive" role="alert">{message}</p> : null}
     </DashboardCard>
   );
@@ -217,7 +219,7 @@ function HistoryLookup({ canManage }: { canManage: boolean }) {
         <Button type="submit" variant="outline">Open</Button>
       </form>
       {openId.length > 0 ? (
-        <QueryResult isLoading={history.isLoading} isError={history.isError} error={history.error} onRetry={() => void history.refetch()}>
+        <MemberQueryResult isLoading={history.isLoading} isError={history.isError} error={history.error} onRetry={() => void history.refetch()}>
           {history.data ? (
             <div className="space-y-4">
             <div className="grid items-start gap-6 lg:grid-cols-3">
@@ -227,7 +229,7 @@ function HistoryLookup({ canManage }: { canManage: boolean }) {
                   <ul className="text-sm">
                     {history.data.plans.map((plan) => (
                       <li key={`${plan.action}-${plan.createdAt}`} className="border-t border-border py-3 first:border-t-0 first:pt-0">
-                        {PLAN_ACTION[plan.action]} {plan.productName} · {formatPaise(plan.pricePaise)} · Paid {plan.paidOn}
+                        {PLAN_ACTION[plan.action]} {plan.productName} · {formatRupees(plan.price)} · Paid {plan.paidOn}
                       </li>
                     ))}
                   </ul>
@@ -257,7 +259,7 @@ function HistoryLookup({ canManage }: { canManage: boolean }) {
             {canManage ? <Button type="button" variant="outline" onClick={() => setCancelOpen(true)}>Request cancellation</Button> : null}
             </div>
           ) : null}
-        </QueryResult>
+        </MemberQueryResult>
       ) : null}
       {cancelOpen ? (
         <MembershipChangeDialog
