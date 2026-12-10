@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { getPlatformReport } from "@/lib/api/finance";
 import { queryKeys } from "@/lib/api/query-keys";
 import { financeRangeError, type FinanceRange } from "@/lib/finance-range";
-import { formatCount, formatPaise } from "@/lib/format";
+import { formatCount, formatRupees } from "@/lib/format";
 import type { PlatformReport } from "@/types/finance";
 
 function Line({ label, detail, value }: { label: string; detail?: string; value: string }) {
@@ -30,13 +30,13 @@ function ReportSummary({ report }: { report: PlatformReport }) {
     report.failedCount === 1 ? "1 failed charge" : `${formatCount(report.failedCount)} failed charges`;
   return (
     <dl className="max-w-md">
-      <Line label="Revenue" value={formatPaise(report.revenuePaise)} />
-      <Line label="Refunded" value={formatPaise(report.refundedPaise)} />
-      <Line label="Commission" value={formatPaise(report.commissionPaise)} />
-      <Line label="Failed payments" detail={failed} value={formatPaise(report.failedPaise)} />
+      <Line label="Revenue" value={formatRupees(report.revenue)} />
+      <Line label="Refunded" value={formatRupees(report.refunded)} />
+      <Line label="Commission" value={formatRupees(report.commission)} />
+      <Line label="Failed payments" detail={failed} value={formatRupees(report.failed)} />
       <div className="mt-2 flex items-baseline justify-between gap-6 border-t border-border pt-3">
         <dt className="text-sm font-semibold">Net revenue</dt>
-        <dd className="text-xl font-semibold tabular-nums text-primary-strong">{formatPaise(report.netPaise)}</dd>
+        <dd className="text-xl font-semibold tabular-nums text-primary-strong">{formatRupees(report.net)}</dd>
       </div>
     </dl>
   );

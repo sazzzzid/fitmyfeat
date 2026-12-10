@@ -23,7 +23,7 @@ import { getErrorMessage } from "@/lib/api/client";
 import { createSettlement, getSettlements } from "@/lib/api/finance";
 import { queryKeys } from "@/lib/api/query-keys";
 import { currentUtcMonth, settlementMonthError } from "@/lib/finance-range";
-import { formatDateTime, formatMonth, formatPaise } from "@/lib/format";
+import { formatDateTime, formatMonth, formatRupees } from "@/lib/format";
 
 export function PlatformSettlements() {
   const queryClient = useQueryClient();
@@ -114,7 +114,7 @@ export function PlatformSettlements() {
               {settlements.data.settlements.map((settlement) => (
                 <TableRow key={settlement.id} className="h-12">
                   <TableCell className="px-5 font-medium">{formatMonth(settlement.month)}</TableCell>
-                  <TableCell className="px-3 text-right tabular-nums">{formatPaise(settlement.amountPaise)}</TableCell>
+                  <TableCell className="px-3 text-right tabular-nums">{formatRupees(settlement.amount)}</TableCell>
                   <TableCell className="px-3">
                     <Badge variant="secondary" className="gap-1.5 bg-success/10 text-success">
                       <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />

@@ -8,7 +8,7 @@ import { getErrorMessage } from "@/lib/api/client";
 import { getPlatformReport } from "@/lib/api/finance";
 import { queryKeys } from "@/lib/api/query-keys";
 import { financeRangeError } from "@/lib/finance-range";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { PlatformReport } from "@/types/finance";
 
@@ -21,14 +21,14 @@ interface Kpi {
 }
 
 const KPIS: readonly Kpi[] = [
-  { label: "Total revenue", note: "Selected period", icon: IndianRupee, value: (report) => report.revenuePaise },
-  { label: "Refunded", note: "Selected period", icon: Undo2, value: (report) => report.refundedPaise },
-  { label: "Commission", note: "Platform commission", icon: Percent, value: (report) => report.commissionPaise },
+  { label: "Total revenue", note: "Selected period", icon: IndianRupee, value: (report) => report.revenue },
+  { label: "Refunded", note: "Selected period", icon: Undo2, value: (report) => report.refunded },
+  { label: "Commission", note: "Platform commission", icon: Percent, value: (report) => report.commission },
   {
     label: "Net revenue",
     note: "Revenue after refunds",
     icon: TrendingUp,
-    value: (report) => report.netPaise,
+    value: (report) => report.net,
     highlight: true,
   },
 ];
@@ -63,7 +63,7 @@ export function FinanceKpis({ from, to }: { from: string; to: string }) {
                       kpi.highlight && "text-primary-strong",
                     )}
                   >
-                    {report.data ? formatPaise(kpi.value(report.data)) : "—"}
+                    {report.data ? formatRupees(kpi.value(report.data)) : "—"}
                   </p>
                 )}
               </div>

@@ -64,8 +64,8 @@ export function ExpenseForm({ onSaved }: { onSaved?: () => void }) {
         id="expense-amount"
         label="Amount (₹)"
         inputMode="decimal"
-        error={errors.amountRupees?.message}
-        {...form.register("amountRupees")}
+        error={errors.amount?.message}
+        {...form.register("amount")}
       />
       <FormField
         id="expense-paid-on"

@@ -1,10 +1,9 @@
 import { z } from "zod";
-import { MAX_INT, rupeesToPaise } from "@/components/admin/plan-form-schema";
 import { todayPaidOn } from "@/components/owner/membership-payment-schema";
 import { isCalendarDay } from "@/lib/finance-range";
 import type { CreateExpenseRequest } from "@/types/finance";
 
-/** Mirrors the backend expense rules. The backend stays authoritative. */
+/** Mirrors the backend expense rules. The amount is rupees and is not scaled. */
 const NOT_ONLY_WHITESPACE = /[^ \t\r\n]/;
 const RUPEES = /^\d+(\.\d{1,2})?$/;
 
@@ -15,17 +14,14 @@ export const expenseFormSchema = z.object({
     .min(1, "Category is required")
     .max(64, "Category must be 64 characters or fewer")
     .regex(NOT_ONLY_WHITESPACE, "Category is required"),
-  amountRupees: z.string().superRefine((value, ctx) => {
+  amount: z.string().superRefine((value, ctx) => {
     const amount = value.trim();
     if (!RUPEES.test(amount)) {
       ctx.addIssue({ code: "custom", message: "Enter an amount in rupees with up to 2 decimals" });
       return;
     }
-    const paise = rupeesToPaise(amount);
-    if (paise < 1) {
-      ctx.addIssue({ code: "custom", message: "Enter an amount of at least ₹0.01" });
-    } else if (paise > MAX_INT) {
-      ctx.addIssue({ code: "custom", message: "Amount is too high" });
+    if (Number(amount) <= 0) {
+      ctx.addIssue({ code: "custom", message: "Enter an amount greater than 0" });
     }
   }),
   paidOn: z.string().superRefine((value, ctx) => {
@@ -39,15 +35,15 @@ export const expenseFormSchema = z.object({
 export type ExpenseFormValues = z.infer<typeof expenseFormSchema>;
 
 export function emptyExpenseForm(now = new Date()): ExpenseFormValues {
-  return { category: "", amountRupees: "", paidOn: todayPaidOn(now), notes: "" };
+  return { category: "", amount: "", paidOn: todayPaidOn(now), notes: "" };
 }
 
-/** Omits notes when the field is empty. An amount is whole paise. */
+/** Omits notes when the field is empty. `amount` is rupees, with at most two decimal places. */
 export function toExpenseRequest(values: ExpenseFormValues): CreateExpenseRequest {
   const parsed = expenseFormSchema.parse(values);
   const body: CreateExpenseRequest = {
     category: parsed.category,
-    amountPaise: rupeesToPaise(parsed.amountRupees.trim()),
+    amount: Number(parsed.amount.trim()),
     paidOn: parsed.paidOn,
   };
   if (parsed.notes.length > 0) {

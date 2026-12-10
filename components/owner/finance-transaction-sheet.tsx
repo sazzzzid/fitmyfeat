@@ -8,7 +8,7 @@ import { PaymentDocumentDialog, type PaymentDocumentSelection } from "@/componen
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ROUTES } from "@/constants/routes";
-import { formatDay, formatPaise } from "@/lib/format";
+import { formatDay, formatRupees } from "@/lib/format";
 
 export function FinanceTransactionSheet({
   activity,
@@ -40,12 +40,12 @@ export function FinanceTransactionSheet({
               <dl className="flex flex-col gap-3 px-4 text-sm">
                 <Detail label={activity.kind === "income" ? "Member" : "Category"} value={activity.title} />
                 {activity.kind === "income" ? <Detail label="Product" value={activity.detail} /> : null}
-                {activity.listPricePaise !== null ? (
-                  <Detail label="List price" value={formatPaise(activity.listPricePaise)} />
+                {activity.listPrice !== null ? (
+                  <Detail label="List price" value={formatRupees(activity.listPrice)} />
                 ) : null}
                 <Detail
                   label={activity.kind === "income" ? "Received" : "Amount"}
-                  value={formatPaise(activity.amountPaise)}
+                  value={formatRupees(activity.amount)}
                 />
                 <Detail label="Payment method" value={activity.method ? paymentMethodLabel(activity.method) : "—"} />
                 <Detail label="Paid on" value={formatDay(activity.paidOn)} />

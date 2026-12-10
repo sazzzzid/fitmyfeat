@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ROUTES } from "@/constants/routes";
-import { formatDay, formatPaise } from "@/lib/format";
+import { formatDay, formatRupees } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export function FinanceActivityTable({
@@ -60,7 +60,7 @@ export function FinanceActivityTable({
                 row.kind === "income" ? "text-primary-strong" : "text-muted-foreground",
               )}
             >
-              {row.kind === "income" ? `+${formatPaise(row.amountPaise)}` : `−${formatPaise(row.amountPaise)}`}
+              {row.kind === "income" ? `+${formatRupees(row.amount)}` : `−${formatRupees(row.amount)}`}
             </TableCell>
             <TableCell className="text-right">
               <DropdownMenu>

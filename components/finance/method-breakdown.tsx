@@ -1,6 +1,6 @@
 import { methodShares, type MethodShare } from "@/components/finance/dashboard-model";
 import { paymentMethodLabel } from "@/components/finance/labels";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { GymIncome } from "@/types/finance";
 import type { FinanceRange } from "@/lib/finance-range";
@@ -19,9 +19,9 @@ export function MethodBreakdown({
     <div className="flex flex-col gap-4">
       <div>
         <p className="text-sm text-muted-foreground">Collected</p>
-        <p className="mt-1 text-xl font-semibold tracking-tight tabular-nums">{formatPaise(breakdown.totalPaise)}</p>
+        <p className="mt-1 text-xl font-semibold tracking-tight tabular-nums">{formatRupees(breakdown.total)}</p>
       </div>
-      {breakdown.totalPaise === 0 ? (
+      {breakdown.total === 0 ? (
         <p className="text-sm text-muted-foreground">No collections in this range.</p>
       ) : (
         <div className="flex items-center gap-5">

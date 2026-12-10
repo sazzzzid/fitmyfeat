@@ -126,15 +126,15 @@ export async function createExpense(body: CreateExpenseRequest): Promise<Expense
   return response.data;
 }
 
-/** `q` matches the member name and is omitted when blank. `totalPaise` is the filtered total. One page. */
+/** `q` matches the member name and is omitted when blank. `total` is the filtered total in rupees. One page. */
 export async function getOutstanding(query?: string, cursor?: string): Promise<OutstandingResponse> {
   const q = query?.trim();
   const response = await apiClient.get<unknown>("/gym-finance/outstanding", {
     params: pageParams({ q }, pageCursor(cursor)),
   });
   const page = parsePage<OutstandingResponse["members"][number]>(response.data, "members");
-  const totalPaise = typeof page.totalPaise === "number" ? page.totalPaise : 0;
-  return { totalPaise, members: page.items, nextCursor: page.nextCursor };
+  const total = typeof page.total === "number" ? page.total : 0;
+  return { total, members: page.items, nextCursor: page.nextCursor };
 }
 
 export async function getLedger(from: string, to: string): Promise<LedgerResponse> {

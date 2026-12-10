@@ -10,7 +10,7 @@ import { ROUTES } from "@/constants/routes";
 import { getGymReport } from "@/lib/api/finance";
 import { queryKeys } from "@/lib/api/query-keys";
 import { currentLocalMonthRange, previousPeriodRange } from "@/lib/finance-range";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 
 /** One number and a link. Charts, payment methods, and tables stay on the Finance page. */
 export function CollectionSnapshot() {
@@ -25,7 +25,7 @@ export function CollectionSnapshot() {
     queryKey: queryKeys.gymReport(lastMonth.from, lastMonth.to),
     queryFn: () => getGymReport(lastMonth.from, lastMonth.to),
   });
-  const change = current.data && previous.data ? percentChange(current.data.incomePaise, previous.data.incomePaise) : null;
+  const change = current.data && previous.data ? percentChange(current.data.income, previous.data.income) : null;
 
   return (
     <DashboardCard
@@ -48,7 +48,7 @@ export function CollectionSnapshot() {
       >
         {current.data ? (
           <div className="space-y-1">
-            <p className="text-2xl font-semibold tabular-nums">{formatPaise(current.data.incomePaise)}</p>
+            <p className="text-2xl font-semibold tabular-nums">{formatRupees(current.data.income)}</p>
             {change === null ? (
               <p className="text-xs text-muted-foreground">Nothing collected in the same days last month to compare.</p>
             ) : (

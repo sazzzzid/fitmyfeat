@@ -199,9 +199,9 @@ export interface FinanceActivity {
   title: string;
   detail: string;
   method: PaymentMethod | null;
-  amountPaise: number;
+  amount: number;
   memberId: string | null;
-  listPricePaise: number | null;
+  listPrice: number | null;
   notes: string | null;
   category: string | null;
 }
@@ -217,9 +217,9 @@ export function toActivities(income: readonly GymIncome[], expenses: readonly Ex
       title: payment.memberName,
       detail: payment.productName,
       method: payment.method,
-      amountPaise: payment.amountReceivedPaise,
+      amount: payment.amountReceived,
       memberId: payment.memberId,
-      listPricePaise: payment.listPricePaise,
+      listPrice: payment.listPrice,
       notes: null,
       category: null,
     })),
@@ -232,9 +232,9 @@ export function toActivities(income: readonly GymIncome[], expenses: readonly Ex
       title: expense.category,
       detail: expense.notes && expense.notes.length > 0 ? expense.notes : "—",
       method: null,
-      amountPaise: expense.amountPaise,
+      amount: expense.amount,
       memberId: null,
-      listPricePaise: null,
+      listPrice: null,
       notes: expense.notes,
       category: expense.category,
     })),
@@ -268,7 +268,7 @@ export function filterActivities(
   });
   return matched.sort((left, right) => {
     if (options.sort === "amount") {
-      return right.amountPaise - left.amountPaise || byRecent(left, right);
+      return right.amount - left.amount || byRecent(left, right);
     }
     if (options.sort === "oldest") {
       return left.paidOn.localeCompare(right.paidOn) || left.createdAt.localeCompare(right.createdAt);
@@ -280,9 +280,9 @@ export function filterActivities(
 export interface CashflowPoint {
   key: string;
   label: string;
-  incomePaise: number;
-  expensePaise: number;
-  netPaise: number;
+  income: number;
+  expense: number;
+  net: number;
 }
 
 function eachDay(range: FinanceRange): string[] {
@@ -306,8 +306,8 @@ function eachMonth(range: FinanceRange): string[] {
 
 /** Continuous buckets so the axis stays readable when some days have no rows. */
 export function cashflowSeries(
-  income: readonly Pick<GymIncome, "paidOn" | "amountReceivedPaise">[],
-  expenses: readonly Pick<Expense, "paidOn" | "amountPaise">[],
+  income: readonly Pick<GymIncome, "paidOn" | "amountReceived">[],
+  expenses: readonly Pick<Expense, "paidOn" | "amount">[],
   range: FinanceRange,
   bucket: "day" | "month",
 ): CashflowPoint[] {
@@ -318,9 +318,9 @@ export function cashflowSeries(
       {
         key,
         label: bucket === "day" ? DAY_LABEL.format(parseUtc(key)) : formatMonth(key),
-        incomePaise: 0,
-        expensePaise: 0,
-        netPaise: 0,
+        income: 0,
+        expense: 0,
+        net: 0,
       },
     ]),
   );
@@ -328,18 +328,18 @@ export function cashflowSeries(
     const key = bucket === "day" ? payment.paidOn : payment.paidOn.slice(0, 7);
     const point = points.get(key);
     if (point) {
-      point.incomePaise += payment.amountReceivedPaise;
+      point.income += payment.amountReceived;
     }
   }
   for (const expense of expenses) {
     const key = bucket === "day" ? expense.paidOn : expense.paidOn.slice(0, 7);
     const point = points.get(key);
     if (point) {
-      point.expensePaise += expense.amountPaise;
+      point.expense += expense.amount;
     }
   }
   for (const point of points.values()) {
-    point.netPaise = point.incomePaise - point.expensePaise;
+    point.net = point.income - point.expense;
   }
   return [...points.values()];
 }
@@ -349,65 +349,65 @@ export function chartBucket(range: ChartRange): "day" | "month" {
 }
 
 export function seriesHasActivity(points: readonly CashflowPoint[]): boolean {
-  return points.some((point) => point.incomePaise !== 0 || point.expensePaise !== 0);
+  return points.some((point) => point.income !== 0 || point.expense !== 0);
 }
 
 export interface MethodShare {
   method: PaymentMethod;
-  amountPaise: number;
+  amount: number;
   percent: number;
 }
 
 const METHOD_ORDER: readonly PaymentMethod[] = ["upi", "cash", "card"];
 
 export function methodShares(
-  income: readonly Pick<GymIncome, "paidOn" | "method" | "amountReceivedPaise">[],
+  income: readonly Pick<GymIncome, "paidOn" | "method" | "amountReceived">[],
   range: FinanceRange,
-): { totalPaise: number; shares: MethodShare[] } {
+): { total: number; shares: MethodShare[] } {
   const totals = new Map<PaymentMethod, number>(METHOD_ORDER.map((method) => [method, 0]));
   for (const payment of inPaidRange(income, range)) {
-    totals.set(payment.method, (totals.get(payment.method) ?? 0) + payment.amountReceivedPaise);
+    totals.set(payment.method, (totals.get(payment.method) ?? 0) + payment.amountReceived);
   }
-  const totalPaise = [...totals.values()].reduce((sum, amount) => sum + amount, 0);
+  const total = [...totals.values()].reduce((sum, amount) => sum + amount, 0);
   return {
-    totalPaise,
+    total,
     shares: METHOD_ORDER.map((method) => ({
       method,
-      amountPaise: totals.get(method) ?? 0,
-      percent: totalPaise === 0 ? 0 : Math.round(((totals.get(method) ?? 0) / totalPaise) * 100),
+      amount: totals.get(method) ?? 0,
+      percent: total === 0 ? 0 : Math.round(((totals.get(method) ?? 0) / total) * 100),
     })),
   };
 }
 
 export function highestCollectionDay(
-  income: readonly Pick<GymIncome, "paidOn" | "amountReceivedPaise">[],
+  income: readonly Pick<GymIncome, "paidOn" | "amountReceived">[],
   range: FinanceRange,
-): { paidOn: string; amountPaise: number } | null {
+): { paidOn: string; amount: number } | null {
   const totals = new Map<string, number>();
   for (const payment of inPaidRange(income, range)) {
-    totals.set(payment.paidOn, (totals.get(payment.paidOn) ?? 0) + payment.amountReceivedPaise);
+    totals.set(payment.paidOn, (totals.get(payment.paidOn) ?? 0) + payment.amountReceived);
   }
-  let best: { paidOn: string; amountPaise: number } | null = null;
-  for (const [paidOn, amountPaise] of totals) {
-    if (!best || amountPaise > best.amountPaise || (amountPaise === best.amountPaise && paidOn > best.paidOn)) {
-      best = { paidOn, amountPaise };
+  let best: { paidOn: string; amount: number } | null = null;
+  for (const [paidOn, amount] of totals) {
+    if (!best || amount > best.amount || (amount === best.amount && paidOn > best.paidOn)) {
+      best = { paidOn, amount };
     }
   }
   return best;
 }
 
 export function topPlan(
-  income: readonly Pick<GymIncome, "paidOn" | "productName" | "amountReceivedPaise">[],
+  income: readonly Pick<GymIncome, "paidOn" | "productName" | "amountReceived">[],
   range: FinanceRange,
-): { name: string; amountPaise: number } | null {
+): { name: string; amount: number } | null {
   const totals = new Map<string, number>();
   for (const payment of inPaidRange(income, range)) {
-    totals.set(payment.productName, (totals.get(payment.productName) ?? 0) + payment.amountReceivedPaise);
+    totals.set(payment.productName, (totals.get(payment.productName) ?? 0) + payment.amountReceived);
   }
-  let best: { name: string; amountPaise: number } | null = null;
-  for (const [name, amountPaise] of totals) {
-    if (!best || amountPaise > best.amountPaise || (amountPaise === best.amountPaise && name.localeCompare(best.name) < 0)) {
-      best = { name, amountPaise };
+  let best: { name: string; amount: number } | null = null;
+  for (const [name, amount] of totals) {
+    if (!best || amount > best.amount || (amount === best.amount && name.localeCompare(best.name) < 0)) {
+      best = { name, amount };
     }
   }
   return best;
@@ -415,24 +415,24 @@ export function topPlan(
 
 export interface CategoryTotal {
   category: string;
-  amountPaise: number;
+  amount: number;
 }
 
-export function categoryTotals(expenses: readonly Pick<Expense, "paidOn" | "category" | "amountPaise">[], range: FinanceRange): CategoryTotal[] {
+export function categoryTotals(expenses: readonly Pick<Expense, "paidOn" | "category" | "amount">[], range: FinanceRange): CategoryTotal[] {
   const totals = new Map<string, number>();
   for (const expense of inPaidRange(expenses, range)) {
-    totals.set(expense.category, (totals.get(expense.category) ?? 0) + expense.amountPaise);
+    totals.set(expense.category, (totals.get(expense.category) ?? 0) + expense.amount);
   }
   return [...totals.entries()]
-    .map(([category, amountPaise]) => ({ category, amountPaise }))
-    .sort((left, right) => right.amountPaise - left.amountPaise || left.category.localeCompare(right.category));
+    .map(([category, amount]) => ({ category, amount }))
+    .sort((left, right) => right.amount - left.amount || left.category.localeCompare(right.category));
 }
 
 export function activitiesCsv(rows: readonly FinanceActivity[]): string {
   const lines = ["Date,Name,Detail,Type,Method,Amount paise"];
   for (const row of rows) {
     lines.push(
-      [row.paidOn, row.title, row.detail, row.kind, row.method ?? "", String(row.kind === "income" ? row.amountPaise : -row.amountPaise)]
+      [row.paidOn, row.title, row.detail, row.kind, row.method ?? "", String(row.kind === "income" ? row.amount : -row.amount)]
         .map(csvCell)
         .join(","),
     );

@@ -4,7 +4,7 @@ import { expenseFormSchema, toExpenseRequest, type ExpenseFormValues } from "@/c
 function values(overrides: Partial<ExpenseFormValues> = {}): ExpenseFormValues {
   return {
     category: "Rent",
-    amountRupees: "10.50",
+    amount: "10.50",
     paidOn: "2026-11-22",
     notes: "",
     ...overrides,
@@ -12,8 +12,10 @@ function values(overrides: Partial<ExpenseFormValues> = {}): ExpenseFormValues {
 }
 
 describe("expenseFormSchema", () => {
-  it("accepts a category, a paise amount, and a real date", () => {
+  it("accepts a category, a rupee amount, and a real date", () => {
     expect(expenseFormSchema.safeParse(values()).success).toBe(true);
+    expect(expenseFormSchema.safeParse(values({ amount: "500" })).success).toBe(true);
+    expect(expenseFormSchema.safeParse(values({ amount: "9.99" })).success).toBe(true);
   });
 
   it("rejects an empty category, spaces only, and more than 64 characters", () => {
@@ -22,11 +24,10 @@ describe("expenseFormSchema", () => {
     expect(expenseFormSchema.safeParse(values({ category: "r".repeat(65) })).success).toBe(false);
   });
 
-  it("rejects zero, three decimals, and an amount above the stored maximum", () => {
-    expect(expenseFormSchema.safeParse(values({ amountRupees: "0" })).success).toBe(false);
-    expect(expenseFormSchema.safeParse(values({ amountRupees: "0.00" })).success).toBe(false);
-    expect(expenseFormSchema.safeParse(values({ amountRupees: "1.001" })).success).toBe(false);
-    expect(expenseFormSchema.safeParse(values({ amountRupees: "21474836.48" })).success).toBe(false);
+  it("rejects zero and more than two decimal places", () => {
+    expect(expenseFormSchema.safeParse(values({ amount: "0" })).success).toBe(false);
+    expect(expenseFormSchema.safeParse(values({ amount: "0.00" })).success).toBe(false);
+    expect(expenseFormSchema.safeParse(values({ amount: "1.001" })).success).toBe(false);
   });
 
   it("rejects a date that is not a real day", () => {
@@ -39,18 +40,20 @@ describe("expenseFormSchema", () => {
 });
 
 describe("toExpenseRequest", () => {
-  it("converts rupees to paise and omits empty notes", () => {
+  it("sends the rupee amount unchanged and omits empty notes", () => {
     expect(toExpenseRequest(values())).toEqual({
       category: "Rent",
-      amountPaise: 1050,
+      amount: 10.5,
       paidOn: "2026-11-22",
     });
+    expect(toExpenseRequest(values({ amount: "500" })).amount).toBe(500);
+    expect(toExpenseRequest(values({ amount: "9.99" })).amount).toBe(9.99);
   });
 
   it("keeps notes, including spaces, and does not trim the category", () => {
     expect(toExpenseRequest(values({ category: " Rent ", notes: "  due " }))).toEqual({
       category: " Rent ",
-      amountPaise: 1050,
+      amount: 10.5,
       paidOn: "2026-11-22",
       notes: "  due ",
     });

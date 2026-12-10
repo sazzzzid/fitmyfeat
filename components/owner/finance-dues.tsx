@@ -22,7 +22,7 @@ import { ROUTES } from "@/constants/routes";
 import { getErrorMessage } from "@/lib/api/client";
 import { getOutstanding } from "@/lib/api/finance";
 import { queryKeys } from "@/lib/api/query-keys";
-import { formatCount, formatDay, formatPaise } from "@/lib/format";
+import { formatCount, formatDay, formatRupees } from "@/lib/format";
 import type { OutstandingMember } from "@/types/finance";
 
 const STATUS_LABEL: Record<OutstandingMember["membershipStatus"], string> = {
@@ -81,7 +81,7 @@ function FinanceDuesBody() {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm">
-        <span className="font-medium tabular-nums">{outstanding.data ? formatPaise(outstanding.data.totalPaise) : ""}</span>
+        <span className="font-medium tabular-nums">{outstanding.data ? formatRupees(outstanding.data.total) : ""}</span>
         {" "}pending from {members.length === 1 ? "1 member" : `${formatCount(members.length)} members`}
       </p>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -124,7 +124,7 @@ function FinanceDuesBody() {
                 <TableCell>{member.productName ?? "—"}</TableCell>
                 <TableCell className="tabular-nums">{member.dueOn ? formatDay(member.dueOn) : "—"}</TableCell>
                 <TableCell>{STATUS_LABEL[member.membershipStatus]}</TableCell>
-                <TableCell className="text-right tabular-nums">{formatPaise(member.unpaidPaise)}</TableCell>
+                <TableCell className="text-right tabular-nums">{formatRupees(member.unpaidAmount)}</TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-2">
                     <Button type="button" variant="outline" size="sm" onClick={() => setRemind(member)}>

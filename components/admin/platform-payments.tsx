@@ -33,7 +33,7 @@ import { getErrorMessage } from "@/lib/api/client";
 import { getPlatformPayments, refundPlatformCharge } from "@/lib/api/finance";
 import { downloadCsv } from "@/lib/csv";
 import { queryKeys } from "@/lib/api/query-keys";
-import { formatDateTime, formatPaise } from "@/lib/format";
+import { formatDateTime, formatRupees } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ChargeStatus, PlatformCharge } from "@/types/finance";
 
@@ -157,10 +157,10 @@ function PlatformPaymentsBody({ filters }: { filters: FinanceFilters }) {
                     <Secondary>#{shortId(charge.subscriptionId)}</Secondary>
                   </TableCell>
                   <TableCell className="px-3 text-right font-medium tabular-nums">
-                    {formatPaise(charge.amountPaise)}
+                    {formatRupees(charge.amount)}
                   </TableCell>
                   <TableCell className="px-3 text-right tabular-nums">
-                    <p>{formatPaise(charge.commissionPaise)}</p>
+                    <p>{formatRupees(charge.commission)}</p>
                     <Secondary>{charge.commissionPercent}%</Secondary>
                   </TableCell>
                   <TableCell className="px-3">
@@ -248,8 +248,8 @@ function RefundChargeDialog({
         </AlertDialogHeader>
         {charge ? (
           <dl className="space-y-2 rounded-lg border border-border px-4 py-3 text-sm">
-            <Detail label="Amount" value={formatPaise(charge.amountPaise)} />
-            <Detail label="Commission" value={formatPaise(charge.commissionPaise)} />
+            <Detail label="Amount" value={formatRupees(charge.amount)} />
+            <Detail label="Commission" value={formatRupees(charge.commission)} />
             <Detail label="Gym" value={charge.gymName ? `${charge.gymName} (${charge.gymId})` : charge.gymId} />
           </dl>
         ) : null}

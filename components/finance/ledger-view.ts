@@ -21,7 +21,7 @@ export function sortOutstanding(
     if (sort === "name") {
       return left.fullName.localeCompare(right.fullName);
     }
-    return right.unpaidPaise - left.unpaidPaise || left.fullName.localeCompare(right.fullName);
+    return right.unpaidAmount - left.unpaidAmount || left.fullName.localeCompare(right.fullName);
   });
 }
 

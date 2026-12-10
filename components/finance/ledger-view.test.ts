@@ -3,8 +3,8 @@ import { barShare, sortOutstanding } from "@/components/finance/ledger-view";
 import type { OutstandingMember } from "@/types/finance";
 
 const members: OutstandingMember[] = [
-  { memberId: "a", fullName: "Meera Shah", unpaidPaise: 150000, productName: "Monthly", dueOn: "2026-11-01", membershipStatus: "active" },
-  { memberId: "b", fullName: "Asha Rao", unpaidPaise: 40000, productName: null, dueOn: null, membershipStatus: "none" },
+  { memberId: "a", fullName: "Meera Shah", unpaidAmount: 150000, productName: "Monthly", dueOn: "2026-11-01", membershipStatus: "active" },
+  { memberId: "b", fullName: "Asha Rao", unpaidAmount: 40000, productName: null, dueOn: null, membershipStatus: "none" },
 ];
 
 describe("sortOutstanding", () => {

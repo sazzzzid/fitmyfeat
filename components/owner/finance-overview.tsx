@@ -27,7 +27,7 @@ import { FinanceActivityTable } from "@/components/owner/finance-activity-table"
 import { EmptyBlock, ErrorBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatCount, formatDay, formatPaise } from "@/lib/format";
+import { formatCount, formatDay, formatRupees } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Expense, GymIncome, GymReport, OutstandingResponse } from "@/types/finance";
 import type { FinanceRange } from "@/lib/finance-range";
@@ -85,12 +85,12 @@ export function FinanceOverview({
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Kpi
             label="Collected"
-            value={formatPaise(report.incomePaise)}
-            change={prior ? periodChange("income", report.incomePaise, prior.incomePaise, comparedWith) : null}
+            value={formatRupees(report.income)}
+            change={prior ? periodChange("income", report.income, prior.income, comparedWith) : null}
           />
           <Kpi
             label="Pending dues"
-            value={formatPaise(outstanding?.totalPaise ?? report.outstandingPaise)}
+            value={formatRupees(outstanding?.total ?? report.outstanding)}
             detail={
               outstanding
                 ? outstanding.members.length === 1
@@ -101,14 +101,14 @@ export function FinanceOverview({
           />
           <Kpi
             label="Expenses"
-            value={formatPaise(report.expensePaise)}
-            change={prior ? periodChange("expense", report.expensePaise, prior.expensePaise, comparedWith) : null}
+            value={formatRupees(report.expense)}
+            change={prior ? periodChange("expense", report.expense, prior.expense, comparedWith) : null}
           />
           <Kpi
             label="Net cashflow"
-            value={formatPaise(report.netPaise)}
-            emphasize={report.netPaise}
-            change={prior ? periodChange("net", report.netPaise, prior.netPaise, comparedWith) : null}
+            value={formatRupees(report.net)}
+            emphasize={report.net}
+            change={prior ? periodChange("net", report.net, prior.net, comparedWith) : null}
           />
         </div>
       ) : null}
@@ -134,13 +134,13 @@ export function FinanceOverview({
             title="Pending members"
             value={
               outstanding
-                ? `${outstanding.members.length === 1 ? "1 member" : `${formatCount(outstanding.members.length)} members`} · ${formatPaise(outstanding.totalPaise)}`
+                ? `${outstanding.members.length === 1 ? "1 member" : `${formatCount(outstanding.members.length)} members`} · ${formatRupees(outstanding.total)}`
                 : "Loading"
             }
           />
           <Insight
             title="Expense trend"
-            value={report && prior ? expenseTrend(report.expensePaise, prior.expensePaise, comparedWith) : "Loading"}
+            value={report && prior ? expenseTrend(report.expense, prior.expense, comparedWith) : "Loading"}
           />
         </ul>
       </section>
@@ -259,7 +259,7 @@ function collectionInsight(income: readonly GymIncome[] | undefined, range: Fina
     return "Loading";
   }
   const day = highestCollectionDay(income, range);
-  return day ? `${formatDay(day.paidOn)} · ${formatPaise(day.amountPaise)}` : "None in this period";
+  return day ? `${formatDay(day.paidOn)} · ${formatRupees(day.amount)}` : "None in this period";
 }
 
 function planInsight(income: readonly GymIncome[] | undefined, range: FinanceRange): string {
@@ -267,5 +267,5 @@ function planInsight(income: readonly GymIncome[] | undefined, range: FinanceRan
     return "Loading";
   }
   const plan = topPlan(income, range);
-  return plan ? `${plan.name} · ${formatPaise(plan.amountPaise)}` : "None in this period";
+  return plan ? `${plan.name} · ${formatRupees(plan.amount)}` : "None in this period";
 }

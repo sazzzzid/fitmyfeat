@@ -3,15 +3,16 @@ import type { PaymentMethod } from "@/types/member";
 export const CHARGE_STATUSES = ["paid", "failed", "refunded"] as const;
 export type ChargeStatus = (typeof CHARGE_STATUSES)[number];
 
+/** Platform charge amounts are rupees. `500` is ₹500. */
 export interface PlatformCharge {
   id: string;
   gymId: string;
   gymName: string | null;
   subscriptionId: string;
   planName: string;
-  amountPaise: number;
+  amount: number;
   commissionPercent: number;
-  commissionPaise: number;
+  commission: number;
   status: ChargeStatus;
   recordedAt: string;
   refundedAt: string | null;
@@ -25,7 +26,7 @@ export interface PlatformPaymentsResponse {
 export interface Settlement {
   id: string;
   month: string;
-  amountPaise: number;
+  amount: number;
   settledAt: string;
 }
 
@@ -38,26 +39,26 @@ export interface CreateSettlementRequest {
 }
 
 export interface PlatformReport {
-  revenuePaise: number;
-  refundedPaise: number;
-  commissionPaise: number;
-  failedPaise: number;
+  revenue: number;
+  refunded: number;
+  commission: number;
+  failed: number;
   failedCount: number;
-  netPaise: number;
+  net: number;
 }
 
 export const INCOME_ACTIONS = ["assign", "renew", "switch"] as const;
 export type IncomeAction = (typeof INCOME_ACTIONS)[number];
 
-/** A membership payment. There is no separate way to add income. */
+/** A membership payment recorded as gym income. Amounts are rupees. */
 export interface GymIncome {
   id: string;
   memberId: string;
   memberName: string;
   productName: string;
   action: IncomeAction;
-  listPricePaise: number;
-  amountReceivedPaise: number;
+  listPrice: number;
+  amountReceived: number;
   paidOn: string;
   method: PaymentMethod;
   createdAt: string;
@@ -71,7 +72,7 @@ export interface GymIncomeResponse {
 export interface Expense {
   id: string;
   category: string;
-  amountPaise: number;
+  amount: number;
   paidOn: string;
   notes: string | null;
   createdAt: string;
@@ -84,7 +85,7 @@ export interface ExpensesResponse {
 
 export interface CreateExpenseRequest {
   category: string;
-  amountPaise: number;
+  amount: number;
   paidOn: string;
   notes?: string;
 }
@@ -92,7 +93,7 @@ export interface CreateExpenseRequest {
 export interface OutstandingMember {
   memberId: string;
   fullName: string;
-  unpaidPaise: number;
+  unpaidAmount: number;
   productName: string | null;
   /** YYYY-MM-DD. Null when the member has no membership. */
   dueOn: string | null;
@@ -100,7 +101,7 @@ export interface OutstandingMember {
 }
 
 export interface OutstandingResponse {
-  totalPaise: number;
+  total: number;
   members: OutstandingMember[];
   nextCursor?: string | null;
 }
@@ -109,8 +110,8 @@ export interface LedgerEntry {
   id: string;
   kind: "income" | "expense";
   paidOn: string;
-  amountPaise: number;
-  balancePaise: number;
+  amount: number;
+  balance: number;
   label: string;
 }
 
@@ -123,8 +124,8 @@ export interface Invoice {
   gymName: string;
   memberName: string;
   productName: string;
-  listPricePaise: number;
-  amountReceivedPaise: number;
+  listPrice: number;
+  amountReceived: number;
   paidOn: string;
   method: PaymentMethod;
 }
@@ -133,14 +134,14 @@ export interface Receipt {
   paymentId: string;
   gymName: string;
   memberName: string;
-  amountReceivedPaise: number;
+  amountReceived: number;
   paidOn: string;
   method: PaymentMethod;
 }
 
 export interface GymReport {
-  incomePaise: number;
-  expensePaise: number;
-  netPaise: number;
-  outstandingPaise: number;
+  income: number;
+  expense: number;
+  net: number;
+  outstanding: number;
 }

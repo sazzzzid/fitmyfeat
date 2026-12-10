@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getErrorMessage } from "@/lib/api/client";
-import { formatDay, formatPaise } from "@/lib/format";
+import { formatDay, formatRupees } from "@/lib/format";
 import type { FinanceRange } from "@/lib/finance-range";
 import type { Expense } from "@/types/finance";
 
@@ -38,7 +38,7 @@ export function FinanceExpenses({
   const [open, setOpen] = useState(false);
   const rows = expenses ? [...inPaidRange(expenses, range)].sort((left, right) => left.paidOn.localeCompare(right.paidOn)) : [];
   const categories = expenses ? categoryTotals(expenses, range) : [];
-  const peak = Math.max(...categories.map((category) => category.amountPaise), 1);
+  const peak = Math.max(...categories.map((category) => category.amount), 1);
 
   return (
     <div className="flex flex-col gap-4">
@@ -62,10 +62,10 @@ export function FinanceExpenses({
                 <span className="h-1.5 overflow-hidden rounded-full bg-muted">
                   <span
                     className={index === 0 ? "block h-full rounded-full bg-primary" : "block h-full rounded-full bg-foreground/30"}
-                    style={{ width: `${barShare(category.amountPaise, peak)}%` }}
+                    style={{ width: `${barShare(category.amount, peak)}%` }}
                   />
                 </span>
-                <span className="tabular-nums">{formatPaise(category.amountPaise)}</span>
+                <span className="tabular-nums">{formatRupees(category.amount)}</span>
               </li>
             ))}
           </ul>
@@ -89,7 +89,7 @@ export function FinanceExpenses({
                 <TableCell className="max-w-xs whitespace-normal text-muted-foreground">
                   {expense.notes && expense.notes.length > 0 ? expense.notes : "—"}
                 </TableCell>
-                <TableCell className="text-right tabular-nums">{formatPaise(expense.amountPaise)}</TableCell>
+                <TableCell className="text-right tabular-nums">{formatRupees(expense.amount)}</TableCell>
               </TableRow>
             ))}
           </TableBody>

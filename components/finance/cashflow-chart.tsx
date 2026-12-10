@@ -1,5 +1,5 @@
 import type { CashflowPoint } from "@/components/finance/dashboard-model";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 
 function axisRupees(paise: number): string {
   const rupees = Math.abs(paise) / 100;
@@ -19,8 +19,8 @@ export function CashflowChart({ points }: { points: readonly CashflowPoint[] }) 
   const pad = { left: 44, right: 8, top: 12, bottom: 28 };
   const plotWidth = width - pad.left - pad.right;
   const plotHeight = height - pad.top - pad.bottom;
-  const max = Math.max(...points.flatMap((point) => [point.incomePaise, point.expensePaise, point.netPaise]), 0);
-  const min = Math.min(...points.map((point) => point.netPaise), 0);
+  const max = Math.max(...points.flatMap((point) => [point.income, point.expense, point.net]), 0);
+  const min = Math.min(...points.map((point) => point.net), 0);
   const span = Math.max(max - min, 1);
   const yOf = (value: number) => pad.top + ((max - value) / span) * plotHeight;
   const baseline = yOf(0);
@@ -30,16 +30,16 @@ export function CashflowChart({ points }: { points: readonly CashflowPoint[] }) 
   const ticks = [max, min < 0 ? 0 : max / 2, min];
   const net = points.map((point, index) => {
     const x = pad.left + slot * index + slot / 2;
-    return `${index === 0 ? "M" : "L"} ${x} ${yOf(point.netPaise)}`;
+    return `${index === 0 ? "M" : "L"} ${x} ${yOf(point.net)}`;
   }).join(" ");
-  const income = points.reduce((sum, point) => sum + point.incomePaise, 0);
-  const expenses = points.reduce((sum, point) => sum + point.expensePaise, 0);
+  const income = points.reduce((sum, point) => sum + point.income, 0);
+  const expenses = points.reduce((sum, point) => sum + point.expense, 0);
 
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
       role="img"
-      aria-label={`Revenue ${formatPaise(income)}, expenses ${formatPaise(expenses)}, net ${formatPaise(income - expenses)}`}
+      aria-label={`Revenue ${formatRupees(income)}, expenses ${formatRupees(expenses)}, net ${formatRupees(income - expenses)}`}
       className="h-56 w-full"
     >
       {ticks.map((tick) => (
@@ -52,13 +52,13 @@ export function CashflowChart({ points }: { points: readonly CashflowPoint[] }) 
       ))}
       {points.map((point, index) => {
         const center = pad.left + slot * index + slot / 2;
-        const incomeHeight = baseline - yOf(point.incomePaise);
-        const expenseHeight = baseline - yOf(point.expensePaise);
+        const incomeHeight = baseline - yOf(point.income);
+        const expenseHeight = baseline - yOf(point.expense);
         return (
           <g key={point.key}>
             <rect
               x={center - bar - 1}
-              y={yOf(point.incomePaise)}
+              y={yOf(point.income)}
               width={bar}
               height={Math.max(incomeHeight, 0)}
               rx={1}
@@ -66,7 +66,7 @@ export function CashflowChart({ points }: { points: readonly CashflowPoint[] }) 
             />
             <rect
               x={center + 1}
-              y={yOf(point.expensePaise)}
+              y={yOf(point.expense)}
               width={bar}
               height={Math.max(expenseHeight, 0)}
               rx={1}

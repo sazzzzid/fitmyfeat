@@ -14,7 +14,7 @@ import {
 import { getErrorMessage } from "@/lib/api/client";
 import { getInvoice, getReceipt } from "@/lib/api/finance";
 import { queryKeys } from "@/lib/api/query-keys";
-import { formatDay, formatPaise } from "@/lib/format";
+import { formatDay, formatRupees } from "@/lib/format";
 import type { Invoice, Receipt } from "@/types/finance";
 
 export type PaymentDocumentSelection = { paymentId: string; kind: "invoice" | "receipt" } | null;
@@ -161,8 +161,8 @@ function InvoiceBody({ invoice }: { invoice: Invoice }) {
     <dl className="space-y-3 text-sm">
       <Row label="Member" value={invoice.memberName} />
       <Row label="Product" value={invoice.productName} />
-      <Row label="List price" value={formatPaise(invoice.listPricePaise)} />
-      <Row label="Amount received" value={formatPaise(invoice.amountReceivedPaise)} />
+      <Row label="List price" value={formatRupees(invoice.listPrice)} />
+      <Row label="Amount received" value={formatRupees(invoice.amountReceived)} />
       <Row label="Paid on" value={formatDay(invoice.paidOn)} />
       <Row label="Method" value={paymentMethodLabel(invoice.method)} />
       <Row label="Payment" value={invoice.paymentId} />
@@ -174,7 +174,7 @@ function ReceiptBody({ receipt }: { receipt: Receipt }) {
   return (
     <dl className="space-y-3 text-sm">
       <Row label="Member" value={receipt.memberName} />
-      <Row label="Amount received" value={formatPaise(receipt.amountReceivedPaise)} />
+      <Row label="Amount received" value={formatRupees(receipt.amountReceived)} />
       <Row label="Paid on" value={formatDay(receipt.paidOn)} />
       <Row label="Method" value={paymentMethodLabel(receipt.method)} />
       <Row label="Payment" value={receipt.paymentId} />
