@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
+import { API_MESSAGES } from "@/constants/api-messages";
 import { getErrorMessage } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
 import { createWebsiteTemplate, deleteWebsiteTemplate, getWebsiteTemplates, updateWebsiteTemplate } from "@/lib/api/websites";
@@ -102,7 +103,7 @@ export function WebsiteTemplates() {
         onSubmit={(event) => {
           event.preventDefault();
           if (!isTemplateCode(code) || !isSiteName(name)) {
-            setMessage("Website values are not valid");
+            setMessage(API_MESSAGES.websiteValuesInvalid);
             return;
           }
           setPending("create");

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
+import { API_MESSAGES } from "@/constants/api-messages";
 import { PERMISSIONS } from "@/constants/permissions";
 import { usePermissions } from "@/hooks/use-permissions";
 import { getErrorMessage } from "@/lib/api/client";
@@ -64,7 +65,7 @@ function GymWebsitePanel({ organizationId, archived }: { organizationId: string;
       queryClient.setQueryData(queryKeys.organizationWebsite(organizationId), saved);
       await queryClient.invalidateQueries({ queryKey: queryKeys.websiteHostnames });
     } catch (error) {
-      setMessage(error instanceof Error && error.message === "Website values are not valid" ? error.message : getErrorMessage(error));
+      setMessage(error instanceof Error && error.message === API_MESSAGES.websiteValuesInvalid ? error.message : getErrorMessage(error));
     } finally {
       setPending(null);
     }

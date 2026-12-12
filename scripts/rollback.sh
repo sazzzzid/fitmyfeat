@@ -6,7 +6,9 @@ set -eu
 
 DEPLOY_ROOT="${DEPLOY_ROOT:-/home/ssm-user/fitmyfeat-deploy}"
 SERVICE="${SERVICE:-fitmyfeat-web}"
-HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:3001/sign-in}"
+HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:3001/api/health}"
+# Releases built before /api/health existed only answer here.
+LEGACY_HEALTH_URL="${LEGACY_HEALTH_URL:-http://127.0.0.1:3001/sign-in}"
 
 releases="$DEPLOY_ROOT/releases"
 current="$DEPLOY_ROOT/current"
@@ -33,7 +35,7 @@ sudo -n systemctl restart "$SERVICE"
 
 tries=0
 while [ "$tries" -lt 30 ]; do
-  if curl -fsS -o /dev/null "$HEALTH_URL"; then
+  if curl -fsS -o /dev/null "$HEALTH_URL" || curl -fsS -o /dev/null "$LEGACY_HEALTH_URL"; then
     echo "rollback: $wanted is live. It was $live."
     exit 0
   fi

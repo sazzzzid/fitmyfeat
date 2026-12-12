@@ -7,9 +7,12 @@ import { useForm } from "react-hook-form";
 import { AuthCard, FormNotice, SubmitButton } from "@/components/auth/auth-card";
 import { PasswordField } from "@/components/auth/password-field";
 import { ROUTES } from "@/constants/routes";
+import { useRetryCooldown } from "@/hooks/use-retry-cooldown";
 import { resetPassword } from "@/lib/api/auth";
 import { getErrorMessage } from "@/lib/api/client";
-import { AUTH_COPY, offersNewResetLink, resetPasswordClientMessage, resetToken } from "@/lib/auth/flow";
+import { AUTH_COPY, offersNewResetLink, resetToken } from "@/lib/auth/flow";
+import { newPasswordMessage } from "@/lib/auth/password-rules";
+import { cooldownSeconds } from "@/lib/auth/rate-limit";
 
 interface ResetValues {
   password: string;
@@ -28,11 +31,14 @@ export function ResetPasswordForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = resetToken(searchParams.get("token"));
+  const cooldown = useRetryCooldown();
   const [pending, setPending] = useState(false);
   const form = useForm<ResetValues>({
     defaultValues: { password: "", confirm: "" },
   });
-  const error = form.formState.errors.root?.message ?? null;
+
+  const { errors } = form.formState;
+  const error = errors.root?.message ?? null;
 
   if (!token) {
     return (
@@ -46,10 +52,14 @@ export function ResetPasswordForm() {
   }
 
   const onSubmit = form.handleSubmit(async (values) => {
-    const clientMessage = resetPasswordClientMessage(values.password, values.confirm);
-    form.clearErrors("root");
-    if (clientMessage) {
-      form.setError("root", { message: clientMessage });
+    form.clearErrors();
+    const passwordMessage = newPasswordMessage(values.password);
+    if (passwordMessage) {
+      form.setError("password", { message: passwordMessage });
+      return;
+    }
+    if (values.password !== values.confirm) {
+      form.setError("confirm", { message: AUTH_COPY.passwordMismatch });
       return;
     }
     setPending(true);
@@ -57,7 +67,11 @@ export function ResetPasswordForm() {
       await resetPassword(token, values.password);
       router.replace(`${ROUTES.login}?reset=1`);
     } catch (caught) {
-      form.setError("root", { message: getErrorMessage(caught) });
+      const wait = cooldownSeconds(caught);
+      if (wait !== null) {
+        cooldown.start(wait);
+      }
+      form.setError("root", { message: wait !== null ? AUTH_COPY.tooManyAttempts : getErrorMessage(caught) });
     } finally {
       setPending(false);
     }
@@ -66,14 +80,23 @@ export function ResetPasswordForm() {
   return (
     <AuthCard>
       <form onSubmit={onSubmit} className="space-y-5" noValidate>
-        <PasswordField id="password" label="New password" autoComplete="new-password" {...form.register("password")} />
+        <PasswordField
+          id="password"
+          label="New password"
+          autoComplete="new-password"
+          error={errors.password?.message}
+          {...form.register("password")}
+        />
         <PasswordField
           id="confirm"
           label="Confirm password"
           autoComplete="new-password"
+          error={errors.confirm?.message}
           {...form.register("confirm")}
         />
-        <SubmitButton pending={pending}>Reset password</SubmitButton>
+        <SubmitButton pending={pending} cooldownSeconds={cooldown.secondsLeft}>
+          Reset password
+        </SubmitButton>
         <FormNotice message={error} tone="error" />
         {error && offersNewResetLink(error) ? <ResetLink /> : null}
       </form>

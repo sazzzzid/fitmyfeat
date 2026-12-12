@@ -15,6 +15,11 @@ const RESERVED_SUBDOMAINS = new Set([
   "cdn",
 ]);
 
+/** The parent domains the web app is served under. Gym sites are subdomains of these. */
+export function siteApexDomains(): string[] {
+  return [process.env.SITE_APEX_DOMAIN ?? "fitmyfeat.com", "localhost"];
+}
+
 /** `dolewalagym.fitmyfeat.com` or `dolewalagym.localhost:3001` gives `dolewalagym`; app and admin hosts give null. */
 export function gymSubdomain(host: string | null | undefined, apexDomains: readonly string[]): string | null {
   const hostname = (host ?? "").split(":")[0]?.toLowerCase() ?? "";

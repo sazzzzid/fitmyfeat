@@ -1,10 +1,11 @@
 import { isGymEmail } from "@/components/owner/gym-form-schema";
+import { API_MESSAGES } from "@/constants/api-messages";
 import type { WebsiteSettings, WebsiteSettingsUpdate, WebsiteTemplate } from "@/types/website";
 
 const LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const TEMPLATE_CODE = /^[a-z][a-z0-9_]{0,31}$/;
 const RESERVED_SUBDOMAINS = new Set(["www", "api", "admin", "app", "mail", "static", "cdn"]);
-const INVALID = "Website values are not valid";
+const INVALID = API_MESSAGES.websiteValuesInvalid;
 
 export function normalizeHostname(value: string): string {
   return value.trim().toLowerCase().replace(/\.$/, "");

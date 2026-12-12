@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapMeResponse } from "@/lib/auth/server-session";
+import { mapMeResponse, serverSessionAction } from "@/lib/auth/server-session";
 
 const user = {
   id: "user-1",
@@ -7,6 +7,22 @@ const user = {
   role: "Gym_Owner",
   permissions: ["manage_members"],
 };
+
+describe("serverSessionAction", () => {
+  it("redirects a signed-out visitor once", () => {
+    expect(serverSessionAction("signed-out", false)).toBe("redirect");
+  });
+
+  it("renders instead of redirecting again when the browser confirmed a session seconds ago", () => {
+    // Server check 401, browser check 200: the browser set the marker before coming back.
+    expect(serverSessionAction(mapMeResponse(401, { message: "Unauthorized" }), true)).toBe("render-unverified");
+  });
+
+  it("renders a user and an unknown server result without redirecting", () => {
+    expect(serverSessionAction(mapMeResponse(200, user), false)).toBe("render");
+    expect(serverSessionAction(mapMeResponse(500, null), false)).toBe("render");
+  });
+});
 
 describe("mapMeResponse", () => {
   it("returns the user on 200", () => {

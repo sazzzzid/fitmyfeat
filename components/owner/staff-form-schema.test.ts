@@ -11,10 +11,11 @@ import {
   staffEditPlan,
   type CreateStaffValues,
 } from "@/components/owner/staff-form-schema";
+import { PASSWORD_RULE_MESSAGE } from "@/lib/auth/password-rules";
 
 const valid: CreateStaffValues = {
   email: "ria@gym.test",
-  password: "secret",
+  password: "secret-pass",
   fullName: "Ria Sen",
   title: "trainer",
   template: "Staff",
@@ -22,11 +23,11 @@ const valid: CreateStaffValues = {
 
 describe("createStaffSchema", () => {
   it("accepts a staff member and does not trim the name or the password", () => {
-    const values = { ...valid, email: "  ria@gym.test\n", fullName: " Ria ", password: " secret " };
+    const values = { ...valid, email: "  ria@gym.test\n", fullName: " Ria ", password: " secret-pass " };
     expect(createStaffSchema.safeParse(values).success).toBe(true);
     expect(toCreateRequest(values)).toEqual({
       email: "ria@gym.test",
-      password: " secret ",
+      password: " secret-pass ",
       fullName: " Ria ",
       title: "trainer",
       template: "Staff",
@@ -47,8 +48,10 @@ describe("createStaffSchema", () => {
     expect(createStaffSchema.safeParse({ ...valid, fullName: ` ${"a".repeat(99)}` }).success).toBe(true);
   });
 
-  it("accepts a 128 character password and rejects empty or longer", () => {
+  it("accepts 10 to 128 characters and rejects shorter or longer", () => {
     expect(staffPasswordSchema.safeParse("").success).toBe(false);
+    expect(staffPasswordSchema.safeParse("a".repeat(9)).success).toBe(false);
+    expect(staffPasswordSchema.safeParse("a".repeat(10)).success).toBe(true);
     expect(staffPasswordSchema.safeParse("a".repeat(128)).success).toBe(true);
     expect(staffPasswordSchema.safeParse("a".repeat(129)).success).toBe(false);
     expect(createStaffSchema.safeParse({ ...valid, password: "" }).success).toBe(false);
@@ -83,6 +86,7 @@ describe("staff patches", () => {
   it("sends only a password", () => {
     expect(toPasswordPatch("next-secret")).toEqual({ password: "next-secret" });
     expect(toPasswordPatch("")).toBeNull();
+    expect(toPasswordPatch("short")).toBeNull();
   });
 
   it("sends only a changed name or title", () => {
@@ -138,9 +142,12 @@ describe("staffEditPlan", () => {
     expect(second).not.toHaveProperty("template");
   });
 
-  it("rejects a password that is too long and ignores a blank one", () => {
+  it("rejects a password outside the rule and ignores a blank one", () => {
     expect(staffEditPlan(staff, { ...values, password: "a".repeat(129) }, null)).toEqual({
-      error: "Password must be 128 characters or fewer",
+      error: PASSWORD_RULE_MESSAGE,
+    });
+    expect(staffEditPlan(staff, { ...values, password: "short" }, null)).toEqual({
+      error: PASSWORD_RULE_MESSAGE,
     });
     expect(staffEditPlan(staff, { ...values, fullName: "Ria S.", password: "" }, null)).toEqual({
       accounts: [{ fullName: "Ria S." }],

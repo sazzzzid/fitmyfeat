@@ -9,11 +9,13 @@ import { AuthCard, FormNotice, SubmitButton } from "@/components/auth/auth-card"
 import { PasswordField } from "@/components/auth/password-field";
 import { FormField } from "@/components/layout/form-field";
 import { ROUTES } from "@/constants/routes";
+import { useRetryCooldown } from "@/hooks/use-retry-cooldown";
 import { getCurrentUser, signIn } from "@/lib/api/auth";
 import { getErrorMessage } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
-import { AUTH_COPY, signInFormMessage } from "@/lib/auth/flow";
-import { homePath } from "@/lib/auth/session";
+import { AUTH_COPY, safeNextPath, signInFormMessage } from "@/lib/auth/flow";
+import { cooldownSeconds } from "@/lib/auth/rate-limit";
+import { homePath, markSessionBounce } from "@/lib/auth/session";
 
 interface SignInValues {
   email: string;
@@ -24,11 +26,14 @@ export function SignInForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
+  const cooldown = useRetryCooldown();
   const [pending, setPending] = useState(false);
   const form = useForm<SignInValues>({
     defaultValues: { email: "", password: "" },
   });
+
   const resetNotice = searchParams.get("reset") === "1" ? AUTH_COPY.passwordReset : null;
+  const next = safeNextPath(searchParams.get("next"));
   const error = form.formState.errors.root?.message ?? null;
 
   const onSubmit = form.handleSubmit(async (values) => {
@@ -37,9 +42,16 @@ export function SignInForm() {
       await signIn(values.email, values.password);
       const user = await getCurrentUser();
       queryClient.setQueryData(queryKeys.currentUser, user);
-      router.replace(homePath(user) ?? ROUTES.home);
+      markSessionBounce();
+      router.replace(next ?? homePath(user) ?? ROUTES.home);
     } catch (caught) {
-      form.setError("root", { message: signInFormMessage(getErrorMessage(caught)) });
+      const wait = cooldownSeconds(caught);
+      if (wait !== null) {
+        cooldown.start(wait);
+        form.setError("root", { message: AUTH_COPY.tooManyAttempts });
+      } else {
+        form.setError("root", { message: signInFormMessage(getErrorMessage(caught)) });
+      }
     } finally {
       setPending(false);
     }
@@ -58,7 +70,9 @@ export function SignInForm() {
         <Link href={ROUTES.forgotPassword} className="inline-block text-sm text-foreground underline-offset-4 hover:underline">
           Forgot Password?
         </Link>
-        <SubmitButton pending={pending}>Sign In</SubmitButton>
+        <SubmitButton pending={pending} cooldownSeconds={cooldown.secondsLeft}>
+          Sign In
+        </SubmitButton>
         <FormNotice message={error ?? resetNotice} tone={error ? "error" : "success"} />
         <p className="text-sm text-muted-foreground">
           No account?{" "}

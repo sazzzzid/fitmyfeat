@@ -30,6 +30,11 @@ describe("QueryResult", () => {
     expect(screen.queryByText("Loaded")).toBeNull();
   });
 
+  it("shows the request id as the reference", () => {
+    renderResult({ isLoading: false, isError: true, error: new ApiError(500, "The list failed.", { requestId: "req-42" }) });
+    expect(screen.getByText("Reference: req-42")).toBeTruthy();
+  });
+
   it("shows the API message and retries", () => {
     retry.mockReset();
     renderResult({ isLoading: false, isError: true, error: new ApiError(500, "The list failed.") });

@@ -17,6 +17,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
+import { API_MESSAGES } from "@/constants/api-messages";
 import { ROUTES, marketplaceBranchStockPath } from "@/constants/routes";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
 import { cancelGymMarketplaceReservation } from "@/lib/api/marketplace";
@@ -52,7 +53,6 @@ import {
 import { reservationStatusLabel } from "@/lib/marketplace/reservation-flow";
 import type { CounterCard, CounterMethod } from "@/types/marketplace-pickup";
 
-const STOCK_UNAVAILABLE = "Product is not available for pickup";
 const listeners = new Set<() => void>();
 const storedKeys = new Map<string, string>();
 
@@ -560,7 +560,7 @@ function HandoverForm({
           })
           .catch(async (error: unknown) => {
             const message = getErrorMessage(error);
-            if (message === STOCK_UNAVAILABLE) {
+            if (message === API_MESSAGES.productNotForPickup) {
               onStockBlocked();
             }
             onError(message);

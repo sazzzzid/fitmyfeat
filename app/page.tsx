@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
-import { ROUTES } from "@/constants/routes";
 import { useCurrentUser, useLogout } from "@/hooks/use-auth";
 import { isStatus } from "@/lib/api/client";
 import { homePath, isLeavingDisabledStaff, isStaffDisabled, leaveDisabledStaff } from "@/lib/auth/session";
@@ -13,14 +12,11 @@ export default function HomePage() {
   const router = useRouter();
   const logout = useLogout();
   const user = useCurrentUser();
+  // The query cache sends a signed-out visitor to sign-in (lib/auth/unauthorized.ts).
   const signedOut = user.isError && isStatus(user.error, 401);
 
   useEffect(() => {
     if (isLeavingDisabledStaff()) {
-      return;
-    }
-    if (signedOut) {
-      router.replace(ROUTES.login);
       return;
     }
     if (!user.data) {
@@ -34,7 +30,7 @@ export default function HomePage() {
     if (path) {
       router.replace(path);
     }
-  }, [router, signedOut, user.data]);
+  }, [router, user.data]);
 
   if (user.isPending || signedOut || (user.data && (isStaffDisabled(user.data) || homePath(user.data)))) {
     return (

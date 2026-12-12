@@ -20,6 +20,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
+import { API_MESSAGES } from "@/constants/api-messages";
 import { optimizeImage } from "@/lib/images/optimize";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
 import {
@@ -60,7 +61,7 @@ export function SellerProfileView() {
     return <LoadingBlock />;
   }
   if (profile.isError && isStatus(profile.error, 404)) {
-    return <EmptyBlock title="Gym was not found" description="This account has no gym." />;
+    return <EmptyBlock title={API_MESSAGES.gymNotFound} description="This account has no gym." />;
   }
   if (profile.isError) {
     return <ErrorBlock message={getErrorMessage(profile.error)} onRetry={() => void profile.refetch()} />;
@@ -387,7 +388,7 @@ function QrSection({
               await onSaved();
             })
             .catch((error: unknown) => {
-              if (getErrorMessage(error) === "QR code does not match the UPI ID") {
+              if (getErrorMessage(error) === API_MESSAGES.upiQrMismatch) {
                 setMismatchWarning(true);
               }
               setMessage(getErrorMessage(error));

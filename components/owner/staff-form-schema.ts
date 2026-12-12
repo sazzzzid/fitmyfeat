@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { newPasswordMessage, newPasswordSchema, PASSWORD_MAX_LENGTH, PASSWORD_RULE_MESSAGE } from "@/lib/auth/password-rules";
 import type {
   CreateStaffRequest,
   RoleTemplateName,
@@ -52,10 +53,7 @@ function isEmail(value: string): boolean {
   return at > 0 && at < email.length - 1 && email.indexOf("@", at + 1) === -1;
 }
 
-export const staffPasswordSchema = z
-  .string()
-  .min(1, "Password is required")
-  .max(128, "Password must be 128 characters or fewer");
+export const staffPasswordSchema = newPasswordSchema;
 
 const fullNameSchema = z
   .string()
@@ -80,7 +78,8 @@ export const editStaffSchema = z.object({
   view: z.boolean(),
   create: z.boolean(),
   manage: z.boolean(),
-  password: z.string().max(128, "Password must be 128 characters or fewer"),
+  /** Blank leaves the password unchanged. */
+  password: z.string().max(PASSWORD_MAX_LENGTH, PASSWORD_RULE_MESSAGE),
 });
 
 export type EditStaffValues = z.infer<typeof editStaffSchema>;
@@ -133,9 +132,9 @@ export function toFlagsPatch(
   return Object.keys(body).length > 0 ? body : null;
 }
 
-/** Empty or too long returns null so the caller does not send a password. */
+/** A password outside the rule returns null so the caller does not send it. */
 export function toPasswordPatch(password: string): Pick<UpdateStaffRequest, "password"> | null {
-  if (password.length < 1 || password.length > 128) {
+  if (newPasswordMessage(password) !== null) {
     return null;
   }
   return { password };
@@ -168,7 +167,7 @@ export function staffEditPlan(
   if (values.password.length > 0) {
     const parsed = staffPasswordSchema.safeParse(values.password);
     if (!parsed.success) {
-      return { error: parsed.error.issues[0]?.message ?? "Password is required" };
+      return { error: parsed.error.issues[0]?.message ?? PASSWORD_RULE_MESSAGE };
     }
     shared.password = parsed.data;
   }

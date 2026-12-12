@@ -25,6 +25,7 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
+import { API_MESSAGES } from "@/constants/api-messages";
 import { ROUTES } from "@/constants/routes";
 import { formatPaise } from "@/lib/format";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
@@ -80,7 +81,7 @@ export function AdminGymAddon({ gymId }: { gymId: string }) {
   }
 
   if (gymId.length === 0) {
-    return <EmptyBlock title="Gym was not found" />;
+    return <EmptyBlock title={API_MESSAGES.gymNotFound} />;
   }
   return (
     <div className="space-y-8">

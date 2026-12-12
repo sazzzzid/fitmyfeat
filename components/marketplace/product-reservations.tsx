@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
+import { API_MESSAGES } from "@/constants/api-messages";
 import { PERMISSIONS } from "@/constants/permissions";
 import { ROUTES, marketplacePaymentPath, marketplacePickupPath } from "@/constants/routes";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -84,7 +85,7 @@ export function ProductReservations() {
     return <LoadingBlock />;
   }
   if (status.isError && isStatus(status.error, 404)) {
-    return <EmptyBlock title="Gym was not found" />;
+    return <EmptyBlock title={API_MESSAGES.gymNotFound} />;
   }
   if (status.isError) {
     return <ErrorBlock message={getErrorMessage(status.error)} onRetry={() => void status.refetch()} />;

@@ -1,16 +1,21 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { gymSubdomain } from "@/lib/gym-host";
-
-const APEX_DOMAINS = [process.env.SITE_APEX_DOMAIN ?? "fitmyfeat.com", "localhost"];
+import { REQUEST_PATH_HEADER } from "@/lib/auth/session-bounce";
+import { gymSubdomain, siteApexDomains } from "@/lib/gym-host";
 
 export function proxy(request: NextRequest) {
-  const subdomain = gymSubdomain(request.headers.get("host"), APEX_DOMAINS);
-  if (!subdomain || request.nextUrl.pathname !== "/") {
-    return NextResponse.next();
+  const { pathname, search } = request.nextUrl;
+  if (pathname === "/") {
+    const subdomain = gymSubdomain(request.headers.get("host"), siteApexDomains());
+    if (subdomain) {
+      return NextResponse.rewrite(new URL(`/sites/${subdomain}`, request.url));
+    }
   }
-  return NextResponse.rewrite(new URL(`/sites/${subdomain}`, request.url));
+  // The dashboard layout sends a signed-out visitor to sign-in with this as `next`.
+  const headers = new Headers(request.headers);
+  headers.set(REQUEST_PATH_HEADER, `${pathname}${search}`);
+  return NextResponse.next({ request: { headers } });
 }
 
 export const config = {
-  matcher: "/",
+  matcher: ["/", "/admin/:path*", "/owner/:path*"],
 };

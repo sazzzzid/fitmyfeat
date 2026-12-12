@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
+import { API_MESSAGES } from "@/constants/api-messages";
 import { optimizeImage } from "@/lib/images/optimize";
 import { formatDateTime, formatPaise } from "@/lib/format";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
@@ -67,7 +68,7 @@ export function OwnerMarketplaceProducts() {
     return <LoadingBlock />;
   }
   if (status.isError && isStatus(status.error, 404)) {
-    return <EmptyBlock title="Gym was not found" />;
+    return <EmptyBlock title={API_MESSAGES.gymNotFound} />;
   }
   if (status.isError) {
     return <ErrorBlock message={getErrorMessage(status.error)} onRetry={() => void status.refetch()} />;

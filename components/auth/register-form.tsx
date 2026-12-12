@@ -9,9 +9,12 @@ import { PasswordField } from "@/components/auth/password-field";
 import { FormField } from "@/components/layout/form-field";
 import { toast } from "@/components/ui/toast";
 import { ROUTES } from "@/constants/routes";
+import { useRetryCooldown } from "@/hooks/use-retry-cooldown";
 import { register } from "@/lib/api/auth";
 import { getErrorMessage } from "@/lib/api/client";
 import { AUTH_COPY } from "@/lib/auth/flow";
+import { newPasswordMessage } from "@/lib/auth/password-rules";
+import { cooldownSeconds } from "@/lib/auth/rate-limit";
 
 interface RegisterValues {
   email: string;
@@ -21,16 +24,24 @@ interface RegisterValues {
 
 export function RegisterForm() {
   const router = useRouter();
+  const cooldown = useRetryCooldown();
   const [pending, setPending] = useState(false);
   const form = useForm<RegisterValues>({
     defaultValues: { email: "", password: "", confirm: "" },
   });
-  const error = form.formState.errors.root?.message ?? null;
+
+  const { errors } = form.formState;
+  const error = errors.root?.message ?? null;
 
   const onSubmit = form.handleSubmit(async (values) => {
-    form.clearErrors("root");
+    form.clearErrors();
+    const passwordMessage = newPasswordMessage(values.password);
+    if (passwordMessage) {
+      form.setError("password", { message: passwordMessage });
+      return;
+    }
     if (values.password !== values.confirm) {
-      form.setError("root", { message: AUTH_COPY.passwordMismatch });
+      form.setError("confirm", { message: AUTH_COPY.passwordMismatch });
       return;
     }
     setPending(true);
@@ -39,7 +50,11 @@ export function RegisterForm() {
       toast.add({ title: "Account created", type: "success" });
       router.push(ROUTES.login);
     } catch (caught) {
-      form.setError("root", { message: getErrorMessage(caught) });
+      const wait = cooldownSeconds(caught);
+      if (wait !== null) {
+        cooldown.start(wait);
+      }
+      form.setError("root", { message: wait !== null ? AUTH_COPY.tooManyAttempts : getErrorMessage(caught) });
     } finally {
       setPending(false);
     }
@@ -49,14 +64,23 @@ export function RegisterForm() {
     <AuthCard backHref={ROUTES.login} description="Create a gym owner account. You can sign in after this.">
       <form onSubmit={onSubmit} className="space-y-5" noValidate>
         <FormField id="email" label="Email" type="email" autoComplete="email" {...form.register("email")} />
-        <PasswordField id="password" label="Password" autoComplete="new-password" {...form.register("password")} />
+        <PasswordField
+          id="password"
+          label="Password"
+          autoComplete="new-password"
+          error={errors.password?.message}
+          {...form.register("password")}
+        />
         <PasswordField
           id="confirm"
           label="Confirm password"
           autoComplete="new-password"
+          error={errors.confirm?.message}
           {...form.register("confirm")}
         />
-        <SubmitButton pending={pending}>Create account</SubmitButton>
+        <SubmitButton pending={pending} cooldownSeconds={cooldown.secondsLeft}>
+          Create account
+        </SubmitButton>
         <FormNotice message={error} tone="error" />
         <p className="text-sm text-muted-foreground">
           Already registered?{" "}

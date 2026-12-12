@@ -2,6 +2,18 @@ import type { CurrentUser } from "@/types/auth";
 
 export type ServerUser = CurrentUser | "signed-out" | null;
 
+/**
+ * "render-unverified": the server saw no session, but the browser confirmed one seconds ago
+ * (SESSION_BOUNCE_COOKIE). The dashboard renders and the browser's GET /auth/me decides, so the
+ * two checks cannot send the user back and forth.
+ */
+export function serverSessionAction(user: ServerUser, bounced: boolean): "redirect" | "render" | "render-unverified" {
+  if (user !== "signed-out") {
+    return "render";
+  }
+  return bounced ? "render-unverified" : "redirect";
+}
+
 /** Maps a `GET /auth/me` status. A 200 body must be a user object. */
 export function mapMeResponse(status: number, body: unknown): ServerUser {
   if (status === 401) {

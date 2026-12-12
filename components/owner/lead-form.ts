@@ -1,4 +1,5 @@
 import { isUtcDay } from "@/components/owner/attendance-form";
+import { API_MESSAGES } from "@/constants/api-messages";
 import { ApiError, isStatus } from "@/lib/api/client";
 import type { LeadDetail, LeadSource, LeadStage, TrialStatus } from "@/types/lead";
 import { LEAD_SOURCES, LEAD_STAGES, TRIAL_STATUSES } from "@/types/lead";
@@ -82,7 +83,7 @@ export function websiteTrial(input: {
 
 /** The public form uses one failure for an unknown, inactive, unpublished, or inactive-gym website. */
 export function publicEnquiryMessage(error: unknown): string {
-  if (error instanceof ApiError && (error.message === "Enquiries are closed" || error.message === "Trials are closed")) {
+  if (error instanceof ApiError && (error.message === API_MESSAGES.enquiriesClosed || error.message === API_MESSAGES.trialsClosed)) {
     return error.message;
   }
   return isStatus(error, 400) ? LEAD_INVALID : WEBSITE_NOT_FOUND;

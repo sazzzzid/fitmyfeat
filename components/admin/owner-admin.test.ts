@@ -9,6 +9,7 @@ import {
   profileValueMessage,
   userHistoryDetail,
 } from "@/components/admin/owner-admin";
+import { PASSWORD_RULE_MESSAGE } from "@/lib/auth/password-rules";
 
 const owner = {
   id: "owner-1",
@@ -17,12 +18,13 @@ const owner = {
 };
 
 describe("owner create and profile values", () => {
-  it("rejects a missing email, a bad email, and a password outside 1 to 128 characters", () => {
+  it("rejects a missing email, a bad email, and a password outside 10 to 128 characters", () => {
     expect(ownerCreateMessage("", "secret")).toBe("Email_Address is required");
     expect(ownerCreateMessage("not-an-email", "secret")).toBe("Email_Address is not valid");
-    expect(ownerCreateMessage("owner@gym.test", "")).toBe("Password is not accepted");
-    expect(ownerCreateMessage("owner@gym.test", " ")).toBeNull();
-    expect(ownerCreateMessage("owner@gym.test", "x".repeat(129))).toBe("Password is not accepted");
+    expect(ownerCreateMessage("owner@gym.test", "")).toBe(PASSWORD_RULE_MESSAGE);
+    expect(ownerCreateMessage("owner@gym.test", "x".repeat(9))).toBe(PASSWORD_RULE_MESSAGE);
+    expect(ownerCreateMessage("owner@gym.test", " ".repeat(10))).toBeNull();
+    expect(ownerCreateMessage("owner@gym.test", "x".repeat(129))).toBe(PASSWORD_RULE_MESSAGE);
   });
 
   it("requires a display name and contact that contain a non-space character", () => {

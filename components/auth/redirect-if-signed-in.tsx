@@ -5,8 +5,13 @@ import { useEffect } from "react";
 import { LoadingBlock } from "@/components/layout/page-states";
 import { ROUTES } from "@/constants/routes";
 import { useCurrentUser } from "@/hooks/use-auth";
-import { homePath, isStaffDisabled, leaveDisabledStaff } from "@/lib/auth/session";
+import { safeNextPath } from "@/lib/auth/flow";
+import { homePath, isStaffDisabled, leaveDisabledStaff, markSessionBounce } from "@/lib/auth/session";
 
+/**
+ * Uses only the browser's GET /auth/me. The server check never runs on these pages, so the
+ * two checks cannot redirect against each other.
+ */
 export function RedirectIfSignedIn({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const user = useCurrentUser();
@@ -19,7 +24,9 @@ export function RedirectIfSignedIn({ children }: { children: React.ReactNode }) 
       leaveDisabledStaff();
       return;
     }
-    router.replace(homePath(user.data) ?? ROUTES.home);
+    const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
+    markSessionBounce();
+    router.replace(next ?? homePath(user.data) ?? ROUTES.home);
   }, [router, user.data]);
 
   if (user.isPending || user.data) {

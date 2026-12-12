@@ -8,7 +8,7 @@ BUILD_DIR="${1:?Usage: release.sh <built workspace>}"
 DEPLOY_ROOT="${DEPLOY_ROOT:-/home/ssm-user/fitmyfeat-deploy}"
 SERVICE="${SERVICE:-fitmyfeat-web}"
 KEEP="${KEEP:-5}"
-HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:3001/sign-in}"
+HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:3001/api/health}"
 
 releases="$DEPLOY_ROOT/releases"
 current="$DEPLOY_ROOT/current"
@@ -25,10 +25,14 @@ fail() {
 [ -f "$BUILD_DIR/.next/BUILD_ID" ] || fail "$BUILD_DIR has no production build. Run pnpm build first."
 [ -f "$shared/.env.local" ] || fail "$shared/.env.local is missing. Run scripts/install-service.sh."
 
+# The website must answer 200. An unreachable API is logged and does not roll the website back.
 healthy() {
   tries=0
   while [ "$tries" -lt 30 ]; do
-    if curl -fsS -o /dev/null "$HEALTH_URL"; then
+    if body="$(curl -fsS "$HEALTH_URL")"; then
+      case "$body" in
+        *'"apiReachable":false'*) echo "release: the website is up, but it could not reach the API." >&2 ;;
+      esac
       return 0
     fi
     tries=$((tries + 1))

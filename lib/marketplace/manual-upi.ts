@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { paiseToRupees, rupeesToPaise } from "@/components/admin/plan-form-schema";
+import { API_MESSAGES } from "@/constants/api-messages";
 import { imageKind } from "@/lib/marketplace/seller";
 import type { ManualUpiSubmission } from "@/types/marketplace-payment";
 
@@ -437,7 +438,7 @@ export function paymentRecordedNotice(input: { status: string; reviewState: stri
 }
 
 export function expiredProofNotice(message: string): string | null {
-  if (message !== "Reservation expired") {
+  if (message !== API_MESSAGES.reservationExpired) {
     return null;
   }
   return "Reservation expired. No proof was stored and no reconciliation case was opened.";

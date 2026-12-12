@@ -1,4 +1,4 @@
-import { passwordLengthMessage } from "@/lib/auth/flow";
+import { newPasswordMessage } from "@/lib/auth/password-rules";
 import { isGymEmail } from "@/components/owner/gym-form-schema";
 import type { UserAccessAction, UserProfile } from "@/types/user";
 
@@ -32,7 +32,7 @@ export function ownerCreateMessage(email: string, password: string): string | nu
   if (!isGymEmail(email)) {
     return "Email_Address is not valid";
   }
-  return passwordLengthMessage(password);
+  return newPasswordMessage(password);
 }
 
 export function profileValueMessage(displayName: string, contact: string): string | null {

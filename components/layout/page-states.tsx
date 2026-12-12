@@ -1,4 +1,4 @@
-import { getErrorMessage, isStatus } from "@/lib/api/client";
+import { errorReference, getErrorMessage, isStatus } from "@/lib/api/client";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -81,7 +81,7 @@ export function QueryResult({
     return <ForbiddenBlock />;
   }
   if (isError) {
-    return <ErrorBlock message={getErrorMessage(error)} onRetry={onRetry} />;
+    return <ErrorBlock message={getErrorMessage(error)} detail={errorReference(error)} onRetry={onRetry} />;
   }
   return children;
 }

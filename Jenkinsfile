@@ -26,7 +26,7 @@ pipeline {
             echo deploy > .deploy-needed
             exit 0
           fi
-          if grep -Eq '^(app/|components/|lib/|hooks/|providers/|public/|types/|constants/|scripts/|package.json$|pnpm-lock.yaml$|next.config.ts$|tsconfig.json$|eslint.config.mjs$|proxy.ts$|Jenkinsfile$|\.github/workflows/deploy\.yml$)' .changed; then
+          if grep -Eq '^(app/|components/|lib/|hooks/|providers/|public/|types/|constants/|scripts/|package.json$|pnpm-lock.yaml$|next.config.ts$|tsconfig.json$|eslint.config.mjs$|proxy.ts$|instrumentation.ts$|Jenkinsfile$|\.github/workflows/deploy\.yml$)' .changed; then
             echo deploy > .deploy-needed
           else
             echo "No runtime files changed."

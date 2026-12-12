@@ -9,6 +9,7 @@ import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-s
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
+import { API_MESSAGES } from "@/constants/api-messages";
 import { ROUTES } from "@/constants/routes";
 import { formatPaise } from "@/lib/format";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
@@ -41,8 +42,8 @@ export function OwnerMarketplaceAddon() {
   }
   if (addon.isError && isStatus(addon.error, 404)) {
     const message = getErrorMessage(addon.error);
-    if (message === "Gym was not found") {
-      return <EmptyBlock title="Gym was not found" description="This account has no gym." />;
+    if (message === API_MESSAGES.gymNotFound) {
+      return <EmptyBlock title={API_MESSAGES.gymNotFound} description="This account has no gym." />;
     }
     return <EmptyBlock title={message} />;
   }

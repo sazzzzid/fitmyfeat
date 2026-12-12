@@ -1,4 +1,4 @@
-import { apiClient } from "@/lib/api/client";
+import { apiClient, publicApiClient } from "@/lib/api/client";
 import type {
   LeadConversionReport,
   LeadDetail,
@@ -32,16 +32,18 @@ export async function createLead(body: {
   return response.data;
 }
 
+/** Public. Sent without the session cookie. */
 export async function submitWebsiteEnquiry(body: {
   subdomain: string;
   fullName: string;
   contact: string;
   note?: string;
 }): Promise<LeadDetail> {
-  const response = await apiClient.post<LeadDetail>("/website-enquiries", body);
+  const response = await publicApiClient.post<LeadDetail>("/website-enquiries", body);
   return response.data;
 }
 
+/** Public. Sent without the session cookie. */
 export async function submitWebsiteTrial(body: {
   subdomain: string;
   fullName: string;
@@ -49,7 +51,7 @@ export async function submitWebsiteTrial(body: {
   trialOn: string;
   note?: string;
 }): Promise<{ id: string; trialOn: string; status: "scheduled" }> {
-  const response = await apiClient.post<{ id: string; trialOn: string; status: "scheduled" }>("/website-trials", body);
+  const response = await publicApiClient.post<{ id: string; trialOn: string; status: "scheduled" }>("/website-trials", body);
   return response.data;
 }
 

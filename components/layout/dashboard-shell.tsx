@@ -2,14 +2,13 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { SessionExpiredDialog } from "@/components/auth/session-expired-dialog";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { Header } from "@/components/layout/header";
 import { MobileSidebar } from "@/components/layout/mobile-sidebar";
 import { documentBrand, PLATFORM_ICON, PLATFORM_NAME } from "@/components/layout/tab-brand";
 import { ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { PERMISSIONS, ROLES } from "@/constants/permissions";
-import { ROUTES } from "@/constants/routes";
 import { useCurrentUser, useLogout } from "@/hooks/use-auth";
 import { isStatus } from "@/lib/api/client";
 import { logoImageUrl } from "@/components/owner/gym-identity";
@@ -17,7 +16,8 @@ import { getMyGym } from "@/lib/api/gyms";
 import { getOwnerProfile } from "@/lib/api/owner-profile";
 import { queryKeys } from "@/lib/api/query-keys";
 import { canReadGymForNav, navigationFor, resolveGymNavStatus } from "@/lib/auth/navigation";
-import { isLeavingDisabledStaff, isStaffDisabled, leaveDisabledStaff } from "@/lib/auth/session";
+import { isStaffDisabled, leaveDisabledStaff } from "@/lib/auth/session";
+import { appVersion, shortVersion } from "@/lib/health";
 import type { CurrentUser } from "@/types/auth";
 
 function headerOwnerName(displayName: string | undefined): string | null {
@@ -32,11 +32,11 @@ export function DashboardShell({
   children: React.ReactNode;
   initialUser: CurrentUser | null;
 }) {
-  const router = useRouter();
   const logout = useLogout();
   const user = useCurrentUser(initialUser);
   const [navOpen, setNavOpen] = useState(false);
-  const signedOut = user.isError && isStatus(user.error, 401);
+  // With an account on screen, a 401 opens the session dialog instead (lib/auth/unauthorized.ts).
+  const signedOut = !user.data && user.isError && isStatus(user.error, 401);
   const disabled = user.data ? isStaffDisabled(user.data) : false;
   const canReadGym = user.data ? canReadGymForNav(user.data) : false;
   const canReadOwner =
@@ -96,13 +96,8 @@ export function DashboardShell({
   useEffect(() => {
     if (disabled) {
       leaveDisabledStaff();
-      return;
     }
-    if (isLeavingDisabledStaff() || !signedOut) {
-      return;
-    }
-    router.replace(ROUTES.login);
-  }, [disabled, router, signedOut]);
+  }, [disabled]);
 
   if (user.isPending || disabled || signedOut) {
     return (
@@ -134,7 +129,7 @@ export function DashboardShell({
         />
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 md:px-8 md:py-8">
           {user.isLoading ? <LoadingBlock /> : null}
-          {user.isError ? (
+          {user.isError && !user.data ? (
             <ErrorBlock message="Unable to load your account." onRetry={() => void user.refetch()} />
           ) : null}
           {user.data && navigation ? (
@@ -150,9 +145,13 @@ export function DashboardShell({
                 subtitle={brandSubtitle}
               />
               {children}
+              {navigation.admin.length > 0 ? (
+                <footer className="pt-10 text-xs text-muted-foreground">Version {shortVersion(appVersion())}</footer>
+              ) : null}
             </>
           ) : null}
         </main>
+        <SessionExpiredDialog user={user.data} />
       </div>
     </div>
   );

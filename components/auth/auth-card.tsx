@@ -51,11 +51,21 @@ export function FormNotice({ message, tone }: { message: string | null; tone: "e
   );
 }
 
-export function SubmitButton({ pending, children }: { pending: boolean; children: React.ReactNode }) {
+export function SubmitButton({
+  pending,
+  cooldownSeconds = 0,
+  children,
+}: {
+  pending: boolean;
+  /** Seconds left after a 429. The button stays disabled and shows the countdown. */
+  cooldownSeconds?: number;
+  children: React.ReactNode;
+}) {
+  const waiting = cooldownSeconds > 0;
   return (
-    <Button type="submit" className="h-9 w-full" disabled={pending} aria-busy={pending}>
+    <Button type="submit" className="h-9 w-full" disabled={pending || waiting} aria-busy={pending}>
       {pending ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : null}
-      {children}
+      {waiting ? `Try again in ${cooldownSeconds}s` : children}
     </Button>
   );
 }

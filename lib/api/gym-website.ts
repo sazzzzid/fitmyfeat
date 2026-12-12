@@ -1,4 +1,4 @@
-import { apiClient } from "@/lib/api/client";
+import { apiClient, publicApiClient } from "@/lib/api/client";
 import type { GymWebsite, WebsiteTemplateList } from "@/types/website";
 import type { GymWebsiteEditor, PublicGymPage, WebsiteContent, WebsiteImage, WebsiteQuote } from "@/types/gym-website";
 
@@ -84,13 +84,15 @@ export async function deleteTestimonial(id: string): Promise<{ deleted: true }> 
   return response.data;
 }
 
+/** Public. Sent without the session cookie. */
 export async function getPublicWebsite(subdomain: string): Promise<PublicGymPage> {
-  const response = await apiClient.get<PublicGymPage>(`/website-pages/${encodeURIComponent(subdomain)}`);
+  const response = await publicApiClient.get<PublicGymPage>(`/website-pages/${encodeURIComponent(subdomain)}`);
   return response.data;
 }
 
+/** Public. Sent without the session cookie. */
 export async function getPublicGalleryImage(subdomain: string, id: string): Promise<Blob> {
-  const response = await apiClient.get<Blob>(
+  const response = await publicApiClient.get<Blob>(
     `/website-pages/${encodeURIComponent(subdomain)}/gallery/${encodeURIComponent(id)}`,
     { responseType: "blob" },
   );

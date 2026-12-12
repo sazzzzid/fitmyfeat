@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { RestrictionList } from "@/components/marketplace/restrictions";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { StatusText, type StatusTone } from "@/components/layout/status-text";
+import { API_MESSAGES } from "@/constants/api-messages";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
 import { getGymMarketplace } from "@/lib/api/marketplace";
 import { queryKeys } from "@/lib/api/query-keys";
@@ -17,7 +18,7 @@ export function OwnerMarketplaceStatus() {
     return <LoadingBlock />;
   }
   if (status.isError && isStatus(status.error, 404)) {
-    return <EmptyBlock title="Gym was not found" />;
+    return <EmptyBlock title={API_MESSAGES.gymNotFound} />;
   }
   if (status.isError) {
     return <ErrorBlock message={getErrorMessage(status.error)} onRetry={() => void status.refetch()} />;

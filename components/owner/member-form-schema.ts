@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { isMemberGender } from "@/components/owner/member-gender";
 import { isStoredContact } from "@/components/owner/member-contact";
+import { API_MESSAGES } from "@/constants/api-messages";
 import { isStatus } from "@/lib/api/client";
 import { MEMBER_GENDERS, type CreateMemberRequest, type Member, type UpdateMemberRequest } from "@/types/member";
 
@@ -96,5 +97,5 @@ export function toUpdateRequest(values: MemberFormValues, member: Member): Updat
 
 /** Create-only. The backend message is `Contact is already used by <name>`, including a member who has left. */
 export function isDuplicateContactError(error: unknown): boolean {
-  return isStatus(error, 409) && error instanceof Error && error.message.startsWith("Contact is already used by ");
+  return isStatus(error, 409) && error instanceof Error && error.message.startsWith(API_MESSAGES.contactUsedPrefix);
 }

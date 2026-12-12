@@ -1,5 +1,4 @@
 import { apiClient } from "@/lib/api/client";
-import { setAccessToken } from "@/lib/auth/token";
 import type { CurrentUser, RegisterResponse } from "@/types/auth";
 
 export async function register(email: string, password: string): Promise<RegisterResponse> {
@@ -10,13 +9,12 @@ export async function register(email: string, password: string): Promise<Registe
   return response.data;
 }
 
-/** Stores the returned access token and keeps the HttpOnly session cookie. */
+/**
+ * The API sets the HttpOnly session cookie. The `accessToken` in the body is ignored so that no
+ * script on the page can read a token.
+ */
 export async function signIn(email: string, password: string): Promise<void> {
-  const response = await apiClient.post<{ accessToken?: unknown }>("/auth/sign-in", { email, password });
-  const token = response.data?.accessToken;
-  if (typeof token === "string" && token.length > 0) {
-    setAccessToken(token);
-  }
+  await apiClient.post("/auth/sign-in", { email, password });
 }
 
 export async function forgotPassword(email: string): Promise<string> {

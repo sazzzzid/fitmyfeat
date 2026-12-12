@@ -1,31 +1,28 @@
 "use client";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { ApiError } from "@/lib/api/client";
-import { dropLegacyAccessToken } from "@/lib/auth/session";
+import { shouldRetryQuery } from "@/lib/api/query-retry";
+import { dropLegacyTokens } from "@/lib/auth/token";
+import { handleQueryError } from "@/lib/auth/unauthorized";
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {
   const [client] = useState(
     () =>
       new QueryClient({
+        queryCache: new QueryCache({
+          onError: (error, query) => handleQueryError(error, query.state.data !== undefined),
+        }),
         defaultOptions: {
           queries: {
-            retry: (failureCount, error) =>
-              !(
-                error instanceof ApiError &&
-                (error.statusCode === 400 ||
-                  error.statusCode === 401 ||
-                  error.statusCode === 403 ||
-                  error.statusCode === 404)
-              ) && failureCount < 2,
+            retry: shouldRetryQuery,
           },
         },
       }),
   );
 
   useEffect(() => {
-    dropLegacyAccessToken();
+    dropLegacyTokens();
   }, []);
 
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;

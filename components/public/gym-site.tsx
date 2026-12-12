@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { WebsiteEnquiryForm } from "@/components/public/website-enquiry-form";
 import { WebsiteTrialForm } from "@/components/public/website-trial-form";
 import { LogoTile } from "@/components/owner/gym-logo-tile";
+import { EXTERNAL_LINK_REL, safeExternalUrl, safeHexColor } from "@/components/public/public-content";
 import { WEBSITE_NOT_FOUND } from "@/components/owner/lead-form";
 import { getPublicGalleryImage, getPublicWebsite } from "@/lib/api/gym-website";
 import { queryKeys } from "@/lib/api/query-keys";
@@ -46,15 +47,17 @@ export function GymSite({ subdomain }: { subdomain: string }) {
 function PublishedPage({ subdomain, page }: { subdomain: string; page: PublicGymPage }) {
   const compact = page.templateCode === "compact";
   const name = page.gymName ?? "Gym";
+  const primaryColor = safeHexColor(page.primaryColor);
+  const accentColor = safeHexColor(page.accentColor);
   return (
     <main
       className={compact ? "mx-auto max-w-xl space-y-6 px-4 py-10" : "mx-auto max-w-3xl space-y-10 px-4 py-16"}
-      style={{ ["--gym-primary" as string]: page.primaryColor, ["--gym-accent" as string]: page.accentColor }}
+      style={{ ["--gym-primary" as string]: primaryColor, ["--gym-accent" as string]: accentColor }}
     >
       <header className="space-y-3">
         <LogoTile name={name} logoValue={page.logoValue} />
-        <p className="text-sm" style={{ color: page.accentColor }}>{name}</p>
-        <h1 className={page.templateCode === "studio" ? "text-5xl font-semibold tracking-tight" : "text-4xl font-semibold tracking-tight"} style={{ color: page.primaryColor }}>
+        <p className="text-sm" style={{ color: accentColor }}>{name}</p>
+        <h1 className={page.templateCode === "studio" ? "text-5xl font-semibold tracking-tight" : "text-4xl font-semibold tracking-tight"} style={{ color: primaryColor }}>
           {page.headline ?? name}
         </h1>
         {page.intro ? <p className="text-lg">{page.intro}</p> : null}
@@ -125,14 +128,19 @@ function PublishedPage({ subdomain, page }: { subdomain: string; page: PublicGym
 
 function Contact({ contact }: { contact: PublicGymPage["contact"] }) {
   const lines = [contact.phone, contact.email, contact.address].filter((line): line is string => Boolean(line));
-  if (lines.length === 0 && !contact.mapsUrl) {
+  const mapsUrl = safeExternalUrl(contact.mapsUrl);
+  if (lines.length === 0 && !mapsUrl) {
     return null;
   }
   return (
     <section className="space-y-1 text-sm">
       <h2 className="text-xl font-semibold">Contact</h2>
       {lines.map((line) => <p key={line}>{line}</p>)}
-      {contact.mapsUrl ? <a href={contact.mapsUrl} className="underline-offset-4 hover:underline">Map</a> : null}
+      {mapsUrl ? (
+        <a href={mapsUrl} target="_blank" rel={EXTERNAL_LINK_REL} className="underline-offset-4 hover:underline">
+          Map
+        </a>
+      ) : null}
     </section>
   );
 }

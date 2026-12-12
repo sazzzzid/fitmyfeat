@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
 import { getCurrentUser, signOut } from "@/lib/api/auth";
 import { queryKeys } from "@/lib/api/query-keys";
 import { clearSession } from "@/lib/auth/session";
@@ -19,9 +18,12 @@ export function useCurrentUser(initialUser?: CurrentUser | null) {
   });
 }
 
+/**
+ * A full page load after sign-out drops the client router cache too, so Back cannot replay a
+ * dashboard page with the previous account. The server check then redirects to sign-in.
+ */
 export function useLogout() {
   const queryClient = useQueryClient();
-  const router = useRouter();
 
   return function logout() {
     void signOut()
@@ -29,7 +31,7 @@ export function useLogout() {
       .finally(() => {
         clearSession();
         queryClient.clear();
-        router.replace(ROUTES.login);
+        window.location.replace(ROUTES.login);
       });
   };
 }

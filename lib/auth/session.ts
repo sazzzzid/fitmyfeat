@@ -1,22 +1,15 @@
 import { PERMISSIONS, ROLES, type Permission } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
-import { clearAccessToken } from "@/lib/auth/token";
+import { SESSION_BOUNCE_COOKIE, SESSION_BOUNCE_SECONDS } from "@/lib/auth/session-bounce";
+import { dropLegacyTokens } from "@/lib/auth/token";
 import type { CurrentUser } from "@/types/auth";
 
-const LEGACY_ACCESS_TOKEN_KEY = "shark.access-token";
-
-/** Drops a token written by an older client. The live session is the HttpOnly cookie. */
-export function dropLegacyAccessToken(): void {
-  if (typeof window === "undefined") {
-    return;
-  }
-  window.localStorage.removeItem(LEGACY_ACCESS_TOKEN_KEY);
-  window.sessionStorage.removeItem(LEGACY_ACCESS_TOKEN_KEY);
-}
-
+/**
+ * The live session is the HttpOnly cookie, which only the API can clear (POST /auth/sign-out).
+ * This removes tokens that older clients left in storage.
+ */
 export function clearSession(): void {
-  dropLegacyAccessToken();
-  clearAccessToken();
+  dropLegacyTokens();
 }
 
 export function isPublicAuthPath(pathname: string): boolean {
@@ -47,6 +40,18 @@ export function leaveDisabledStaff(): void {
 
 export function isLeavingDisabledStaff(): boolean {
   return disabledStaffRedirectStarted;
+}
+
+/**
+ * Tells the dashboard layout, for 10 seconds, that this browser has a session. Call it right
+ * before leaving a sign-in page for a protected page. See SESSION_BOUNCE_COOKIE.
+ */
+export function markSessionBounce(): void {
+  if (typeof document === "undefined") {
+    return;
+  }
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${SESSION_BOUNCE_COOKIE}=1; Max-Age=${SESSION_BOUNCE_SECONDS}; Path=/; SameSite=Lax${secure}`;
 }
 
 export function isStaffDisabled(user: CurrentUser): boolean {
