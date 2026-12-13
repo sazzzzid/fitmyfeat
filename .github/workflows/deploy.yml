@@ -1,0 +1,193 @@
+# fitmyfeat-web: one Next.js app at the repo root, pnpm 10, Node 24.
+# On every push to main: check and build on GitHub's runner, upload over SSH to the
+# t3.small, switch /opt/fitmyfeat-web/current to the new release, restart systemd
+# unit fitmyfeat-web (next start -p 3001), check GET /api/health, roll back if it fails.
+#
+# Transport: public-subnet SSH (not Session Manager). Run scripts/setup-server.sh
+# on the instance once first.
+#
+# Secrets (Settings -> Secrets and variables -> Actions -> Secrets):
+#   SERVER_HOST       public IP / DNS of the instance
+#   SERVER_USER       SSH + service user (e.g. ubuntu)
+#   SSH_PRIVATE_KEY   private key; its public half is in SERVER_USER's ~/.ssh/authorized_keys
+#
+# Build-time variables (Settings -> Secrets and variables -> Actions -> Variables).
+# These are compiled into the build. Setting them only on the server has no effect.
+#   NEXT_PUBLIC_API_URL            required. API calls throw when it is missing.
+#   CSP_MODE                       read by next.config.ts. Use report-only, or enforce to block.
+#   NEXT_PUBLIC_SEND_CSRF_HEADER   read by lib/api/client.ts. Use false until the API allows the header.
+#
+# Runtime-only values (SITE_APEX_DOMAIN) go in /opt/fitmyfeat-web/shared/.env on the server.
+
+name: Deploy fitmyfeat-web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  APP_DIR: /opt/fitmyfeat-web
+  SERVICE: fitmyfeat-web
+  PORT: 3001
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm 10
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Check build-time variables
+        env:
+          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
+          CSP_MODE: ${{ vars.CSP_MODE }}
+          NEXT_PUBLIC_SEND_CSRF_HEADER: ${{ vars.NEXT_PUBLIC_SEND_CSRF_HEADER }}
+        run: |
+          missing=0
+          for v in NEXT_PUBLIC_API_URL CSP_MODE NEXT_PUBLIC_SEND_CSRF_HEADER; do
+            if [ -z "${!v}" ]; then echo "::error::Repository variable $v is not set"; missing=1; fi
+          done
+          exit $missing
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: No secrets in the build environment
+        run: pnpm check:env
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Unit and component tests
+        run: pnpm test
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Build
+        run: pnpm build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
+          CSP_MODE: ${{ vars.CSP_MODE }}
+          NEXT_PUBLIC_SEND_CSRF_HEADER: ${{ vars.NEXT_PUBLIC_SEND_CSRF_HEADER }}
+
+      # Ship the source tree plus the build. next start loads next.config.ts, which
+      # imports lib/security-headers.ts.
+      - name: Package release
+        run: |
+          tar -czf "$RUNNER_TEMP/release.tgz" \
+            --exclude=./.git \
+            --exclude=./.github \
+            --exclude=./node_modules \
+            --exclude=./.next/cache \
+            --exclude='./.env*.local' \
+            .
+          ls -lh "$RUNNER_TEMP/release.tgz"
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${{ secrets.SERVER_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Check server prerequisites
+        run: |
+          ssh -i ~/.ssh/deploy_key "${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }}" \
+            "APP_DIR=$APP_DIR SERVICE=$SERVICE bash -s" << 'EOF'
+          set -u
+          ok=1
+          node_major="$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo none)"
+          [ "$node_major" = "24" ] || { echo "Node 24 not on PATH for non-login shell (found: $node_major)"; ok=0; }
+          pnpm_major="$(pnpm --version 2>/dev/null | cut -d. -f1 || true)"
+          [ "$pnpm_major" = "10" ] || { echo "pnpm 10 not on PATH for non-login shell (found: ${pnpm_major:-none})"; ok=0; }
+          [ -d "$APP_DIR/releases" ] && [ -w "$APP_DIR/releases" ] || { echo "$APP_DIR/releases missing or not writable"; ok=0; }
+          systemctl cat "$SERVICE" >/dev/null 2>&1 || { echo "systemd unit $SERVICE not installed"; ok=0; }
+          sudo -n -l /usr/bin/systemctl restart "$SERVICE" >/dev/null 2>&1 || { echo "no passwordless sudo for: systemctl restart $SERVICE"; ok=0; }
+          [ -f "$APP_DIR/shared/.env" ] || echo "warning: $APP_DIR/shared/.env not found (runtime values such as SITE_APEX_DOMAIN)"
+          [ "$ok" = 1 ] || { echo "Run scripts/setup-server.sh on the instance first."; exit 1; }
+          echo "Server prerequisites OK"
+          EOF
+
+      - name: Upload release
+        run: |
+          scp -i ~/.ssh/deploy_key "$RUNNER_TEMP/release.tgz" \
+            "${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }}:/tmp/fitmyfeat-web-${{ github.sha }}.tgz"
+
+      - name: Activate release and restart service
+        run: |
+          ssh -i ~/.ssh/deploy_key "${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }}" \
+            "APP_DIR=$APP_DIR SERVICE=$SERVICE PORT=$PORT SHA=${{ github.sha }} bash -s" << 'EOF'
+          set -euo pipefail
+
+          REL="$APP_DIR/releases/$SHA"
+          TARBALL="/tmp/fitmyfeat-web-$SHA.tgz"
+          PREV="$(readlink -f "$APP_DIR/current" 2>/dev/null || true)"
+
+          rm -rf "$REL"
+          mkdir -p "$REL"
+          tar -xzf "$TARBALL" -C "$REL"
+          rm -f "$TARBALL"
+
+          [ -f "$APP_DIR/shared/.env" ] && ln -sfn "$APP_DIR/shared/.env" "$REL/.env"
+
+          cd "$REL"
+          # Production dependencies only. next start loads next.config.ts with its own compiler.
+          pnpm install --frozen-lockfile --prod
+
+          ln -sfn "$REL" "$APP_DIR/current"
+          sudo -n /usr/bin/systemctl restart "$SERVICE"
+
+          for i in $(seq 1 45); do
+            if curl -fsS -o /dev/null "http://127.0.0.1:$PORT/api/health"; then
+              echo "Healthy: $SHA"
+              break
+            fi
+            if [ "$i" -eq 45 ]; then
+              echo "GET /api/health did not return 200, rolling back" >&2
+              journalctl -u "$SERVICE" -n 50 --no-pager || true
+              if [ -n "$PREV" ] && [ -d "$PREV" ] && [ "$PREV" != "$REL" ]; then
+                ln -sfn "$PREV" "$APP_DIR/current"
+                sudo -n /usr/bin/systemctl restart "$SERVICE"
+                echo "Rolled back to $PREV" >&2
+              else
+                # No previous release. Drop current so ConditionPathExists keeps the unit stopped.
+                rm -f "$APP_DIR/current"
+                sudo -n /usr/bin/systemctl restart "$SERVICE" || true
+                echo "No previous release. Stopped $SERVICE." >&2
+              fi
+              exit 1
+            fi
+            sleep 1
+          done
+
+          # keep the 5 newest releases, never the live one
+          LIVE="$(readlink -f "$APP_DIR/current")"
+          cd "$APP_DIR/releases"
+          ls -1t | tail -n +6 | while read -r old; do
+            [ "$APP_DIR/releases/$old" != "$LIVE" ] && rm -rf -- "$APP_DIR/releases/$old"
+          done
+          EOF
+
+      - name: Clean up SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
