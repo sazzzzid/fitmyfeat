@@ -97,7 +97,3 @@ Created by an owner with a title and template. Sees only the member links; Repor
 ## Security headers
 
 `lib/security-headers.ts`, applied in `next.config.ts`: CSP (report-only unless `CSP_MODE=enforce`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` (`no-referrer` on `/reset-password`), `Permissions-Policy`, and HSTS from production builds. The CSP allows the API origin for fetch and images and allows inline scripts, because Cache Components serves prerendered HTML whose inline scripts cannot carry a request nonce.
-
-## Delivery
-
-GitHub Actions runs `check:env`, `typecheck`, `test`, and `lint`, builds x86_64 and arm64, and publishes `web-<sha>`. Jenkins downloads the archive and runs `scripts/release.sh`, which requires `GET /api/health` to answer 200 after the restart and otherwise rolls back.

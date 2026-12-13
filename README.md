@@ -52,16 +52,6 @@ When a session ends while a page is open, a dialog asks the user to sign in agai
 - `partialPrefetching`: links prefetch only the static shell of the next route. It requires `cacheComponents`.
 - `experimental.agentFeedback`: only used by `next dev` for AI coding agents. It is off in production builds.
 
-## Deploy
-
-On every push to `main` that changes runtime files, GitHub Actions (`.github/workflows/deploy.yml`) runs the env check, typecheck, tests, and lint, builds for x86_64 and arm64, and publishes the archives as the GitHub release `web-<sha>`. Set the repository variables `NEXT_PUBLIC_API_URL`, `CSP_MODE`, and `NEXT_PUBLIC_SEND_CSRF_HEADER`; they are fixed into the build.
-
-Jenkins on the server then downloads that archive and runs `scripts/release.sh`. Each release goes into `/home/ssm-user/fitmyfeat-deploy/releases`, and the service runs the one that `current` points at. After the restart the release must answer `GET /api/health` with 200, or `current` goes back to the previous release. `/api/health` returns `{ "version": "<git sha>", "apiReachable": true|false }`; an unreachable API is logged and does not roll the website back. The last five releases are kept. Admin screens show the deployed version in the footer.
-
-- One-time server setup: `sudo bash scripts/install-service.sh`
-- Go back one release: `scripts/rollback.sh`
-- Go back to a specific release: `scripts/rollback.sh <name from releases/>`
-
 ## Roles
 
 A super admin lands on `/admin`. A gym owner lands on `/owner`. A staff member with a member flag lands on `/owner/members`. A disabled staff member lands on `/staff-disabled`.
