@@ -11,8 +11,8 @@
 #   SERVER_USER       SSH + service user (e.g. ubuntu)
 #   SSH_PRIVATE_KEY   private key; its public half is in SERVER_USER's ~/.ssh/authorized_keys
 #
-# Build-time variables (Settings -> Secrets and variables -> Actions -> Variables).
-# These are compiled into the build. Setting them only on the server has no effect.
+# Build-time values live in the committed .env.production. `pnpm build` loads that file.
+# Setting them only on the server has no effect, because Next copies NEXT_PUBLIC_* into the bundle.
 #   NEXT_PUBLIC_API_URL            required. API calls throw when it is missing.
 #   CSP_MODE                       read by next.config.ts. Use report-only, or enforce to block.
 #   NEXT_PUBLIC_SEND_CSRF_HEADER   read by lib/api/client.ts. Use false until the API allows the header.
@@ -55,15 +55,14 @@ jobs:
           node-version: 24
           cache: pnpm
 
-      - name: Check build-time variables
-        env:
-          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
-          CSP_MODE: ${{ vars.CSP_MODE }}
-          NEXT_PUBLIC_SEND_CSRF_HEADER: ${{ vars.NEXT_PUBLIC_SEND_CSRF_HEADER }}
+      - name: Check production env file
         run: |
+          file=.env.production
+          if [ ! -f "$file" ]; then echo "::error::$file is missing"; exit 1; fi
           missing=0
           for v in NEXT_PUBLIC_API_URL CSP_MODE NEXT_PUBLIC_SEND_CSRF_HEADER; do
-            if [ -z "${!v}" ]; then echo "::error::Repository variable $v is not set"; missing=1; fi
+            value="$(grep -E "^${v}=" "$file" | head -1 | cut -d= -f2- | tr -d '[:space:]' || true)"
+            if [ -z "$value" ]; then echo "::error::$file is missing $v"; missing=1; fi
           done
           exit $missing
 
@@ -86,9 +85,6 @@ jobs:
         run: pnpm build
         env:
           NEXT_TELEMETRY_DISABLED: 1
-          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
-          CSP_MODE: ${{ vars.CSP_MODE }}
-          NEXT_PUBLIC_SEND_CSRF_HEADER: ${{ vars.NEXT_PUBLIC_SEND_CSRF_HEADER }}
 
       # Ship the source tree plus the build. next start loads next.config.ts, which
       # imports lib/security-headers.ts.

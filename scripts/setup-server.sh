@@ -41,7 +41,7 @@ sudo chown -R "$SVC_USER:$SVC_USER" "$APP_DIR"
 if [ ! -f "$APP_DIR/shared/.env" ]; then
   cat > "$APP_DIR/shared/.env" << 'ENV'
 # Runtime values for `next start`. NEXT_PUBLIC_API_URL, CSP_MODE, and
-# NEXT_PUBLIC_SEND_CSRF_HEADER are fixed at build time in GitHub.
+# NEXT_PUBLIC_SEND_CSRF_HEADER are fixed at build time in .env.production.
 # An empty SITE_APEX_DOMAIN does not fall back to fitmyfeat.com.
 SITE_APEX_DOMAIN=fitmyfeat.com
 ENV
