@@ -101,8 +101,11 @@ describe("SignInForm", () => {
     expect(screen.getByText(AUTH_COPY.tooManyAttempts)).toBeTruthy();
     expect(auth.signIn).toHaveBeenCalledTimes(1);
 
+    // The countdown interval is installed in an effect. Flush that effect before
+    // moving the clock, otherwise the jump happens while no timer exists.
+    await act(async () => {});
     await act(async () => {
-      vi.advanceTimersByTime(3100);
+      vi.advanceTimersByTime(3000);
     });
     const ready = screen.getByRole("button", { name: "Sign In" });
     expect(ready.hasAttribute("disabled")).toBe(false);
