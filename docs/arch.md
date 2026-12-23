@@ -200,6 +200,7 @@ The feature list is read from the folders on disk, so a new `features/<name>/` i
 | `tsconfig.json`, `next-env.d.ts`, `components.json` | TypeScript and shadcn config |
 | `.env.example`, `.env.local`, `.env.production` | Environment (section 12.3). `.env.production` is committed and read by `pnpm build`. |
 | `.github/workflows/deploy.yml` | Deploy on push to `main` (section 13) |
+| `.claude/settings.json`, `.claude/hooks/arch-doc-on-main.sh` | Claude Code hook: after a commit, merge, pull, cherry-pick or revert on `main` that changes more than this file, Claude updates `docs/arch.md` and commits it separately. Covers only commits Claude makes. |
 | `AGENTS.md`, `README.md` | Rules for contributors and agents; setup |
 | `public/fitmyfeat-logo.png` | Platform icon |
 
