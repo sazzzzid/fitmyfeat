@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -12,7 +12,7 @@ import {
   useGymMarketplaceProducts,
 } from "@/features/marketplace/catalog";
 import { PrivateBlobImage, formatMarketplaceTime } from "@/features/marketplace/shared";
-import { ReasonDialog } from "@/components/marketplace/reason-dialog";
+import { ReasonDialog } from "@/features/marketplace/support/components/reason-dialog";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
@@ -27,13 +27,11 @@ import {
   addProductRequestNote,
   createProductFromRequest,
   flagProductRequest,
-  getProductRequest,
-  getProductRequestImage,
   linkProductRequest,
   updateProductRequestStatus,
   uploadProductRequestImage,
-} from "@/lib/api/marketplace-support";
-import { queryKeys } from "@/lib/api/query-keys";
+} from "@/features/marketplace/support/api/support.fetchers";
+import { supportKeys } from "@/features/marketplace/support/api/support.keys";
 import { formatPaise } from "@/lib/format";
 import {
   canLinkRequestProduct,
@@ -43,16 +41,14 @@ import {
   requestReasonRequired,
   requestStatusBody,
   requestStatusLabel,
-} from "@/lib/marketplace/support";
+} from "@/features/marketplace/support/lib/support";
 import { useSellerProfile } from "@/features/marketplace/seller";
+import { useProductRequest } from "@/features/marketplace/support/api/support.hooks";
+import { requestImageQuery } from "@/features/marketplace/support/api/support.queries";
 
 export function ProductRequestDetail({ requestId }: { requestId: string }) {
   const queryClient = useQueryClient();
-  const request = useQuery({
-    queryKey: queryKeys.productRequest(requestId),
-    queryFn: () => getProductRequest(requestId),
-    enabled: requestId.length > 0,
-  });
+  const request = useProductRequest(requestId, requestId.length > 0);
   const products = useGymMarketplaceProducts();
   const categories = useGymMarketplaceCategories();
   const seller = useSellerProfile();
@@ -68,7 +64,7 @@ export function ProductRequestDetail({ requestId }: { requestId: string }) {
   const [pending, setPending] = useState(false);
 
   async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.productRequest(requestId) });
+    await queryClient.invalidateQueries({ queryKey: supportKeys.productRequest(requestId) });
     await queryClient.invalidateQueries({ queryKey: ["gym-marketplace", "product-requests"] });
     await queryClient.invalidateQueries({ queryKey: catalogKeys.gymMarketplaceProducts });
   }
@@ -189,8 +185,7 @@ export function ProductRequestDetail({ requestId }: { requestId: string }) {
           {detail.images.map((image) => (
             <li key={image.id}>
               <PrivateBlobImage
-                queryKey={queryKeys.requestImage(requestId, image.id)}
-                queryFn={() => getProductRequestImage(requestId, image.id)}
+                query={requestImageQuery(requestId, image.id)}
                 alt="Product request"
                 missingMessage="Image must be a JPG, PNG, or WebP up to 5 MB"
               />

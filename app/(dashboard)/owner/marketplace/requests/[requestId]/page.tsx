@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { OwnerUpiScreen } from "@/features/marketplace/payments";
-import { ProductRequestDetail } from "@/components/marketplace/product-request-detail";
+import { ProductRequestDetail } from "@/features/marketplace/support";
 
 export default function OwnerProductRequestPage() {
   const params = useParams<{ requestId: string }>();

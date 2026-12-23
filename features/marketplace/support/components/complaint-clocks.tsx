@@ -1,5 +1,5 @@
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
-import type { MarketplaceComplaint } from "@/types/marketplace-support";
+import type { MarketplaceComplaint } from "@/features/marketplace/support/types/marketplace-support";
 
 export function ComplaintClocks({ complaint }: { complaint: MarketplaceComplaint }) {
   return (

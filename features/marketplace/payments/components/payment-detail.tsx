@@ -13,7 +13,7 @@ import {
   PAYMENT_PROOF_PURPOSE,
   useGymMarketplace,
 } from "@/features/marketplace/shared";
-import { ReasonDialog } from "@/components/marketplace/reason-dialog";
+import { ReasonDialog } from "@/features/marketplace/support";
 import { UpiPaymentForm } from "@/features/marketplace/payments/components/upi-payment-form";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
@@ -43,8 +43,7 @@ import {
   reservationStatusLabel,
   useGymReservation,
 } from "@/features/marketplace/reservations";
-import { getPaymentProof } from "@/features/marketplace/seller";
-import { queryKeys } from "@/lib/api/query-keys";
+import { paymentProofQuery } from "@/features/marketplace/seller";
 import { marketplacePaymentKeys } from "@/features/marketplace/payments/api/payments.keys";
 import { inventoryKeys } from "@/features/marketplace/inventory";
 import { formatPaise } from "@/lib/format";
@@ -441,8 +440,7 @@ function AttemptCard({ attempt }: { attempt: PaymentAttempt }) {
 function PaymentScreenshot({ attemptId }: { attemptId: string }) {
   return (
     <PrivateBlobImage
-      queryKey={queryKeys.paymentProof(attemptId)}
-      queryFn={() => getPaymentProof(attemptId)}
+      query={paymentProofQuery(attemptId)}
       alt="Payment screenshot"
       missingMessage="Payment screenshot was not found"
     />

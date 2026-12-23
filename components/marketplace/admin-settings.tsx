@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { StatusText } from "@/components/layout/status-text";
-import { ReasonDialog } from "@/components/marketplace/reason-dialog";
+import { ReasonDialog } from "@/features/marketplace/support";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";

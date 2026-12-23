@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { CancellationDetail } from "@/components/marketplace/cancellation-detail";
+import { CancellationDetail } from "@/features/marketplace/support";
 import { OwnerUpiScreen } from "@/features/marketplace/payments";
 
 export default function OwnerCancellationPage() {

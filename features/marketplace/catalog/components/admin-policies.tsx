@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { ReasonDialog } from "@/components/marketplace/reason-dialog";
+import { ReasonDialog } from "@/features/marketplace/support";
 import { textLengthError } from "@/features/marketplace/shared";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";

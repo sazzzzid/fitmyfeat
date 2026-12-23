@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { useForm } from "react-hook-form";
 import { CounterReceipt } from "@/features/marketplace/pickups/components/counter-receipt";
-import { ReasonDialog } from "@/components/marketplace/reason-dialog";
+import { ReasonDialog } from "@/features/marketplace/support";
 import { memberContactText } from "@/features/members";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";

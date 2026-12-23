@@ -10,7 +10,7 @@ import {
   cancellationMoves,
   noRefundNeeded,
   reservationClosedForCancellation,
-} from "@/lib/marketplace/support";
+} from "@/features/marketplace/support/lib/support";
 
 const memberId = "11111111-1111-4111-8111-111111111111";
 

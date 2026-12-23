@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -15,8 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { marketplaceRequestPath } from "@/constants/routes";
 import { getErrorMessage } from "@/lib/api/client";
-import { createProductRequest, getProductRequests } from "@/lib/api/marketplace-support";
-import { queryKeys } from "@/lib/api/query-keys";
+import { createProductRequest } from "@/features/marketplace/support/api/support.fetchers";
 import { useReservationMembers } from "@/features/members";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import { reservingMembers } from "@/features/marketplace/reservations";
@@ -25,18 +24,16 @@ import {
   REQUEST_STATUSES,
   requestStatusLabel,
   toProductRequest,
-} from "@/lib/marketplace/support";
-import type { ProductRequestSummary } from "@/types/marketplace-support";
+} from "@/features/marketplace/support/lib/support";
+import type { ProductRequestSummary } from "@/features/marketplace/support/types/marketplace-support";
+import { useProductRequests } from "@/features/marketplace/support/api/support.hooks";
 
 export function ProductRequests() {
   const [status, setStatus] = useState("");
   const [member, setMember] = useState("");
   const [appliedMember, setAppliedMember] = useState("");
   const [duplicates, setDuplicates] = useState<string[]>([]);
-  const requests = useQuery({
-    queryKey: queryKeys.productRequests(status, appliedMember),
-    queryFn: () => getProductRequests(status, appliedMember),
-  });
+  const requests = useProductRequests(status, appliedMember);
 
   return (
     <div className="space-y-8">

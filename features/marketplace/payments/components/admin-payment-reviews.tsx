@@ -5,8 +5,7 @@ import { PrivateBlobImage, formatMarketplaceTime, PAYMENT_PROOF_PURPOSE } from "
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { adminMarketplacePaymentPath, ROUTES } from "@/constants/routes";
 import { getErrorMessage } from "@/lib/api/client";
-import { getAdminPaymentProof } from "@/features/marketplace/payments/api/payments.fetchers";
-import { marketplacePaymentKeys } from "@/features/marketplace/payments/api/payments.keys";
+import { adminPaymentProofQuery } from "@/features/marketplace/payments/api/payments.queries";
 import { formatPaise } from "@/lib/format";
 import { paymentWarnings, reviewStateLabel } from "@/features/marketplace/payments/lib/manual-upi";
 import { reservationStatusLabel } from "@/features/marketplace/reservations";
@@ -132,8 +131,7 @@ function AttemptRow({ attempt }: { attempt: PaymentAttempt }) {
         <div className="space-y-2">
           <p>{PAYMENT_PROOF_PURPOSE}</p>
           <PrivateBlobImage
-            queryKey={marketplacePaymentKeys.adminPaymentProof(attempt.id)}
-            queryFn={() => getAdminPaymentProof(attempt.id)}
+            query={adminPaymentProofQuery(attempt.id)}
             alt="Payment screenshot"
             missingMessage="Payment screenshot was not found"
           />

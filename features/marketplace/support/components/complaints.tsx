@@ -1,9 +1,9 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { ChoiceSelect } from "@/components/layout/choice-select";
-import { ComplaintClocks } from "@/components/marketplace/complaint-clocks";
+import { ComplaintClocks } from "@/features/marketplace/support/components/complaint-clocks";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -12,8 +12,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { optimizeImage } from "@/lib/images/optimize";
 import { getErrorMessage } from "@/lib/api/client";
-import { addComplaintNote, createComplaint, getComplaints, uploadComplaintImage } from "@/lib/api/marketplace-support";
-import { queryKeys } from "@/lib/api/query-keys";
+import {
+  addComplaintNote,
+  createComplaint,
+  uploadComplaintImage,
+} from "@/features/marketplace/support/api/support.fetchers";
+import { supportKeys } from "@/features/marketplace/support/api/support.keys";
 import { useReservationMembers } from "@/features/members";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import { reservingMembers, useGymMarketplaceReservations } from "@/features/marketplace/reservations";
@@ -22,11 +26,12 @@ import {
   complaintCategoryLabel,
   complaintStatusLabel,
   readSupportImageError,
-} from "@/lib/marketplace/support";
-import type { MarketplaceComplaint } from "@/types/marketplace-support";
+} from "@/features/marketplace/support/lib/support";
+import type { MarketplaceComplaint } from "@/features/marketplace/support/types/marketplace-support";
+import { useComplaints } from "@/features/marketplace/support/api/support.hooks";
 
 export function Complaints() {
-  const complaints = useQuery({ queryKey: queryKeys.marketplaceComplaints, queryFn: getComplaints });
+  const complaints = useComplaints();
   return (
     <div className="space-y-8">
       <p className="text-sm text-muted-foreground">A complaint does not change a reservation or send a message. Status is changed by the platform team.</p>
@@ -98,7 +103,7 @@ function ComplaintForm({ onCreated }: { onCreated: () => void }) {
             setDescription("");
             setReservationId("");
             onCreated();
-            await queryClient.invalidateQueries({ queryKey: queryKeys.marketplaceComplaints });
+            await queryClient.invalidateQueries({ queryKey: supportKeys.marketplaceComplaints });
           })
           .catch((error: unknown) => setMessage(getErrorMessage(error)))
           .finally(() => setPending(false));
@@ -133,7 +138,7 @@ function ComplaintCard({ complaint }: { complaint: MarketplaceComplaint }) {
   const [imaging, setImaging] = useState(false);
 
   async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.marketplaceComplaints });
+    await queryClient.invalidateQueries({ queryKey: supportKeys.marketplaceComplaints });
   }
 
   return (

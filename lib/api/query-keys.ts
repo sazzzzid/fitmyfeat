@@ -11,13 +11,4 @@ export const queryKeys = {
   marketplaceGymAddon: (gymId: string) => [...queryKeyRoots.marketplace, "gyms", gymId, "addon"] as const,
   marketplaceGymAddonHistory: (gymId: string) => [...queryKeyRoots.marketplace, "gyms", gymId, "addon", "history"] as const,
   gymMarketplaceAddon: [...queryKeyRoots.gymMarketplace, "addon"] as const,
-  reservationUpiQr: (reservationId: string) => [...queryKeyRoots.gymMarketplace, "reservations", reservationId, "upi-qr"] as const,
-  paymentProof: (proofId: string) => [...queryKeyRoots.gymMarketplace, "payment-proofs", proofId] as const,
-  productRequests: (status = "", member = "") => [...queryKeyRoots.gymMarketplace, "product-requests", status, member.trim()] as const,
-  productRequest: (requestId: string) => [...queryKeyRoots.gymMarketplace, "product-request", requestId] as const,
-  requestImage: (requestId: string, imageId: string) => [...queryKeyRoots.gymMarketplace, "product-request", requestId, "image", imageId] as const,
-  cancellations: (status = "") => [...queryKeyRoots.gymMarketplace, "cancellations", status] as const,
-  marketplaceComplaints: [...queryKeyRoots.gymMarketplace, "complaints"] as const,
-  adminComplaints: [...queryKeyRoots.marketplace, "complaints"] as const,
-  reconciliations: [...queryKeyRoots.gymMarketplace, "reconciliations"] as const,
 };

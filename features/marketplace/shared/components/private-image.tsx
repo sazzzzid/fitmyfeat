@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type DefaultError, type QueryKey, type UseQueryOptions } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
@@ -17,21 +17,18 @@ export function PrivateImage({ blob, alt }: { blob: Blob; alt: string }) {
   );
 }
 
-/** Loads image bytes with the API client. Do not point an img at the URL. */
-export function PrivateBlobImage({
-  queryKey,
-  queryFn,
+/** Loads image bytes with the API client. Do not point an img at the URL. `query` is a feature's query options. */
+export function PrivateBlobImage<TQueryKey extends QueryKey>({
+  query,
   alt,
   missingMessage,
 }: {
-  queryKey: readonly unknown[];
-  queryFn: () => Promise<Blob>;
+  query: UseQueryOptions<Blob, DefaultError, Blob, TQueryKey>;
   alt: string;
   missingMessage: string;
 }) {
   const image = useQuery({
-    queryKey,
-    queryFn,
+    ...query,
     retry: (failureCount, error) => failureCount < 2 && !isStatus(error, 404),
   });
   if (image.isLoading) {

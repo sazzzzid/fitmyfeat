@@ -1,7 +1,7 @@
 "use client";
 
 import { OwnerUpiScreen } from "@/features/marketplace/payments";
-import { ProductRequests } from "@/components/marketplace/product-requests";
+import { ProductRequests } from "@/features/marketplace/support";
 
 export default function OwnerProductRequestsPage() {
   return (

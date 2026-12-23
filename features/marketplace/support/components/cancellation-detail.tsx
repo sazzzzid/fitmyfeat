@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { ChoiceSelect } from "@/components/layout/choice-select";
@@ -14,8 +14,11 @@ import { toast } from "@/components/ui/toast";
 import { ROUTES } from "@/constants/routes";
 import { optimizeImage } from "@/lib/images/optimize";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
-import { getCancellations, updateCancellationStatus, updateRefund, uploadRefundScreenshot } from "@/lib/api/marketplace-support";
-import { queryKeys } from "@/lib/api/query-keys";
+import {
+  updateCancellationStatus,
+  updateRefund,
+  uploadRefundScreenshot,
+} from "@/features/marketplace/support/api/support.fetchers";
 import { reservationKeys, reservationStatusLabel, useGymReservation } from "@/features/marketplace/reservations";
 import { inventoryKeys } from "@/features/marketplace/inventory";
 import { formatPaise, paiseToRupees } from "@/lib/format";
@@ -34,15 +37,12 @@ import {
   REFUND_METHODS,
   refundStatusLabel,
   toRefundUpdate,
-} from "@/lib/marketplace/support";
+} from "@/features/marketplace/support/lib/support";
+import { useCancellations } from "@/features/marketplace/support/api/support.hooks";
 
 export function CancellationDetail({ cancellationId }: { cancellationId: string }) {
   const queryClient = useQueryClient();
-  const list = useQuery({
-    queryKey: queryKeys.cancellations(""),
-    queryFn: () => getCancellations(""),
-    enabled: cancellationId.length > 0,
-  });
+  const list = useCancellations("", cancellationId.length > 0);
   const reservationId = list.data?.cancellations.find((row) => row.id === cancellationId)?.reservationId ?? "";
   const reservation = useGymReservation(reservationId, reservationId.length > 0);
   const [status, setStatus] = useState("");
@@ -169,7 +169,7 @@ function RefundCard({
   onSaved,
 }: {
   cancellationId: string;
-  refund: NonNullable<import("@/types/marketplace-support").MarketplaceCancellation["refund"]>;
+  refund: NonNullable<import("@/features/marketplace/support/types/marketplace-support").MarketplaceCancellation["refund"]>;
   onError: (message: string | null) => void;
   onSaved: () => Promise<void>;
 }) {

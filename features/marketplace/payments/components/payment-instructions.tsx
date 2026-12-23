@@ -1,8 +1,7 @@
 "use client";
 
 import { PrivateBlobImage } from "@/features/marketplace/shared";
-import { getReservationUpiQr, getSellerQr, sellerKeys } from "@/features/marketplace/seller";
-import { queryKeys } from "@/lib/api/query-keys";
+import { reservationUpiQrQuery, sellerQrQuery } from "@/features/marketplace/seller";
 import { formatPaise } from "@/lib/format";
 
 export function PaymentInstructions({
@@ -49,8 +48,7 @@ export function PaymentInstructions({
 export function SellerQrImage() {
   return (
     <PrivateBlobImage
-      queryKey={sellerKeys.sellerQr}
-      queryFn={getSellerQr}
+      query={sellerQrQuery()}
       alt="Payment QR code"
       missingMessage="UPI QR code is required"
     />
@@ -60,8 +58,7 @@ export function SellerQrImage() {
 export function ReservationQrImage({ reservationId }: { reservationId: string }) {
   return (
     <PrivateBlobImage
-      queryKey={queryKeys.reservationUpiQr(reservationId)}
-      queryFn={() => getReservationUpiQr(reservationId)}
+      query={reservationUpiQrQuery(reservationId)}
       alt="Reservation QR code"
       missingMessage="UPI QR code is required"
     />

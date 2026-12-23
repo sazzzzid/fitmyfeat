@@ -8,7 +8,7 @@ import type {
   ProductRequestDetail,
   ProductRequestSummary,
   RefundUpdate,
-} from "@/types/marketplace-support";
+} from "@/features/marketplace/support/types/marketplace-support";
 
 const json = { headers: { "Content-Type": "application/json" } };
 

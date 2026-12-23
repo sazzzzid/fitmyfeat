@@ -12,7 +12,7 @@ import type {
   RefundMethod,
   RefundStatus,
   RefundUpdate,
-} from "@/types/marketplace-support";
+} from "@/features/marketplace/support/types/marketplace-support";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const RUPEES = /^\d+(\.\d{1,2})?$/;

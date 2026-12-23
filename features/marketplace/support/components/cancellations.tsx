@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { ChoiceSelect } from "@/components/layout/choice-select";
@@ -12,8 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { marketplaceCancellationPath } from "@/constants/routes";
 import { getErrorMessage } from "@/lib/api/client";
-import { createCancellation, getCancellations } from "@/lib/api/marketplace-support";
-import { queryKeys } from "@/lib/api/query-keys";
+import { createCancellation } from "@/features/marketplace/support/api/support.fetchers";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import {
   CANCELLATION_REASONS,
@@ -21,18 +20,16 @@ import {
   cancellationReasonLabel,
   cancellationStatusLabel,
   noRefundNeeded,
-} from "@/lib/marketplace/support";
-import type { CancellationStatus, MarketplaceCancellation } from "@/types/marketplace-support";
+} from "@/features/marketplace/support/lib/support";
+import type { CancellationStatus, MarketplaceCancellation } from "@/features/marketplace/support/types/marketplace-support";
 import { useGymMarketplaceReservations } from "@/features/marketplace/reservations";
+import { useCancellations } from "@/features/marketplace/support/api/support.hooks";
 
 const STATUSES: CancellationStatus[] = ["requested", "in_review", "approved", "rejected"];
 
 export function Cancellations() {
   const [status, setStatus] = useState("");
-  const list = useQuery({
-    queryKey: queryKeys.cancellations(status),
-    queryFn: () => getCancellations(status),
-  });
+  const list = useCancellations(status);
 
   return (
     <div className="space-y-8">

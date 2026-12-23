@@ -1,9 +1,9 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { ChoiceSelect } from "@/components/layout/choice-select";
-import { ComplaintClocks } from "@/components/marketplace/complaint-clocks";
+import { ComplaintClocks } from "@/features/marketplace/support/components/complaint-clocks";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -11,18 +11,19 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { addAdminComplaintNote, getAdminComplaints, updateAdminComplaintStatus } from "@/lib/api/marketplace-support";
-import { queryKeys } from "@/lib/api/query-keys";
+import { addAdminComplaintNote, updateAdminComplaintStatus } from "@/features/marketplace/support/api/support.fetchers";
+import { supportKeys } from "@/features/marketplace/support/api/support.keys";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import {
   complaintCategoryLabel,
   complaintStatusLabel,
   nextComplaintStatuses,
-} from "@/lib/marketplace/support";
-import type { MarketplaceComplaint } from "@/types/marketplace-support";
+} from "@/features/marketplace/support/lib/support";
+import type { MarketplaceComplaint } from "@/features/marketplace/support/types/marketplace-support";
+import { useAdminComplaints } from "@/features/marketplace/support/api/support.hooks";
 
 export function AdminComplaints() {
-  const complaints = useQuery({ queryKey: queryKeys.adminComplaints, queryFn: getAdminComplaints });
+  const complaints = useAdminComplaints();
   if (complaints.isPending) {
     return <LoadingBlock />;
   }
@@ -56,7 +57,7 @@ function AdminComplaintCard({ complaint }: { complaint: MarketplaceComplaint }) 
   const selected = status || moves[0] || "";
 
   async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.adminComplaints });
+    await queryClient.invalidateQueries({ queryKey: supportKeys.adminComplaints });
   }
 
   return (

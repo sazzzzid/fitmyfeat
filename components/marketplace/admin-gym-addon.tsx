@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form";
 import { AddonSummary } from "@/components/marketplace/addon-summary";
 import { complimentarySchema, type ComplimentaryValues } from "@/components/marketplace/addon-form";
 import { reasonSchema, type ReasonValues, gymListName } from "@/features/marketplace/shared";
-import { ReasonDialog } from "@/components/marketplace/reason-dialog";
+import { ReasonDialog } from "@/features/marketplace/support";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";

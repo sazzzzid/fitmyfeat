@@ -1,6 +1,6 @@
 "use client";
 
-import { AdminComplaints } from "@/components/marketplace/admin-complaints";
+import { AdminComplaints } from "@/features/marketplace/support";
 import { MarketplaceScreen } from "@/features/marketplace/shared";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyBlock } from "@/components/layout/page-states";
