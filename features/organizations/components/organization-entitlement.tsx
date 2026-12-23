@@ -1,22 +1,20 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { CHANGE_LABEL, currentEntitlement, resumableSubscription } from "@/components/admin/entitlement-actions";
+import { CHANGE_LABEL, currentEntitlement, resumableSubscription } from "@/features/organizations/components/entitlement-actions";
 import {
   PLAN_FEATURE_FIELDS,
   billingIntervalLabel,
   SubscriptionStatusText,
-  subscriptionKeys,
-  assignOrganizationPlan,
-  changeOrganizationPlan,
-  resumeOrganizationPlan,
-  suspendOrganizationPlan,
   type PlanFeatures,
   type OrganizationSubscription,
   type PlanChange,
+  useAssignOrganizationPlan,
   useAvailablePlans,
+  useChangeOrganizationPlan,
   useOrganizationSubscriptions,
+  useResumeOrganizationPlan,
+  useSuspendOrganizationPlan,
 } from "@/features/subscriptions";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { EmptyBlock, ErrorBlock } from "@/components/layout/page-states";
@@ -48,7 +46,6 @@ export function OrganizationEntitlement({ organizationId, archived }: { organiza
 }
 
 function EntitlementPanel({ organizationId }: { organizationId: string }) {
-  const queryClient = useQueryClient();
   const history = useOrganizationSubscriptions(organizationId);
   const plans = useAvailablePlans();
   const [planCode, setPlanCode] = useState("");
@@ -56,23 +53,16 @@ function EntitlementPanel({ organizationId }: { organizationId: string }) {
   const [message, setMessage] = useState<string | null>(null);
   const [changeLabel, setChangeLabel] = useState<PlanChange | null>(null);
 
-  function refresh() {
-    return queryClient.invalidateQueries({ queryKey: subscriptionKeys.organizationSubscriptions(organizationId) });
-  }
-
-  const assign = useMutation({
-    mutationFn: () => assignOrganizationPlan(organizationId, planCode, trial),
-    onSuccess: async () => {
+  const assign = useAssignOrganizationPlan(organizationId, {
+    onSuccess: () => {
       setChangeLabel(null);
       setMessage(null);
       toast.add({ title: trial ? "Trial started" : "Plan assigned", type: "success" });
-      await refresh();
     },
     onError: (error) => setMessage(getErrorMessage(error)),
   });
-  const change = useMutation({
-    mutationFn: () => changeOrganizationPlan(organizationId, planCode),
-    onSuccess: async (result) => {
+  const change = useChangeOrganizationPlan(organizationId, {
+    onSuccess: (result) => {
       setChangeLabel(result.change);
       setMessage(null);
       toast.add({
@@ -80,25 +70,20 @@ function EntitlementPanel({ organizationId }: { organizationId: string }) {
         description: "The previous period ended immediately.",
         type: "success",
       });
-      await refresh();
     },
     onError: (error) => setMessage(getErrorMessage(error)),
   });
-  const suspend = useMutation({
-    mutationFn: () => suspendOrganizationPlan(organizationId),
-    onSuccess: async () => {
+  const suspend = useSuspendOrganizationPlan(organizationId, {
+    onSuccess: () => {
       setMessage(null);
       toast.add({ title: "Subscription suspended", type: "success" });
-      await refresh();
     },
     onError: (error) => setMessage(getErrorMessage(error)),
   });
-  const resume = useMutation({
-    mutationFn: () => resumeOrganizationPlan(organizationId),
-    onSuccess: async () => {
+  const resume = useResumeOrganizationPlan(organizationId, {
+    onSuccess: () => {
       setMessage(null);
       toast.add({ title: "Subscription resumed", type: "success" });
-      await refresh();
     },
     onError: (error) => setMessage(getErrorMessage(error)),
   });
@@ -150,7 +135,7 @@ function EntitlementPanel({ organizationId }: { organizationId: string }) {
           </div>
         )}
         {current ? (
-          <Button type="button" disabled={pending || planCode.length === 0} onClick={() => change.mutate()}>
+          <Button type="button" disabled={pending || planCode.length === 0} onClick={() => change.mutate(planCode)}>
             {change.isPending ? "Changing" : "Change plan"}
           </Button>
         ) : (
@@ -159,7 +144,7 @@ function EntitlementPanel({ organizationId }: { organizationId: string }) {
               <Checkbox checked={trial} onCheckedChange={(checked) => setTrial(checked === true)} />
               Start trial
             </Label>
-            <Button type="button" disabled={pending || planCode.length === 0} onClick={() => assign.mutate()}>
+            <Button type="button" disabled={pending || planCode.length === 0} onClick={() => assign.mutate({ planCode, trial })}>
               {assign.isPending ? "Assigning" : "Assign plan"}
             </Button>
           </>

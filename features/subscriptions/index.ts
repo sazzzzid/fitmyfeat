@@ -1,7 +1,13 @@
 // Public surface of the subscriptions feature. Other features, legacy folders and app/ import only from here.
-export { useAvailablePlans, useOrganizationSubscriptions, useAllSubscriptions } from "@/features/subscriptions/api/subscriptions.hooks";
-export { assignOrganizationPlan, changeOrganizationPlan, resumeOrganizationPlan, suspendOrganizationPlan } from "@/features/subscriptions/api/subscriptions.fetchers";
-export { subscriptionKeys } from "@/features/subscriptions/api/subscriptions.keys";
+export {
+  useAllSubscriptions,
+  useAssignOrganizationPlan,
+  useAvailablePlans,
+  useChangeOrganizationPlan,
+  useOrganizationSubscriptions,
+  useResumeOrganizationPlan,
+  useSuspendOrganizationPlan,
+} from "@/features/subscriptions/api/subscriptions.hooks";
 export { PlanDialog } from "@/features/subscriptions/components/admin/plan-dialog";
 export { PlansTable } from "@/features/subscriptions/components/admin/plans-table";
 export { SubscriptionsView } from "@/features/subscriptions/components/admin/subscriptions-view";

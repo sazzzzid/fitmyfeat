@@ -1,6 +1,5 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Suspense, useState } from "react";
 import { useListCursor } from "@/components/layout/list-cursor";
 import { PageControls } from "@/components/layout/page-controls";
@@ -11,10 +10,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { PERMISSIONS, ROLES, type Permission } from "@/constants/permissions";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { ApiError, getErrorMessage } from "@/lib/api/client";
-import { getGymFeaturePermissionAudit, getGymFeaturePermissions, updateGymFeaturePermission } from "@/lib/api/gym-permissions";
-import { queryKeys } from "@/lib/api/query-keys";
 import { formatDateTime } from "@/lib/format";
-import type { GymFeaturePermissions } from "@/types/gym-permission";
+import { useGymFeaturePermissionAudit, useGymFeaturePermissions, useUpdateGymFeaturePermission } from "@/features/organizations/api/organizations.hooks";
 
 const FEATURE_LABEL: Partial<Record<Permission, string>> = {
   [PERMISSIONS.MANAGE_MEMBERS]: "Members",
@@ -66,37 +63,11 @@ export function GymFeatures({ gymId }: { gymId: string }) {
 }
 
 function GymFeaturePanel({ gymId }: { gymId: string }) {
-  const queryClient = useQueryClient();
   const [message, setMessage] = useState<string | null>(null);
-  const list = useQuery({
-    queryKey: queryKeys.gymPermissions(gymId),
-    queryFn: () => getGymFeaturePermissions(gymId),
-  });
-  const update = useMutation({
-    mutationFn: (input: { permission: Permission; enabled: boolean }) => updateGymFeaturePermission(gymId, input),
-    onMutate: async (input) => {
-      setMessage(null);
-      await queryClient.cancelQueries({ queryKey: queryKeys.gymPermissions(gymId), exact: true });
-      const previous = queryClient.getQueryData<GymFeaturePermissions>(queryKeys.gymPermissions(gymId));
-      if (previous) {
-        queryClient.setQueryData<GymFeaturePermissions>(queryKeys.gymPermissions(gymId), {
-          ...previous,
-          permissions: previous.permissions.map((row) =>
-            row.permission === input.permission ? { ...row, enabled: input.enabled } : row,
-          ),
-        });
-      }
-      return { previous };
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.gymPermissions(gymId) });
-    },
-    onError: (error, _input, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(queryKeys.gymPermissions(gymId), context.previous);
-      }
-      setMessage(gymPermissionMessage(error) ?? getErrorMessage(error));
-    },
+  const list = useGymFeaturePermissions(gymId);
+  const update = useUpdateGymFeaturePermission(gymId, {
+    onMutate: () => setMessage(null),
+    onError: (error) => setMessage(gymPermissionMessage(error) ?? getErrorMessage(error)),
   });
   const listMessage = list.isError ? gymPermissionMessage(list.error) : null;
   const listBlocked =
@@ -139,10 +110,7 @@ function GymFeaturePanel({ gymId }: { gymId: string }) {
 
 function GymFeatureAudit({ gymId }: { gymId: string }) {
   const { cursor, setCursor } = useListCursor();
-  const audit = useQuery({
-    queryKey: queryKeys.gymPermissionAudit(gymId, cursor),
-    queryFn: () => getGymFeaturePermissionAudit(gymId, cursor),
-  });
+  const audit = useGymFeaturePermissionAudit(gymId, cursor);
   const auditMessage = audit.isError ? gymPermissionMessage(audit.error) : null;
 
   return (

@@ -96,7 +96,11 @@ function featureBlocks(own) {
  * the folders it empties; Phase 7 removes this list.
  */
 const LEGACY_UI = ["admin", "marketplace"].map((name) => `components/${name}/${SOURCE}`);
-const LEGACY_LOGIC = [`lib/marketplace/${SOURCE}`];
+const LEGACY_LOGIC = [
+  `lib/marketplace/${SOURCE}`,
+  // Uses listOrganizations until it moves with platform-website (Phase 5).
+  "lib/api/websites.ts",
+];
 const LEGACY = [noDeepImports(null), NO_APP, NO_SHELL];
 
 const boundaries = [

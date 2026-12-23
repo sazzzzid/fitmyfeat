@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { toCreateOrganizationBody } from "@/components/admin/organization-actions";
+import { toCreateOrganizationBody } from "@/features/organizations/lib/organization-actions";
 import { FormField } from "@/components/layout/form-field";
 import { PageHeader } from "@/components/layout/page-header";
 import { ForbiddenBlock, LoadingBlock } from "@/components/layout/page-states";
@@ -18,7 +18,7 @@ import { organizationPath } from "@/constants/routes";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage } from "@/lib/api/client";
-import { createOrganization } from "@/lib/api/organizations";
+import { createOrganization } from "@/features/organizations/api/organizations.fetchers";
 
 const schema = gymFormSchema.extend({
   ownerEmail: z.string().refine(isGymEmail, "Enter an email like name@example.com"),

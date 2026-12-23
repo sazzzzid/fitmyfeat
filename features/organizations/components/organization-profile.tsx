@@ -1,14 +1,13 @@
 "use client";
 
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { OrganizationEntitlement } from "@/components/admin/organization-entitlement";
+import { OrganizationEntitlement } from "@/features/organizations/components/organization-entitlement";
 import { OrganizationWebsite } from "@/components/admin/organization-website";
 import {
   AssignOwnerDialog,
   LifecycleControls,
   OrganizationEditDialog,
-} from "@/components/admin/organization-dialogs";
+} from "@/features/organizations/components/organization-dialogs";
 import {
   branchLimitText,
   historyActionLabel,
@@ -16,7 +15,7 @@ import {
   lifecycleActions,
   organizationIsArchived,
   organizationStatusLabel,
-} from "@/components/admin/organization-actions";
+} from "@/features/organizations/lib/organization-actions";
 import { EmptyBlock, ErrorBlock, ForbiddenBlock, LoadingBlock } from "@/components/layout/page-states";
 import { StatusText, type StatusTone } from "@/components/layout/status-text";
 import { DashboardCard } from "@/components/layout/dashboard-card";
@@ -27,16 +26,9 @@ import { PERMISSIONS } from "@/constants/permissions";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
-import {
-  getOrganization,
-  getOrganizationBranches,
-  getOrganizationHistory,
-  unverifyOrganization,
-  verifyOrganization,
-} from "@/lib/api/organizations";
-import { queryKeys } from "@/lib/api/query-keys";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useOrganization, useOrganizationBranches, useOrganizationHistory, useOrganizationVerification } from "@/features/organizations/api/organizations.hooks";
 
 function shown(value: string | null): string {
   return value && value.length > 0 ? value : "—";
@@ -52,34 +44,16 @@ const STATUS_TONE: Record<string, StatusTone> = {
 };
 
 export function OrganizationProfile({ id, gymFeatures }: { id: string; gymFeatures?: React.ReactNode }) {
-  const queryClient = useQueryClient();
   const user = useCurrentUser();
   const { can } = usePermissions();
   const allowed = user.data !== undefined && can(PERMISSIONS.REVIEW_GYMS);
   const [editing, setEditing] = useState(false);
   const [assigning, setAssigning] = useState(false);
-  const organization = useQuery({
-    queryKey: queryKeys.organization(id),
-    queryFn: () => getOrganization(id),
-    enabled: allowed,
-  });
-  const history = useInfiniteQuery({
-    queryKey: queryKeys.organizationHistory(id),
-    queryFn: ({ pageParam }) => getOrganizationHistory(id, pageParam),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (page) => page.nextCursor ?? undefined,
-    enabled: allowed && organization.isSuccess,
-  });
-  const branches = useQuery({
-    queryKey: queryKeys.organizationBranches(id),
-    queryFn: () => getOrganizationBranches(id),
-    enabled: allowed && organization.isSuccess,
-  });
-  const verification = useMutation({
-    mutationFn: (verify: boolean) => (verify ? verifyOrganization(id) : unverifyOrganization(id)),
+  const organization = useOrganization(id, allowed);
+  const history = useOrganizationHistory(id, allowed && organization.isSuccess);
+  const branches = useOrganizationBranches(id, allowed && organization.isSuccess);
+  const verification = useOrganizationVerification(id, {
     onSuccess: (saved) => {
-      queryClient.setQueryData(queryKeys.organization(id), saved);
-      void queryClient.invalidateQueries({ queryKey: queryKeys.organizations });
       toast.add({ title: saved.verifiedAt ? "Organization verified" : "Verification removed", type: "success" });
     },
   });

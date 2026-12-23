@@ -1,15 +1,10 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { ChoiceSelect } from "@/components/layout/choice-select";
-import { listOrganizations } from "@/lib/api/organizations";
-import { queryKeys } from "@/lib/api/query-keys";
+import { useOrganizationChoices } from "@/features/organizations";
 
 export function useSupportGyms(includeAll = false) {
-  const organizations = useQuery({
-    queryKey: queryKeys.organizationList("", "", ""),
-    queryFn: () => listOrganizations({}),
-  });
+  const organizations = useOrganizationChoices();
   const items = [
     ...(includeAll ? [{ value: "all", label: "All gyms" }] : []),
     ...(organizations.data?.organizations ?? []).map((gym) => ({

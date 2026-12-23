@@ -1,8 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { GymFeatures } from "@/components/admin/gym-features";
-import { OrganizationProfile } from "@/components/admin/organization-profile";
+import { GymFeatures, OrganizationProfile } from "@/features/organizations";
 
 export default function OrganizationPage() {
   const params = useParams<{ id: string }>();

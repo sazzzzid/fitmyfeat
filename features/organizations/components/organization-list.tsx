@@ -1,10 +1,10 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { ALL_ORGANIZATIONS, STATUS_FILTERS, organizationStatusLabel } from "@/components/admin/organization-actions";
+import { ALL_ORGANIZATIONS, STATUS_FILTERS, organizationStatusLabel } from "@/features/organizations/lib/organization-actions";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { useListCursor } from "@/components/layout/list-cursor";
 import { PageControls } from "@/components/layout/page-controls";
@@ -30,10 +30,12 @@ import { ROUTES, organizationPath } from "@/constants/routes";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
-import { changeOrganizationStatus, listOrganizations } from "@/lib/api/organizations";
+import { changeOrganizationStatus } from "@/features/organizations/api/organizations.fetchers";
 import { queryKeys } from "@/lib/api/query-keys";
+import { organizationKeys } from "@/features/organizations/api/organizations.keys";
 import { formatDate } from "@/lib/format";
-import { ORGANIZATION_STATUSES, type OrganizationListItem } from "@/types/organization";
+import { ORGANIZATION_STATUSES, type OrganizationListItem } from "@/features/organizations/types/organization";
+import { useOrganizations } from "@/features/organizations/api/organizations.hooks";
 
 const VERIFIED_FILTERS = [
   { value: ALL_ORGANIZATIONS, label: "Verified and not verified" },
@@ -92,19 +94,7 @@ function OrganizationListBody() {
     router.replace(value.length === 0 ? pathname : `${pathname}?${value}`, { scroll: false });
   }
 
-  const list = useQuery({
-    queryKey: queryKeys.organizationList(search, status, verified, cursor),
-    queryFn: () =>
-      listOrganizations(
-        {
-          q: search,
-          status: status === ALL_ORGANIZATIONS ? undefined : status,
-          verified: verified === ALL_ORGANIZATIONS ? undefined : verified,
-        },
-        cursor || undefined,
-      ),
-    enabled: allowed,
-  });
+  const list = useOrganizations(search, status, verified, cursor, allowed);
   const organizations = list.data?.organizations ?? [];
 
   return (
@@ -243,7 +233,7 @@ function ActivateOrganizationDialog({
               setMessage(null);
               void changeOrganizationStatus(organization.id, "activate")
                 .then(async () => {
-                  await queryClient.invalidateQueries({ queryKey: queryKeys.organizations });
+                  await queryClient.invalidateQueries({ queryKey: organizationKeys.organizations });
                   await queryClient.invalidateQueries({ queryKey: queryKeys.dashboard });
                   toast.add({ title: "Gym activated", type: "success" });
                   onOpenChange(false);

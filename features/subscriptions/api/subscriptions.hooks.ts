@@ -3,10 +3,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeyRoots } from "@/lib/api/query-key-roots";
 import { deletePlan, updatePlan } from "@/features/subscriptions/api/plans.fetchers";
-import { markSubscriptionPaid, requestPlan, startTrial } from "@/features/subscriptions/api/subscriptions.fetchers";
+import {
+  assignOrganizationPlan,
+  changeOrganizationPlan,
+  markSubscriptionPaid,
+  requestPlan,
+  resumeOrganizationPlan,
+  startTrial,
+  suspendOrganizationPlan,
+} from "@/features/subscriptions/api/subscriptions.fetchers";
 import { subscriptionKeys } from "@/features/subscriptions/api/subscriptions.keys";
 import type { Plan } from "@/features/subscriptions/types/plan";
-import type { AdminSubscription } from "@/features/subscriptions/types/subscription";
+import type { AdminSubscription, OrganizationSubscription, OrganizationSubscriptionChange } from "@/features/subscriptions/types/subscription";
 import { allPlansQuery, availablePlansQuery, mySubscriptionQuery, organizationSubscriptionsQuery, subscriptionPageQuery, allSubscriptionsQuery } from "@/features/subscriptions/api/subscriptions.queries";
 import type { SubscriptionFilter } from "@/features/subscriptions/lib/subscription-actions";
 
@@ -98,4 +106,40 @@ export function useMarkSubscriptionPaid<V extends { subscription: AdminSubscript
       options.onSuccess?.(selection);
     },
   });
+}
+
+// One organization's plan, from the admin organization screen. Each calls `onSuccess` first and then awaits
+// the refresh of that organization's subscriptions, as the entitlement panel did.
+type EntitlementOptions<T> = { onSuccess?: (result: T) => void; onError?: (error: Error) => void };
+
+function useEntitlementMutation<V, T>(organizationId: string, mutationFn: (variables: V) => Promise<T>, options: EntitlementOptions<T>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: async (result) => {
+      options.onSuccess?.(result);
+      await queryClient.invalidateQueries({ queryKey: subscriptionKeys.organizationSubscriptions(organizationId) });
+    },
+    onError: (error) => options.onError?.(error),
+  });
+}
+
+export function useAssignOrganizationPlan(organizationId: string, options: EntitlementOptions<OrganizationSubscription> = {}) {
+  return useEntitlementMutation(
+    organizationId,
+    ({ planCode, trial }: { planCode: string; trial: boolean }) => assignOrganizationPlan(organizationId, planCode, trial),
+    options,
+  );
+}
+
+export function useChangeOrganizationPlan(organizationId: string, options: EntitlementOptions<OrganizationSubscriptionChange> = {}) {
+  return useEntitlementMutation(organizationId, (planCode: string) => changeOrganizationPlan(organizationId, planCode), options);
+}
+
+export function useSuspendOrganizationPlan(organizationId: string, options: EntitlementOptions<OrganizationSubscription> = {}) {
+  return useEntitlementMutation(organizationId, () => suspendOrganizationPlan(organizationId), options);
+}
+
+export function useResumeOrganizationPlan(organizationId: string, options: EntitlementOptions<OrganizationSubscription> = {}) {
+  return useEntitlementMutation(organizationId, () => resumeOrganizationPlan(organizationId), options);
 }

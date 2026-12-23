@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { canEditOwnerProfile } from "@/components/admin/owner-admin";
-import { organizationStatusLabel } from "@/components/admin/organization-actions";
+import { organizationStatusLabel } from "@/features/organizations";
 import {
   OrganizationAssignForm,
   UserAccessControls,

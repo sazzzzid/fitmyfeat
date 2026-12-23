@@ -1,6 +1,6 @@
 import { apiClient } from "@/lib/api/client";
 import { pageCursor, parsePage } from "@/lib/api/pages";
-import { listOrganizations } from "@/lib/api/organizations";
+import { listOrganizations } from "@/features/organizations";
 import type {
   GymWebsite,
   WebsiteSettings,

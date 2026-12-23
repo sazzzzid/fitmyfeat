@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { currentEntitlement, periodIsOpen, resumableSubscription } from "@/components/admin/entitlement-actions";
+import { currentEntitlement, periodIsOpen, resumableSubscription } from "@/features/organizations/components/entitlement-actions";
 import type { OrganizationSubscription } from "@/features/subscriptions";
 
 const now = Date.parse("2026-11-15T00:00:00.000Z");

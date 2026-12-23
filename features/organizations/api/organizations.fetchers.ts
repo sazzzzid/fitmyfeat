@@ -8,7 +8,7 @@ import type {
   OrganizationList,
   OrganizationProfile,
   UpdateOrganizationRequest,
-} from "@/types/organization";
+} from "@/features/organizations/types/organization";
 
 export interface OrganizationListFilters {
   q?: string;

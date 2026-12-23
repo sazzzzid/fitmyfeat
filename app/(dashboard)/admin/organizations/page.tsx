@@ -1,4 +1,4 @@
-import { OrganizationList } from "@/components/admin/organization-list";
+import { OrganizationList } from "@/features/organizations";
 
 export default function OrganizationsPage() {
   return <OrganizationList />;

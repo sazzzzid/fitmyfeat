@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { currentEntitlement } from "@/components/admin/entitlement-actions";
+import { currentEntitlement } from "@/features/organizations";
 import { customDomainValue, includesCustomDomain, sslLabel, subdomainValue, templateChoices } from "@/components/admin/website-form";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { GymSiteLink } from "@/features/gym-website";

@@ -7,8 +7,8 @@ import {
   organizationIsArchived,
   toCreateOrganizationBody,
   toOrganizationPatch,
-} from "@/components/admin/organization-actions";
-import type { OrganizationProfile } from "@/types/organization";
+} from "@/features/organizations/lib/organization-actions";
+import type { OrganizationProfile } from "@/features/organizations/types/organization";
 
 const organization: OrganizationProfile = {
   id: "org-1",

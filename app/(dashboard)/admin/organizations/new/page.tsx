@@ -1,4 +1,4 @@
-import { OrganizationCreateForm } from "@/components/admin/organization-create-form";
+import { OrganizationCreateForm } from "@/features/organizations";
 
 export default function NewOrganizationPage() {
   return <OrganizationCreateForm />;

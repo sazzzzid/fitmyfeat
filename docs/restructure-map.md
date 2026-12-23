@@ -68,6 +68,9 @@ Scale of the work:
 | Phase 3 review | Approved, pending a manual check of the members screens. The 4 mutation hooks await invalidation before the screen's callback, as the originals did. Accepted: the transitional import block, `lib/` inside features, the partial mock, the `memberPagesQuery` name and the `collectMemberPages(undefined)` call. |
 | Phase 4 commits | One commit per feature on the phase branch, auth first and shell last. Each passes all four checks on a clean checkout. The report gives files moved, queries converted, mutations converted and test file/case counts per feature. |
 | Phase 7 docs | Restore and update `docs/ARCHITECTURE.md` and `.kiro/steering/frontend-rules.md`. |
+| Phase 4 review | Approved. `types/staff-role.ts` is intentionally shared: the session types and staff both use `StaffTitle` and `RoleTemplateName`, so it stays in `types/`. `types/platform-finance.ts` is interim and moves into `features/platform-finance` in Phase 5. All other deviations accepted. |
+| Rebase before Phase 5 | `main` had no new commits since the Phase 0 branch point (`27c46c7`), so the stack was not rebased. |
+| Phase 5 commits | Same rules as Phase 4: one commit per feature, organizations first, the same per-feature table. The platform-finance commit clears the four deferred finance items and moves `types/platform-finance.ts`. |
 
 One small follow-on of these decisions: `components/admin/admin-dashboard-panel.tsx` has no domain imports and is used by admin-dashboard and operations. Following the plan's "prefer moving the shared piece down", it goes to `components/layout/`.
 
@@ -137,6 +140,13 @@ Nothing.
 | owner-dashboard | 14 | 1 | 0 | 107 / 753 | `useMembershipPayments` moved from `dashboard-queries.ts` into `api/owner-dashboard.hooks.ts`. It wraps the gym-finance hook. Leads and attendance refresh `["gym-overview"]` through the root constant. |
 | shell | 6 | 0 | 0 | 107 / 753 | `dashboard-shell`, `app-sidebar`, `mobile-sidebar`, `header` and `tab-brand` from `components/layout/` (Q3). Only `app/` imports it (checked by lint). `components/owner/` is now empty and gone. |
 
+
+**Phase 5 (admin features)**, one commit per feature:
+
+| Feature | Files moved | Queries converted | Mutations moved | Test files / cases | Notes |
+| --- | --- | --- | --- | --- | --- |
+| organizations | 14 | 7 (into 7 hooks; 1 in the support gym picker) | 6 (2 here, 4 in subscriptions) | 107 / 753 | `organization-actions` went to `lib/` (the list query options use `ALL_ORGANIZATIONS`). The entitlement panel uses 4 new subscriptions hooks (`useAssignOrganizationPlan`, `useChangeOrganizationPlan`, `useSuspendOrganizationPlan`, `useResumeOrganizationPlan`). Each calls the screen callback first and then awaits the refresh, as before. So the subscriptions index no longer exports those fetchers or `subscriptionKeys`. The gym-feature switch keeps its optimistic update and rollback in `useUpdateGymFeaturePermission`. Verification writes the profile and refreshes the lists without waiting, then toasts, as before. The `organizationWebsite` key stays in `query-keys.ts` for platform-website. `lib/api/websites.ts` uses `listOrganizations` through the index and is on the transitional lint list until platform-website moves. |
+<!-- phase5-rows -->
 ### 2.5 Deferred items
 
 - [x] `useLogout` moved to `features/auth/api/auth.hooks.ts` (Phase 4, auth).
@@ -147,12 +157,14 @@ Nothing.
 - [x] `members-gate` (`getMyGym`) and `member-profile` `Transfer` (`getGymConfiguration`) now use the gym-setup hooks (gym-setup).
 - [x] `remind-member-dialog`: `getMessageTemplates` now uses the communications hook (communications).
 - [x] `remind-member-dialog`'s `sendGymMessage` mutation now uses `useSendGymMessage` (communications).
-- [ ] The transitional lint block (2.6) now lists only `components/admin`, `components/marketplace` and `lib/marketplace`. Phases 5 and 6 remove them as they empty.
+- [ ] The transitional lint block (2.6) now lists only `components/admin`, `components/marketplace`, `lib/marketplace` and, from organizations, `lib/api/websites.ts`. Phases 5 and 6 remove them as they empty.
 
 - [x] `lead-detail`: the `getStaff` query now uses the staff hooks (staff).
 - [x] gym-website: `submitWebsiteEnquiry` and `submitWebsiteTrial` cut out of `leads.fetchers.ts` into `features/gym-website/api/public-website.fetchers.ts`.
 
 - [ ] platform-finance (Phase 5): cut the platform fetchers out of `gym-finance.fetchers.ts` and `chargeStatusLabel` out of `gym-finance/constants.ts`, move `types/platform-finance.ts`, and convert the 5 inline platform queries.
+
+- [ ] platform-finance (Phase 5): move `types/platform-finance.ts` into `features/platform-finance/types/` (interim shared file from gym-finance, Phase 4).
 
 - [ ] platform-finance (Phase 5): the mark-failed mutation in `fail-subscription-dialog` stays inline, because `markSubscriptionFailed` is a platform-finance fetcher still in `gym-finance.fetchers.ts`.
 
@@ -367,15 +379,15 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `dashboard-summary.test.ts` | `features/admin-dashboard/components/dashboard-summary.test.ts` |  |  |
 | `dashboard-summary.ts` | `features/admin-dashboard/components/dashboard-summary.ts` |  |  |
 | `deactivate-plan-dialog.tsx` | `features/subscriptions/components/admin/deactivate-plan-dialog.tsx` | Phase 4 |  |
-| `entitlement-actions.test.ts` | `features/organizations/components/entitlement-actions.test.ts` |  |  |
-| `entitlement-actions.ts` | `features/organizations/components/entitlement-actions.ts` |  |  |
+| `entitlement-actions.test.ts` | `features/organizations/components/entitlement-actions.test.ts` | Phase 5 |  |
+| `entitlement-actions.ts` | `features/organizations/components/entitlement-actions.ts` | Phase 5 |  |
 | `fail-subscription-dialog.tsx` | `features/subscriptions/components/admin/fail-subscription-dialog.tsx` | Phase 4 |  |
 | `finance-kpis.tsx` | `features/platform-finance/components/finance-kpis.tsx` |  |  |
 | `finance-model.test.ts` | `features/platform-finance/components/finance-model.test.ts` |  |  |
 | `finance-model.ts` | `features/platform-finance/components/finance-model.ts` |  |  |
 | `finance-panel.tsx` | `features/platform-finance/components/finance-panel.tsx` |  |  |
 | `finance-toolbar.tsx` | `features/platform-finance/components/finance-toolbar.tsx` |  |  |
-| `gym-features.tsx` | `features/organizations/components/gym-features.tsx` |  |  |
+| `gym-features.tsx` | `features/organizations/components/gym-features.tsx` | Phase 5 |  |
 | `mark-paid-dialog.tsx` | `features/subscriptions/components/admin/mark-paid-dialog.tsx` | Phase 4 |  |
 | `message-template-dialog.tsx` | `features/communications/components/admin/message-template-dialog.tsx` | Phase 4 |  |
 | `message-template-form-schema.test.ts` | `features/communications/schemas/message-template-form-schema.test.ts` | Phase 4 |  |
@@ -385,13 +397,13 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `operations-dashboard.tsx` | `features/operations/components/operations-dashboard.tsx` |  |  |
 | `operations-model.test.ts` | `features/operations/components/operations-model.test.ts` |  |  |
 | `operations-model.ts` | `features/operations/components/operations-model.ts` |  |  |
-| `organization-actions.test.ts` | `features/organizations/components/organization-actions.test.ts` |  |  |
-| `organization-actions.ts` | `features/organizations/components/organization-actions.ts` |  |  |
-| `organization-create-form.tsx` | `features/organizations/components/organization-create-form.tsx` |  |  |
-| `organization-dialogs.tsx` | `features/organizations/components/organization-dialogs.tsx` |  |  |
-| `organization-entitlement.tsx` | `features/organizations/components/organization-entitlement.tsx` |  |  |
-| `organization-list.tsx` | `features/organizations/components/organization-list.tsx` |  |  |
-| `organization-profile.tsx` | `features/organizations/components/organization-profile.tsx` |  |  |
+| `organization-actions.test.ts` | `features/organizations/components/organization-actions.test.ts` | Phase 5 |  |
+| `organization-actions.ts` | `features/organizations/components/organization-actions.ts` | Phase 5 |  |
+| `organization-create-form.tsx` | `features/organizations/components/organization-create-form.tsx` | Phase 5 |  |
+| `organization-dialogs.tsx` | `features/organizations/components/organization-dialogs.tsx` | Phase 5 |  |
+| `organization-entitlement.tsx` | `features/organizations/components/organization-entitlement.tsx` | Phase 5 |  |
+| `organization-list.tsx` | `features/organizations/components/organization-list.tsx` | Phase 5 |  |
+| `organization-profile.tsx` | `features/organizations/components/organization-profile.tsx` | Phase 5 |  |
 | `organization-website.tsx` | `features/platform-website/components/organization-website.tsx` |  |  |
 | `owner-admin.test.ts` | `features/users/components/owner-admin.test.ts` |  |  |
 | `owner-admin.ts` | `features/users/components/owner-admin.ts` |  |  |
@@ -589,7 +601,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `finance.ts` | `features/gym-finance/api/gym-finance.fetchers.ts` | Phase 4 | SPLIT: platform payments/refund/failed/settlements/report → features/platform-finance/api/platform-finance.fetchers.ts |
 | `gym-configuration.ts` | `features/gym-setup/api/gym-configuration.fetchers.ts` | Phase 4 |  |
 | `gym-overview.ts` | `features/owner-dashboard/api/gym-overview.fetchers.ts` | Phase 4 |  |
-| `gym-permissions.ts` | `features/organizations/api/gym-permissions.fetchers.ts` |  |  |
+| `gym-permissions.ts` | `features/organizations/api/gym-permissions.fetchers.ts` | Phase 5 |  |
 | `gym-website.ts` | `features/gym-website/api/gym-website.fetchers.ts` | Phase 4 |  |
 | `gyms.ts` | `features/gym-setup/api/gyms.fetchers.ts` | Phase 4 |  |
 | `leads.ts` | `features/leads/api/leads.fetchers.ts` | Phase 4 | SPLIT: submitWebsiteEnquiry, submitWebsiteTrial → features/gym-website/api/public-website.fetchers.ts |
@@ -608,7 +620,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `members.ts` | `features/members/api/members.fetchers.ts` | Phase 3 | SPLIT: assign/renew/switch/freeze/unfreeze/leave/restore → features/members/api/memberships.fetchers.ts (Q4; plan: features/memberships) |
 | `membership-products.ts` | `features/members/api/membership-products.fetchers.ts` | Phase 3 | Q4 (plan: features/memberships) |
 | `membership-records.ts` | `features/members/api/membership-records.fetchers.ts` | Phase 3 | Q4 (plan: features/memberships) |
-| `organizations.ts` | `features/organizations/api/organizations.fetchers.ts` |  |  |
+| `organizations.ts` | `features/organizations/api/organizations.fetchers.ts` | Phase 5 |  |
 | `owner-profile.ts` | `features/gym-setup/api/owner-profile.fetchers.ts` | Phase 4 |  |
 | `pages.test.ts` | unchanged |  |  |
 | `pages.ts` | unchanged |  |  |
@@ -715,7 +727,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `finance.ts` | `features/gym-finance/types/finance.ts` | Phase 4 | SPLIT: ChargeStatus, CHARGE_STATUSES, PlatformCharge, Settlement*, PlatformReport, PlatformPaymentsResponse → features/platform-finance/types/finance.ts |
 | `gym-configuration.ts` | `features/gym-setup/types/gym-configuration.ts` | Phase 4 |  |
 | `gym-overview.ts` | `features/owner-dashboard/types/gym-overview.ts` | Phase 4 |  |
-| `gym-permission.ts` | `features/organizations/types/gym-permission.ts` |  |  |
+| `gym-permission.ts` | `features/organizations/types/gym-permission.ts` | Phase 5 |  |
 | `gym-website.ts` | `features/gym-website/types/gym-website.ts` | Phase 4 |  |
 | `gym.ts` | `features/gym-setup/types/gym.ts` | Phase 4 |  |
 | `lead.ts` | `features/leads/types/lead.ts` | Phase 4 |  |
@@ -731,7 +743,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `member-support.ts` | `features/member-support/types/member-support.ts` | Phase 4 |  |
 | `member.ts` | `features/members/types/member.ts` | Phase 3 | Q7: SPLIT, PaymentMethod and PAYMENT_METHODS stay in types/payment.ts |
 | `membership-product.ts` | `features/members/types/membership-product.ts` | Phase 3 |  |
-| `organization.ts` | `features/organizations/types/organization.ts` |  |  |
+| `organization.ts` | `features/organizations/types/organization.ts` | Phase 5 |  |
 | `owner.ts` | `features/users/types/owner.ts` |  |  |
 | `plan.ts` | `features/subscriptions/types/plan.ts` | Phase 4 | Q7: SPLIT, PlanLimit stays in types/plan-limit.ts |
 | `platform-role.ts` | `features/access-control/types/platform-role.ts` |  |  |

@@ -5,8 +5,8 @@ import type {
   OrganizationProfile,
   OrganizationStatus,
   UpdateOrganizationRequest,
-} from "@/types/organization";
-import { ORGANIZATION_STATUSES } from "@/types/organization";
+} from "@/features/organizations/types/organization";
+import { ORGANIZATION_STATUSES } from "@/features/organizations/types/organization";
 
 const LABELS: Record<OrganizationStatus, string> = {
   setup_in_progress: "Setup in progress",

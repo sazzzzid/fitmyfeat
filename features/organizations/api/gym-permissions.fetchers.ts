@@ -6,7 +6,7 @@ import type {
   GymFeaturePermissions,
   UpdateGymFeaturePermissionRequest,
   UpdateGymFeaturePermissionResponse,
-} from "@/types/gym-permission";
+} from "@/features/organizations/types/gym-permission";
 
 function permissionsPath(gymId: string): string {
   return `/admin/gyms/${encodeURIComponent(gymId)}/permissions`;
