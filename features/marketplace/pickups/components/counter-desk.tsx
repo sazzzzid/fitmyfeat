@@ -1,11 +1,11 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { useForm } from "react-hook-form";
-import { CounterReceipt } from "@/components/marketplace/counter-receipt";
+import { CounterReceipt } from "@/features/marketplace/pickups/components/counter-receipt";
 import { ReasonDialog } from "@/components/marketplace/reason-dialog";
 import { memberContactText } from "@/features/members";
 import { ChoiceSelect } from "@/components/layout/choice-select";
@@ -28,14 +28,12 @@ import {
   useGymReservation,
 } from "@/features/marketplace/reservations";
 import {
-  getCounter,
-  getPickupReceipt,
   handoverPickup,
   recordBalanceAdjustment,
   recordBalancePayment,
   unreadyPickup,
-} from "@/lib/api/marketplace-pickups";
-import { queryKeys } from "@/lib/api/query-keys";
+} from "@/features/marketplace/pickups/api/pickups.fetchers";
+import { pickupKeys } from "@/features/marketplace/pickups/api/pickups.keys";
 import { inventoryKeys } from "@/features/marketplace/inventory";
 import { formatPaise } from "@/lib/format";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
@@ -55,8 +53,9 @@ import {
   toAdjustmentPaise,
   toBalancePayment,
   toHandoverRequest,
-} from "@/lib/marketplace/counter";
-import type { CounterCard, CounterMethod } from "@/types/marketplace-pickup";
+} from "@/features/marketplace/pickups/lib/counter";
+import type { CounterCard, CounterMethod } from "@/features/marketplace/pickups/types/marketplace-pickup";
+import { useCounter, usePickupReceipt } from "@/features/marketplace/pickups/api/pickups.hooks";
 
 const listeners = new Set<() => void>();
 const storedKeys = new Map<string, string>();
@@ -113,17 +112,8 @@ function useStoredKey(storageKey: string, prefix: string): string | null {
 
 export function CounterDesk({ reservationId }: { reservationId: string }) {
   const queryClient = useQueryClient();
-  const counter = useQuery({
-    queryKey: queryKeys.counter(reservationId),
-    queryFn: () => getCounter(reservationId),
-    enabled: reservationId.length > 0,
-  });
-  const receipt = useQuery({
-    queryKey: queryKeys.pickupReceipt(reservationId),
-    queryFn: () => getPickupReceipt(reservationId),
-    enabled: reservationId.length > 0 && (counter.data?.status === "picked_up" || counter.data?.status === "fulfilled"),
-    retry: (failureCount, error) => failureCount < 2 && !isStatus(error, 404),
-  });
+  const counter = useCounter(reservationId, reservationId.length > 0);
+  const receipt = usePickupReceipt(reservationId, reservationId.length > 0 && (counter.data?.status === "picked_up" || counter.data?.status === "fulfilled"));
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [deskForm, setDeskForm] = useState<"adjustment" | "balance" | "handover" | null>(null);
@@ -135,8 +125,8 @@ export function CounterDesk({ reservationId }: { reservationId: string }) {
 
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: ["gym-marketplace", "pickups"] });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.counter(reservationId) });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.pickupReceipt(reservationId) });
+    await queryClient.invalidateQueries({ queryKey: pickupKeys.counter(reservationId) });
+    await queryClient.invalidateQueries({ queryKey: pickupKeys.pickupReceipt(reservationId) });
     await queryClient.invalidateQueries({ queryKey: reservationKeys.gymMarketplaceReservations });
     await queryClient.invalidateQueries({ queryKey: reservationKeys.gymReservation(reservationId) });
     await queryClient.invalidateQueries({ queryKey: inventoryKeys.inventory });

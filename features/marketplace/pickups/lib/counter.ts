@@ -5,7 +5,7 @@ import type {
   CounterMethod,
   HandoverRequest,
   PickupView,
-} from "@/types/marketplace-pickup";
+} from "@/features/marketplace/pickups/types/marketplace-pickup";
 
 const METHODS = ["cash", "upi", "card", "other"] as const;
 const SIGNED_RUPEES = /^-?\d+(\.\d{1,2})?$/;

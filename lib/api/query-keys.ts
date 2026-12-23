@@ -19,9 +19,5 @@ export const queryKeys = {
   cancellations: (status = "") => [...queryKeyRoots.gymMarketplace, "cancellations", status] as const,
   marketplaceComplaints: [...queryKeyRoots.gymMarketplace, "complaints"] as const,
   adminComplaints: [...queryKeyRoots.marketplace, "complaints"] as const,
-  pickups: (view: string) => [...queryKeyRoots.gymMarketplace, "pickups", view] as const,
-  pickupSearch: (reservationNumber: string, member: string) => [...queryKeyRoots.gymMarketplace, "pickups", "search", reservationNumber, member] as const,
-  counter: (reservationId: string) => [...queryKeyRoots.gymMarketplace, "counter", reservationId] as const,
-  pickupReceipt: (reservationId: string) => [...queryKeyRoots.gymMarketplace, "receipt", reservationId] as const,
   reconciliations: [...queryKeyRoots.gymMarketplace, "reconciliations"] as const,
 };

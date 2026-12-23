@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { CounterDesk } from "@/components/marketplace/counter-desk";
+import { CounterDesk } from "@/features/marketplace/pickups";
 import { OwnerUpiScreen } from "@/features/marketplace/payments";
 
 export default function OwnerMarketplacePickupPage() {

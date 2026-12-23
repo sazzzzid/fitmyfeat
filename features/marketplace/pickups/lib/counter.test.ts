@@ -8,7 +8,7 @@ import {
   toAdjustmentPaise,
   toBalancePayment,
   toHandoverRequest,
-} from "@/lib/marketplace/counter";
+} from "@/features/marketplace/pickups/lib/counter";
 
 describe("counter pickup", () => {
   it("converts a signed rupee adjustment to paise and rejects zero", () => {

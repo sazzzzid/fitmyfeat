@@ -7,7 +7,7 @@ import type {
   PickupReceipt,
   PickupSearch,
   PickupView,
-} from "@/types/marketplace-pickup";
+} from "@/features/marketplace/pickups/types/marketplace-pickup";
 
 const json = { headers: { "Content-Type": "application/json" } };
 

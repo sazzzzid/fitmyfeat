@@ -6,8 +6,8 @@ import {
   counterKindLabel,
   counterMethodLabel,
   membershipCounterLabel,
-} from "@/lib/marketplace/counter";
-import type { PickupReceipt } from "@/types/marketplace-pickup";
+} from "@/features/marketplace/pickups/lib/counter";
+import type { PickupReceipt } from "@/features/marketplace/pickups/types/marketplace-pickup";
 
 export function CounterReceipt({ receipt }: { receipt: PickupReceipt }) {
   return (

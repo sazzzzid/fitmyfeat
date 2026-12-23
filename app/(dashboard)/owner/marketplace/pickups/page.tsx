@@ -1,6 +1,6 @@
 "use client";
 
-import { CounterQueue } from "@/components/marketplace/counter-queue";
+import { CounterQueue } from "@/features/marketplace/pickups";
 import { OwnerUpiScreen } from "@/features/marketplace/payments";
 
 export default function OwnerMarketplacePickupsPage() {

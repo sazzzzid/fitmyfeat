@@ -62,7 +62,7 @@ import {
   reviewStateLabel,
   showsInternalNotes,
 } from "@/features/marketplace/payments/lib/manual-upi";
-import { counterLinkLabel } from "@/lib/marketplace/counter";
+import { counterLinkLabel } from "@/features/marketplace/pickups";
 import type { BankStatus, PaymentAttempt, PaymentVerification } from "@/features/marketplace/payments/types/marketplace-payment";
 import { usePaymentVerification } from "@/features/marketplace/payments/api/payments.hooks";
 

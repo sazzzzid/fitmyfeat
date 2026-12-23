@@ -1,6 +1,5 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -10,12 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { marketplacePickupPath } from "@/constants/routes";
 import { getErrorMessage } from "@/lib/api/client";
-import { getPickups, searchPickups } from "@/lib/api/marketplace-pickups";
-import { queryKeys } from "@/lib/api/query-keys";
 import { formatPaise } from "@/lib/format";
-import { emptyPickupCopy, PICKUP_VIEWS, pickupViewFromQuery, searchParams } from "@/lib/marketplace/counter";
+import { emptyPickupCopy, PICKUP_VIEWS, pickupViewFromQuery, searchParams } from "@/features/marketplace/pickups/lib/counter";
 import { reservationStatusLabel } from "@/features/marketplace/reservations";
-import type { PickupSummary, PickupView } from "@/types/marketplace-pickup";
+import type { PickupSummary, PickupView } from "@/features/marketplace/pickups/types/marketplace-pickup";
+import { usePickups, useSearchPickups } from "@/features/marketplace/pickups/api/pickups.hooks";
 
 export function CounterQueue() {
   const params = useSearchParams();
@@ -29,10 +27,7 @@ export function CounterQueue() {
     }
   }
   const [finding, setFinding] = useState(false);
-  const list = useQuery({
-    queryKey: queryKeys.pickups(view),
-    queryFn: () => getPickups(view),
-  });
+  const list = usePickups(view);
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap gap-2" role="group" aria-label="Pickup list">
@@ -78,17 +73,7 @@ function PickupSearch() {
   const [member, setMember] = useState("");
   const [submitted, setSubmitted] = useState<{ reservationNumber: string; member: string } | null>(null);
   const [searchError, setSearchError] = useState<string | null>(null);
-  const search = useQuery({
-    queryKey: queryKeys.pickupSearch(submitted?.reservationNumber ?? "", submitted?.member ?? ""),
-    queryFn: () => {
-      const params = searchParams(submitted?.reservationNumber ?? "", submitted?.member ?? "");
-      if ("error" in params) {
-        return Promise.reject(new Error(params.error));
-      }
-      return searchPickups(params);
-    },
-    enabled: submitted !== null,
-  });
+  const search = useSearchPickups(submitted?.reservationNumber, submitted?.member, submitted !== null);
 
   return (
     <div className="space-y-4">

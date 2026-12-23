@@ -36,7 +36,7 @@ import {
 } from "@/features/marketplace/inventory";
 import { reservationKeys } from "@/features/marketplace/reservations/api/reservations.keys";
 import { useReservationMembers } from "@/features/members";
-import { counterLinkLabel } from "@/lib/marketplace/counter";
+import { counterLinkLabel } from "@/features/marketplace/pickups";
 import {
   RESERVATION_TERMS,
   matchingVariant,

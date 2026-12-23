@@ -171,7 +171,8 @@ Nothing.
 | marketplace/activity | 7 | 4 (into 4 hooks) | 0 | 108 / 756 | The audit and notification hooks take the owner/admin `scope` and pick key and fetcher as the screens did. The notification read is a hand-written handler (follow-up). |
 | marketplace/catalog | 11 (with the request test) | 9 (into 6 hooks; 3 in support and reservations screens) | 0 | 108 / 756 | **Duplicate merge.** `createGymMarketplaceProduct`, `updateGymMarketplaceProduct` and `publishGymMarketplaceProduct` (no callers) were deleted from `lib/api/marketplace.ts`. The category and gym product/category fetchers moved from there into `catalog.fetchers.ts`. The request test moved with the fetchers. Its first two cases are unchanged and pass. The third now compares the kept wrappers with the requests the duplicates sent at `3eb7e72`, recorded as a literal: identical, with the CSRF header off and on. Endpoint check (5.3): 409 calls with 3 repeated method+path pairs before, 406 calls with 0 repeated after (111 distinct marketplace endpoints, each wrapped once). The catalog writes are hand-written handlers (follow-up). |
 | marketplace/reservations | 4 | 6 (into 2 hooks; 5 in support, payments and pickups screens) | 2 thin hooks (Phase 0 decision) | 108 / 756 | `getGymMarketplaceReservations` and `cancelGymMarketplaceReservation` came out of `lib/api/marketplace.ts`. `useMarkReservationReady` and `useCancelReservation` have no invalidation inside. `payment-detail` and `counter-desk` call `.mutateAsync(reservationId)` in their existing handlers, keeping their own pending state, toast and refresh order. There are no mutation defaults or mutation-cache handlers, so it is one request with no retry, as before. `product-reservations` (this feature) keeps calling the fetchers from its handler (follow-up). UPI flow: see the notes (2.6). |
-| marketplace/payments | 10 | 4 (into 4 hooks) | 0 | 108 / 756 | Keys exported as `marketplacePaymentKeys`: `upi-payment-form` already has a local idempotency-key `Map` named `paymentKeys`. `payments.fetchers.ts` and `manual-upi.ts` changed only in their import lines. In `upi-payment-form` and `payment-detail` only imports, the key object name in the invalidations (same values, same order) and the verification read (now `usePaymentVerification`, same key, fetcher and `enabled`) changed. The admin proof image still passes `queryKey`/`queryFn` to `PrivateBlobImage` until the support commit. UPI flow: see the notes (2.6). | |
+| marketplace/payments | 10 | 4 (into 4 hooks) | 0 | 108 / 756 | Keys exported as `marketplacePaymentKeys`: `upi-payment-form` already has a local idempotency-key `Map` named `paymentKeys`. `payments.fetchers.ts` and `manual-upi.ts` changed only in their import lines. In `upi-payment-form` and `payment-detail` only imports, the key object name in the invalidations (same values, same order) and the verification read (now `usePaymentVerification`, same key, fetcher and `enabled`) changed. The admin proof image still passes `queryKey`/`queryFn` to `PrivateBlobImage` until the support commit. UPI flow: see the notes (2.6). |
+| marketplace/pickups | 7 | 4 (into 4 hooks) | 0 | 108 / 756 | `pickups.fetchers.ts`, `counter.ts` and `counter-receipt` changed only in their import lines. The receipt query keeps `retry: (failureCount, error) => failureCount < 2 && !isStatus(error, 404)` in `pickupReceiptQuery`. The search query keeps the `?? ""` fallbacks and its in-`queryFn` validation. The counter desk's stored idempotency keys and its balance, adjustment and handover calls are unchanged; only the 2 key names in `refresh()` changed (same values, same order). UPI flow: see the notes (2.6). |
 <!-- phase6-rows -->
 
 ### 2.5 Deferred items
@@ -515,9 +516,9 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `catalog-form.ts` | `features/marketplace/catalog/components/catalog-form.ts` | Phase 6 |  |
 | `complaint-clocks.tsx` | `features/marketplace/support/components/complaint-clocks.tsx` |  |  |
 | `complaints.tsx` | `features/marketplace/support/components/complaints.tsx` |  |  |
-| `counter-desk.tsx` | `features/marketplace/pickups/components/counter-desk.tsx` |  |  |
-| `counter-queue.tsx` | `features/marketplace/pickups/components/counter-queue.tsx` |  |  |
-| `counter-receipt.tsx` | `features/marketplace/pickups/components/counter-receipt.tsx` |  |  |
+| `counter-desk.tsx` | `features/marketplace/pickups/components/counter-desk.tsx` | Phase 6 |  |
+| `counter-queue.tsx` | `features/marketplace/pickups/components/counter-queue.tsx` | Phase 6 |  |
+| `counter-receipt.tsx` | `features/marketplace/pickups/components/counter-receipt.tsx` | Phase 6 |  |
 | `inventory-view.tsx` | `features/marketplace/inventory/components/inventory-view.tsx` | Phase 6 |  |
 | `marketplace-audit.tsx` | `features/marketplace/activity/components/marketplace-audit.tsx` | Phase 6 |  |
 | `marketplace-form.test.ts` | `features/marketplace/shared/components/marketplace-form.test.ts` | Phase 6 |  |
@@ -640,7 +641,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `marketplace-catalog.ts` | `features/marketplace/catalog/api/catalog.fetchers.ts` | Phase 6 |  |
 | `marketplace-inventory.ts` | `features/marketplace/inventory/api/inventory.fetchers.ts` | Phase 6 |  |
 | `marketplace-payments.ts` | `features/marketplace/payments/api/payments.fetchers.ts` | Phase 6 |  |
-| `marketplace-pickups.ts` | `features/marketplace/pickups/api/pickups.fetchers.ts` |  |  |
+| `marketplace-pickups.ts` | `features/marketplace/pickups/api/pickups.fetchers.ts` | Phase 6 |  |
 | `marketplace-reservations.ts` | `features/marketplace/reservations/api/reservations.fetchers.ts` | Phase 6 |  |
 | `marketplace-seller.ts` | `features/marketplace/seller/api/seller.fetchers.ts` | Phase 6 |  |
 | `marketplace-support.ts` | `features/marketplace/support/api/support.fetchers.ts` |  |  |
@@ -709,8 +710,8 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `catalog.ts` | `features/marketplace/catalog/lib/catalog.ts` | Phase 6 |  |
 | `compliance.test.ts` | `features/marketplace/shared/lib/compliance.test.ts` | Phase 6 |  |
 | `compliance.ts` | `features/marketplace/shared/lib/compliance.ts` | Phase 6 |  |
-| `counter.test.ts` | `features/marketplace/pickups/lib/counter.test.ts` |  |  |
-| `counter.ts` | `features/marketplace/pickups/lib/counter.ts` |  |  |
+| `counter.test.ts` | `features/marketplace/pickups/lib/counter.test.ts` | Phase 6 |  |
+| `counter.ts` | `features/marketplace/pickups/lib/counter.ts` | Phase 6 |  |
 | `inventory.test.ts` | `features/marketplace/inventory/lib/inventory.test.ts` | Phase 6 |  |
 | `inventory.ts` | `features/marketplace/inventory/lib/inventory.ts` | Phase 6 |  |
 | `manual-upi.test.ts` | `features/marketplace/payments/lib/manual-upi.test.ts` | Phase 6 |  |
@@ -765,7 +766,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `marketplace-addon.ts` | `features/marketplace/addon/types/marketplace-addon.ts` |  | Q12: a types/ folder (plan: types.ts) |
 | `marketplace-inventory.ts` | `features/marketplace/inventory/types/marketplace-inventory.ts` | Phase 6 | Q12: a types/ folder (plan: types.ts) |
 | `marketplace-payment.ts` | `features/marketplace/payments/types/marketplace-payment.ts` | Phase 6 | Q12: a types/ folder (plan: types.ts) |
-| `marketplace-pickup.ts` | `features/marketplace/pickups/types/marketplace-pickup.ts` |  | Q12: a types/ folder (plan: types.ts) |
+| `marketplace-pickup.ts` | `features/marketplace/pickups/types/marketplace-pickup.ts` | Phase 6 | Q12: a types/ folder (plan: types.ts) |
 | `marketplace-seller.ts` | `features/marketplace/seller/types/marketplace-seller.ts` | Phase 6 | Q12: a types/ folder (plan: types.ts) |
 | `marketplace-support.ts` | `features/marketplace/support/types/marketplace-support.ts` |  | Q12: a types/ folder (plan: types.ts) |
 | `marketplace.ts` | `features/marketplace/shared/types/marketplace.ts` | Phase 6 | Q12: a types/ folder (plan: types.ts) |
