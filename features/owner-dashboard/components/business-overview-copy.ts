@@ -1,6 +1,6 @@
 import { memberListQuery } from "@/features/members";
 import { ROUTES } from "@/constants/routes";
-import type { GymOverviewActivity, GymOverviewNotificationKind } from "@/types/gym-overview";
+import type { GymOverviewActivity, GymOverviewNotificationKind } from "@/features/owner-dashboard/types/gym-overview";
 
 export function distributionLabel(productName: string | null): string {
   return productName ?? "No membership";

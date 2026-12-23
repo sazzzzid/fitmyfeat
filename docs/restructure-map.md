@@ -134,6 +134,7 @@ Nothing.
 | subscriptions | 24 | 9 (into 6 hooks; 4 in admin organization and dashboard screens) | 6 | 107 / 753 | Owner and admin screens, plans and subscriptions, and `subscription-status-text` from `components/layout/`. `PlanLimit` moved down to `types/plan-limit.ts` (Q7; `lib/format.ts` uses it). `subscription-actions` went to `lib/` (the query options use `SubscriptionFilter`). The `organizationSubscriptions` key moved here with its hook. The admin dashboard refetches through the `["subscriptions"]` root constant. |
 | reports | 3 | 1 | 0 | 107 / 753 | |
 | audit-log | 5 | 2 (1 in the admin dashboard) | 0 | 107 / 753 | `AuditScope` came with the list key, so `query-keys.ts` no longer imports it. A staff handler and the admin dashboard refresh `["audit-log"]` through the root constant. |
+| owner-dashboard | 14 | 1 | 0 | 107 / 753 | `useMembershipPayments` moved from `dashboard-queries.ts` into `api/owner-dashboard.hooks.ts`. It wraps the gym-finance hook. Leads and attendance refresh `["gym-overview"]` through the root constant. |
 <!-- phase4-rows -->
 
 ### 2.5 Deferred items
@@ -203,21 +204,21 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `automation-changes.test.ts` | `features/communications/components/owner/automation-changes.test.ts` | Phase 4 |  |
 | `automation-changes.ts` | `features/communications/components/owner/automation-changes.ts` | Phase 4 |  |
 | `automations-panel.tsx` | `features/communications/components/owner/automations-panel.tsx` | Phase 4 |  |
-| `business-overview-copy.test.ts` | `features/owner-dashboard/components/business-overview-copy.test.ts` |  |  |
-| `business-overview-copy.ts` | `features/owner-dashboard/components/business-overview-copy.ts` |  |  |
-| `business-overview.tsx` | `features/owner-dashboard/components/business-overview.tsx` |  |  |
+| `business-overview-copy.test.ts` | `features/owner-dashboard/components/business-overview-copy.test.ts` | Phase 4 |  |
+| `business-overview-copy.ts` | `features/owner-dashboard/components/business-overview-copy.ts` | Phase 4 |  |
+| `business-overview.tsx` | `features/owner-dashboard/components/business-overview.tsx` | Phase 4 |  |
 | `communication-gate.tsx` | `features/communications/components/owner/communication-gate.tsx` | Phase 4 |  |
 | `communications-view.tsx` | `features/communications/components/owner/communications-view.tsx` | Phase 4 |  |
 | `current-plan-card.tsx` | `features/subscriptions/components/owner/current-plan-card.tsx` | Phase 4 |  |
-| `dashboard-activity.tsx` | `features/owner-dashboard/components/dashboard-activity.tsx` |  |  |
+| `dashboard-activity.tsx` | `features/owner-dashboard/components/dashboard-activity.tsx` | Phase 4 |  |
 | `dashboard-card.tsx` | `components/layout/dashboard-card.tsx` | Phase 2 | Q7 |
-| `dashboard-collection.tsx` | `features/owner-dashboard/components/dashboard-collection.tsx` |  |  |
-| `dashboard-expiring.tsx` | `features/owner-dashboard/components/dashboard-expiring.tsx` |  |  |
-| `dashboard-membership.tsx` | `features/owner-dashboard/components/dashboard-membership.tsx` |  |  |
-| `dashboard-queries.ts` | `features/owner-dashboard/components/dashboard-queries.ts` |  |  |
-| `dashboard-sections.tsx` | `features/owner-dashboard/components/dashboard-sections.tsx` |  |  |
-| `dashboard-summary.test.ts` | `features/owner-dashboard/components/dashboard-summary.test.ts` |  |  |
-| `dashboard-summary.ts` | `features/owner-dashboard/components/dashboard-summary.ts` |  |  |
+| `dashboard-collection.tsx` | `features/owner-dashboard/components/dashboard-collection.tsx` | Phase 4 |  |
+| `dashboard-expiring.tsx` | `features/owner-dashboard/components/dashboard-expiring.tsx` | Phase 4 |  |
+| `dashboard-membership.tsx` | `features/owner-dashboard/components/dashboard-membership.tsx` | Phase 4 |  |
+| `dashboard-queries.ts` | `features/owner-dashboard/components/dashboard-queries.ts` | Phase 4 |  |
+| `dashboard-sections.tsx` | `features/owner-dashboard/components/dashboard-sections.tsx` | Phase 4 |  |
+| `dashboard-summary.test.ts` | `features/owner-dashboard/components/dashboard-summary.test.ts` | Phase 4 |  |
+| `dashboard-summary.ts` | `features/owner-dashboard/components/dashboard-summary.ts` | Phase 4 |  |
 | `deactivate-product-dialog.tsx` | `features/members/components/membership-products/deactivate-product-dialog.tsx` | Phase 3 | Q4: merged, two-way imports with members (plan: features/memberships) |
 | `expense-dialog.tsx` | `features/gym-finance/components/expense-dialog.tsx` | Phase 4 |  |
 | `expense-form-schema.test.ts` | `features/gym-finance/schemas/expense-form-schema.test.ts` | Phase 4 |  |
@@ -301,7 +302,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `membership-payment-schema.test.ts` | `features/members/schemas/membership-payment-schema.test.ts` | Phase 3 | Q4 (plan: features/memberships) |
 | `membership-payment-schema.ts` | `features/members/schemas/membership-payment-schema.ts` | Phase 3 | Q4 (plan: features/memberships) |
 | `message-history.tsx` | `features/communications/components/owner/message-history.tsx` | Phase 4 |  |
-| `owner-dashboard.tsx` | `features/owner-dashboard/components/owner-dashboard.tsx` |  |  |
+| `owner-dashboard.tsx` | `features/owner-dashboard/components/owner-dashboard.tsx` | Phase 4 |  |
 | `owner-profile-form.tsx` | `features/gym-setup/components/owner-profile-form.tsx` | Phase 4 |  |
 | `owner-profile-lock.test.ts` | `features/gym-setup/components/owner-profile-lock.test.ts` | Phase 4 |  |
 | `owner-profile-lock.ts` | `features/gym-setup/components/owner-profile-lock.ts` | Phase 4 |  |
@@ -587,7 +588,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `dashboard.ts` | `features/admin-dashboard/api/admin-dashboard.fetchers.ts` |  | SPLIT: getDashboard, getDashboardActivity stay; getDashboardOperations → features/operations/api/operations.fetchers.ts |
 | `finance.ts` | `features/gym-finance/api/gym-finance.fetchers.ts` | Phase 4 | SPLIT: platform payments/refund/failed/settlements/report → features/platform-finance/api/platform-finance.fetchers.ts |
 | `gym-configuration.ts` | `features/gym-setup/api/gym-configuration.fetchers.ts` | Phase 4 |  |
-| `gym-overview.ts` | `features/owner-dashboard/api/gym-overview.fetchers.ts` |  |  |
+| `gym-overview.ts` | `features/owner-dashboard/api/gym-overview.fetchers.ts` | Phase 4 |  |
 | `gym-permissions.ts` | `features/organizations/api/gym-permissions.fetchers.ts` |  |  |
 | `gym-website.ts` | `features/gym-website/api/gym-website.fetchers.ts` | Phase 4 |  |
 | `gyms.ts` | `features/gym-setup/api/gyms.fetchers.ts` | Phase 4 |  |
@@ -713,7 +714,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `dashboard.ts` | `features/admin-dashboard/types/dashboard.ts` |  | SPLIT: PlatformStats, DashboardActivity stay; OperationsDashboard, OperationsPlanCount, OperationsActivity, OperationsError → features/operations/types.ts |
 | `finance.ts` | `features/gym-finance/types/finance.ts` | Phase 4 | SPLIT: ChargeStatus, CHARGE_STATUSES, PlatformCharge, Settlement*, PlatformReport, PlatformPaymentsResponse → features/platform-finance/types/finance.ts |
 | `gym-configuration.ts` | `features/gym-setup/types/gym-configuration.ts` | Phase 4 |  |
-| `gym-overview.ts` | `features/owner-dashboard/types/gym-overview.ts` |  |  |
+| `gym-overview.ts` | `features/owner-dashboard/types/gym-overview.ts` | Phase 4 |  |
 | `gym-permission.ts` | `features/organizations/types/gym-permission.ts` |  |  |
 | `gym-website.ts` | `features/gym-website/types/gym-website.ts` | Phase 4 |  |
 | `gym.ts` | `features/gym-setup/types/gym.ts` | Phase 4 |  |

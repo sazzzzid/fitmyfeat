@@ -4,7 +4,7 @@ import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { QueryResult } from "@/components/layout/page-states";
 import { DashboardCard } from "@/components/layout/dashboard-card";
-import { percentChange } from "@/components/owner/dashboard-summary";
+import { percentChange } from "@/features/owner-dashboard/components/dashboard-summary";
 import { ROUTES } from "@/constants/routes";
 import { currentLocalMonthRange, previousPeriodRange } from "@/lib/finance-range";
 import { formatRupees } from "@/lib/format";

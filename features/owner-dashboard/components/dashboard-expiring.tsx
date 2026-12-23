@@ -4,7 +4,7 @@ import Link from "next/link";
 import { EmptyBlock, QueryResult } from "@/components/layout/page-states";
 import { DashboardCard } from "@/components/layout/dashboard-card";
 import { useMemberList } from "@/features/members";
-import { expiringRows, expiryLabel } from "@/components/owner/dashboard-summary";
+import { expiringRows, expiryLabel } from "@/features/owner-dashboard/components/dashboard-summary";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PERMISSIONS } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";

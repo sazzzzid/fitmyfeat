@@ -1,6 +1,5 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { hasAnyMemberCapability, memberCapabilities } from "@/lib/session/member-capabilities";
 import {
@@ -9,26 +8,18 @@ import {
   distributionLabel,
   memberScreenHref,
   notificationLabel,
-} from "@/components/owner/business-overview-copy";
+} from "@/features/owner-dashboard/components/business-overview-copy";
 import { DashboardCard, Kpi } from "@/components/layout/dashboard-card";
 import { ForbiddenBlock, QueryResult } from "@/components/layout/page-states";
 import { useCurrentUser } from "@/lib/session/use-current-user";
-import { getGymOverview } from "@/lib/api/gym-overview";
-import { queryKeys } from "@/lib/api/query-keys";
 import { formatCount, formatDate, formatDateTime, formatDay, formatPlanEnd } from "@/lib/format";
-import type { GymOverview } from "@/types/gym-overview";
+import type { GymOverview } from "@/features/owner-dashboard/types/gym-overview";
+import { useGymOverview } from "@/features/owner-dashboard/api/owner-dashboard.hooks";
 
 export function BusinessOverview() {
   const user = useCurrentUser();
   const canView = user.data ? memberCapabilities(user.data).view : false;
-  const overview = useQuery({
-    queryKey: queryKeys.gymOverview,
-    queryFn: getGymOverview,
-    enabled: canView,
-    staleTime: 0,
-    refetchOnMount: "always",
-   
-  });
+  const overview = useGymOverview(canView);
 
   if (!user.data) {
     return null;

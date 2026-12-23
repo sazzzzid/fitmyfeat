@@ -35,7 +35,7 @@ import {
   updateLead,
   updateLeadTrial,
 } from "@/features/leads/api/leads.fetchers";
-import { queryKeys } from "@/lib/api/query-keys";
+import { queryKeyRoots } from "@/lib/api/query-key-roots";
 import { leadKeys } from "@/features/leads/api/leads.keys";
 import { formatDateTime, formatDay } from "@/lib/format";
 import { LEAD_STAGES, TRIAL_STATUSES, type LeadDetail, type LeadStage, type TrialStatus } from "@/features/leads/types/lead";
@@ -425,6 +425,6 @@ function useRefreshLead(leadId: string): () => void {
     void client.invalidateQueries({ queryKey: leadKeys.leads });
     void client.invalidateQueries({ queryKey: leadKeys.lead(leadId) });
     void client.invalidateQueries({ queryKey: leadKeys.leadHistory(leadId) });
-    void client.invalidateQueries({ queryKey: queryKeys.gymOverview });
+    void client.invalidateQueries({ queryKey: queryKeyRoots.gymOverview });
   };
 }

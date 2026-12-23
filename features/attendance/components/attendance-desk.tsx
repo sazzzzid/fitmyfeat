@@ -19,7 +19,7 @@ import {
   correctAttendance,
 } from "@/features/attendance/api/attendance.fetchers";
 import { getErrorMessage } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
+import { queryKeyRoots } from "@/lib/api/query-key-roots";
 import { attendanceKeys } from "@/features/attendance/api/attendance.keys";
 import { useAttendanceCode } from "@/features/attendance/api/attendance.hooks";
 
@@ -27,7 +27,7 @@ export function useRefreshAttendance(): () => void {
   const client = useQueryClient();
   return () => {
     void client.invalidateQueries({ queryKey: attendanceKeys.attendance });
-    void client.invalidateQueries({ queryKey: queryKeys.gymOverview });
+    void client.invalidateQueries({ queryKey: queryKeyRoots.gymOverview });
   };
 }
 

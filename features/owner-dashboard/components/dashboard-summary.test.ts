@@ -10,7 +10,7 @@ import {
   newMembersThisMonth,
   percentChange,
   recentActivity,
-} from "@/components/owner/dashboard-summary";
+} from "@/features/owner-dashboard/components/dashboard-summary";
 import { formatPlanEnd } from "@/lib/format";
 import type { GymIncome } from "@/features/gym-finance";
 import type { Member } from "@/features/members";

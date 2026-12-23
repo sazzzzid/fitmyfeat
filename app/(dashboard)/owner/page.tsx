@@ -1,5 +1,5 @@
 import { PageHeader } from "@/components/layout/page-header";
-import { OwnerDashboard } from "@/components/owner/owner-dashboard";
+import { OwnerDashboard } from "@/features/owner-dashboard";
 
 export default function OwnerDashboardPage() {
   return (

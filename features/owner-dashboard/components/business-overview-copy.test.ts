@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { activityDetail, activityTitle, distributionLabel, notificationLabel } from "@/components/owner/business-overview-copy";
-import type { GymOverviewActivity } from "@/types/gym-overview";
+import { activityDetail, activityTitle, distributionLabel, notificationLabel } from "@/features/owner-dashboard/components/business-overview-copy";
+import type { GymOverviewActivity } from "@/features/owner-dashboard/types/gym-overview";
 
 function activity(partial: Partial<GymOverviewActivity> & Pick<GymOverviewActivity, "kind">): GymOverviewActivity {
   return {

@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { EmptyBlock, QueryResult } from "@/components/layout/page-states";
 import { DashboardCard } from "@/components/layout/dashboard-card";
-import { useMembershipPayments } from "@/components/owner/dashboard-queries";
+import { useMembershipPayments } from "@/features/owner-dashboard/api/owner-dashboard.hooks";
 import { useMemberList, useMemberSummary } from "@/features/members";
-import { membershipDistribution, monthlyMembershipActivity } from "@/components/owner/dashboard-summary";
+import { membershipDistribution, monthlyMembershipActivity } from "@/features/owner-dashboard/components/dashboard-summary";
 import { PERMISSIONS } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
 import { usePermissions } from "@/lib/session/use-permissions";

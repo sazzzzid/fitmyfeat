@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
 import { createLead } from "@/features/leads/api/leads.fetchers";
-import { queryKeys } from "@/lib/api/query-keys";
+import { queryKeyRoots } from "@/lib/api/query-key-roots";
 import { leadKeys } from "@/features/leads/api/leads.keys";
 import { formatCount, formatDay } from "@/lib/format";
 import { LEAD_SOURCES, LEAD_STAGES, type LeadSource, type LeadStage } from "@/features/leads/types/lead";
@@ -91,7 +91,7 @@ export function CreateLead() {
     try {
       await createLead(body);
       void client.invalidateQueries({ queryKey: leadKeys.leads });
-      void client.invalidateQueries({ queryKey: queryKeys.gymOverview });
+      void client.invalidateQueries({ queryKey: queryKeyRoots.gymOverview });
       setFullName("");
       setContact("");
       setNote("");
