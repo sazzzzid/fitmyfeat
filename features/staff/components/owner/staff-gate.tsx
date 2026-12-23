@@ -1,12 +1,10 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { GYM_STATUS } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
 import { QueryResult } from "@/components/layout/page-states";
-import { getMyGym } from "@/lib/api/gyms";
-import { queryKeys } from "@/lib/api/query-keys";
+import { useMyGym } from "@/features/gym-setup";
 
 /** Staff routes need an active gym. The backend enforces the same rule. */
 export function StaffGate({
@@ -16,7 +14,7 @@ export function StaffGate({
   canReadGym: boolean;
   children: React.ReactNode;
 }) {
-  const gym = useQuery({ queryKey: queryKeys.gym, queryFn: getMyGym, enabled: canReadGym });
+  const gym = useMyGym(canReadGym);
 
   if (!canReadGym) {
     return children;

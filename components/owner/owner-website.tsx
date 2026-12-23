@@ -6,7 +6,7 @@ import { WebsiteDomainPanel } from "@/components/owner/website-domain-panel";
 import { WebsiteMedia } from "@/components/owner/website-media";
 import { LogoTile } from "@/components/layout/gym-logo-tile";
 import { DashboardCard } from "@/components/layout/dashboard-card";
-import { ActiveGymSetupGate } from "@/components/owner/active-gym-setup-gate";
+import { ActiveGymSetupGate } from "@/features/gym-setup";
 import { QueryResult } from "@/components/layout/page-states";
 import { getMyWebsite, getMyWebsiteTemplates } from "@/lib/api/gym-website";
 import { queryKeys } from "@/lib/api/query-keys";

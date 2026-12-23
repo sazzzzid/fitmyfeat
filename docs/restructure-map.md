@@ -125,6 +125,7 @@ Nothing.
 | leads | 7 | 4 | 0 | 107 / 753 | `submitWebsiteEnquiry` and `submitWebsiteTrial` stay in `leads.fetchers.ts` (exported through the index for `components/public`) until gym-website moves and takes them. |
 | attendance | 8 | 5 | 0 | 107 / 753 | `utcToday` and `isUtcDay` are exported for leads and other screens. |
 | staff | 14 | 7 (into 4 hooks) | 2 | 107 / 753 | Includes the admin role-template screen. `StaffTitle` and `RoleTemplateName` moved down to `types/staff-role.ts` (the session types use them), and the staff types re-export them. 3 outside screens (leads, website editor, support boards) use the staff hooks. |
+| gym-setup | 24 | 16 (into 4 hooks; 11 outside the feature) | 3 | 107 / 753 | The cache-writing mutations (`setQueryData`) keep their `async`/sync `onSuccess` as before. The two marketplace configuration queries keep their own `retry`, so they use a separate hook, `useOptionalGymConfiguration`. `OwnerProfile` still comes from `types/owner.ts` (users, Phase 5). |
 <!-- phase4-rows -->
 
 ### 2.5 Deferred items
@@ -134,14 +135,12 @@ Nothing.
 - [ ] `components/layout/dashboard-shell.tsx` still imports auth and gym code. It moves with `features/shell` (Phase 4, last).
 - [x] `MemberListFilter` type import in `lib/api/query-keys.ts`. It went when the member keys moved (Phase 3).
 - [x] `lib/auth/session-bounce.ts` and `cookie-site.ts` (Phase 3).
-- [ ] Three inline queries inside members read another feature's data. They convert when that feature moves:
-  - `members-gate`: `getMyGym` (gym-setup);
-  - `member-profile` `Transfer`: `getGymConfiguration` (gym-setup);
-  - `remind-member-dialog`: `getMessageTemplates` (communications).
+- [x] `members-gate` (`getMyGym`) and `member-profile` `Transfer` (`getGymConfiguration`) now use the gym-setup hooks (gym-setup).
+- [ ] `remind-member-dialog`: `getMessageTemplates` (communications) converts when communications moves.
 - [ ] One `useMutation` inside members, `remind-member-dialog`'s `sendGymMessage`, moves to a communications hook in Phase 4.
 - [ ] The transitional lint block (2.6) lists the domain folders not moved yet, plus the four shell files in `components/layout/` until `features/shell` moves. Each feature removes what it empties.
 
-- [ ] `lead-detail`: the `getStaff` query (staff) converts when staff moves.
+- [x] `lead-detail`: the `getStaff` query now uses the staff hooks (staff).
 - [ ] gym-website: cut `submitWebsiteEnquiry` and `submitWebsiteTrial` out of `leads.fetchers.ts` into `features/gym-website/api/public-website.fetchers.ts`.
 
 **Phase 7 checklist**
@@ -180,7 +179,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 
 | Source | Destination | Moved | Note |
 | --- | --- | --- | --- |
-| `active-gym-setup-gate.tsx` | `features/gym-setup/components/active-gym-setup-gate.tsx` |  |  |
+| `active-gym-setup-gate.tsx` | `features/gym-setup/components/active-gym-setup-gate.tsx` | Phase 4 |  |
 | `assign-membership-dialog.test.tsx` | `features/members/components/memberships/assign-membership-dialog.test.tsx` | Phase 3 | Q4 (plan: features/memberships) |
 | `assign-membership-dialog.tsx` | `features/members/components/memberships/assign-membership-dialog.tsx` | Phase 3 | Q4 (plan: features/memberships) |
 | `attendance-desk.tsx` | `features/attendance/components/attendance-desk.tsx` | Phase 4 |  |
@@ -223,22 +222,22 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `finance-transaction-sheet.tsx` | `features/gym-finance/components/finance-transaction-sheet.tsx` |  |  |
 | `finance-transactions.tsx` | `features/gym-finance/components/finance-transactions.tsx` |  |  |
 | `gates.test.tsx` | `features/*/components/*-gate.test.tsx` | Phase 3 | Q10: split into one test file beside each gate, same 753 cases |
-| `gym-configuration-form.test.ts` | `features/gym-setup/components/gym-configuration-form.test.ts` |  |  |
-| `gym-configuration-form.ts` | `features/gym-setup/components/gym-configuration-form.ts` |  |  |
-| `gym-configuration-records.tsx` | `features/gym-setup/components/gym-configuration-records.tsx` |  |  |
-| `gym-configuration-view.tsx` | `features/gym-setup/components/gym-configuration-view.tsx` |  |  |
-| `gym-create-form.tsx` | `features/gym-setup/components/gym-create-form.tsx` |  |  |
-| `gym-details.tsx` | `features/gym-setup/components/gym-details.tsx` |  |  |
-| `gym-edit-dialog.tsx` | `features/gym-setup/components/gym-edit-dialog.tsx` |  |  |
+| `gym-configuration-form.test.ts` | `features/gym-setup/components/gym-configuration-form.test.ts` | Phase 4 |  |
+| `gym-configuration-form.ts` | `features/gym-setup/components/gym-configuration-form.ts` | Phase 4 |  |
+| `gym-configuration-records.tsx` | `features/gym-setup/components/gym-configuration-records.tsx` | Phase 4 |  |
+| `gym-configuration-view.tsx` | `features/gym-setup/components/gym-configuration-view.tsx` | Phase 4 |  |
+| `gym-create-form.tsx` | `features/gym-setup/components/gym-create-form.tsx` | Phase 4 |  |
+| `gym-details.tsx` | `features/gym-setup/components/gym-details.tsx` | Phase 4 |  |
+| `gym-edit-dialog.tsx` | `features/gym-setup/components/gym-edit-dialog.tsx` | Phase 4 |  |
 | `gym-finance-gate.tsx` | `features/gym-finance/components/gym-finance-gate.tsx` |  |  |
 | `gym-finance-view.tsx` | `features/gym-finance/components/gym-finance-view.tsx` |  |  |
-| `gym-form-schema.test.ts` | `features/gym-setup/schemas/gym-form-schema.test.ts` |  |  |
-| `gym-form-schema.ts` | `features/gym-setup/schemas/gym-form-schema.ts` |  |  |
+| `gym-form-schema.test.ts` | `features/gym-setup/schemas/gym-form-schema.test.ts` | Phase 4 |  |
+| `gym-form-schema.ts` | `features/gym-setup/schemas/gym-form-schema.ts` | Phase 4 |  |
 | `gym-identity.test.ts` | `lib/gym-identity.test.ts` | Phase 2 | Q7 |
 | `gym-identity.ts` | `lib/gym-identity.ts` | Phase 2 | Q7 |
-| `gym-logo-field.tsx` | `features/gym-setup/components/gym-logo-field.tsx` |  |  |
+| `gym-logo-field.tsx` | `features/gym-setup/components/gym-logo-field.tsx` | Phase 4 |  |
 | `gym-logo-tile.tsx` | `components/layout/gym-logo-tile.tsx` | Phase 2 | Q7 |
-| `gym-section.tsx` | `features/gym-setup/components/gym-section.tsx` |  |  |
+| `gym-section.tsx` | `features/gym-setup/components/gym-section.tsx` | Phase 4 |  |
 | `lead-detail.tsx` | `features/leads/components/lead-detail.tsx` | Phase 4 |  |
 | `lead-form.test.ts` | `features/leads/components/lead-form.test.ts` | Phase 4 |  |
 | `lead-form.ts` | `features/leads/components/lead-form.ts` | Phase 4 |  |
@@ -291,10 +290,10 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `membership-payment-schema.ts` | `features/members/schemas/membership-payment-schema.ts` | Phase 3 | Q4 (plan: features/memberships) |
 | `message-history.tsx` | `features/communications/components/owner/message-history.tsx` |  |  |
 | `owner-dashboard.tsx` | `features/owner-dashboard/components/owner-dashboard.tsx` |  |  |
-| `owner-profile-form.tsx` | `features/gym-setup/components/owner-profile-form.tsx` |  |  |
-| `owner-profile-lock.test.ts` | `features/gym-setup/components/owner-profile-lock.test.ts` |  |  |
-| `owner-profile-lock.ts` | `features/gym-setup/components/owner-profile-lock.ts` |  |  |
-| `owner-profile-view.tsx` | `features/gym-setup/components/owner-profile-view.tsx` |  |  |
+| `owner-profile-form.tsx` | `features/gym-setup/components/owner-profile-form.tsx` | Phase 4 |  |
+| `owner-profile-lock.test.ts` | `features/gym-setup/components/owner-profile-lock.test.ts` | Phase 4 |  |
+| `owner-profile-lock.ts` | `features/gym-setup/components/owner-profile-lock.ts` | Phase 4 |  |
+| `owner-profile-view.tsx` | `features/gym-setup/components/owner-profile-view.tsx` | Phase 4 |  |
 | `owner-website.tsx` | `features/gym-website/components/owner/owner-website.tsx` |  |  |
 | `payment-document.tsx` | `features/gym-finance/components/payment-document.tsx` |  |  |
 | `plan-actions.test.ts` | `features/subscriptions/components/owner/plan-actions.test.ts` |  |  |
@@ -306,7 +305,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `product-form-schema.ts` | `features/members/schemas/product-form-schema.ts` | Phase 3 | Q4: merged, two-way imports with members (plan: features/memberships) |
 | `product-form.tsx` | `features/members/components/membership-products/product-form.tsx` | Phase 3 | Q4: merged, two-way imports with members (plan: features/memberships) |
 | `products-list.tsx` | `features/members/components/membership-products/products-list.tsx` | Phase 3 | Q4: merged, two-way imports with members (plan: features/memberships) |
-| `profile-card.tsx` | `features/gym-setup/components/profile-card.tsx` |  |  |
+| `profile-card.tsx` | `features/gym-setup/components/profile-card.tsx` | Phase 4 |  |
 | `remind-member-dialog.tsx` | `features/members/components/memberships/remind-member-dialog.tsx` | Phase 3 | Q4 (plan: features/memberships) |
 | `reports-view.tsx` | `features/reports/components/reports-view.tsx` |  |  |
 | `select-plan-dialog.tsx` | `features/subscriptions/components/owner/select-plan-dialog.tsx` |  |  |
@@ -319,7 +318,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `staff-management-form.test.ts` | `features/staff/components/owner/staff-management-form.test.ts` | Phase 4 |  |
 | `staff-management-form.ts` | `features/staff/components/owner/staff-management-form.ts` | Phase 4 |  |
 | `staff-table.tsx` | `features/staff/components/owner/staff-table.tsx` | Phase 4 |  |
-| `submit-gym-dialog.tsx` | `features/gym-setup/components/submit-gym-dialog.tsx` |  |  |
+| `submit-gym-dialog.tsx` | `features/gym-setup/components/submit-gym-dialog.tsx` | Phase 4 |  |
 | `subscription-overview.tsx` | `features/subscriptions/components/owner/subscription-overview.tsx` |  |  |
 | `support-boards.tsx` | `features/member-support/components/support-boards.tsx` |  |  |
 | `support-form.test.ts` | `features/member-support/components/support-form.test.ts` |  |  |
@@ -575,11 +574,11 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `communications.ts` | `features/communications/api/communications.fetchers.ts` |  |  |
 | `dashboard.ts` | `features/admin-dashboard/api/admin-dashboard.fetchers.ts` |  | SPLIT: getDashboard, getDashboardActivity stay; getDashboardOperations → features/operations/api/operations.fetchers.ts |
 | `finance.ts` | `features/gym-finance/api/gym-finance.fetchers.ts` |  | SPLIT: platform payments/refund/failed/settlements/report → features/platform-finance/api/platform-finance.fetchers.ts |
-| `gym-configuration.ts` | `features/gym-setup/api/gym-configuration.fetchers.ts` |  |  |
+| `gym-configuration.ts` | `features/gym-setup/api/gym-configuration.fetchers.ts` | Phase 4 |  |
 | `gym-overview.ts` | `features/owner-dashboard/api/gym-overview.fetchers.ts` |  |  |
 | `gym-permissions.ts` | `features/organizations/api/gym-permissions.fetchers.ts` |  |  |
 | `gym-website.ts` | `features/gym-website/api/gym-website.fetchers.ts` |  |  |
-| `gyms.ts` | `features/gym-setup/api/gyms.fetchers.ts` |  |  |
+| `gyms.ts` | `features/gym-setup/api/gyms.fetchers.ts` | Phase 4 |  |
 | `leads.ts` | `features/leads/api/leads.fetchers.ts` | Phase 4 | SPLIT: submitWebsiteEnquiry, submitWebsiteTrial → features/gym-website/api/public-website.fetchers.ts |
 | `marketing.ts` | `features/marketing/api/marketing.fetchers.ts` |  |  |
 | `marketplace-activity.ts` | `features/marketplace/activity/api/activity.fetchers.ts` |  |  |
@@ -597,7 +596,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `membership-products.ts` | `features/members/api/membership-products.fetchers.ts` | Phase 3 | Q4 (plan: features/memberships) |
 | `membership-records.ts` | `features/members/api/membership-records.fetchers.ts` | Phase 3 | Q4 (plan: features/memberships) |
 | `organizations.ts` | `features/organizations/api/organizations.fetchers.ts` |  |  |
-| `owner-profile.ts` | `features/gym-setup/api/owner-profile.fetchers.ts` |  |  |
+| `owner-profile.ts` | `features/gym-setup/api/owner-profile.fetchers.ts` | Phase 4 |  |
 | `pages.test.ts` | unchanged |  |  |
 | `pages.ts` | unchanged |  |  |
 | `plans.ts` | `features/subscriptions/api/plans.fetchers.ts` |  |  |
@@ -701,11 +700,11 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `communication.ts` | `features/communications/types/communication.ts` |  |  |
 | `dashboard.ts` | `features/admin-dashboard/types/dashboard.ts` |  | SPLIT: PlatformStats, DashboardActivity stay; OperationsDashboard, OperationsPlanCount, OperationsActivity, OperationsError → features/operations/types.ts |
 | `finance.ts` | `features/gym-finance/types/finance.ts` |  | SPLIT: ChargeStatus, CHARGE_STATUSES, PlatformCharge, Settlement*, PlatformReport, PlatformPaymentsResponse → features/platform-finance/types/finance.ts |
-| `gym-configuration.ts` | `features/gym-setup/types/gym-configuration.ts` |  |  |
+| `gym-configuration.ts` | `features/gym-setup/types/gym-configuration.ts` | Phase 4 |  |
 | `gym-overview.ts` | `features/owner-dashboard/types/gym-overview.ts` |  |  |
 | `gym-permission.ts` | `features/organizations/types/gym-permission.ts` |  |  |
 | `gym-website.ts` | `features/gym-website/types/gym-website.ts` |  |  |
-| `gym.ts` | `features/gym-setup/types/gym.ts` |  |  |
+| `gym.ts` | `features/gym-setup/types/gym.ts` | Phase 4 |  |
 | `lead.ts` | `features/leads/types/lead.ts` | Phase 4 |  |
 | `marketing.ts` | `features/marketing/types/marketing.ts` |  |  |
 | `marketplace-activity.ts` | `features/marketplace/activity/types.ts` |  |  |

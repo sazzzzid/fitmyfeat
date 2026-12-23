@@ -1,6 +1,5 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { SessionExpiredDialog, useLogout } from "@/features/auth";
 import { AppSidebar } from "@/components/layout/app-sidebar";
@@ -12,13 +11,11 @@ import { PERMISSIONS, ROLES } from "@/constants/permissions";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { isStatus } from "@/lib/api/client";
 import { logoImageUrl } from "@/lib/gym-identity";
-import { getMyGym } from "@/lib/api/gyms";
-import { getOwnerProfile } from "@/lib/api/owner-profile";
-import { queryKeys } from "@/lib/api/query-keys";
 import { canReadGymForNav, navigationFor, resolveGymNavStatus } from "@/lib/session/navigation";
 import { isStaffDisabled, leaveDisabledStaff } from "@/lib/session/session";
 import { appVersion, shortVersion } from "@/lib/health";
 import type { CurrentUser } from "@/lib/session/types";
+import { useMyGym, useOwnerProfile } from "@/features/gym-setup";
 
 function headerOwnerName(displayName: string | undefined): string | null {
   const name = displayName?.trim() ?? "";
@@ -43,16 +40,8 @@ export function DashboardShell({
     user.data !== undefined &&
     user.data.staff === undefined &&
     user.data.permissions.includes(PERMISSIONS.MANAGE_OWNER_PROFILE);
-  const gym = useQuery({
-    queryKey: queryKeys.gym,
-    queryFn: getMyGym,
-    enabled: canReadGym,
-  });
-  const owner = useQuery({
-    queryKey: queryKeys.ownerProfile,
-    queryFn: getOwnerProfile,
-    enabled: canReadOwner,
-  });
+  const gym = useMyGym(canReadGym);
+  const owner = useOwnerProfile(canReadOwner);
   const navigation = user.data
     ? navigationFor({
         permissions: user.data.permissions,

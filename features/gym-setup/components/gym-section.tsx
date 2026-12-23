@@ -1,18 +1,16 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { QueryResult } from "@/components/layout/page-states";
-import { GymCreateForm } from "@/components/owner/gym-create-form";
-import { GymDetails } from "@/components/owner/gym-details";
-import { ProfileCard } from "@/components/owner/profile-card";
+import { GymCreateForm } from "@/features/gym-setup/components/gym-create-form";
+import { GymDetails } from "@/features/gym-setup/components/gym-details";
+import { ProfileCard } from "@/features/gym-setup/components/profile-card";
 import { PERMISSIONS } from "@/constants/permissions";
 import { usePermissions } from "@/lib/session/use-permissions";
-import { getMyGym } from "@/lib/api/gyms";
-import { queryKeys } from "@/lib/api/query-keys";
+import { useMyGym } from "@/features/gym-setup/api/gym-setup.hooks";
 
 export function GymSection() {
   const { can } = usePermissions();
-  const gym = useQuery({ queryKey: queryKeys.gym, queryFn: getMyGym });
+  const gym = useMyGym();
 
   return (
     <ProfileCard title="Gym information" description="Manage the information associated with your gym.">

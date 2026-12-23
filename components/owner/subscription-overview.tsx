@@ -10,10 +10,10 @@ import { GYM_STATUS, PERMISSIONS, ROLES } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { usePermissions } from "@/lib/session/use-permissions";
-import { getMyGym } from "@/lib/api/gyms";
 import { queryKeys } from "@/lib/api/query-keys";
 import { getMySubscription } from "@/lib/api/subscriptions";
 import { cn } from "@/lib/utils";
+import { useMyGym } from "@/features/gym-setup";
 
 function CreateGymEmpty() {
   return (
@@ -74,11 +74,7 @@ export function SubscriptionOverview() {
   const { can } = usePermissions();
   const allowed = can(PERMISSIONS.MANAGE_GYM_SUBSCRIPTION) || user.data?.role === ROLES.GYM_OWNER;
   const canReadGym = can(PERMISSIONS.MANAGE_GYM_SETUP);
-  const gym = useQuery({
-    queryKey: queryKeys.gym,
-    queryFn: getMyGym,
-    enabled: allowed && canReadGym,
-  });
+  const gym = useMyGym(allowed && canReadGym);
 
   if (!allowed) {
     return <ForbiddenBlock />;

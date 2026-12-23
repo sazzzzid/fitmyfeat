@@ -4,17 +4,17 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { DashboardCard } from "@/components/layout/dashboard-card";
 import { FormField } from "@/components/layout/form-field";
-import { branchBody, branchesIncluded, holidayBody } from "@/components/owner/gym-configuration-form";
+import { branchBody, branchesIncluded, holidayBody } from "@/features/gym-setup/components/gym-configuration-form";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { addGymBranch, addGymHoliday, deleteGymBranch, deleteGymHoliday } from "@/lib/api/gym-configuration";
-import { queryKeys } from "@/lib/api/query-keys";
+import { addGymBranch, addGymHoliday, deleteGymBranch, deleteGymHoliday } from "@/features/gym-setup/api/gym-configuration.fetchers";
+import { gymSetupKeys } from "@/features/gym-setup/api/gym-setup.keys";
 import { formatDay } from "@/lib/format";
-import type { GymConfiguration } from "@/types/gym-configuration";
+import type { GymConfiguration } from "@/features/gym-setup/types/gym-configuration";
 
 export function GymConfigurationRecords({ configuration }: { configuration: GymConfiguration }) {
   return (
@@ -43,7 +43,7 @@ function Holidays({ configuration }: { configuration: GymConfiguration }) {
     setError(null);
     try {
       const saved = await addGymHoliday(body);
-      queryClient.setQueryData(queryKeys.gymConfiguration, saved);
+      queryClient.setQueryData(gymSetupKeys.gymConfiguration, saved);
       setName("");
       setHolidayOn("");
       setNote("");
@@ -59,7 +59,7 @@ function Holidays({ configuration }: { configuration: GymConfiguration }) {
     setError(null);
     try {
       await deleteGymHoliday(id);
-      await queryClient.invalidateQueries({ queryKey: queryKeys.gymConfiguration });
+      await queryClient.invalidateQueries({ queryKey: gymSetupKeys.gymConfiguration });
     } catch (deleteError) {
       setError(getErrorMessage(deleteError));
     }
@@ -129,7 +129,7 @@ function Branches({ configuration }: { configuration: GymConfiguration }) {
     setError(null);
     try {
       const saved = await addGymBranch(body);
-      queryClient.setQueryData(queryKeys.gymConfiguration, saved);
+      queryClient.setQueryData(gymSetupKeys.gymConfiguration, saved);
       setName("");
       setAddress("");
       setPhone("");
@@ -146,7 +146,7 @@ function Branches({ configuration }: { configuration: GymConfiguration }) {
     setError(null);
     try {
       await deleteGymBranch(id);
-      await queryClient.invalidateQueries({ queryKey: queryKeys.gymConfiguration });
+      await queryClient.invalidateQueries({ queryKey: gymSetupKeys.gymConfiguration });
     } catch (deleteError) {
       setError(getErrorMessage(deleteError));
     }

@@ -7,8 +7,8 @@ import {
   configurationPatch,
   draftFromConfiguration,
   holidayBody,
-} from "@/components/owner/gym-configuration-form";
-import type { GymConfiguration } from "@/types/gym-configuration";
+} from "@/features/gym-setup/components/gym-configuration-form";
+import type { GymConfiguration } from "@/features/gym-setup/types/gym-configuration";
 
 function configuration(partial: Partial<GymConfiguration> = {}): GymConfiguration {
   return {

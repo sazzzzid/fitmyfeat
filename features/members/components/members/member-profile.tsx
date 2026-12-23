@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { MemberDialog } from "@/features/members/components/members/member-dialog";
@@ -23,7 +23,6 @@ import { useCurrentUser } from "@/lib/session/use-current-user";
 import { usePermissions } from "@/lib/session/use-permissions";
 import { optimizeImage } from "@/lib/images/optimize";
 import { getErrorMessage } from "@/lib/api/client";
-import { getGymConfiguration } from "@/lib/api/gym-configuration";
 import {
   addMemberNote,
   deleteMemberDocument,
@@ -32,13 +31,13 @@ import {
   transferMember,
   uploadMemberDocument,
 } from "@/features/members/api/members.fetchers";
-import { queryKeys } from "@/lib/api/query-keys";
 import { memberKeys } from "@/features/members/api/members.keys";
 import { useMemberHistory, useMemberProfile } from "@/features/members/api/members.hooks";
 import { formatDate, formatDateTime, formatPlanEnd } from "@/lib/format";
 import { genderLabel } from "@/features/members/components/members/member-gender";
 import { memberContactText } from "@/features/members/lib/member-contact";
 import type { AccountStatus, MemberProfile } from "@/features/members/types/member";
+import { useGymConfiguration } from "@/features/gym-setup";
 
 const ACCOUNT_LABEL: Record<AccountStatus, string> = {
   active: "Active",
@@ -341,12 +340,7 @@ function Transfer({ member, canManage }: { member: MemberProfile; canManage: boo
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const canReadBranches = can(PERMISSIONS.MANAGE_GYM_SETUP);
-  const configuration = useQuery({
-    queryKey: queryKeys.gymConfiguration,
-    queryFn: getGymConfiguration,
-    enabled: canManage && member.leftAt === null && canReadBranches,
-   
-  });
+  const configuration = useGymConfiguration(canManage && member.leftAt === null && canReadBranches);
 
   if (!canManage || member.leftAt !== null) {
     return null;

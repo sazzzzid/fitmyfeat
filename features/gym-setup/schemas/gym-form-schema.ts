@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { GYM_STATUS, type GymStatus } from "@/constants/permissions";
-import type { Gym, UpdateGymProfileRequest, UpdateGymSetupRequest } from "@/types/gym";
+import type { Gym, UpdateGymProfileRequest, UpdateGymSetupRequest } from "@/features/gym-setup/types/gym";
 
 const required = (label: string) => z.string().min(1, `${label} is required`);
 

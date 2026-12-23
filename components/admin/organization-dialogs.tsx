@@ -13,7 +13,7 @@ import {
   toOrganizationPatch,
 } from "@/components/admin/organization-actions";
 import { FormField } from "@/components/layout/form-field";
-import { gymFormSchema, isGymEmail, type GymFormValues } from "@/components/owner/gym-form-schema";
+import { gymFormSchema, isGymEmail, type GymFormValues } from "@/features/gym-setup";
 import {
   AlertDialog,
   AlertDialogCancel,

@@ -4,7 +4,7 @@ import type {
   GymConfiguration,
   GymConfigurationUpdate,
   GymHolidayRequest,
-} from "@/types/gym-configuration";
+} from "@/features/gym-setup/types/gym-configuration";
 
 export async function getGymConfiguration(): Promise<GymConfiguration> {
   const response = await apiClient.get<GymConfiguration>("/gyms/me/configuration");

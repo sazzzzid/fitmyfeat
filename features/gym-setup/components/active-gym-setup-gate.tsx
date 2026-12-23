@@ -1,14 +1,12 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { ForbiddenBlock, LoadingBlock, QueryResult } from "@/components/layout/page-states";
 import { GYM_STATUS, PERMISSIONS } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { canReadGymForNav } from "@/lib/session/navigation";
-import { getMyGym } from "@/lib/api/gyms";
-import { queryKeys } from "@/lib/api/query-keys";
+import { useMyGym } from "@/features/gym-setup/api/gym-setup.hooks";
 
 /** Website, member app, and inventory stay closed until the gym is active. Staff never reach them. */
 export function ActiveGymSetupGate({ children }: { children: React.ReactNode }) {
@@ -16,11 +14,7 @@ export function ActiveGymSetupGate({ children }: { children: React.ReactNode }) 
   const allowed =
     user.data !== undefined && user.data.staff === undefined && user.data.permissions.includes(PERMISSIONS.GYM_WEBSITE);
   const canReadGym = user.data ? canReadGymForNav(user.data) : false;
-  const gym = useQuery({
-    queryKey: queryKeys.gym,
-    queryFn: getMyGym,
-    enabled: allowed && canReadGym,
-  });
+  const gym = useMyGym(allowed && canReadGym);
 
   if (user.isLoading) {
     return <LoadingBlock />;

@@ -1,9 +1,9 @@
 "use client";
 
 import { ForbiddenBlock, EmptyBlock } from "@/components/layout/page-states";
-import { GymSection } from "@/components/owner/gym-section";
-import { OwnerProfileForm } from "@/components/owner/owner-profile-form";
-import { ProfileCard } from "@/components/owner/profile-card";
+import { GymSection } from "@/features/gym-setup/components/gym-section";
+import { OwnerProfileForm } from "@/features/gym-setup/components/owner-profile-form";
+import { ProfileCard } from "@/features/gym-setup/components/profile-card";
 import { PERMISSIONS, ROLES } from "@/constants/permissions";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { usePermissions } from "@/lib/session/use-permissions";

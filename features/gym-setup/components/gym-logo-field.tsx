@@ -8,10 +8,10 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
 import { optimizeImage } from "@/lib/images/optimize";
 import { getErrorMessage } from "@/lib/api/client";
-import { uploadGymLogo } from "@/lib/api/gyms";
-import { queryKeys } from "@/lib/api/query-keys";
+import { uploadGymLogo } from "@/features/gym-setup/api/gyms.fetchers";
+import { gymSetupKeys } from "@/features/gym-setup/api/gym-setup.keys";
 import { GYM_STATUS } from "@/constants/permissions";
-import type { Gym } from "@/types/gym";
+import type { Gym } from "@/features/gym-setup/types/gym";
 
 export function GymLogoField({ gym }: { gym: Gym }) {
   const queryClient = useQueryClient();
@@ -42,7 +42,7 @@ export function GymLogoField({ gym }: { gym: Gym }) {
     setUploading(true);
     try {
       const saved = await uploadGymLogo(file);
-      queryClient.setQueryData(queryKeys.gym, saved);
+      queryClient.setQueryData(gymSetupKeys.gym, saved);
       toast.add({ title: "Logo uploaded", type: "success" });
       setPreview((current) => {
         if (current) {

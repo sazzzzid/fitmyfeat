@@ -1,19 +1,17 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { FormField } from "@/components/layout/form-field";
 import { QueryResult } from "@/components/layout/page-states";
-import { ownerProfileIsCreated } from "@/components/owner/owner-profile-lock";
+import { ownerProfileIsCreated } from "@/features/gym-setup/components/owner-profile-lock";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { getErrorMessage } from "@/lib/api/client";
-import { getOwnerProfile, updateOwnerProfile } from "@/lib/api/owner-profile";
-import { queryKeys } from "@/lib/api/query-keys";
+import { useOwnerProfile, useSaveOwnerProfile } from "@/features/gym-setup/api/gym-setup.hooks";
 
 const value = (max: number, label: string) =>
   z
@@ -30,20 +28,14 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 export function OwnerProfileForm() {
-  const queryClient = useQueryClient();
   const user = useCurrentUser();
-  const profile = useQuery({
-    queryKey: queryKeys.ownerProfile,
-    queryFn: getOwnerProfile,
-  });
+  const profile = useOwnerProfile();
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { displayName: "", contact: "" },
   });
-  const save = useMutation({
-    mutationFn: updateOwnerProfile,
-    onSuccess: async (saved) => {
-      queryClient.setQueryData(queryKeys.ownerProfile, saved);
+  const save = useSaveOwnerProfile({
+    onSuccess: () => {
       toast.add({ title: "Account saved", type: "success" });
     },
   });

@@ -3,14 +3,14 @@
 import { Info } from "lucide-react";
 import { useState } from "react";
 import { StatusText, type StatusTone } from "@/components/layout/status-text";
-import { GymEditDialog } from "@/components/owner/gym-edit-dialog";
-import { isMapsUrl, missingGymFields, submitApprovalAction } from "@/components/owner/gym-form-schema";
+import { GymEditDialog } from "@/features/gym-setup/components/gym-edit-dialog";
+import { isMapsUrl, missingGymFields, submitApprovalAction } from "@/features/gym-setup/schemas/gym-form-schema";
 import { LogoTile } from "@/components/layout/gym-logo-tile";
-import { SubmitGymDialog } from "@/components/owner/submit-gym-dialog";
+import { SubmitGymDialog } from "@/features/gym-setup/components/submit-gym-dialog";
 import { Button } from "@/components/ui/button";
 import { GYM_STATUS, type GymStatus } from "@/constants/permissions";
 import { cn } from "@/lib/utils";
-import type { Gym } from "@/types/gym";
+import type { Gym } from "@/features/gym-setup/types/gym";
 
 const LABEL: Record<GymStatus, string> = {
   setup_in_progress: "Setup in progress",

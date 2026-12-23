@@ -3,7 +3,7 @@ import type {
   Gym,
   UpdateGymProfileRequest,
   UpdateGymSetupRequest,
-} from "@/types/gym";
+} from "@/features/gym-setup/types/gym";
 
 export async function createGym(): Promise<Gym> {
   const response = await apiClient.post<Gym>("/gyms");

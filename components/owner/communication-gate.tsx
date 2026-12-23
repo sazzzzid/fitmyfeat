@@ -1,14 +1,12 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { ForbiddenBlock, LoadingBlock, QueryResult } from "@/components/layout/page-states";
 import { GYM_STATUS, PERMISSIONS } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { usePermissions } from "@/lib/session/use-permissions";
-import { getMyGym } from "@/lib/api/gyms";
-import { queryKeys } from "@/lib/api/query-keys";
+import { useMyGym } from "@/features/gym-setup";
 
 /** Gym communication routes run only for an active gym. Staff never reach them. */
 export function CommunicationGate({ children }: { children: React.ReactNode }) {
@@ -16,11 +14,7 @@ export function CommunicationGate({ children }: { children: React.ReactNode }) {
   const { can } = usePermissions();
   const allowed = can(PERMISSIONS.MANAGE_COMMUNICATIONS) && user.data?.staff === undefined;
   const canReadGym = can(PERMISSIONS.MANAGE_GYM_SETUP);
-  const gym = useQuery({
-    queryKey: queryKeys.gym,
-    queryFn: getMyGym,
-    enabled: allowed && canReadGym,
-  });
+  const gym = useMyGym(allowed && canReadGym);
 
   if (user.isLoading) {
     return <LoadingBlock />;

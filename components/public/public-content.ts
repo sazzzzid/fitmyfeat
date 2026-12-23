@@ -1,4 +1,4 @@
-import { isMapsUrl } from "@/components/owner/gym-form-schema";
+import { isMapsUrl } from "@/features/gym-setup";
 
 /** Owner text on a public gym site is rendered as plain text. These guard the few attributes it fills. */
 

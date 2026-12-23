@@ -3,7 +3,7 @@ import type {
   GymConfiguration,
   GymConfigurationUpdate,
   GymHolidayRequest,
-} from "@/types/gym-configuration";
+} from "@/features/gym-setup/types/gym-configuration";
 
 export const CONFIG_INVALID = "Gym configuration is not valid";
 export const NO_CHANGES = "No changes to save.";

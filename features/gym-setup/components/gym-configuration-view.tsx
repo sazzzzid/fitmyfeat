@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { DashboardCard } from "@/components/layout/dashboard-card";
 import { FormField } from "@/components/layout/form-field";
@@ -10,8 +10,8 @@ import {
   configurationPatch,
   draftFromConfiguration,
   type ConfigurationDraft,
-} from "@/components/owner/gym-configuration-form";
-import { GymConfigurationRecords } from "@/components/owner/gym-configuration-records";
+} from "@/features/gym-setup/components/gym-configuration-form";
+import { GymConfigurationRecords } from "@/features/gym-setup/components/gym-configuration-records";
 import { ForbiddenBlock, QueryResult } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -22,20 +22,16 @@ import { useCurrentUser } from "@/lib/session/use-current-user";
 import { usePermissions } from "@/lib/session/use-permissions";
 import { optimizeImage } from "@/lib/images/optimize";
 import { getErrorMessage } from "@/lib/api/client";
-import { getGymConfiguration, updateGymConfiguration, uploadConfigurationLogo } from "@/lib/api/gym-configuration";
-import { queryKeys } from "@/lib/api/query-keys";
-import type { GymConfiguration } from "@/types/gym-configuration";
+import { updateGymConfiguration, uploadConfigurationLogo } from "@/features/gym-setup/api/gym-configuration.fetchers";
+import { gymSetupKeys } from "@/features/gym-setup/api/gym-setup.keys";
+import type { GymConfiguration } from "@/features/gym-setup/types/gym-configuration";
+import { useGymConfiguration } from "@/features/gym-setup/api/gym-setup.hooks";
 
 export function GymConfigurationScreen() {
   const user = useCurrentUser();
   const { can } = usePermissions();
   const allowed = user.data ? can(PERMISSIONS.GYM_SETTINGS) : false;
-  const configuration = useQuery({
-    queryKey: queryKeys.gymConfiguration,
-    queryFn: getGymConfiguration,
-    enabled: allowed,
-   
-  });
+  const configuration = useGymConfiguration(allowed);
 
   if (!user.data) {
     return null;
@@ -126,7 +122,7 @@ function ConfigurationForm({ configuration }: { configuration: GymConfiguration 
     setError(null);
     try {
       const saved = await updateGymConfiguration(body);
-      queryClient.setQueryData(queryKeys.gymConfiguration, saved);
+      queryClient.setQueryData(gymSetupKeys.gymConfiguration, saved);
       toast.add({ title: "Configuration saved", type: "success" });
     } catch (saveError) {
       setError(getErrorMessage(saveError));
@@ -149,7 +145,7 @@ function ConfigurationForm({ configuration }: { configuration: GymConfiguration 
     setPending(true);
     try {
       const saved = await uploadConfigurationLogo(file);
-      queryClient.setQueryData(queryKeys.gymConfiguration, saved);
+      queryClient.setQueryData(gymSetupKeys.gymConfiguration, saved);
       toast.add({ title: "Logo replaced", type: "success" });
     } catch (uploadError) {
       setLogoError(getErrorMessage(uploadError));

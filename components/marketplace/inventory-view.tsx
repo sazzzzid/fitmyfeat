@@ -18,7 +18,6 @@ import { API_MESSAGES } from "@/constants/api-messages";
 import { PERMISSIONS } from "@/constants/permissions";
 import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
-import { getGymConfiguration } from "@/lib/api/gym-configuration";
 import { adjustInventory, getInventory, getInventoryMovements, saveBranchStock } from "@/lib/api/marketplace-inventory";
 import { queryKeys } from "@/lib/api/query-keys";
 import {
@@ -38,6 +37,7 @@ import {
 } from "@/lib/marketplace/inventory";
 import { formatMarketplaceTime, marketplaceWords } from "@/lib/marketplace/rules";
 import type { InventoryProduct, OwnerStockAction } from "@/types/marketplace-inventory";
+import { useOptionalGymConfiguration } from "@/features/gym-setup";
 
 type StockDialog = { kind: "adjust" | "branch" | "movements"; product: InventoryProduct };
 
@@ -56,12 +56,7 @@ export function InventoryView() {
     queryFn: () => getInventoryMovements(movementProductId),
     enabled: movementProductId.length > 0,
   });
-  const configuration = useQuery({
-    queryKey: queryKeys.gymConfiguration,
-    queryFn: getGymConfiguration,
-    enabled: can(PERMISSIONS.MANAGE_GYM_SETUP),
-    retry: (failureCount, error) => failureCount < 2 && !isStatus(error, 403),
-  });
+  const configuration = useOptionalGymConfiguration(can(PERMISSIONS.MANAGE_GYM_SETUP));
 
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: queryKeys.inventory });

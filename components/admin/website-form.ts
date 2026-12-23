@@ -1,4 +1,4 @@
-import { isGymEmail } from "@/components/owner/gym-form-schema";
+import { isGymEmail } from "@/features/gym-setup";
 import { API_MESSAGES } from "@/constants/api-messages";
 import type { WebsiteSettings, WebsiteSettingsUpdate, WebsiteTemplate } from "@/types/website";
 

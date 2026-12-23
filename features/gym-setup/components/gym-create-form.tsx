@@ -1,20 +1,15 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { getErrorMessage } from "@/lib/api/client";
-import { createGym } from "@/lib/api/gyms";
-import { queryKeys } from "@/lib/api/query-keys";
+import { useCreateGym } from "@/features/gym-setup/api/gym-setup.hooks";
 import { toast } from "@/components/ui/toast";
 
 export function GymCreateForm() {
-  const queryClient = useQueryClient();
   const [message, setMessage] = useState<string | null>(null);
-  const create = useMutation({
-    mutationFn: createGym,
-    onSuccess: async (gym) => {
-      queryClient.setQueryData(queryKeys.gym, gym);
+  const create = useCreateGym({
+    onSuccess: () => {
       toast.add({ title: "Gym created", type: "success" });
     },
   });

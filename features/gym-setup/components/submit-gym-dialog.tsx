@@ -1,6 +1,5 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -13,8 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { completeGymSetup } from "@/lib/api/gyms";
-import { queryKeys } from "@/lib/api/query-keys";
+import { useCompleteGymSetup } from "@/features/gym-setup/api/gym-setup.hooks";
 
 export function SubmitGymDialog({
   open,
@@ -23,11 +21,8 @@ export function SubmitGymDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const queryClient = useQueryClient();
-  const complete = useMutation({
-    mutationFn: completeGymSetup,
-    onSuccess: (saved) => {
-      queryClient.setQueryData(queryKeys.gym, saved);
+  const complete = useCompleteGymSetup({
+    onSuccess: () => {
       toast.add({ title: "Gym submitted for approval", type: "success" });
       onOpenChange(false);
     },

@@ -9,17 +9,17 @@ import {
   toGymFormValues,
   toGymUpdates,
   type GymFormValues,
-} from "@/components/owner/gym-form-schema";
+} from "@/features/gym-setup/schemas/gym-form-schema";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { GymLogoField } from "@/components/owner/gym-logo-field";
+import { GymLogoField } from "@/features/gym-setup/components/gym-logo-field";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { updateGymProfile, updateGymSetup } from "@/lib/api/gyms";
-import { queryKeys } from "@/lib/api/query-keys";
-import type { Gym } from "@/types/gym";
+import { updateGymProfile, updateGymSetup } from "@/features/gym-setup/api/gyms.fetchers";
+import { gymSetupKeys } from "@/features/gym-setup/api/gym-setup.keys";
+import type { Gym } from "@/features/gym-setup/types/gym";
 
 export function GymEditDialog({
   open,
@@ -68,7 +68,7 @@ function GymEditForm({ gym, onDone }: { gym: Gym; onDone: () => void }) {
       if (updates.setup) {
         saved = await updateGymSetup(updates.setup);
       }
-      queryClient.setQueryData(queryKeys.gym, saved);
+      queryClient.setQueryData(gymSetupKeys.gym, saved);
       toast.add({ title: "Gym saved", type: "success" });
       onDone();
     } catch (error) {

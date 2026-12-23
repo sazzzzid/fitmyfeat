@@ -1,11 +1,9 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { GYM_STATUS } from "@/constants/permissions";
 import { MemberGymBlocked } from "@/features/members/components/members/member-gym-blocked";
 import { QueryResult } from "@/components/layout/page-states";
-import { getMyGym } from "@/lib/api/gyms";
-import { queryKeys } from "@/lib/api/query-keys";
+import { useMyGym } from "@/features/gym-setup";
 
 /** Both member pages need an active gym. The backend enforces the same rule. */
 export function MembersGate({
@@ -17,7 +15,7 @@ export function MembersGate({
   blocked?: string;
   children: React.ReactNode;
 }) {
-  const gym = useQuery({ queryKey: queryKeys.gym, queryFn: getMyGym, enabled: canReadGym });
+  const gym = useMyGym(canReadGym);
 
   if (!canReadGym) {
     return children;

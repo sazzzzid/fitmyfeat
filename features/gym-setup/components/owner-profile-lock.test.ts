@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasOwnerProfileValue, ownerProfileIsCreated } from "@/components/owner/owner-profile-lock";
+import { hasOwnerProfileValue, ownerProfileIsCreated } from "@/features/gym-setup/components/owner-profile-lock";
 
 describe("ownerProfileIsCreated", () => {
   it("stays open before anything is saved", () => {

@@ -1,4 +1,4 @@
-import { GymConfigurationScreen } from "@/components/owner/gym-configuration-view";
+import { GymConfigurationScreen } from "@/features/gym-setup";
 import { PageHeader } from "@/components/layout/page-header";
 
 export default function OwnerConfigurationPage() {

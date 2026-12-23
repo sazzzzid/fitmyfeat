@@ -18,7 +18,6 @@ import { ROUTES, marketplacePaymentPath, marketplacePickupPath } from "@/constan
 import { usePermissions } from "@/lib/session/use-permissions";
 import { formatPaise } from "@/lib/format";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
-import { getGymConfiguration } from "@/lib/api/gym-configuration";
 import { getInventory } from "@/lib/api/marketplace-inventory";
 import {
   cancelGymMarketplaceReservation,
@@ -51,6 +50,7 @@ import { formatMarketplaceTime } from "@/lib/marketplace/rules";
 import { foodListingIssue, foodListingMessage } from "@/lib/marketplace/compliance";
 import type { MarketplaceProduct, MarketplaceReservation } from "@/types/marketplace";
 import type { InventoryProduct } from "@/types/marketplace-inventory";
+import { useOptionalGymConfiguration } from "@/features/gym-setup";
 
 export function ProductReservations() {
   const { can } = usePermissions();
@@ -65,12 +65,7 @@ export function ProductReservations() {
     queryFn: getSellerProfile,
     retry: (failureCount, error) => failureCount < 2 && !isStatus(error, 404) && !isStatus(error, 409),
   });
-  const configuration = useQuery({
-    queryKey: queryKeys.gymConfiguration,
-    queryFn: getGymConfiguration,
-    enabled: can(PERMISSIONS.MANAGE_GYM_SETUP),
-    retry: (failureCount, error) => failureCount < 2 && !isStatus(error, 403),
-  });
+  const configuration = useOptionalGymConfiguration(can(PERMISSIONS.MANAGE_GYM_SETUP));
   const [detail, setDetail] = useState<MarketplaceReservation | null>(null);
 
   async function refresh() {

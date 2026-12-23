@@ -1,4 +1,4 @@
-import type { GymFormValues } from "@/components/owner/gym-form-schema";
+import type { GymFormValues } from "@/features/gym-setup";
 import type {
   CreateOrganizationRequest,
   LifecycleAction,

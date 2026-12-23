@@ -8,8 +8,8 @@ import {
   toGymFormValues,
   toGymUpdates,
   type GymFormValues,
-} from "@/components/owner/gym-form-schema";
-import type { Gym } from "@/types/gym";
+} from "@/features/gym-setup/schemas/gym-form-schema";
+import type { Gym } from "@/features/gym-setup/types/gym";
 
 const gym: Gym = {
   id: "gym-1",

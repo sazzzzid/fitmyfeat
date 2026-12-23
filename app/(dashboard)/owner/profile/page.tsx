@@ -1,5 +1,5 @@
 import { PageHeader } from "@/components/layout/page-header";
-import { OwnerProfileView } from "@/components/owner/owner-profile-view";
+import { OwnerProfileView } from "@/features/gym-setup";
 
 export default function OwnerProfilePage() {
   return (

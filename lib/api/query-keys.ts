@@ -5,9 +5,6 @@ import type { ChargeStatus } from "@/types/finance";
 
 export const queryKeys = {
   currentUser: queryKeyRoots.currentUser,
-  ownerProfile: queryKeyRoots.ownerProfile,
-  gym: [...queryKeyRoots.gym, "me"] as const,
-  gymConfiguration: [...queryKeyRoots.gym, "configuration"] as const,
   gymWebsite: queryKeyRoots.gymWebsite,
   marketing: queryKeyRoots.marketing,
   marketingOffers: [...queryKeyRoots.marketing, "offers"] as const,

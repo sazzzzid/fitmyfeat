@@ -8,7 +8,7 @@ import type { CurrentUser, StaffSession } from "@/lib/session/types";
 
 const { getMyGym, getCurrentUser } = vi.hoisted(() => ({ getMyGym: vi.fn(), getCurrentUser: vi.fn() }));
 
-vi.mock("@/lib/api/gyms", () => ({ getMyGym: () => getMyGym() }));
+vi.mock("@/features/gym-setup/api/gyms.fetchers", () => ({ getMyGym: () => getMyGym() }));
 vi.mock("@/features/auth/api/auth.fetchers", () => ({ signOut: vi.fn() }));
 vi.mock("@/lib/session/session.fetchers", () => ({ getCurrentUser: () => getCurrentUser() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }));

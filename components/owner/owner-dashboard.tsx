@@ -1,6 +1,5 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { EmptyBlock, ForbiddenBlock, QueryResult } from "@/components/layout/page-states";
 import { StatusText } from "@/components/layout/status-text";
@@ -13,10 +12,8 @@ import { GYM_STATUS, PERMISSIONS, ROLES, type GymStatus } from "@/constants/perm
 import { ROUTES } from "@/constants/routes";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { usePermissions } from "@/lib/session/use-permissions";
-import { getMyGym } from "@/lib/api/gyms";
-import { queryKeys } from "@/lib/api/query-keys";
-import { getOwnerProfile } from "@/lib/api/owner-profile";
 import { cn } from "@/lib/utils";
+import { useMyGym, useOwnerProfile } from "@/features/gym-setup";
 
 const NOT_ACTIVE_COPY: Record<Exclude<GymStatus, "active">, string> = {
   setup_in_progress: "Finish your gym setup and submit it for approval.",
@@ -37,12 +34,8 @@ export function OwnerDashboard() {
   const isStaff = user.data?.staff !== undefined;
   const isGymOwner = user.data?.role === ROLES.GYM_OWNER;
   const canReadGym = !isStaff && can(PERMISSIONS.MANAGE_GYM_SETUP);
-  const gym = useQuery({ queryKey: queryKeys.gym, queryFn: getMyGym, enabled: canReadGym });
-  const profile = useQuery({
-    queryKey: queryKeys.ownerProfile,
-    queryFn: getOwnerProfile,
-    enabled: !isStaff && can(PERMISSIONS.MANAGE_OWNER_PROFILE),
-  });
+  const gym = useMyGym(canReadGym);
+  const profile = useOwnerProfile(!isStaff && can(PERMISSIONS.MANAGE_OWNER_PROFILE));
 
   if (isStaff || !(isGymOwner || can(PERMISSIONS.MANAGE_GYM_SETUP) || can(PERMISSIONS.CREATE_GYM))) {
     return <ForbiddenBlock />;

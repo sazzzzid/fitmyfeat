@@ -8,7 +8,7 @@ import { toCreateOrganizationBody } from "@/components/admin/organization-action
 import { FormField } from "@/components/layout/form-field";
 import { PageHeader } from "@/components/layout/page-header";
 import { ForbiddenBlock, LoadingBlock } from "@/components/layout/page-states";
-import { gymFormSchema, isGymEmail, type GymFormValues } from "@/components/owner/gym-form-schema";
+import { gymFormSchema, isGymEmail, type GymFormValues } from "@/features/gym-setup";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
