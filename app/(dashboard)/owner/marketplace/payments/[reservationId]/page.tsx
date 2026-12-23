@@ -1,8 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { OwnerUpiScreen } from "@/components/marketplace/owner-upi-screen";
-import { PaymentDetail } from "@/components/marketplace/payment-detail";
+import { OwnerUpiScreen, PaymentDetail } from "@/features/marketplace/payments";
 
 export default function OwnerMarketplacePaymentPage() {
   const params = useParams<{ reservationId: string }>();

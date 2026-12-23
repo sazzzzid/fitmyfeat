@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { rupeesToPaise } from "@/lib/format";
 import { imageKind } from "@/features/marketplace/seller";
-import { isoFromDatetimeLocal } from "@/lib/marketplace/manual-upi";
+import { isoFromDatetimeLocal } from "@/features/marketplace/payments";
 import type {
   CancellationReason,
   CancellationStatus,

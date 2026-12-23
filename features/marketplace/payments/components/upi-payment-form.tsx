@@ -10,8 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { optimizeImage } from "@/lib/images/optimize";
-import { submitManualUpiPayment } from "@/lib/api/marketplace-payments";
-import { queryKeys } from "@/lib/api/query-keys";
+import { submitManualUpiPayment } from "@/features/marketplace/payments/api/payments.fetchers";
+import { marketplacePaymentKeys } from "@/features/marketplace/payments/api/payments.keys";
 import { reservationKeys } from "@/features/marketplace/reservations";
 import { formatPaise } from "@/lib/format";
 import { PAYMENT_PROOF_PURPOSE } from "@/features/marketplace/shared";
@@ -29,7 +29,7 @@ import {
   upiPaymentSchema,
   writeStoredPaymentKey,
   type UpiPaymentValues,
-} from "@/lib/marketplace/manual-upi";
+} from "@/features/marketplace/payments/lib/manual-upi";
 
 const paymentKeys = new Map<string, string>();
 
@@ -105,8 +105,8 @@ export function UpiPaymentForm({
           const saved = await submitManualUpiPayment(reservationId, body, file ?? undefined);
           const latest = saved.attempts[saved.attempts.length - 1] ?? null;
           toast.add({ title: paymentRecordedNotice({ status: saved.status, reviewState: latest?.reviewState ?? saved.reviewState }), type: "success" });
-          await queryClient.invalidateQueries({ queryKey: queryKeys.paymentVerification(reservationId) });
-          await queryClient.invalidateQueries({ queryKey: queryKeys.paymentVerifications });
+          await queryClient.invalidateQueries({ queryKey: marketplacePaymentKeys.paymentVerification(reservationId) });
+          await queryClient.invalidateQueries({ queryKey: marketplacePaymentKeys.paymentVerifications });
           await queryClient.invalidateQueries({ queryKey: reservationKeys.gymMarketplaceReservations });
           await queryClient.invalidateQueries({ queryKey: reservationKeys.gymReservation(reservationId) });
         } catch (error) {

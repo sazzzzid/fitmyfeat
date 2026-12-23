@@ -1,23 +1,18 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { marketplacePaymentPath } from "@/constants/routes";
 import { getErrorMessage } from "@/lib/api/client";
-import { getPaymentVerifications } from "@/lib/api/marketplace-payments";
-import { queryKeys } from "@/lib/api/query-keys";
 import { formatPaise } from "@/lib/format";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
-import { paymentWarnings } from "@/lib/marketplace/manual-upi";
+import { paymentWarnings } from "@/features/marketplace/payments/lib/manual-upi";
 import { reservationStatusLabel } from "@/features/marketplace/reservations";
-import type { PaymentQueueItem } from "@/types/marketplace-payment";
+import type { PaymentQueueItem } from "@/features/marketplace/payments/types/marketplace-payment";
+import { usePaymentVerifications } from "@/features/marketplace/payments/api/payments.hooks";
 
 export function PaymentQueue() {
-  const queue = useQuery({
-    queryKey: queryKeys.paymentVerifications,
-    queryFn: getPaymentVerifications,
-  });
+  const queue = usePaymentVerifications();
 
   if (queue.isPending) {
     return <LoadingBlock />;

@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { CounterDesk } from "@/components/marketplace/counter-desk";
-import { OwnerUpiScreen } from "@/components/marketplace/owner-upi-screen";
+import { OwnerUpiScreen } from "@/features/marketplace/payments";
 
 export default function OwnerMarketplacePickupPage() {
   const params = useParams<{ reservationId: string }>();

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { paiseToRupees, rupeesToPaise } from "@/lib/format";
 import { API_MESSAGES } from "@/constants/api-messages";
 import { imageKind } from "@/features/marketplace/seller";
-import type { ManualUpiSubmission } from "@/types/marketplace-payment";
+import type { ManualUpiSubmission } from "@/features/marketplace/payments/types/marketplace-payment";
 
 const UPI_HANDLE = /^[a-z0-9.\-_]{2,256}@[a-z]{2,64}$/;
 const UTR_PATTERN = /^[A-Za-z0-9]{6,35}$/;

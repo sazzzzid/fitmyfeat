@@ -1,20 +1,20 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { PrivateBlobImage, formatMarketplaceTime, PAYMENT_PROOF_PURPOSE } from "@/features/marketplace/shared";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { adminMarketplacePaymentPath, ROUTES } from "@/constants/routes";
 import { getErrorMessage } from "@/lib/api/client";
-import { getAdminPaymentProof, getAdminPaymentVerification, getAdminPaymentVerifications } from "@/lib/api/marketplace-payments";
-import { queryKeys } from "@/lib/api/query-keys";
+import { getAdminPaymentProof } from "@/features/marketplace/payments/api/payments.fetchers";
+import { marketplacePaymentKeys } from "@/features/marketplace/payments/api/payments.keys";
 import { formatPaise } from "@/lib/format";
-import { paymentWarnings, reviewStateLabel } from "@/lib/marketplace/manual-upi";
+import { paymentWarnings, reviewStateLabel } from "@/features/marketplace/payments/lib/manual-upi";
 import { reservationStatusLabel } from "@/features/marketplace/reservations";
-import type { AdminPaymentQueueItem, PaymentAttempt, PaymentVerification } from "@/types/marketplace-payment";
+import type { AdminPaymentQueueItem, PaymentAttempt, PaymentVerification } from "@/features/marketplace/payments/types/marketplace-payment";
+import { useAdminPaymentVerification, useAdminPaymentVerifications } from "@/features/marketplace/payments/api/payments.hooks";
 
 export function AdminPaymentReviews() {
-  const queue = useQuery({ queryKey: queryKeys.adminPaymentVerifications, queryFn: getAdminPaymentVerifications });
+  const queue = useAdminPaymentVerifications();
   if (queue.isPending) {
     return <LoadingBlock />;
   }
@@ -61,11 +61,7 @@ function AdminPaymentRow({ item }: { item: AdminPaymentQueueItem }) {
 }
 
 export function AdminPaymentReview({ reservationId }: { reservationId: string }) {
-  const review = useQuery({
-    queryKey: queryKeys.adminPaymentVerification(reservationId),
-    queryFn: () => getAdminPaymentVerification(reservationId),
-    enabled: reservationId.length > 0,
-  });
+  const review = useAdminPaymentVerification(reservationId, reservationId.length > 0);
   if (reservationId.length === 0) {
     return <EmptyBlock title="Reservation was not found" />;
   }
@@ -136,7 +132,7 @@ function AttemptRow({ attempt }: { attempt: PaymentAttempt }) {
         <div className="space-y-2">
           <p>{PAYMENT_PROOF_PURPOSE}</p>
           <PrivateBlobImage
-            queryKey={queryKeys.adminPaymentProof(attempt.id)}
+            queryKey={marketplacePaymentKeys.adminPaymentProof(attempt.id)}
             queryFn={() => getAdminPaymentProof(attempt.id)}
             alt="Payment screenshot"
             missingMessage="Payment screenshot was not found"

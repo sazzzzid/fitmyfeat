@@ -1,11 +1,11 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { PaymentInstructions, ReservationQrImage } from "@/components/marketplace/payment-instructions";
+import { PaymentInstructions, ReservationQrImage } from "@/features/marketplace/payments/components/payment-instructions";
 import {
   PrivateBlobImage,
   RestrictionList,
@@ -14,7 +14,7 @@ import {
   useGymMarketplace,
 } from "@/features/marketplace/shared";
 import { ReasonDialog } from "@/components/marketplace/reason-dialog";
-import { UpiPaymentForm } from "@/components/marketplace/upi-payment-form";
+import { UpiPaymentForm } from "@/features/marketplace/payments/components/upi-payment-form";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import {
@@ -34,10 +34,9 @@ import { getErrorMessage } from "@/lib/api/client";
 import {
   addPaymentNote,
   correctManualUpiPayment,
-  getPaymentVerification,
   rejectManualUpiPayment,
   verifyManualUpiPayment,
-} from "@/lib/api/marketplace-payments";
+} from "@/features/marketplace/payments/api/payments.fetchers";
 import {
   useMarkReservationReady,
   reservationKeys,
@@ -46,6 +45,7 @@ import {
 } from "@/features/marketplace/reservations";
 import { getPaymentProof } from "@/features/marketplace/seller";
 import { queryKeys } from "@/lib/api/query-keys";
+import { marketplacePaymentKeys } from "@/features/marketplace/payments/api/payments.keys";
 import { inventoryKeys } from "@/features/marketplace/inventory";
 import { formatPaise } from "@/lib/format";
 import {
@@ -61,19 +61,16 @@ import {
   reviewActions,
   reviewStateLabel,
   showsInternalNotes,
-} from "@/lib/marketplace/manual-upi";
+} from "@/features/marketplace/payments/lib/manual-upi";
 import { counterLinkLabel } from "@/lib/marketplace/counter";
-import type { BankStatus, PaymentAttempt, PaymentVerification } from "@/types/marketplace-payment";
+import type { BankStatus, PaymentAttempt, PaymentVerification } from "@/features/marketplace/payments/types/marketplace-payment";
+import { usePaymentVerification } from "@/features/marketplace/payments/api/payments.hooks";
 
 export function PaymentDetail({ reservationId }: { reservationId: string }) {
   const queryClient = useQueryClient();
   const reservation = useGymReservation(reservationId, reservationId.length > 0);
   const markReady = useMarkReservationReady();
-  const verification = useQuery({
-    queryKey: queryKeys.paymentVerification(reservationId),
-    queryFn: () => getPaymentVerification(reservationId),
-    enabled: reservationId.length > 0,
-  });
+  const verification = usePaymentVerification(reservationId, reservationId.length > 0);
   const gate = useGymMarketplace();
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -82,8 +79,8 @@ export function PaymentDetail({ reservationId }: { reservationId: string }) {
   const [correcting, setCorrecting] = useState(false);
 
   async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.paymentVerification(reservationId) });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.paymentVerifications });
+    await queryClient.invalidateQueries({ queryKey: marketplacePaymentKeys.paymentVerification(reservationId) });
+    await queryClient.invalidateQueries({ queryKey: marketplacePaymentKeys.paymentVerifications });
     await queryClient.invalidateQueries({ queryKey: reservationKeys.gymMarketplaceReservations });
     await queryClient.invalidateQueries({ queryKey: reservationKeys.gymReservation(reservationId) });
     await queryClient.invalidateQueries({ queryKey: inventoryKeys.inventory });

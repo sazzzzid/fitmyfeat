@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { OwnerUpiScreen } from "@/components/marketplace/owner-upi-screen";
+import { OwnerUpiScreen } from "@/features/marketplace/payments";
 import { ProductRequestDetail } from "@/components/marketplace/product-request-detail";
 
 export default function OwnerProductRequestPage() {

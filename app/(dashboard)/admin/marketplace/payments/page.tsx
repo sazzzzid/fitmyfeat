@@ -1,6 +1,6 @@
 "use client";
 
-import { AdminPaymentReviews } from "@/components/marketplace/admin-payment-reviews";
+import { AdminPaymentReviews } from "@/features/marketplace/payments";
 import { MarketplaceScreen } from "@/features/marketplace/shared";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyBlock } from "@/components/layout/page-states";

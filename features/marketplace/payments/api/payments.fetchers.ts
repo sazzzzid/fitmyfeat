@@ -5,7 +5,7 @@ import type {
   ManualUpiSubmission,
   PaymentVerification,
   PaymentVerificationList,
-} from "@/types/marketplace-payment";
+} from "@/features/marketplace/payments/types/marketplace-payment";
 
 export async function getPaymentVerifications(): Promise<PaymentVerificationList> {
   const response = await apiClient.get<PaymentVerificationList>("/gym-marketplace/payment-verifications");

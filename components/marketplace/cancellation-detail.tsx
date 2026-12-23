@@ -19,7 +19,7 @@ import { queryKeys } from "@/lib/api/query-keys";
 import { reservationKeys, reservationStatusLabel, useGymReservation } from "@/features/marketplace/reservations";
 import { inventoryKeys } from "@/features/marketplace/inventory";
 import { formatPaise, paiseToRupees } from "@/lib/format";
-import { datetimeLocalValue } from "@/lib/marketplace/manual-upi";
+import { datetimeLocalValue } from "@/features/marketplace/payments";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import {
   NO_REFUND_NEEDED,

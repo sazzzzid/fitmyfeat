@@ -1,7 +1,7 @@
 "use client";
 
 import { Cancellations } from "@/components/marketplace/cancellations";
-import { OwnerUpiScreen } from "@/components/marketplace/owner-upi-screen";
+import { OwnerUpiScreen } from "@/features/marketplace/payments";
 
 export default function OwnerCancellationsPage() {
   return (

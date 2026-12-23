@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { PaymentInstructions, SellerQrImage } from "@/components/marketplace/payment-instructions";
+import { PaymentInstructions, SellerQrImage, paymentLinkLabel } from "@/features/marketplace/payments";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
@@ -36,7 +36,6 @@ import {
 } from "@/features/marketplace/inventory";
 import { reservationKeys } from "@/features/marketplace/reservations/api/reservations.keys";
 import { useReservationMembers } from "@/features/members";
-import { paymentLinkLabel } from "@/lib/marketplace/manual-upi";
 import { counterLinkLabel } from "@/lib/marketplace/counter";
 import {
   RESERVATION_TERMS,

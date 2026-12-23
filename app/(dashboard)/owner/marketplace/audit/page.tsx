@@ -1,7 +1,7 @@
 "use client";
 
 import { MarketplaceAudit } from "@/features/marketplace/activity";
-import { OwnerUpiScreen } from "@/components/marketplace/owner-upi-screen";
+import { OwnerUpiScreen } from "@/features/marketplace/payments";
 
 export default function OwnerMarketplaceAuditPage() {
   return (

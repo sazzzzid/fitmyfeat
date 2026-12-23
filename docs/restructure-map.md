@@ -171,6 +171,7 @@ Nothing.
 | marketplace/activity | 7 | 4 (into 4 hooks) | 0 | 108 / 756 | The audit and notification hooks take the owner/admin `scope` and pick key and fetcher as the screens did. The notification read is a hand-written handler (follow-up). |
 | marketplace/catalog | 11 (with the request test) | 9 (into 6 hooks; 3 in support and reservations screens) | 0 | 108 / 756 | **Duplicate merge.** `createGymMarketplaceProduct`, `updateGymMarketplaceProduct` and `publishGymMarketplaceProduct` (no callers) were deleted from `lib/api/marketplace.ts`. The category and gym product/category fetchers moved from there into `catalog.fetchers.ts`. The request test moved with the fetchers. Its first two cases are unchanged and pass. The third now compares the kept wrappers with the requests the duplicates sent at `3eb7e72`, recorded as a literal: identical, with the CSRF header off and on. Endpoint check (5.3): 409 calls with 3 repeated method+path pairs before, 406 calls with 0 repeated after (111 distinct marketplace endpoints, each wrapped once). The catalog writes are hand-written handlers (follow-up). |
 | marketplace/reservations | 4 | 6 (into 2 hooks; 5 in support, payments and pickups screens) | 2 thin hooks (Phase 0 decision) | 108 / 756 | `getGymMarketplaceReservations` and `cancelGymMarketplaceReservation` came out of `lib/api/marketplace.ts`. `useMarkReservationReady` and `useCancelReservation` have no invalidation inside. `payment-detail` and `counter-desk` call `.mutateAsync(reservationId)` in their existing handlers, keeping their own pending state, toast and refresh order. There are no mutation defaults or mutation-cache handlers, so it is one request with no retry, as before. `product-reservations` (this feature) keeps calling the fetchers from its handler (follow-up). UPI flow: see the notes (2.6). |
+| marketplace/payments | 10 | 4 (into 4 hooks) | 0 | 108 / 756 | Keys exported as `marketplacePaymentKeys`: `upi-payment-form` already has a local idempotency-key `Map` named `paymentKeys`. `payments.fetchers.ts` and `manual-upi.ts` changed only in their import lines. In `upi-payment-form` and `payment-detail` only imports, the key object name in the invalidations (same values, same order) and the verification read (now `usePaymentVerification`, same key, fetcher and `enabled`) changed. The admin proof image still passes `queryKey`/`queryFn` to `PrivateBlobImage` until the support commit. UPI flow: see the notes (2.6). | |
 <!-- phase6-rows -->
 
 ### 2.5 Deferred items
@@ -503,7 +504,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `admin-gym-addon.tsx` | `features/marketplace/addon/components/admin-gym-addon.tsx` |  |  |
 | `admin-gyms.tsx` | `features/marketplace/admin/components/admin-gyms.tsx` |  |  |
 | `admin-history.tsx` | `features/marketplace/admin/components/admin-history.tsx` |  |  |
-| `admin-payment-reviews.tsx` | `features/marketplace/payments/components/admin-payment-reviews.tsx` |  |  |
+| `admin-payment-reviews.tsx` | `features/marketplace/payments/components/admin-payment-reviews.tsx` | Phase 6 |  |
 | `admin-policies.tsx` | `features/marketplace/catalog/components/admin-policies.tsx` | Phase 6 |  |
 | `admin-products.tsx` | `features/marketplace/catalog/components/admin-products.tsx` | Phase 6 |  |
 | `admin-settings.tsx` | `features/marketplace/admin/components/admin-settings.tsx` |  |  |
@@ -527,10 +528,10 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `owner-addon.tsx` | `features/marketplace/addon/components/owner-addon.tsx` |  |  |
 | `owner-products.tsx` | `features/marketplace/catalog/components/owner-products.tsx` | Phase 6 |  |
 | `owner-status.tsx` | `features/marketplace/shared/components/owner-status.tsx` | Phase 6 |  |
-| `owner-upi-screen.tsx` | `features/marketplace/payments/components/owner-upi-screen.tsx` |  |  |
-| `payment-detail.tsx` | `features/marketplace/payments/components/payment-detail.tsx` |  |  |
-| `payment-instructions.tsx` | `features/marketplace/payments/components/payment-instructions.tsx` |  |  |
-| `payment-queue.tsx` | `features/marketplace/payments/components/payment-queue.tsx` |  |  |
+| `owner-upi-screen.tsx` | `features/marketplace/payments/components/owner-upi-screen.tsx` | Phase 6 |  |
+| `payment-detail.tsx` | `features/marketplace/payments/components/payment-detail.tsx` | Phase 6 |  |
+| `payment-instructions.tsx` | `features/marketplace/payments/components/payment-instructions.tsx` | Phase 6 |  |
+| `payment-queue.tsx` | `features/marketplace/payments/components/payment-queue.tsx` | Phase 6 |  |
 | `private-image.tsx` | `features/marketplace/shared/components/private-image.tsx` | Phase 6 |  |
 | `product-request-detail.tsx` | `features/marketplace/support/components/product-request-detail.tsx` |  |  |
 | `product-requests.tsx` | `features/marketplace/support/components/product-requests.tsx` |  |  |
@@ -540,7 +541,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `seller-form.test.ts` | `features/marketplace/seller/components/seller-form.test.ts` | Phase 6 |  |
 | `seller-form.ts` | `features/marketplace/seller/components/seller-form.ts` | Phase 6 |  |
 | `seller-profile.tsx` | `features/marketplace/seller/components/seller-profile.tsx` | Phase 6 |  |
-| `upi-payment-form.tsx` | `features/marketplace/payments/components/upi-payment-form.tsx` |  |  |
+| `upi-payment-form.tsx` | `features/marketplace/payments/components/upi-payment-form.tsx` | Phase 6 |  |
 
 ### 4.4 `components/auth` (10 files)
 
@@ -638,7 +639,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `marketplace-addon.ts` | `features/marketplace/addon/api/addon.fetchers.ts` |  |  |
 | `marketplace-catalog.ts` | `features/marketplace/catalog/api/catalog.fetchers.ts` | Phase 6 |  |
 | `marketplace-inventory.ts` | `features/marketplace/inventory/api/inventory.fetchers.ts` | Phase 6 |  |
-| `marketplace-payments.ts` | `features/marketplace/payments/api/payments.fetchers.ts` |  |  |
+| `marketplace-payments.ts` | `features/marketplace/payments/api/payments.fetchers.ts` | Phase 6 |  |
 | `marketplace-pickups.ts` | `features/marketplace/pickups/api/pickups.fetchers.ts` |  |  |
 | `marketplace-reservations.ts` | `features/marketplace/reservations/api/reservations.fetchers.ts` | Phase 6 |  |
 | `marketplace-seller.ts` | `features/marketplace/seller/api/seller.fetchers.ts` | Phase 6 |  |
@@ -712,8 +713,8 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `counter.ts` | `features/marketplace/pickups/lib/counter.ts` |  |  |
 | `inventory.test.ts` | `features/marketplace/inventory/lib/inventory.test.ts` | Phase 6 |  |
 | `inventory.ts` | `features/marketplace/inventory/lib/inventory.ts` | Phase 6 |  |
-| `manual-upi.test.ts` | `features/marketplace/payments/lib/manual-upi.test.ts` |  |  |
-| `manual-upi.ts` | `features/marketplace/payments/lib/manual-upi.ts` |  |  |
+| `manual-upi.test.ts` | `features/marketplace/payments/lib/manual-upi.test.ts` | Phase 6 |  |
+| `manual-upi.ts` | `features/marketplace/payments/lib/manual-upi.ts` | Phase 6 |  |
 | `reservation-flow.test.ts` | `features/marketplace/reservations/lib/reservation-flow.test.ts` | Phase 6 |  |
 | `reservation-flow.ts` | `features/marketplace/reservations/lib/reservation-flow.ts` | Phase 6 |  |
 | `rules.test.ts` | `features/marketplace/shared/lib/rules.test.ts` | Phase 6 |  |
@@ -763,7 +764,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `marketplace-activity.ts` | `features/marketplace/activity/types/marketplace-activity.ts` | Phase 6 | Q12: a types/ folder (plan: types.ts) |
 | `marketplace-addon.ts` | `features/marketplace/addon/types/marketplace-addon.ts` |  | Q12: a types/ folder (plan: types.ts) |
 | `marketplace-inventory.ts` | `features/marketplace/inventory/types/marketplace-inventory.ts` | Phase 6 | Q12: a types/ folder (plan: types.ts) |
-| `marketplace-payment.ts` | `features/marketplace/payments/types/marketplace-payment.ts` |  | Q12: a types/ folder (plan: types.ts) |
+| `marketplace-payment.ts` | `features/marketplace/payments/types/marketplace-payment.ts` | Phase 6 | Q12: a types/ folder (plan: types.ts) |
 | `marketplace-pickup.ts` | `features/marketplace/pickups/types/marketplace-pickup.ts` |  | Q12: a types/ folder (plan: types.ts) |
 | `marketplace-seller.ts` | `features/marketplace/seller/types/marketplace-seller.ts` | Phase 6 | Q12: a types/ folder (plan: types.ts) |
 | `marketplace-support.ts` | `features/marketplace/support/types/marketplace-support.ts` |  | Q12: a types/ folder (plan: types.ts) |

@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { CancellationDetail } from "@/components/marketplace/cancellation-detail";
-import { OwnerUpiScreen } from "@/components/marketplace/owner-upi-screen";
+import { OwnerUpiScreen } from "@/features/marketplace/payments";
 
 export default function OwnerCancellationPage() {
   const params = useParams<{ cancellationId: string }>();

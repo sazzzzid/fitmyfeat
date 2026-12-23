@@ -1,7 +1,7 @@
 "use client";
 
 import { Complaints } from "@/components/marketplace/complaints";
-import { OwnerUpiScreen } from "@/components/marketplace/owner-upi-screen";
+import { OwnerUpiScreen } from "@/features/marketplace/payments";
 
 export default function OwnerComplaintsPage() {
   return (

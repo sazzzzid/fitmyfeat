@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { AdminPaymentReview } from "@/components/marketplace/admin-payment-reviews";
+import { AdminPaymentReview } from "@/features/marketplace/payments";
 import { MarketplaceScreen } from "@/features/marketplace/shared";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyBlock } from "@/components/layout/page-states";
