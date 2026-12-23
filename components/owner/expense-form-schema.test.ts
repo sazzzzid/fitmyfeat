@@ -6,6 +6,7 @@ function values(overrides: Partial<ExpenseFormValues> = {}): ExpenseFormValues {
     category: "Rent",
     amount: "10.50",
     paidOn: "2026-11-22",
+    method: "",
     notes: "",
     ...overrides,
   };
@@ -34,6 +35,16 @@ describe("expenseFormSchema", () => {
     expect(expenseFormSchema.safeParse(values({ paidOn: "2026-02-31" })).success).toBe(false);
   });
 
+  it("accepts no method or a known one, and rejects anything else", () => {
+    expect(expenseFormSchema.safeParse(values({ method: "" })).success).toBe(true);
+    for (const method of ["cash", "upi", "card"] as const) {
+      expect(expenseFormSchema.safeParse(values({ method })).success).toBe(true);
+    }
+    for (const method of ["Cash", "cheque", " upi", "unspecified"]) {
+      expect(expenseFormSchema.safeParse({ ...values(), method }).success).toBe(false);
+    }
+  });
+
   it("rejects notes longer than 500 characters", () => {
     expect(expenseFormSchema.safeParse(values({ notes: "n".repeat(501) })).success).toBe(false);
   });
@@ -56,6 +67,16 @@ describe("toExpenseRequest", () => {
       amount: 10.5,
       paidOn: "2026-11-22",
       notes: "  due ",
+    });
+  });
+
+  it("sends method only when one is chosen", () => {
+    expect(toExpenseRequest(values())).not.toHaveProperty("method");
+    expect(toExpenseRequest(values({ method: "upi" }))).toEqual({
+      category: "Rent",
+      amount: 10.5,
+      paidOn: "2026-11-22",
+      method: "upi",
     });
   });
 });

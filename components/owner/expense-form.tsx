@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
 import { EXPENSE_CATEGORIES } from "@/components/finance/dashboard-model";
+import { paymentMethodLabel } from "@/components/finance/labels";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";
 import {
@@ -19,6 +20,12 @@ import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
 import { createExpense } from "@/lib/api/finance";
 import { queryKeys } from "@/lib/api/query-keys";
+import { PAYMENT_METHODS } from "@/types/member";
+
+const METHOD_ITEMS = [
+  { value: "", label: "Not specified" },
+  ...PAYMENT_METHODS.map((method) => ({ value: method, label: paymentMethodLabel(method) })),
+];
 
 export function ExpenseForm({ onSaved }: { onSaved?: () => void }) {
   const queryClient = useQueryClient();
@@ -74,6 +81,21 @@ export function ExpenseForm({ onSaved }: { onSaved?: () => void }) {
         autoComplete="off"
         error={errors.paidOn?.message}
         {...form.register("paidOn")}
+      />
+      <Controller
+        control={form.control}
+        name="method"
+        render={({ field }) => (
+          <ChoiceSelect
+            id="expense-method"
+            label="Paid with"
+            value={field.value}
+            items={METHOD_ITEMS}
+            placeholder="Not specified"
+            error={errors.method?.message}
+            onChange={field.onChange}
+          />
+        )}
       />
       <div className="space-y-2">
         <Label htmlFor="expense-notes">Notes</Label>

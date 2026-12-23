@@ -74,6 +74,8 @@ export interface Expense {
   category: string;
   amount: number;
   paidOn: string;
+  /** How the expense was paid. Null for an expense recorded without one. Missing in old cached data. */
+  method?: PaymentMethod | null;
   notes: string | null;
   createdAt: string;
 }
@@ -90,7 +92,7 @@ export interface GymTransaction {
   paidOn: string;
   createdAt: string;
   amount: number;
-  /** Null for an expense. */
+  /** Never null for income; null for an expense recorded without a method. */
   method: PaymentMethod | null;
   memberId: string | null;
   memberName: string | null;
@@ -110,6 +112,8 @@ export interface CreateExpenseRequest {
   category: string;
   amount: number;
   paidOn: string;
+  /** Sent only when one is chosen. */
+  method?: PaymentMethod;
   notes?: string;
 }
 

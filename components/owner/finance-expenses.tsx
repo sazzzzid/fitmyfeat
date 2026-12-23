@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { categoryTotals, inPaidRange, ROW_STEP } from "@/components/finance/dashboard-model";
+import { paymentMethodLabel } from "@/components/finance/labels";
 import { barShare } from "@/components/finance/ledger-view";
 import { LoadMoreButton } from "@/components/layout/load-more-button";
 import { EmptyBlock, ErrorBlock } from "@/components/layout/page-states";
@@ -76,6 +77,7 @@ export function FinanceExpenses({
               <TableHead>Date</TableHead>
               <TableHead>Category</TableHead>
               <TableHead>Description</TableHead>
+              <TableHead>Method</TableHead>
               <TableHead className="text-right">Amount</TableHead>
             </TableRow>
           </TableHeader>
@@ -87,6 +89,7 @@ export function FinanceExpenses({
                 <TableCell className="max-w-xs whitespace-normal text-muted-foreground">
                   {expense.notes && expense.notes.length > 0 ? expense.notes : "—"}
                 </TableCell>
+                <TableCell>{expense.method ? paymentMethodLabel(expense.method) : "—"}</TableCell>
                 <TableCell className="text-right tabular-nums">{formatRupees(expense.amount)}</TableCell>
               </TableRow>
             ))}

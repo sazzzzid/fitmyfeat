@@ -128,7 +128,7 @@ export interface TransactionQuery {
   from: string;
   to: string;
   kind?: "income" | "expense";
-  /** The server leaves expenses out when a method is set, because they have no method. */
+  /** Matches income and expenses paid this way. Expenses with no method appear only without this filter. */
   method?: PaymentMethod;
   q?: string;
   sort?: "newest" | "oldest" | "amount";
