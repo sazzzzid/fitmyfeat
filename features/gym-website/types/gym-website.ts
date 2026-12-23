@@ -1,4 +1,4 @@
-import type { GymWebsite } from "@/types/website";
+import type { GymWebsite } from "@/types/gym-website-host";
 
 export interface WebsiteContent {
   headline: string | null;

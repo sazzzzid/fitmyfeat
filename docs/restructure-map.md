@@ -150,6 +150,7 @@ Nothing.
 | users | 15 (14 here, 1 to gym-setup) | 6 (into 6 hooks) | 2 | 107 / 753 | `types/owner.ts` (`OwnerProfile`) went to `features/gym-setup/types/`, not users as planned: only gym-setup's owner-profile fetcher and hook use it, so gym-setup does not import users. `useUpdateUserRole` keeps the role dialog's order: await the user lists, the parent's `onSaved`, await the signed-in user when the change affects them, then toast and close. Verification writes the profile and refreshes the lists without waiting, then toasts. The role dialog's roles query waits for access-control. |
 | access-control | 9 | 5 (into 4 hooks; 1 in the users role dialog) | 0 | 107 / 753 | Role and permission-group writes are hand-written handlers (follow-up). `auditDetailText` is exported through the index for the security audit log and support screens. |
 | platform-finance | 10 | 5 (into 4 hooks) | 3 (1 in the subscriptions fail dialog) | 107 / 753 | Clears the four deferred finance items (2.5). The platform fetchers came out of `gym-finance.fetchers.ts` into `api/platform-finance.fetchers.ts`, and `chargeStatusLabel` out of `gym-finance/constants.ts` into `constants.ts`. The gym-finance index no longer exports them. `types/platform-finance.ts` moved into `types/`, and the 5 platform keys into `platform-finance.keys.ts`, so `query-keys.ts` no longer imports a type. `finance-model` went to `lib/` (the query options use `ALL_GYMS` and `ChargeFilter`). `useMarkSubscriptionFailed` refreshes `["subscriptions"]` through the root constant, then platform finance, then toasts, as before. |
+| platform-website | 7 | 5 (into 4 hooks) | 0 | 107 / 753 | `types/website.ts` split as planned (Q7), with one difference. `GymWebsite` and `DnsRecord` went down to `types/gym-website-host.ts`, and so did `WebsiteTemplate` and `WebsiteTemplateList`, because the owner website screens read templates from their own `/gyms/me/website/templates` endpoint. The `git mv` target keeps only `WebsiteSettings` and `WebsiteSettingsUpdate`. The 5 website keys moved, `organizationWebsite` included. `lib/api/websites.ts` is off the transitional lint list. Its writes are hand-written handlers (follow-up). gym-website uses `customDomainValue` and `sslLabel` through this index (the planned edge in section 9). |
 <!-- phase5-rows -->
 ### 2.5 Deferred items
 
@@ -161,7 +162,7 @@ Nothing.
 - [x] `members-gate` (`getMyGym`) and `member-profile` `Transfer` (`getGymConfiguration`) now use the gym-setup hooks (gym-setup).
 - [x] `remind-member-dialog`: `getMessageTemplates` now uses the communications hook (communications).
 - [x] `remind-member-dialog`'s `sendGymMessage` mutation now uses `useSendGymMessage` (communications).
-- [ ] The transitional lint block (2.6) now lists only `components/admin`, `components/marketplace`, `lib/marketplace` and, from organizations, `lib/api/websites.ts`. Phases 5 and 6 remove them as they empty.
+- [ ] The transitional lint block (2.6) now lists only `components/admin`, `components/marketplace` and `lib/marketplace`. (`lib/api/websites.ts` was on it from organizations until platform-website.) Phases 5 and 6 remove them as they empty.
 
 - [x] `lead-detail`: the `getStaff` query now uses the staff hooks (staff).
 - [x] gym-website: `submitWebsiteEnquiry` and `submitWebsiteTrial` cut out of `leads.fetchers.ts` into `features/gym-website/api/public-website.fetchers.ts`.
@@ -408,7 +409,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `organization-entitlement.tsx` | `features/organizations/components/organization-entitlement.tsx` | Phase 5 |  |
 | `organization-list.tsx` | `features/organizations/components/organization-list.tsx` | Phase 5 |  |
 | `organization-profile.tsx` | `features/organizations/components/organization-profile.tsx` | Phase 5 |  |
-| `organization-website.tsx` | `features/platform-website/components/organization-website.tsx` |  |  |
+| `organization-website.tsx` | `features/platform-website/components/organization-website.tsx` | Phase 5 |  |
 | `owner-admin.test.ts` | `features/users/components/owner-admin.test.ts` | Phase 5 |  |
 | `owner-admin.ts` | `features/users/components/owner-admin.ts` | Phase 5 |  |
 | `owner-create-form.tsx` | `features/users/components/owner-create-form.tsx` | Phase 5 |  |
@@ -461,10 +462,10 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `user-role-dialog.tsx` | `features/users/components/user-role-dialog.tsx` | Phase 5 |  |
 | `users-table.tsx` | `features/users/components/users-table.tsx` | Phase 5 |  |
 | `users-view.tsx` | `features/users/components/users-view.tsx` | Phase 5 |  |
-| `website-form.test.ts` | `features/platform-website/components/website-form.test.ts` |  |  |
-| `website-form.ts` | `features/platform-website/components/website-form.ts` |  |  |
-| `website-settings.tsx` | `features/platform-website/components/website-settings.tsx` |  |  |
-| `website-templates.tsx` | `features/platform-website/components/website-templates.tsx` |  |  |
+| `website-form.test.ts` | `features/platform-website/components/website-form.test.ts` | Phase 5 |  |
+| `website-form.ts` | `features/platform-website/components/website-form.ts` | Phase 5 |  |
+| `website-settings.tsx` | `features/platform-website/components/website-settings.tsx` | Phase 5 |  |
+| `website-templates.tsx` | `features/platform-website/components/website-templates.tsx` | Phase 5 |  |
 
 ### 4.3 `components/marketplace` (47 files)
 
@@ -645,7 +646,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `support.ts` | `features/platform-support/api/support.fetchers.ts` |  |  |
 | `technical-operations.ts` | `features/technical-operations/api/technical-operations.fetchers.ts` |  |  |
 | `users.ts` | `features/users/api/users.fetchers.ts` | Phase 5 |  |
-| `websites.ts` | `features/platform-website/api/websites.fetchers.ts` |  |  |
+| `websites.ts` | `features/platform-website/api/websites.fetchers.ts` | Phase 5 |  |
 
 ### 4.10 `lib/auth` (20 files)
 
@@ -761,7 +762,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `support.ts` | `features/platform-support/types/support.ts` |  |  |
 | `technical-operations.ts` | `features/technical-operations/types/technical-operations.ts` |  |  |
 | `user.ts` | `features/users/types/user.ts` | Phase 5 |  |
-| `website.ts` | `features/platform-website/types/website.ts` |  | Q7: SPLIT, GymWebsite stays in types/gym-website-host.ts |
+| `website.ts` | `features/platform-website/types/website.ts` | Phase 5 | Q7: SPLIT, GymWebsite stays in types/gym-website-host.ts |
 
 ### 4.14 `hooks` (3 files)
 

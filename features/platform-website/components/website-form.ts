@@ -1,6 +1,7 @@
 import { isGymEmail } from "@/features/gym-setup";
 import { API_MESSAGES } from "@/constants/api-messages";
-import type { WebsiteSettings, WebsiteSettingsUpdate, WebsiteTemplate } from "@/types/website";
+import type { WebsiteSettings, WebsiteSettingsUpdate } from "@/features/platform-website/types/website";
+import type { WebsiteTemplate } from "@/types/gym-website-host";
 
 const LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const TEMPLATE_CODE = /^[a-z][a-z0-9_]{0,31}$/;

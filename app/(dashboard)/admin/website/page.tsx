@@ -1,7 +1,6 @@
 "use client";
 
-import { WebsiteSettingsForm } from "@/components/admin/website-settings";
-import { WebsiteTemplates } from "@/components/admin/website-templates";
+import { WebsiteSettingsForm, WebsiteTemplates } from "@/features/platform-website";
 import { PageHeader } from "@/components/layout/page-header";
 import { ForbiddenBlock, LoadingBlock } from "@/components/layout/page-states";
 import { PERMISSIONS } from "@/constants/permissions";

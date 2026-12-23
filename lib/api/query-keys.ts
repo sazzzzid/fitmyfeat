@@ -14,11 +14,6 @@ export const queryKeys = {
   technicalIncidents: [...queryKeyRoots.operations, "incidents"] as const,
   dashboardActivity: (from: string, to: string) => [...queryKeyRoots.dashboard, "activity", from, to] as const,
   platformSettings: queryKeyRoots.platformSettings,
-  websiteSettings: [...queryKeyRoots.website, "settings"] as const,
-  websiteTemplates: [...queryKeyRoots.website, "templates"] as const,
-  websiteHostnames: [...queryKeyRoots.website, "hostnames"] as const,
-  websiteHostnamePage: (cursor = "") => [...queryKeyRoots.website, "hostnames", cursor] as const,
-  organizationWebsite: (id: string) => [...queryKeyRoots.organizations, id, "website"] as const,
   supportTickets: (status: string, priority: string, gymId: string) =>
     [...queryKeyRoots.support, "tickets", status, priority, gymId] as const,
   supportTicket: (id: string) => [...queryKeyRoots.support, "ticket", id] as const,

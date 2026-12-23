@@ -5,8 +5,8 @@ import {
   settingsPatch,
   subdomainValue,
   templateChoices,
-} from "@/components/admin/website-form";
-import type { WebsiteSettings } from "@/types/website";
+} from "@/features/platform-website/components/website-form";
+import type { WebsiteSettings } from "@/features/platform-website/types/website";
 
 const current: WebsiteSettings = {
   apexDomain: "your.com",

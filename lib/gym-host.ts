@@ -1,4 +1,4 @@
-import type { GymWebsite } from "@/types/website";
+import type { GymWebsite } from "@/types/gym-website-host";
 
 const RESERVED_SUBDOMAINS = new Set([
   "www",

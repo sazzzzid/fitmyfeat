@@ -1,9 +1,9 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { currentEntitlement } from "@/features/organizations";
-import { customDomainValue, includesCustomDomain, sslLabel, subdomainValue, templateChoices } from "@/components/admin/website-form";
+import { customDomainValue, includesCustomDomain, sslLabel, subdomainValue, templateChoices } from "@/features/platform-website/components/website-form";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { GymSiteLink } from "@/features/gym-website";
 import { FormField } from "@/components/layout/form-field";
@@ -16,22 +16,21 @@ import { API_MESSAGES } from "@/constants/api-messages";
 import { PERMISSIONS } from "@/constants/permissions";
 import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
+import { platformWebsiteKeys } from "@/features/platform-website/api/platform-website.keys";
 import {
   activateOrganizationDomain,
   activateOrganizationSubdomain,
   deactivateOrganizationDomain,
   deactivateOrganizationSubdomain,
-  getOrganizationWebsite,
-  getWebsiteTemplates,
   removeOrganizationDomain,
   setOrganizationCustomDomain,
   setOrganizationSubdomain,
   updateOrganizationWebsite,
   verifyOrganizationDomain,
-} from "@/lib/api/websites";
-import type { DnsRecord, GymWebsite } from "@/types/website";
+} from "@/features/platform-website/api/websites.fetchers";
+import type { DnsRecord, GymWebsite } from "@/types/gym-website-host";
 import { useOrganizationSubscriptions } from "@/features/subscriptions";
+import { useOrganizationWebsite, useWebsiteTemplates } from "@/features/platform-website/api/platform-website.hooks";
 
 export function OrganizationWebsite({ organizationId, archived }: { organizationId: string; archived: boolean }) {
   const { can } = usePermissions();
@@ -44,11 +43,8 @@ export function OrganizationWebsite({ organizationId, archived }: { organization
 function GymWebsitePanel({ organizationId, archived }: { organizationId: string; archived: boolean }) {
   const { can } = usePermissions();
   const queryClient = useQueryClient();
-  const website = useQuery({
-    queryKey: queryKeys.organizationWebsite(organizationId),
-    queryFn: () => getOrganizationWebsite(organizationId),
-  });
-  const templates = useQuery({ queryKey: queryKeys.websiteTemplates, queryFn: getWebsiteTemplates });
+  const website = useOrganizationWebsite(organizationId);
+  const templates = useWebsiteTemplates();
   const subscriptions = useOrganizationSubscriptions(organizationId, can(PERMISSIONS.MANAGE_SUBSCRIPTIONS));
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
@@ -58,8 +54,8 @@ function GymWebsitePanel({ organizationId, archived }: { organizationId: string;
     setMessage(null);
     try {
       const saved = await action();
-      queryClient.setQueryData(queryKeys.organizationWebsite(organizationId), saved);
-      await queryClient.invalidateQueries({ queryKey: queryKeys.websiteHostnames });
+      queryClient.setQueryData(platformWebsiteKeys.organizationWebsite(organizationId), saved);
+      await queryClient.invalidateQueries({ queryKey: platformWebsiteKeys.websiteHostnames });
     } catch (error) {
       setMessage(error instanceof Error && error.message === API_MESSAGES.websiteValuesInvalid ? error.message : getErrorMessage(error));
     } finally {

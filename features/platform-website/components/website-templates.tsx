@@ -1,8 +1,8 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { isSiteName, isTemplateCode } from "@/components/admin/website-form";
+import { isSiteName, isTemplateCode } from "@/features/platform-website/components/website-form";
 import { FormField } from "@/components/layout/form-field";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import {
@@ -21,13 +21,18 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { toast } from "@/components/ui/toast";
 import { API_MESSAGES } from "@/constants/api-messages";
 import { getErrorMessage } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
-import { createWebsiteTemplate, deleteWebsiteTemplate, getWebsiteTemplates, updateWebsiteTemplate } from "@/lib/api/websites";
-import type { WebsiteTemplate } from "@/types/website";
+import { platformWebsiteKeys } from "@/features/platform-website/api/platform-website.keys";
+import {
+  createWebsiteTemplate,
+  deleteWebsiteTemplate,
+  updateWebsiteTemplate,
+} from "@/features/platform-website/api/websites.fetchers";
+import type { WebsiteTemplate } from "@/types/gym-website-host";
+import { useWebsiteTemplates } from "@/features/platform-website/api/platform-website.hooks";
 
 export function WebsiteTemplates() {
   const queryClient = useQueryClient();
-  const templates = useQuery({ queryKey: queryKeys.websiteTemplates, queryFn: getWebsiteTemplates });
+  const templates = useWebsiteTemplates();
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [message, setMessage] = useState<string | null>(null);
@@ -35,7 +40,7 @@ export function WebsiteTemplates() {
   const [deleting, setDeleting] = useState<WebsiteTemplate | null>(null);
 
   async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.websiteTemplates });
+    await queryClient.invalidateQueries({ queryKey: platformWebsiteKeys.websiteTemplates });
   }
 
   return (
@@ -175,7 +180,7 @@ function DeleteTemplateDialog({
               void deleteWebsiteTemplate(template.code)
                 .then(async () => {
                   toast.add({ title: "Template deleted", type: "success" });
-                  await queryClient.invalidateQueries({ queryKey: queryKeys.websiteTemplates });
+                  await queryClient.invalidateQueries({ queryKey: platformWebsiteKeys.websiteTemplates });
                   onOpenChange(false);
                 })
                 .catch((error: unknown) => setMessage(getErrorMessage(error)))

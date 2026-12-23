@@ -1,15 +1,5 @@
-export interface WebsiteSettings {
-  apexDomain: string | null;
-  siteName: string;
-  supportEmail: string | null;
-}
-
-export interface WebsiteSettingsUpdate {
-  apexDomain?: string | null;
-  siteName?: string;
-  supportEmail?: string | null;
-}
-
+// A gym's website host, DNS and template shapes. The owner website screens (gym-website) and the admin
+// organization website screens (platform-website) both use them.
 export interface WebsiteTemplate {
   code: string;
   name: string;

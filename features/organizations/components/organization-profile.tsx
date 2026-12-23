@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { OrganizationEntitlement } from "@/features/organizations/components/organization-entitlement";
-import { OrganizationWebsite } from "@/components/admin/organization-website";
+import { OrganizationWebsite } from "@/features/platform-website";
 import {
   AssignOwnerDialog,
   LifecycleControls,

@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { customDomainValue, sslLabel } from "@/components/admin/website-form";
+import { customDomainValue, sslLabel } from "@/features/platform-website";
 import { GymSiteLink } from "@/features/gym-website/components/owner/gym-site-link";
 import { DashboardCard } from "@/components/layout/dashboard-card";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,7 @@ import {
   verifyMyDomain,
 } from "@/features/gym-website/api/gym-website.fetchers";
 import { gymWebsiteKeys } from "@/features/gym-website/api/gym-website.keys";
-import type { GymWebsite, WebsiteTemplate } from "@/types/website";
+import type { GymWebsite, WebsiteTemplate } from "@/types/gym-website-host";
 
 export function WebsiteDomainPanel({ domain, templates }: { domain: GymWebsite; templates: WebsiteTemplate[] }) {
   const refresh = useRefreshWebsite();

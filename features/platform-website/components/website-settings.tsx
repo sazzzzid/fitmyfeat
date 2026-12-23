@@ -1,8 +1,8 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { Suspense, useState } from "react";
-import { settingsPatch } from "@/components/admin/website-form";
+import { settingsPatch } from "@/features/platform-website/components/website-form";
 import { FormField } from "@/components/layout/form-field";
 import { useListCursor } from "@/components/layout/list-cursor";
 import { PageControls } from "@/components/layout/page-controls";
@@ -10,9 +10,10 @@ import { ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
-import { getWebsiteSettings, listGymHostnames, updateWebsiteSettings } from "@/lib/api/websites";
-import type { WebsiteSettings } from "@/types/website";
+import { platformWebsiteKeys } from "@/features/platform-website/api/platform-website.keys";
+import { updateWebsiteSettings } from "@/features/platform-website/api/websites.fetchers";
+import type { WebsiteSettings } from "@/features/platform-website/types/website";
+import { useGymHostnames, useWebsiteSettings } from "@/features/platform-website/api/platform-website.hooks";
 
 export function WebsiteSettingsForm() {
   return (
@@ -24,11 +25,8 @@ export function WebsiteSettingsForm() {
 
 function WebsiteSettingsBody() {
   const { cursor, setCursor } = useListCursor();
-  const settings = useQuery({ queryKey: queryKeys.websiteSettings, queryFn: getWebsiteSettings });
-  const hostnames = useQuery({
-    queryKey: queryKeys.websiteHostnamePage(cursor),
-    queryFn: () => listGymHostnames(cursor),
-  });
+  const settings = useWebsiteSettings();
+  const hostnames = useGymHostnames(cursor);
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-2">
@@ -77,8 +75,8 @@ function SettingsFields({ settings }: { settings: WebsiteSettings }) {
         void updateWebsiteSettings(patch)
           .then(async () => {
             toast.add({ title: "Website settings saved", type: "success" });
-            await queryClient.invalidateQueries({ queryKey: queryKeys.websiteSettings });
-            await queryClient.invalidateQueries({ queryKey: queryKeys.websiteHostnames });
+            await queryClient.invalidateQueries({ queryKey: platformWebsiteKeys.websiteSettings });
+            await queryClient.invalidateQueries({ queryKey: platformWebsiteKeys.websiteHostnames });
           })
           .catch((error: unknown) => setMessage(getErrorMessage(error)))
           .finally(() => setPending(false));

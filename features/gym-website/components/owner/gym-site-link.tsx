@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 import { StatusText } from "@/components/layout/status-text";
 import { buttonVariants } from "@/components/ui/button";
 import { gymSiteUrl, isGymSiteLive } from "@/lib/gym-host";
-import type { GymWebsite } from "@/types/website";
+import type { GymWebsite } from "@/types/gym-website-host";
 
 const noSubscribe = () => () => {};
 

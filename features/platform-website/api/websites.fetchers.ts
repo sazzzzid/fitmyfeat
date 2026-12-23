@@ -1,13 +1,8 @@
 import { apiClient } from "@/lib/api/client";
 import { pageCursor, parsePage } from "@/lib/api/pages";
 import { listOrganizations } from "@/features/organizations";
-import type {
-  GymWebsite,
-  WebsiteSettings,
-  WebsiteSettingsUpdate,
-  WebsiteTemplate,
-  WebsiteTemplateList,
-} from "@/types/website";
+import type { WebsiteSettings, WebsiteSettingsUpdate } from "@/features/platform-website/types/website";
+import type { GymWebsite, WebsiteTemplate, WebsiteTemplateList } from "@/types/gym-website-host";
 
 export async function getWebsiteSettings(): Promise<WebsiteSettings> {
   const response = await apiClient.get<WebsiteSettings>("/website/settings");
