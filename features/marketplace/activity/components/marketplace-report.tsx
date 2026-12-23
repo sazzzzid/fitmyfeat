@@ -1,16 +1,14 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { ErrorBlock } from "@/components/layout/page-states";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getErrorMessage } from "@/lib/api/client";
-import { getAdminMarketplaceReport, getOwnerMarketplaceReport } from "@/lib/api/marketplace-activity";
-import { queryKeys } from "@/lib/api/query-keys";
 import { formatCount, formatPaise } from "@/lib/format";
-import { adminCountHref, ownerCountHref } from "@/lib/marketplace/activity";
+import { adminCountHref, ownerCountHref } from "@/features/marketplace/activity/lib/activity";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
-import type { AdminMarketplaceReport, OwnerMarketplaceReport } from "@/types/marketplace-activity";
+import type { AdminMarketplaceReport, OwnerMarketplaceReport } from "@/features/marketplace/activity/types/marketplace-activity";
+import { useAdminMarketplaceReport, useOwnerMarketplaceReport } from "@/features/marketplace/activity/api/activity.hooks";
 
 type OwnerCountField = keyof Omit<OwnerMarketplaceReport, "generatedAt" | "money">;
 
@@ -56,7 +54,7 @@ const ADMIN_GROUPS = [
 ] as const;
 
 export function OwnerMarketplaceReportView() {
-  const report = useQuery({ queryKey: queryKeys.ownerMarketplaceReport, queryFn: getOwnerMarketplaceReport });
+  const report = useOwnerMarketplaceReport();
   if (report.isPending) {
     return <ReportPlaceholders groups={OWNER_GROUPS.length} money />;
   }
@@ -100,7 +98,7 @@ export function OwnerMarketplaceReportView() {
 }
 
 export function AdminMarketplaceReportView() {
-  const report = useQuery({ queryKey: queryKeys.adminMarketplaceReport, queryFn: getAdminMarketplaceReport });
+  const report = useAdminMarketplaceReport();
   if (report.isPending) {
     return <ReportPlaceholders groups={ADMIN_GROUPS.length} />;
   }

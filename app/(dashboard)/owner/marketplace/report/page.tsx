@@ -1,6 +1,6 @@
 "use client";
 
-import { OwnerMarketplaceReportView } from "@/components/marketplace/marketplace-report";
+import { OwnerMarketplaceReportView } from "@/features/marketplace/activity";
 import { OwnerUpiScreen } from "@/components/marketplace/owner-upi-screen";
 
 export default function OwnerMarketplaceReportPage() {

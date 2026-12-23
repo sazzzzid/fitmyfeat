@@ -1,6 +1,6 @@
 "use client";
 
-import { MarketplaceNotifications } from "@/components/marketplace/marketplace-notifications";
+import { MarketplaceNotifications } from "@/features/marketplace/activity";
 import { MarketplaceScreen } from "@/features/marketplace/shared";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyBlock } from "@/components/layout/page-states";

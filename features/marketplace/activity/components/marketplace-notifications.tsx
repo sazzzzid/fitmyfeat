@@ -1,32 +1,25 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getErrorMessage } from "@/lib/api/client";
-import {
-  getAdminNotifications,
-  getOwnerNotifications,
-  readAdminNotification,
-  readOwnerNotification,
-} from "@/lib/api/marketplace-activity";
-import { queryKeys } from "@/lib/api/query-keys";
-import { notificationDestination, notificationKindLabel } from "@/lib/marketplace/activity";
+import { readAdminNotification, readOwnerNotification } from "@/features/marketplace/activity/api/activity.fetchers";
+import { activityKeys } from "@/features/marketplace/activity/api/activity.keys";
+import { notificationDestination, notificationKindLabel } from "@/features/marketplace/activity/lib/activity";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
-import type { MarketplaceNotification } from "@/types/marketplace-activity";
+import type { MarketplaceNotification } from "@/features/marketplace/activity/types/marketplace-activity";
+import { useMarketplaceNotifications } from "@/features/marketplace/activity/api/activity.hooks";
 
 export function MarketplaceNotifications({ scope }: { scope: "owner" | "admin" }) {
   const queryClient = useQueryClient();
   const router = useRouter();
   const [message, setMessage] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
-  const notifications = useQuery({
-    queryKey: scope === "owner" ? queryKeys.ownerNotifications : queryKeys.adminNotifications,
-    queryFn: scope === "owner" ? getOwnerNotifications : getAdminNotifications,
-  });
+  const notifications = useMarketplaceNotifications(scope);
 
   async function open(notification: MarketplaceNotification) {
     setPendingId(notification.id);
@@ -36,7 +29,7 @@ export function MarketplaceNotifications({ scope }: { scope: "owner" | "admin" }
         ? notification
         : await (scope === "owner" ? readOwnerNotification(notification.id) : readAdminNotification(notification.id));
       await queryClient.invalidateQueries({
-        queryKey: scope === "owner" ? queryKeys.ownerNotifications : queryKeys.adminNotifications,
+        queryKey: scope === "owner" ? activityKeys.ownerNotifications : activityKeys.adminNotifications,
       });
       const href = notificationDestination({
         audience: read.audience,

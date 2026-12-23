@@ -1,24 +1,19 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getErrorMessage } from "@/lib/api/client";
-import { getAdminMarketplaceAudit, getOwnerMarketplaceAudit } from "@/lib/api/marketplace-activity";
-import { queryKeys } from "@/lib/api/query-keys";
-import { jsonValueLines } from "@/lib/marketplace/activity";
+import { jsonValueLines } from "@/features/marketplace/activity/lib/activity";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
-import type { MarketplaceAuditEvent } from "@/types/marketplace-activity";
+import type { MarketplaceAuditEvent } from "@/features/marketplace/activity/types/marketplace-activity";
+import { useMarketplaceAudit } from "@/features/marketplace/activity/api/activity.hooks";
 
 export function MarketplaceAudit({ scope }: { scope: "owner" | "admin" }) {
   const [selected, setSelected] = useState<MarketplaceAuditEvent | null>(null);
-  const audit = useQuery({
-    queryKey: scope === "owner" ? queryKeys.ownerMarketplaceAudit : queryKeys.adminMarketplaceAudit,
-    queryFn: scope === "owner" ? getOwnerMarketplaceAudit : getAdminMarketplaceAudit,
-  });
+  const audit = useMarketplaceAudit(scope);
   if (audit.isPending) {
     return <LoadingBlock />;
   }

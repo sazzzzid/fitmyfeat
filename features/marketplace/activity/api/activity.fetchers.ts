@@ -4,7 +4,7 @@ import type {
   MarketplaceAuditEvent,
   MarketplaceNotification,
   OwnerMarketplaceReport,
-} from "@/types/marketplace-activity";
+} from "@/features/marketplace/activity/types/marketplace-activity";
 
 export async function getOwnerMarketplaceReport(): Promise<OwnerMarketplaceReport> {
   const response = await apiClient.get<OwnerMarketplaceReport>("/gym-marketplace/reports");

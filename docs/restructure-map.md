@@ -168,6 +168,7 @@ Nothing.
 | marketplace/shared | 11 | 4 (into 1 hook; 3 in catalog, payments and reservations screens) | 0 | 108 / 756 | `getGymMarketplace` came out of `lib/api/marketplace.ts` into `api/shared.fetchers.ts`. The marketplace types went to `types/marketplace.ts` (Q12: a `types/` folder, not the planned `types.ts`; the same for every sub-feature). The `gymMarketplace` prefix key moved to `shared.keys.ts`. The unmoved `lib/api/marketplace*.ts` and `types/marketplace-*.ts` files joined the transitional lint list until their sub-features move. UPI flow: `payment-detail`'s status gate query became `useGymMarketplace()` (same key and fetcher). No write changed. |
 | marketplace/seller | 7 | 5 (into 2 hooks; 3 in catalog, support and reservations screens) | 0 | 108 / 756 | The seller fetchers also hold the reservation QR and payment-proof image fetchers. Until the `PrivateBlobImage` switch (support commit), the index exports those three image fetchers for the payment screens. The profile writes are hand-written handlers (follow-up). |
 | marketplace/inventory | 5 | 4 (into 2 hooks; 2 in catalog and reservations screens) | 0 | 108 / 756 | Five handlers in other sub-features refresh the inventory key, so the index exports `inventoryKeys` (handler follow-up). UPI flow: in `payment-detail` and `counter-desk` one invalidation each now reads `inventoryKeys.inventory`. The value and its position in the sequence are unchanged. |
+| marketplace/activity | 7 | 4 (into 4 hooks) | 0 | 108 / 756 | The audit and notification hooks take the owner/admin `scope` and pick key and fetcher as the screens did. The notification read is a hand-written handler (follow-up). |
 <!-- phase6-rows -->
 
 ### 2.5 Deferred items
@@ -515,11 +516,11 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `counter-queue.tsx` | `features/marketplace/pickups/components/counter-queue.tsx` |  |  |
 | `counter-receipt.tsx` | `features/marketplace/pickups/components/counter-receipt.tsx` |  |  |
 | `inventory-view.tsx` | `features/marketplace/inventory/components/inventory-view.tsx` | Phase 6 |  |
-| `marketplace-audit.tsx` | `features/marketplace/activity/components/marketplace-audit.tsx` |  |  |
+| `marketplace-audit.tsx` | `features/marketplace/activity/components/marketplace-audit.tsx` | Phase 6 |  |
 | `marketplace-form.test.ts` | `features/marketplace/shared/components/marketplace-form.test.ts` | Phase 6 |  |
 | `marketplace-form.ts` | `features/marketplace/shared/components/marketplace-form.ts` | Phase 6 |  |
-| `marketplace-notifications.tsx` | `features/marketplace/activity/components/marketplace-notifications.tsx` |  |  |
-| `marketplace-report.tsx` | `features/marketplace/activity/components/marketplace-report.tsx` |  |  |
+| `marketplace-notifications.tsx` | `features/marketplace/activity/components/marketplace-notifications.tsx` | Phase 6 |  |
+| `marketplace-report.tsx` | `features/marketplace/activity/components/marketplace-report.tsx` | Phase 6 |  |
 | `marketplace-screen.tsx` | `features/marketplace/shared/components/marketplace-screen.tsx` | Phase 6 |  |
 | `owner-addon.tsx` | `features/marketplace/addon/components/owner-addon.tsx` |  |  |
 | `owner-products.tsx` | `features/marketplace/catalog/components/owner-products.tsx` |  |  |
@@ -631,7 +632,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `gyms.ts` | `features/gym-setup/api/gyms.fetchers.ts` | Phase 4 |  |
 | `leads.ts` | `features/leads/api/leads.fetchers.ts` | Phase 4 | SPLIT: submitWebsiteEnquiry, submitWebsiteTrial → features/gym-website/api/public-website.fetchers.ts |
 | `marketing.ts` | `features/marketing/api/marketing.fetchers.ts` | Phase 4 |  |
-| `marketplace-activity.ts` | `features/marketplace/activity/api/activity.fetchers.ts` |  |  |
+| `marketplace-activity.ts` | `features/marketplace/activity/api/activity.fetchers.ts` | Phase 6 |  |
 | `marketplace-addon.ts` | `features/marketplace/addon/api/addon.fetchers.ts` |  |  |
 | `marketplace-catalog.ts` | `features/marketplace/catalog/api/catalog.fetchers.ts` |  |  |
 | `marketplace-inventory.ts` | `features/marketplace/inventory/api/inventory.fetchers.ts` | Phase 6 |  |
@@ -697,8 +698,8 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 
 | Source | Destination | Moved | Note |
 | --- | --- | --- | --- |
-| `activity.test.ts` | `features/marketplace/activity/lib/activity.test.ts` |  |  |
-| `activity.ts` | `features/marketplace/activity/lib/activity.ts` |  |  |
+| `activity.test.ts` | `features/marketplace/activity/lib/activity.test.ts` | Phase 6 |  |
+| `activity.ts` | `features/marketplace/activity/lib/activity.ts` | Phase 6 |  |
 | `addon.test.ts` | `features/marketplace/addon/lib/addon.test.ts` |  |  |
 | `addon.ts` | `features/marketplace/addon/lib/addon.ts` |  |  |
 | `catalog.test.ts` | `features/marketplace/catalog/lib/catalog.test.ts` |  |  |
@@ -757,7 +758,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `gym.ts` | `features/gym-setup/types/gym.ts` | Phase 4 |  |
 | `lead.ts` | `features/leads/types/lead.ts` | Phase 4 |  |
 | `marketing.ts` | `features/marketing/types/marketing.ts` | Phase 4 |  |
-| `marketplace-activity.ts` | `features/marketplace/activity/types/marketplace-activity.ts` |  | Q12: a types/ folder (plan: types.ts) |
+| `marketplace-activity.ts` | `features/marketplace/activity/types/marketplace-activity.ts` | Phase 6 | Q12: a types/ folder (plan: types.ts) |
 | `marketplace-addon.ts` | `features/marketplace/addon/types/marketplace-addon.ts` |  | Q12: a types/ folder (plan: types.ts) |
 | `marketplace-inventory.ts` | `features/marketplace/inventory/types/marketplace-inventory.ts` | Phase 6 | Q12: a types/ folder (plan: types.ts) |
 | `marketplace-payment.ts` | `features/marketplace/payments/types/marketplace-payment.ts` |  | Q12: a types/ folder (plan: types.ts) |

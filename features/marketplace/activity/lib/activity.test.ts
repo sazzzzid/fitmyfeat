@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adminCountHref, jsonValueLines, notificationDestination, notificationKindLabel, ownerCountHref } from "@/lib/marketplace/activity";
+import { adminCountHref, jsonValueLines, notificationDestination, notificationKindLabel, ownerCountHref } from "@/features/marketplace/activity/lib/activity";
 import { ROUTES } from "@/constants/routes";
 
 describe("marketplace activity", () => {

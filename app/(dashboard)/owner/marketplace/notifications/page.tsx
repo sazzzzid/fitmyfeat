@@ -1,6 +1,6 @@
 "use client";
 
-import { MarketplaceNotifications } from "@/components/marketplace/marketplace-notifications";
+import { MarketplaceNotifications } from "@/features/marketplace/activity";
 import { OwnerUpiScreen } from "@/components/marketplace/owner-upi-screen";
 
 export default function OwnerMarketplaceNotificationsPage() {

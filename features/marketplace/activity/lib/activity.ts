@@ -5,7 +5,7 @@ import {
   marketplacePickupPath,
   marketplaceRequestPath,
 } from "@/constants/routes";
-import type { OwnerMarketplaceReport } from "@/types/marketplace-activity";
+import type { OwnerMarketplaceReport } from "@/features/marketplace/activity/types/marketplace-activity";
 
 const KIND_LABELS: Record<string, string> = {
   product_request: "New product request",
