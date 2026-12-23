@@ -135,19 +135,19 @@ Nothing.
 | reports | 3 | 1 | 0 | 107 / 753 | |
 | audit-log | 5 | 2 (1 in the admin dashboard) | 0 | 107 / 753 | `AuditScope` came with the list key, so `query-keys.ts` no longer imports it. A staff handler and the admin dashboard refresh `["audit-log"]` through the root constant. |
 | owner-dashboard | 14 | 1 | 0 | 107 / 753 | `useMembershipPayments` moved from `dashboard-queries.ts` into `api/owner-dashboard.hooks.ts`. It wraps the gym-finance hook. Leads and attendance refresh `["gym-overview"]` through the root constant. |
-<!-- phase4-rows -->
+| shell | 6 | 0 | 0 | 107 / 753 | `dashboard-shell`, `app-sidebar`, `mobile-sidebar`, `header` and `tab-brand` from `components/layout/` (Q3). Only `app/` imports it (checked by lint). `components/owner/` is now empty and gone. |
 
 ### 2.5 Deferred items
 
 - [x] `useLogout` moved to `features/auth/api/auth.hooks.ts` (Phase 4, auth).
 - [x] Split `gates.test.tsx` (Phase 3).
-- [ ] `components/layout/dashboard-shell.tsx` still imports auth and gym code. It moves with `features/shell` (Phase 4, last).
+- [x] `dashboard-shell` moved with `features/shell` (Phase 4, last). It imports auth and gym-setup through their index files.
 - [x] `MemberListFilter` type import in `lib/api/query-keys.ts`. It went when the member keys moved (Phase 3).
 - [x] `lib/auth/session-bounce.ts` and `cookie-site.ts` (Phase 3).
 - [x] `members-gate` (`getMyGym`) and `member-profile` `Transfer` (`getGymConfiguration`) now use the gym-setup hooks (gym-setup).
 - [x] `remind-member-dialog`: `getMessageTemplates` now uses the communications hook (communications).
 - [x] `remind-member-dialog`'s `sendGymMessage` mutation now uses `useSendGymMessage` (communications).
-- [ ] The transitional lint block (2.6) lists the domain folders not moved yet, plus the four shell files in `components/layout/` until `features/shell` moves. Each feature removes what it empties.
+- [ ] The transitional lint block (2.6) now lists only `components/admin`, `components/marketplace` and `lib/marketplace`. Phases 5 and 6 remove them as they empty.
 
 - [x] `lead-detail`: the `getStaff` query now uses the staff hooks (staff).
 - [x] gym-website: `submitWebsiteEnquiry` and `submitWebsiteTrial` cut out of `leads.fetchers.ts` into `features/gym-website/api/public-website.fetchers.ts`.
@@ -554,15 +554,15 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 
 | Source | Destination | Moved | Note |
 | --- | --- | --- | --- |
-| `app-sidebar.tsx` | `features/shell/components/app-sidebar.tsx` |  | Q3 (plan: stays in components/layout) |
+| `app-sidebar.tsx` | `features/shell/components/app-sidebar.tsx` | Phase 4 | Q3 (plan: stays in components/layout) |
 | `choice-select.tsx` | unchanged |  |  |
-| `dashboard-shell.tsx` | `features/shell/components/dashboard-shell.tsx` |  | Q3 (plan: stays in components/layout) |
+| `dashboard-shell.tsx` | `features/shell/components/dashboard-shell.tsx` | Phase 4 | Q3 (plan: stays in components/layout) |
 | `form-field.tsx` | unchanged |  |  |
 | `gym-site-link.tsx` | `features/gym-website/components/owner/gym-site-link.tsx` | Phase 4 | domain link; also used by platform-website via index.ts |
-| `header.tsx` | `features/shell/components/header.tsx` |  | Q3 (plan: stays in components/layout) |
+| `header.tsx` | `features/shell/components/header.tsx` | Phase 4 | Q3 (plan: stays in components/layout) |
 | `list-cursor.ts` | unchanged |  |  |
 | `load-more-button.tsx` | unchanged |  |  |
-| `mobile-sidebar.tsx` | `features/shell/components/mobile-sidebar.tsx` |  | Q3 (plan: stays in components/layout) |
+| `mobile-sidebar.tsx` | `features/shell/components/mobile-sidebar.tsx` | Phase 4 | Q3 (plan: stays in components/layout) |
 | `page-controls.tsx` | unchanged |  |  |
 | `page-header.tsx` | unchanged |  |  |
 | `page-states.test.tsx` | unchanged |  |  |
@@ -570,8 +570,8 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `status-pill.tsx` | unchanged |  |  |
 | `status-text.tsx` | unchanged |  |  |
 | `subscription-status-text.tsx` | `features/subscriptions/components/subscription-status-text.tsx` | Phase 4 | subscription domain; used by owner and admin subscription screens |
-| `tab-brand.test.ts` | `features/shell/components/tab-brand.test.ts` |  | Q3 (plan: stays in components/layout) |
-| `tab-brand.ts` | `features/shell/components/tab-brand.ts` |  | Q3 (plan: stays in components/layout) |
+| `tab-brand.test.ts` | `features/shell/components/tab-brand.test.ts` | Phase 4 | Q3 (plan: stays in components/layout) |
+| `tab-brand.ts` | `features/shell/components/tab-brand.ts` | Phase 4 | Q3 (plan: stays in components/layout) |
 | `theme-sync.tsx` | unchanged |  |  |
 | `theme-toggle.tsx` | unchanged |  |  |
 

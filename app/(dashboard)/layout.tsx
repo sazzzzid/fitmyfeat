@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { DashboardShell } from "@/components/layout/dashboard-shell";
+import { DashboardShell } from "@/features/shell";
 import { LoadingBlock } from "@/components/layout/page-states";
 import { signInPath } from "@/lib/session/flow";
 import { REQUEST_PATH_HEADER, SESSION_BOUNCE_COOKIE } from "@/lib/session/session-bounce";

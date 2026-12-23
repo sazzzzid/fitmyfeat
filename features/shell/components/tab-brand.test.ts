@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ROLES } from "@/constants/permissions";
-import { documentBrand, PLATFORM_ICON, PLATFORM_NAME } from "@/components/layout/tab-brand";
+import { documentBrand, PLATFORM_ICON, PLATFORM_NAME } from "@/features/shell/components/tab-brand";
 
 describe("documentBrand", () => {
   it("uses the FitMyFeat mark for a super admin", () => {

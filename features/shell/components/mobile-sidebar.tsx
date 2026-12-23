@@ -1,7 +1,7 @@
 "use client";
 
 import type { NavGroups } from "@/lib/session/navigation";
-import { SidebarBrand, SidebarNav } from "@/components/layout/app-sidebar";
+import { SidebarBrand, SidebarNav } from "@/features/shell/components/app-sidebar";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 export function MobileSidebar({

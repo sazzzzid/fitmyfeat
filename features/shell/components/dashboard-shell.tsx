@@ -2,10 +2,10 @@
 
 import { useEffect, useLayoutEffect, useState } from "react";
 import { SessionExpiredDialog, useLogout } from "@/features/auth";
-import { AppSidebar } from "@/components/layout/app-sidebar";
-import { Header } from "@/components/layout/header";
-import { MobileSidebar } from "@/components/layout/mobile-sidebar";
-import { documentBrand, PLATFORM_ICON, PLATFORM_NAME } from "@/components/layout/tab-brand";
+import { AppSidebar } from "@/features/shell/components/app-sidebar";
+import { Header } from "@/features/shell/components/header";
+import { MobileSidebar } from "@/features/shell/components/mobile-sidebar";
+import { documentBrand, PLATFORM_ICON, PLATFORM_NAME } from "@/features/shell/components/tab-brand";
 import { ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { PERMISSIONS, ROLES } from "@/constants/permissions";
 import { useCurrentUser } from "@/lib/session/use-current-user";

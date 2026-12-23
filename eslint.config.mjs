@@ -95,11 +95,7 @@ function featureBlocks(own) {
  * feature through that feature's index.ts, the same way another feature would. Each phase removes
  * the folders it empties; Phase 7 removes this list.
  */
-const LEGACY_UI = [
-  ...["admin", "marketplace", "owner"].map((name) => `components/${name}/${SOURCE}`),
-  // The shell files go to features/shell, last in Phase 4.
-  ...["dashboard-shell", "app-sidebar", "mobile-sidebar", "header"].map((name) => `components/layout/${name}.tsx`),
-];
+const LEGACY_UI = ["admin", "marketplace"].map((name) => `components/${name}/${SOURCE}`);
 const LEGACY_LOGIC = [`lib/marketplace/${SOURCE}`];
 const LEGACY = [noDeepImports(null), NO_APP, NO_SHELL];
 

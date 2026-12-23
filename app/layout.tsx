@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { PLATFORM_ICON, PLATFORM_NAME } from "@/components/layout/tab-brand";
+import { PLATFORM_ICON, PLATFORM_NAME } from "@/features/shell";
 import { ThemeSync } from "@/components/layout/theme-sync";
 import { Toaster } from "@/components/ui/toast";
 import { themeScript } from "@/lib/theme";
