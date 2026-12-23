@@ -1,9 +1,9 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { noteBody, resolutionBody, ticketClosed, ticketCreate, ticketPatch } from "@/components/owner/support-form";
-import { MemberChoice, SupportSelect } from "@/components/owner/support-members";
+import { noteBody, resolutionBody, ticketClosed, ticketCreate, ticketPatch } from "@/features/member-support/components/support-form";
+import { MemberChoice, SupportSelect } from "@/features/member-support/components/support-members";
 import { DashboardCard } from "@/components/layout/dashboard-card";
 import { MemberQueryResult } from "@/features/members";
 import { Button } from "@/components/ui/button";
@@ -12,10 +12,16 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { addSupportNote, createSupportTicket, getSupportTicket, getSupportTickets, resolveSupportTicket, updateSupportTicket } from "@/lib/api/member-support";
-import { queryKeys } from "@/lib/api/query-keys";
+import {
+  addSupportNote,
+  createSupportTicket,
+  resolveSupportTicket,
+  updateSupportTicket,
+} from "@/features/member-support/api/member-support.fetchers";
+import { memberSupportKeys } from "@/features/member-support/api/member-support.keys";
 import { formatDateTime } from "@/lib/format";
-import type { SupportTicketDetail, TicketPriority } from "@/types/member-support";
+import type { SupportTicketDetail, TicketPriority } from "@/features/member-support/types/member-support";
+import { useSupportTicket, useSupportTickets } from "@/features/member-support/api/member-support.hooks";
 
 const KIND_LABEL = { complaint: "Complaint", request: "Request" } as const;
 const PRIORITY_LABEL = { low: "Low", normal: "Normal", high: "High" } as const;
@@ -26,15 +32,7 @@ export function SupportTickets({ canView, canCreate, canManage }: { canView: boo
   const [status, setStatus] = useState("");
   const [kind, setKind] = useState("");
   const [selected, setSelected] = useState("");
-  const tickets = useQuery({
-    queryKey: queryKeys.memberSupportTickets(status, kind),
-    queryFn: () => getSupportTickets({
-      ...(status === "open" || status === "in_progress" || status === "resolved" || status === "closed" ? { status } : {}),
-      ...(kind === "complaint" || kind === "request" ? { kind } : {}),
-    }),
-    enabled: canView,
-   
-  });
+  const tickets = useSupportTickets(status, kind, canView);
 
   return (
     <DashboardCard title="Tickets">
@@ -96,10 +94,10 @@ function TicketForm({ onCreated }: { onCreated: () => void }) {
 
 function TicketDetail({ id, canManage }: { id: string; canManage: boolean }) {
   const client = useQueryClient();
-  const ticket = useQuery({ queryKey: queryKeys.memberSupportTicket(id), queryFn: () => getSupportTicket(id) });
+  const ticket = useSupportTicket(id);
   function refresh() {
     void client.invalidateQueries({ queryKey: ["member-support", "tickets"] });
-    void client.invalidateQueries({ queryKey: queryKeys.memberSupportTicket(id) });
+    void client.invalidateQueries({ queryKey: memberSupportKeys.memberSupportTicket(id) });
   }
   return (
     <MemberQueryResult isLoading={ticket.isLoading} isError={ticket.isError} error={ticket.error} onRetry={() => void ticket.refetch()}>

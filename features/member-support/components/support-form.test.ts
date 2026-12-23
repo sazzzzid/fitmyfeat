@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SUPPORT_INVALID, ticketClosed, ticketCreate, ticketPatch } from "@/components/owner/support-form";
+import { SUPPORT_INVALID, ticketClosed, ticketCreate, ticketPatch } from "@/features/member-support/components/support-form";
 
 const memberId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 

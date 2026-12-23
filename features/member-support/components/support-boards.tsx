@@ -1,9 +1,9 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { announcementCreate, announcementPatch, feedbackBody, trainerMessageBody } from "@/components/owner/support-form";
-import { MemberChoice, SupportSelect } from "@/components/owner/support-members";
+import { announcementCreate, announcementPatch, feedbackBody, trainerMessageBody } from "@/features/member-support/components/support-form";
+import { MemberChoice, SupportSelect } from "@/features/member-support/components/support-members";
 import { DashboardCard } from "@/components/layout/dashboard-card";
 import { MemberQueryResult } from "@/features/members";
 import { Button } from "@/components/ui/button";
@@ -19,24 +19,22 @@ import {
   createSupportAnnouncement,
   createSupportFeedback,
   createTrainerMessage,
-  getSupportAnnouncements,
-  getSupportFeedback,
-  getTrainerMessages,
   reviewSupportFeedback,
   updateSupportAnnouncement,
-} from "@/lib/api/member-support";
-import { queryKeys } from "@/lib/api/query-keys";
+} from "@/features/member-support/api/member-support.fetchers";
+import { memberSupportKeys } from "@/features/member-support/api/member-support.keys";
 import { formatDateTime } from "@/lib/format";
-import type { SupportAnnouncement } from "@/types/member-support";
+import type { SupportAnnouncement } from "@/features/member-support/types/member-support";
 import { useTrainers } from "@/features/staff";
+import { useSupportAnnouncements, useSupportFeedback, useTrainerMessages } from "@/features/member-support/api/member-support.hooks";
 
 export function SupportFeedbackList({ canView, canCreate, canManage }: { canView: boolean; canCreate: boolean; canManage: boolean }) {
   const client = useQueryClient();
-  const feedback = useQuery({ queryKey: queryKeys.memberSupportFeedback, queryFn: getSupportFeedback, enabled: canView });
+  const feedback = useSupportFeedback(canView);
   const [error, setError] = useState<string | null>(null);
   return (
     <DashboardCard title="Feedback">
-      {canCreate ? <FeedbackForm onCreated={() => void client.invalidateQueries({ queryKey: queryKeys.memberSupportFeedback })} /> : null}
+      {canCreate ? <FeedbackForm onCreated={() => void client.invalidateQueries({ queryKey: memberSupportKeys.memberSupportFeedback })} /> : null}
       {canView ? (
         <MemberQueryResult isLoading={feedback.isLoading} isError={feedback.isError} error={feedback.error} onRetry={() => void feedback.refetch()}>
           <ul className="text-sm">
@@ -48,7 +46,7 @@ export function SupportFeedbackList({ canView, canCreate, canManage }: { canView
                 {canManage && row.status === "new" ? (
                   <Button type="button" variant="outline" size="sm" onClick={() => {
                     setError(null);
-                    void reviewSupportFeedback(row.id).then(() => void client.invalidateQueries({ queryKey: queryKeys.memberSupportFeedback })).catch((caught: unknown) => setError(getErrorMessage(caught)));
+                    void reviewSupportFeedback(row.id).then(() => void client.invalidateQueries({ queryKey: memberSupportKeys.memberSupportFeedback })).catch((caught: unknown) => setError(getErrorMessage(caught)));
                   }}>Mark reviewed</Button>
                 ) : null}
               </li>
@@ -92,7 +90,7 @@ function FeedbackForm({ onCreated }: { onCreated: () => void }) {
 export function TrainerNotes({ canView, canManage }: { canView: boolean; canManage: boolean }) {
   const client = useQueryClient();
   const { can } = usePermissions();
-  const messages = useQuery({ queryKey: queryKeys.memberSupportMessages, queryFn: getTrainerMessages, enabled: canView });
+  const messages = useTrainerMessages(canView);
   const trainers = useTrainers(canManage && can(PERMISSIONS.MANAGE_STAFF));
   const [staffId, setStaffId] = useState("");
   const [body, setBody] = useState("");
@@ -121,7 +119,7 @@ export function TrainerNotes({ canView, canManage }: { canView: boolean; canMana
           setError(null);
           void createTrainerMessage(payload).then(() => {
             setBody("");
-            void client.invalidateQueries({ queryKey: queryKeys.memberSupportMessages });
+            void client.invalidateQueries({ queryKey: memberSupportKeys.memberSupportMessages });
             toast.add({ title: "Note recorded", type: "success" });
           }).catch((caught: unknown) => setError(getErrorMessage(caught)));
         }}>
@@ -153,7 +151,7 @@ export function TrainerNotes({ canView, canManage }: { canView: boolean; canMana
 
 export function SupportAnnouncements({ canView, canCreate, canManage }: { canView: boolean; canCreate: boolean; canManage: boolean }) {
   const client = useQueryClient();
-  const notices = useQuery({ queryKey: queryKeys.memberSupportAnnouncements, queryFn: getSupportAnnouncements, enabled: canView });
+  const notices = useSupportAnnouncements(canView);
   const [draft, setDraft] = useState({ title: "", body: "", published: false });
   const [error, setError] = useState<string | null>(null);
   return (
@@ -167,7 +165,7 @@ export function SupportAnnouncements({ canView, canCreate, canManage }: { canVie
           setError(null);
           void createSupportAnnouncement(body).then(() => {
             setDraft({ title: "", body: "", published: false });
-            void client.invalidateQueries({ queryKey: queryKeys.memberSupportAnnouncements });
+            void client.invalidateQueries({ queryKey: memberSupportKeys.memberSupportAnnouncements });
           }).catch((caught: unknown) => setError(getErrorMessage(caught)));
         }}>
           <div className="space-y-2">
@@ -215,7 +213,7 @@ function NoticeRow({ item, canManage }: { item: SupportAnnouncement; canManage: 
         const body = announcementPatch(item, draft);
         if ("error" in body) return setError(body.error ?? "Support values are not valid");
         setError(null);
-        void updateSupportAnnouncement(item.id, body).then(() => void client.invalidateQueries({ queryKey: queryKeys.memberSupportAnnouncements })).catch((caught: unknown) => setError(getErrorMessage(caught)));
+        void updateSupportAnnouncement(item.id, body).then(() => void client.invalidateQueries({ queryKey: memberSupportKeys.memberSupportAnnouncements })).catch((caught: unknown) => setError(getErrorMessage(caught)));
       }}>Save</Button>
     </li>
   );

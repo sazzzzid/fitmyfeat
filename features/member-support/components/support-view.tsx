@@ -1,7 +1,7 @@
 "use client";
 
-import { SupportAnnouncements, SupportFeedbackList, TrainerNotes } from "@/components/owner/support-boards";
-import { SupportTickets } from "@/components/owner/support-tickets";
+import { SupportAnnouncements, SupportFeedbackList, TrainerNotes } from "@/features/member-support/components/support-boards";
+import { SupportTickets } from "@/features/member-support/components/support-tickets";
 import { memberCapabilities } from "@/lib/session/member-capabilities";
 import { PERMISSIONS } from "@/constants/permissions";
 import { useCurrentUser } from "@/lib/session/use-current-user";

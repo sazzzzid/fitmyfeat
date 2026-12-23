@@ -8,7 +8,7 @@ import type {
   TicketPriority,
   TicketStatus,
   TrainerMessage,
-} from "@/types/member-support";
+} from "@/features/member-support/types/member-support";
 
 export async function getSupportTickets(filters: { status?: TicketStatus; kind?: TicketKind }): Promise<{ tickets: SupportTicket[] }> {
   const params: { status?: TicketStatus; kind?: TicketKind } = {};

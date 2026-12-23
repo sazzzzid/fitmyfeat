@@ -129,6 +129,7 @@ Nothing.
 | gym-finance | 28 | 12 (into 10 hooks, plus the old `useOutstanding` hook moved in) | 0 | 107 / 753 | `components/finance/` is gone. `dashboard-model` went to `features/gym-finance/lib/` (pure logic the query options need, as in members). `FINANCE_STALE_TIME` and `RECENT_LIMIT` went to `constants.ts`. The platform types moved down to `types/platform-finance.ts` (query keys use `ChargeStatus`). The platform fetchers and `chargeStatusLabel` stay here for the admin screens, and their 5 queries stay inline, until platform-finance (Phase 5). A members handler invalidates `["gym-finance"]` through the root constant. |
 | communications | 21 | 7 (into 4 hooks; 1 in members) | 4 | 107 / 753 | Owner and admin screens, plus `components/communications/labels.ts` as `constants.ts`. `components/communications/` is gone. The automations save calls the screen callback before it awaits the refresh, as before. The send-message hook is shared by the send form and the members reminder dialog. |
 | marketing | 10 | 6 (into 5 hooks) | 0 | 107 / 753 | Its writes are hand-written handlers (follow-up). |
+| member-support | 8 | 5 (into 5 hooks) | 0 | 107 / 753 | Its writes are hand-written handlers (follow-up). |
 <!-- phase4-rows -->
 
 ### 2.5 Deferred items
@@ -325,12 +326,12 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `staff-table.tsx` | `features/staff/components/owner/staff-table.tsx` | Phase 4 |  |
 | `submit-gym-dialog.tsx` | `features/gym-setup/components/submit-gym-dialog.tsx` | Phase 4 |  |
 | `subscription-overview.tsx` | `features/subscriptions/components/owner/subscription-overview.tsx` |  |  |
-| `support-boards.tsx` | `features/member-support/components/support-boards.tsx` |  |  |
-| `support-form.test.ts` | `features/member-support/components/support-form.test.ts` |  |  |
-| `support-form.ts` | `features/member-support/components/support-form.ts` |  |  |
-| `support-members.tsx` | `features/member-support/components/support-members.tsx` |  |  |
-| `support-tickets.tsx` | `features/member-support/components/support-tickets.tsx` |  |  |
-| `support-view.tsx` | `features/member-support/components/support-view.tsx` |  |  |
+| `support-boards.tsx` | `features/member-support/components/support-boards.tsx` | Phase 4 |  |
+| `support-form.test.ts` | `features/member-support/components/support-form.test.ts` | Phase 4 |  |
+| `support-form.ts` | `features/member-support/components/support-form.ts` | Phase 4 |  |
+| `support-members.tsx` | `features/member-support/components/support-members.tsx` | Phase 4 |  |
+| `support-tickets.tsx` | `features/member-support/components/support-tickets.tsx` | Phase 4 |  |
+| `support-view.tsx` | `features/member-support/components/support-view.tsx` | Phase 4 |  |
 | `suspended-member.test.tsx` | `features/members/components/members/suspended-member.test.tsx` | Phase 3 | Q4 |
 | `website-content-editor.tsx` | `features/gym-website/components/owner/website-content-editor.tsx` |  |  |
 | `website-content-form.test.ts` | `features/gym-website/components/owner/website-content-form.test.ts` |  |  |
@@ -596,7 +597,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `marketplace-seller.ts` | `features/marketplace/seller/api/seller.fetchers.ts` |  |  |
 | `marketplace-support.ts` | `features/marketplace/support/api/support.fetchers.ts` |  |  |
 | `marketplace.ts` | `features/marketplace/admin/api/admin.fetchers.ts` |  | SPLIT across catalog, shared and reservations; 3 unused product wrappers deleted (5.3) |
-| `member-support.ts` | `features/member-support/api/member-support.fetchers.ts` |  |  |
+| `member-support.ts` | `features/member-support/api/member-support.fetchers.ts` | Phase 4 |  |
 | `members.ts` | `features/members/api/members.fetchers.ts` | Phase 3 | SPLIT: assign/renew/switch/freeze/unfreeze/leave/restore → features/members/api/memberships.fetchers.ts (Q4; plan: features/memberships) |
 | `membership-products.ts` | `features/members/api/membership-products.fetchers.ts` | Phase 3 | Q4 (plan: features/memberships) |
 | `membership-records.ts` | `features/members/api/membership-records.fetchers.ts` | Phase 3 | Q4 (plan: features/memberships) |
@@ -720,7 +721,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `marketplace-seller.ts` | `features/marketplace/seller/types.ts` |  |  |
 | `marketplace-support.ts` | `features/marketplace/support/types.ts` |  |  |
 | `marketplace.ts` | `features/marketplace/shared/types.ts` |  |  |
-| `member-support.ts` | `features/member-support/types/member-support.ts` |  |  |
+| `member-support.ts` | `features/member-support/types/member-support.ts` | Phase 4 |  |
 | `member.ts` | `features/members/types/member.ts` | Phase 3 | Q7: SPLIT, PaymentMethod and PAYMENT_METHODS stay in types/payment.ts |
 | `membership-product.ts` | `features/members/types/membership-product.ts` | Phase 3 |  |
 | `organization.ts` | `features/organizations/types/organization.ts` |  |  |

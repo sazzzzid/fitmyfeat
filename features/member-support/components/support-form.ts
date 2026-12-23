@@ -1,4 +1,4 @@
-import type { SupportAnnouncement, SupportTicket, TicketKind, TicketPriority } from "@/types/member-support";
+import type { SupportAnnouncement, SupportTicket, TicketKind, TicketPriority } from "@/features/member-support/types/member-support";
 
 export const SUPPORT_INVALID = "Support values are not valid";
 

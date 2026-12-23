@@ -1,6 +1,6 @@
 "use client";
 
-import { SupportView } from "@/components/owner/support-view";
+import { SupportView } from "@/features/member-support";
 import { memberCapabilities } from "@/lib/session/member-capabilities";
 import { MembersGate } from "@/features/members";
 import { ForbiddenBlock } from "@/components/layout/page-states";
