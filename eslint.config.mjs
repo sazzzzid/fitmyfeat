@@ -5,7 +5,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
-// Import boundaries for the feature-based structure. See docs/feature-structure.md.
+// Import boundaries for the feature-based structure. See AGENTS.md.
 const BOUNDARY_SEVERITY = "error";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));

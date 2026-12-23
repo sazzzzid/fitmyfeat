@@ -1,6 +1,6 @@
 # FitMyFeat
 
-The frontend for FitMyFeat, a gym SaaS. See `docs/ARCHITECTURE.md` for the folder layout, roles, and the session model.
+The frontend for FitMyFeat, a gym SaaS. See `AGENTS.md` for the folder layout, the import rules and where new code goes.
 
 ```bash
 cp .env.example .env.local

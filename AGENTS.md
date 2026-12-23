@@ -31,8 +31,6 @@ Before the final response, run one reporting pass. If candidates remain, from th
 
 ## FitMyFeat frontend
 
-Read `docs/ARCHITECTURE.md` (what the app does and how it is built), `docs/feature-structure.md` (folders, layers, import rules, where a new file goes) and `.kiro/steering/frontend-rules.md` (the engineering rules) before changing code.
-
 ### Structure
 - `app/` holds routes only. A page composes one feature component.
 - `features/<name>/` holds one business domain; the marketplace is split into `features/marketplace/<sub>/`. Inside a feature: `api/` (`<name>.fetchers.ts`, `<name>.keys.ts`, `<name>.queries.ts`, `<name>.hooks.ts`), `components/`, and as needed `lib/`, `schemas/`, `types/`, `constants.ts`, and an `index.ts` with named exports.
@@ -49,7 +47,7 @@ Read `docs/ARCHITECTURE.md` (what the app does and how it is built), `docs/featu
 - Fetchers and keys import no React, TanStack Query or Next.js. Hooks don't navigate or show UI.
 
 ### Where a new file goes
-Endpoint call: the owning feature's `api/<name>.fetchers.ts`. Read: query options plus a hook. Write: a mutation hook. Screen: the feature's `components/`. Form schema: `schemas/`. API type: the feature's `types/`, or `types/` if several layers share it. New domain: a new `features/<name>/` with an `index.ts`. The full table is in `docs/feature-structure.md`.
+Endpoint call: the owning feature's `api/<name>.fetchers.ts`. Read: query options plus a hook. Write: a mutation hook. Screen: the feature's `components/`. Form schema: `schemas/`. API type: the feature's `types/`, or `types/` if several layers share it. New domain: a new `features/<name>/` with an `index.ts`.
 
 ### Before you finish
 Run `pnpm typecheck`, `pnpm test`, `pnpm lint` and `pnpm build`.
