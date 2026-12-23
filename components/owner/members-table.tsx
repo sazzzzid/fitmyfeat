@@ -11,7 +11,12 @@ import { membersQueryStatus, type AccountListFilter, type MemberListFilter } fro
 import { memberContactText } from "@/components/owner/member-contact";
 import { memberImageUrl } from "@/components/owner/member-image";
 import { MemberGymBlocked } from "@/components/owner/member-gym-blocked";
-import { membershipActions, type MembershipActionName } from "@/components/owner/membership-actions";
+import {
+  isPlanActionBlocked,
+  membershipActions,
+  SUSPENDED_PLAN_HINT,
+  type MembershipActionName,
+} from "@/components/owner/membership-actions";
 import {
   MembershipActionDialog,
   type MembershipConfirmAction,
@@ -234,8 +239,15 @@ export function MembersTable({
                               <EllipsisVerticalIcon />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
+                              {visible.some((action) => isPlanActionBlocked(member.accountStatus, action)) ? (
+                                <p className="max-w-56 px-1.5 py-1 text-xs text-muted-foreground">{SUSPENDED_PLAN_HINT}</p>
+                              ) : null}
                               {visible.map((action) => (
-                                <DropdownMenuItem key={action} onClick={() => runAction(action, member)}>
+                                <DropdownMenuItem
+                                  key={action}
+                                  disabled={isPlanActionBlocked(member.accountStatus, action)}
+                                  onClick={() => runAction(action, member)}
+                                >
                                   {ACTION_LABEL[action]}
                                 </DropdownMenuItem>
                               ))}

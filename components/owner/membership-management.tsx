@@ -6,6 +6,7 @@ import { useState } from "react";
 import { isMemberGymBlocked } from "@/components/owner/member-access";
 import { memberCapabilities } from "@/components/owner/member-capabilities";
 import { MemberGymBlocked } from "@/components/owner/member-gym-blocked";
+import { isPlanActionBlocked, SUSPENDED_PLAN_HINT } from "@/components/owner/membership-actions";
 import { MembershipChangeDialog, type MembershipChangeMode } from "@/components/owner/membership-change-dialog";
 import { DashboardCard } from "@/components/owner/dashboard-card";
 import { ForbiddenBlock } from "@/components/layout/page-states";
@@ -105,12 +106,24 @@ function Expired({
                 {membership.productName} · Ended {formatDate(membership.currentPeriodEnd)} · {membership.accountStatus}
               </p>
               {canManage ? (
-                <div className="flex flex-wrap gap-2">
-                  {(["renew", "extend", "upgrade", "downgrade"] as const).map((mode) => (
-                    <Button key={mode} type="button" variant="outline" className="h-8 capitalize" onClick={() => setAction({ mode, member: membership })}>
-                      {mode}
-                    </Button>
-                  ))}
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap gap-2">
+                    {(["renew", "extend", "upgrade", "downgrade"] as const).map((mode) => (
+                      <Button
+                        key={mode}
+                        type="button"
+                        variant="outline"
+                        className="h-8 capitalize"
+                        disabled={isPlanActionBlocked(membership.accountStatus, mode)}
+                        onClick={() => setAction({ mode, member: membership })}
+                      >
+                        {mode}
+                      </Button>
+                    ))}
+                  </div>
+                  {membership.accountStatus === "suspended" ? (
+                    <p className="text-xs text-muted-foreground">{SUSPENDED_PLAN_HINT}</p>
+                  ) : null}
                 </div>
               ) : null}
             </li>

@@ -1,4 +1,4 @@
-import { MEMBERSHIP_STATUS, type Membership } from "@/types/member";
+import { MEMBERSHIP_STATUS, type AccountStatus, type Membership } from "@/types/member";
 
 export type MembershipActionName = "assign" | "renew" | "switch" | "freeze" | "unfreeze" | "leave" | "restore";
 
@@ -29,3 +29,27 @@ export function membershipActions(member: MembershipActionMember): MembershipAct
       return ["renew", "switch", "leave"];
   }
 }
+
+/** Every action that gives a member plan time. Freeze, edit, leave, cancellation and activate are not here. */
+export type PlanTimeAction = "assign" | "renew" | "switch" | "upgrade" | "downgrade" | "extend" | "unfreeze";
+
+const PLAN_TIME_ACTIONS: ReadonlySet<string> = new Set<PlanTimeAction>([
+  "assign",
+  "renew",
+  "switch",
+  "upgrade",
+  "downgrade",
+  "extend",
+  "unfreeze",
+]);
+
+export const SUSPENDED_PLAN_HINT = "Activate this member to change their plan.";
+
+/**
+ * The API answers 409 "Member is suspended" to these actions for a suspended account. An inactive account
+ * is not blocked. This only disables buttons; a stale row still shows the API message.
+ */
+export function isPlanActionBlocked(accountStatus: AccountStatus | null | undefined, action: string): boolean {
+  return accountStatus === "suspended" && PLAN_TIME_ACTIONS.has(action);
+}
+

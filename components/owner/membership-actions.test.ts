@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { membershipActions, type MembershipActionMember } from "@/components/owner/membership-actions";
+import { isPlanActionBlocked, membershipActions, type MembershipActionMember } from "@/components/owner/membership-actions";
 import { MEMBERSHIP_STATUS, type Membership } from "@/types/member";
 
 function row(
@@ -51,3 +51,29 @@ describe("membershipActions", () => {
     expect(membershipActions(row(null))).not.toContain("switch");
   });
 });
+
+describe("isPlanActionBlocked", () => {
+  const blocked = ["assign", "renew", "switch", "upgrade", "downgrade", "extend", "unfreeze"];
+  const allowed = ["freeze", "edit", "leave", "restore", "cancel", "activate"];
+
+  it("blocks the seven plan-time actions for a suspended member", () => {
+    for (const action of blocked) {
+      expect(isPlanActionBlocked("suspended", action)).toBe(true);
+    }
+  });
+
+  it("keeps freeze, edit, leave, cancellation and activate for a suspended member", () => {
+    for (const action of allowed) {
+      expect(isPlanActionBlocked("suspended", action)).toBe(false);
+    }
+  });
+
+  it("does not block an active or inactive member", () => {
+    for (const action of blocked) {
+      expect(isPlanActionBlocked("active", action)).toBe(false);
+      expect(isPlanActionBlocked("inactive", action)).toBe(false);
+      expect(isPlanActionBlocked(undefined, action)).toBe(false);
+    }
+  });
+});
+

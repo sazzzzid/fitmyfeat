@@ -11,6 +11,7 @@ import {
   toPaymentRequest,
   type MembershipPaymentValues,
 } from "@/components/owner/membership-payment-schema";
+import { isPlanActionBlocked, SUSPENDED_PLAN_HINT } from "@/components/owner/membership-actions";
 import { LIST_PRICE_NOTE, MembershipPaymentFields } from "@/components/owner/membership-payment-fields";
 import { ROUTES } from "@/constants/routes";
 import {
@@ -116,7 +117,13 @@ function AssignMembershipForm({
       onClose();
     },
   });
-  const submit = form.handleSubmit((values) => save.mutate(values));
+  // A suspended account cannot get plan time. A stale row still shows the API's 409 message.
+  const blocked = isPlanActionBlocked(member.accountStatus, mode);
+  const submit = form.handleSubmit((values) => {
+    if (!blocked) {
+      save.mutate(values);
+    }
+  });
 
   function chooseProduct(id: string) {
     setProductId(id);
@@ -187,6 +194,7 @@ function AssignMembershipForm({
           />
         </form>
       )}
+      {blocked ? <p className="text-sm text-muted-foreground">{SUSPENDED_PLAN_HINT}</p> : null}
       {save.isError ? (
         <p className="text-sm text-destructive" role="alert">{getErrorMessage(save.error)}</p>
       ) : null}
@@ -196,7 +204,7 @@ function AssignMembershipForm({
           <Button
             type="submit"
             form="membership-sale-form"
-            disabled={!ready || save.isPending}
+            disabled={!ready || save.isPending || blocked}
           >
             {save.isPending
               ? mode === "switch" ? "Switching" : "Assigning"

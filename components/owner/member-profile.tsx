@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { MemberDialog } from "@/components/owner/member-dialog";
+import { SUSPENDED_PLAN_HINT } from "@/components/owner/membership-actions";
 import { memberCapabilities } from "@/components/owner/member-capabilities";
 import { isMemberGymBlocked } from "@/components/owner/member-access";
 import { documentFileError, noteBody } from "@/components/owner/member-record-form";
@@ -178,6 +179,9 @@ function ProfileHeader({ member, canManage }: { member: MemberProfile; canManage
           {member.accountStatus !== "inactive" ? <Button type="button" variant="outline" disabled={pending} onClick={() => void changeStatus("inactive")}>Deactivate</Button> : null}
           {member.accountStatus !== "suspended" ? <Button type="button" variant="outline" disabled={pending} onClick={() => void changeStatus("suspended")}>Suspend</Button> : null}
         </div>
+      ) : null}
+      {member.accountStatus === "suspended" && !left ? (
+        <p className="text-sm text-muted-foreground">{SUSPENDED_PLAN_HINT}</p>
       ) : null}
       {error ? <p className="text-sm text-destructive" role="alert">{error}</p> : null}
       <p className="text-xs text-muted-foreground">Account status does not mark the member as left and does not freeze the membership. Leave is a separate action on the members list.</p>
