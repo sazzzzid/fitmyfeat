@@ -7,7 +7,7 @@ import {
   incidentBody,
   redisText,
   restoreBody,
-} from "@/components/admin/technical-operations-form";
+} from "@/features/technical-operations/components/technical-operations-form";
 
 const BACKUP = "11111111-1111-4111-8111-111111111111";
 

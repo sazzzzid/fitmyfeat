@@ -1,8 +1,8 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { clientLogBody, formatMib, formatUptime, redisText } from "@/components/admin/technical-operations-form";
+import { clientLogBody, formatMib, formatUptime, redisText } from "@/features/technical-operations/components/technical-operations-form";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
@@ -10,25 +10,14 @@ import { StatusPill } from "@/components/layout/status-pill";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
-import {
-  createOperationsLog,
-  getMonitoring,
-  getOperationsJobs,
-  getOperationsLogs,
-  getOperationsSecurity,
-} from "@/lib/api/technical-operations";
+import { technicalOperationsKeys } from "@/features/technical-operations/api/technical-operations.keys";
+import { createOperationsLog } from "@/features/technical-operations/api/technical-operations.fetchers";
 import { formatCount, formatDateTime } from "@/lib/format";
-import type { MonitoringSnapshot } from "@/types/technical-operations";
-
-const REFRESH_MS = 15_000;
+import type { MonitoringSnapshot } from "@/features/technical-operations/types/technical-operations";
+import { useMonitoring, useTechnicalJobs, useTechnicalLogs, useTechnicalSecurity } from "@/features/technical-operations/api/technical-operations.hooks";
 
 export function TechnicalMonitoring() {
-  const monitoring = useQuery({
-    queryKey: queryKeys.technicalMonitoring,
-    queryFn: getMonitoring,
-    refetchInterval: REFRESH_MS,
-  });
+  const monitoring = useMonitoring();
 
   return (
     <div className="space-y-6">
@@ -95,7 +84,7 @@ function Fact({ label, value, detail }: { label: string; value: string; detail: 
 
 function Logs() {
   const queryClient = useQueryClient();
-  const logs = useQuery({ queryKey: queryKeys.technicalLogs, queryFn: getOperationsLogs });
+  const logs = useTechnicalLogs();
   const [level, setLevel] = useState("error");
   const [message, setMessage] = useState("");
   const [path, setPath] = useState("");
@@ -144,7 +133,7 @@ function Logs() {
               setMessage("");
               setPath("");
               toast.add({ title: "Log recorded", type: "success" });
-              await queryClient.invalidateQueries({ queryKey: queryKeys.technicalLogs });
+              await queryClient.invalidateQueries({ queryKey: technicalOperationsKeys.technicalLogs });
             })
             .catch((error: unknown) => setNotice(getErrorMessage(error)))
             .finally(() => setPending(false));
@@ -167,7 +156,7 @@ function Logs() {
 }
 
 function Jobs() {
-  const jobs = useQuery({ queryKey: queryKeys.technicalJobs, queryFn: getOperationsJobs });
+  const jobs = useTechnicalJobs();
   return (
     <section className="space-y-4 rounded-xl border border-border bg-card px-6 py-5">
       <h3 className="text-base font-semibold">Jobs</h3>
@@ -191,7 +180,7 @@ function Jobs() {
 }
 
 function Security() {
-  const security = useQuery({ queryKey: queryKeys.technicalSecurity, queryFn: getOperationsSecurity });
+  const security = useTechnicalSecurity();
   return (
     <section className="space-y-4 rounded-xl border border-border bg-card px-6 py-5">
       <h3 className="text-base font-semibold">Security</h3>

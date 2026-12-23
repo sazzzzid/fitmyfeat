@@ -1,8 +1,8 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { backupBody, deploymentBody, incidentBody, restoreBody } from "@/components/admin/technical-operations-form";
+import { backupBody, deploymentBody, incidentBody, restoreBody } from "@/features/technical-operations/components/technical-operations-form";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
@@ -13,21 +13,18 @@ import { toast } from "@/components/ui/toast";
 import { PERMISSIONS } from "@/constants/permissions";
 import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
+import { technicalOperationsKeys } from "@/features/technical-operations/api/technical-operations.keys";
 import {
   completeRestore,
   createBackup,
   createDeployment,
   createIncident,
   createRestore,
-  getBackups,
-  getDeployments,
-  getIncidents,
-  getRestores,
   rejectRestore,
   resolveIncident,
-} from "@/lib/api/technical-operations";
+} from "@/features/technical-operations/api/technical-operations.fetchers";
 import { formatDateTime } from "@/lib/format";
+import { useBackups, useDeployments, useIncidents, useRestores } from "@/features/technical-operations/api/technical-operations.hooks";
 
 export function TechnicalRecords() {
   const { can } = usePermissions();
@@ -45,7 +42,7 @@ export function TechnicalRecords() {
 
 function Backups({ canManage }: { canManage: boolean }) {
   const queryClient = useQueryClient();
-  const backups = useQuery({ queryKey: queryKeys.technicalBackups, queryFn: getBackups });
+  const backups = useBackups();
   const [label, setLabel] = useState("");
   const [status, setStatus] = useState("recorded");
   const [note, setNote] = useState("");
@@ -85,7 +82,7 @@ function Backups({ canManage }: { canManage: boolean }) {
                 setLabel("");
                 setNote("");
                 toast.add({ title: "Backup recorded", type: "success" });
-                await queryClient.invalidateQueries({ queryKey: queryKeys.technicalBackups });
+                await queryClient.invalidateQueries({ queryKey: technicalOperationsKeys.technicalBackups });
               })
               .catch((error: unknown) => setMessage(getErrorMessage(error)))
               .finally(() => setPending(false));
@@ -110,8 +107,8 @@ function Backups({ canManage }: { canManage: boolean }) {
 
 function Restores({ canManage }: { canManage: boolean }) {
   const queryClient = useQueryClient();
-  const restores = useQuery({ queryKey: queryKeys.technicalRestores, queryFn: getRestores });
-  const backups = useQuery({ queryKey: queryKeys.technicalBackups, queryFn: getBackups, enabled: canManage });
+  const restores = useRestores();
+  const backups = useBackups(canManage);
   const [backupId, setBackupId] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [note, setNote] = useState("");
@@ -125,7 +122,7 @@ function Restores({ canManage }: { canManage: boolean }) {
     setMessage(null);
     try {
       await (action === "reject" ? rejectRestore(id) : completeRestore(id));
-      await queryClient.invalidateQueries({ queryKey: queryKeys.technicalRestores });
+      await queryClient.invalidateQueries({ queryKey: technicalOperationsKeys.technicalRestores });
     } catch (error) {
       setMessage(getErrorMessage(error));
     } finally {
@@ -175,7 +172,7 @@ function Restores({ canManage }: { canManage: boolean }) {
                 setConfirmation("");
                 setNote("");
                 toast.add({ title: "Restore recorded", type: "success" });
-                await queryClient.invalidateQueries({ queryKey: queryKeys.technicalRestores });
+                await queryClient.invalidateQueries({ queryKey: technicalOperationsKeys.technicalRestores });
               })
               .catch((error: unknown) => setMessage(getErrorMessage(error)))
               .finally(() => setPending(null));
@@ -199,7 +196,7 @@ function Restores({ canManage }: { canManage: boolean }) {
 
 function Deployments({ canManage }: { canManage: boolean }) {
   const queryClient = useQueryClient();
-  const deployments = useQuery({ queryKey: queryKeys.technicalDeployments, queryFn: getDeployments });
+  const deployments = useDeployments();
   const [environmentLabel, setEnvironmentLabel] = useState("production");
   const [version, setVersion] = useState("");
   const [note, setNote] = useState("");
@@ -239,7 +236,7 @@ function Deployments({ canManage }: { canManage: boolean }) {
                 setVersion("");
                 setNote("");
                 toast.add({ title: "Deployment recorded", type: "success" });
-                await queryClient.invalidateQueries({ queryKey: queryKeys.technicalDeployments });
+                await queryClient.invalidateQueries({ queryKey: technicalOperationsKeys.technicalDeployments });
               })
               .catch((error: unknown) => setMessage(getErrorMessage(error)))
               .finally(() => setPending(false));
@@ -264,7 +261,7 @@ function Deployments({ canManage }: { canManage: boolean }) {
 
 function Incidents({ canManage }: { canManage: boolean }) {
   const queryClient = useQueryClient();
-  const incidents = useQuery({ queryKey: queryKeys.technicalIncidents, queryFn: getIncidents });
+  const incidents = useIncidents();
   const [title, setTitle] = useState("");
   const [severity, setSeverity] = useState("minor");
   const [summary, setSummary] = useState("");
@@ -297,7 +294,7 @@ function Incidents({ canManage }: { canManage: boolean }) {
                   setPending(row.id);
                   setMessage(null);
                   void resolveIncident(row.id)
-                    .then(() => queryClient.invalidateQueries({ queryKey: queryKeys.technicalIncidents }))
+                    .then(() => queryClient.invalidateQueries({ queryKey: technicalOperationsKeys.technicalIncidents }))
                     .catch((error: unknown) => setMessage(getErrorMessage(error)))
                     .finally(() => setPending(null));
                 }}
@@ -326,7 +323,7 @@ function Incidents({ canManage }: { canManage: boolean }) {
                 setTitle("");
                 setSummary("");
                 toast.add({ title: "Incident recorded", type: "success" });
-                await queryClient.invalidateQueries({ queryKey: queryKeys.technicalIncidents });
+                await queryClient.invalidateQueries({ queryKey: technicalOperationsKeys.technicalIncidents });
               })
               .catch((error: unknown) => setMessage(getErrorMessage(error)))
               .finally(() => setPending(null));

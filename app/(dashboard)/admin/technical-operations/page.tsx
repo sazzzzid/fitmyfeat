@@ -1,7 +1,6 @@
 "use client";
 
-import { TechnicalMonitoring } from "@/components/admin/technical-monitoring";
-import { TechnicalRecords } from "@/components/admin/technical-records";
+import { TechnicalMonitoring, TechnicalRecords } from "@/features/technical-operations";
 import { PageHeader } from "@/components/layout/page-header";
 import { ForbiddenBlock, LoadingBlock } from "@/components/layout/page-states";
 import { PERMISSIONS } from "@/constants/permissions";

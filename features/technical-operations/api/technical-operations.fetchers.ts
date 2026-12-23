@@ -8,7 +8,7 @@ import type {
   OperationsSecurity,
   RestoreRecord,
   ScheduledJob,
-} from "@/types/technical-operations";
+} from "@/features/technical-operations/types/technical-operations";
 
 export async function getMonitoring(): Promise<MonitoringSnapshot> {
   const response = await apiClient.get<MonitoringSnapshot>("/operations/monitoring");

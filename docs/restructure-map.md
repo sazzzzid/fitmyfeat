@@ -154,6 +154,7 @@ Nothing.
 | platform-support | 9 | 9 (into 9 hooks) | 0 | 107 / 753 | The hooks are named `useSupport…` so they don't read like the member-support or saas-onboarding hooks. The tickets hook takes the filter object the screen already computes, so the request params are unchanged. The ticket and publishing writes are hand-written handlers (follow-up). They still invalidate literal `["support", "tickets"]` prefixes. |
 | platform-settings | 5 | 1 | 0 | 107 / 753 | The save is a hand-written handler (follow-up). |
 | operations | 3 | 1 | 0 | 107 / 753 | First half of the `dashboard.ts` split (2.2). `getDashboardOperations` came out of `lib/api/dashboard.ts` into `api/operations.fetchers.ts`, and the four `Operations*` types out of `types/dashboard.ts` into `types/operations.ts`. The rest moves with admin-dashboard. The `dashboardOperations` key moved to `operations.keys.ts`. The organization lifecycle handler still refreshes it, so the index exports `operationsKeys` until the handler follow-up gives it a hook. |
+| technical-operations | 6 | 9 (into 8 hooks) | 0 | 107 / 753 | `REFRESH_MS` (15 s, the monitoring refetch interval) moved from the monitoring component to `constants.ts` so the query options can use it, as `FINANCE_STALE_TIME` did. The backups query is used with and without `enabled`, so its hook defaults `enabled` to `true`. The record and log writes are hand-written handlers (follow-up). |
 <!-- phase5-rows -->
 ### 2.5 Deferred items
 
@@ -453,10 +454,10 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `support-organization.tsx` | `features/platform-support/components/support-organization.tsx` | Phase 5 |  |
 | `support-publishing.tsx` | `features/platform-support/components/support-publishing.tsx` | Phase 5 |  |
 | `support-tickets.tsx` | `features/platform-support/components/support-tickets.tsx` | Phase 5 |  |
-| `technical-monitoring.tsx` | `features/technical-operations/components/technical-monitoring.tsx` |  |  |
-| `technical-operations-form.test.ts` | `features/technical-operations/components/technical-operations-form.test.ts` |  |  |
-| `technical-operations-form.ts` | `features/technical-operations/components/technical-operations-form.ts` |  |  |
-| `technical-records.tsx` | `features/technical-operations/components/technical-records.tsx` |  |  |
+| `technical-monitoring.tsx` | `features/technical-operations/components/technical-monitoring.tsx` | Phase 5 |  |
+| `technical-operations-form.test.ts` | `features/technical-operations/components/technical-operations-form.test.ts` | Phase 5 |  |
+| `technical-operations-form.ts` | `features/technical-operations/components/technical-operations-form.ts` | Phase 5 |  |
+| `technical-records.tsx` | `features/technical-operations/components/technical-records.tsx` | Phase 5 |  |
 | `template-changes.test.ts` | `features/staff/components/admin/template-changes.test.ts` | Phase 4 |  |
 | `template-changes.ts` | `features/staff/components/admin/template-changes.ts` | Phase 4 |  |
 | `user-profile-panels.tsx` | `features/users/components/user-profile-panels.tsx` | Phase 5 |  |
@@ -647,7 +648,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `staff.ts` | `features/staff/api/staff.fetchers.ts` | Phase 4 |  |
 | `subscriptions.ts` | `features/subscriptions/api/subscriptions.fetchers.ts` | Phase 4 |  |
 | `support.ts` | `features/platform-support/api/support.fetchers.ts` | Phase 5 |  |
-| `technical-operations.ts` | `features/technical-operations/api/technical-operations.fetchers.ts` |  |  |
+| `technical-operations.ts` | `features/technical-operations/api/technical-operations.fetchers.ts` | Phase 5 |  |
 | `users.ts` | `features/users/api/users.fetchers.ts` | Phase 5 |  |
 | `websites.ts` | `features/platform-website/api/websites.fetchers.ts` | Phase 5 |  |
 
@@ -763,7 +764,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `staff.ts` | `features/staff/types/staff.ts` | Phase 4 |  |
 | `subscription.ts` | `features/subscriptions/types/subscription.ts` | Phase 4 |  |
 | `support.ts` | `features/platform-support/types/support.ts` | Phase 5 |  |
-| `technical-operations.ts` | `features/technical-operations/types/technical-operations.ts` |  |  |
+| `technical-operations.ts` | `features/technical-operations/types/technical-operations.ts` | Phase 5 |  |
 | `user.ts` | `features/users/types/user.ts` | Phase 5 |  |
 | `website.ts` | `features/platform-website/types/website.ts` | Phase 5 | Q7: SPLIT, GymWebsite stays in types/gym-website-host.ts |
 
