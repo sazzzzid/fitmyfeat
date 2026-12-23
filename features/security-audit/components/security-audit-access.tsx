@@ -1,9 +1,9 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
-import { isResourceId } from "@/components/admin/security-audit-form";
+import { isResourceId } from "@/features/security-audit/components/security-audit-form";
 import { FormField } from "@/components/layout/form-field";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import {
@@ -21,18 +21,11 @@ import { PERMISSIONS } from "@/constants/permissions";
 import { organizationPath, userPath } from "@/constants/routes";
 import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage } from "@/lib/api/client";
-import {
-  getApiAccess,
-  getAuditLogins,
-  getAuditSessions,
-  getDataAccess,
-  getSecurityAlerts,
-  getUserAuditLogins,
-  revokeAuditSession,
-} from "@/lib/api/security-audit";
-import { queryKeys } from "@/lib/api/query-keys";
+import { revokeAuditSession } from "@/features/security-audit/api/security-audit.fetchers";
+import { securityAuditKeys } from "@/features/security-audit/api/security-audit.keys";
 import { formatDateTime } from "@/lib/format";
-import type { AuditSession } from "@/types/security-audit";
+import type { AuditSession } from "@/features/security-audit/types/security-audit";
+import { useSecurityAlerts, useSecurityApiAccess, useSecurityDataAccess, useSecurityLogins, useSecuritySessions, useSecurityUserLogins } from "@/features/security-audit/api/security-audit.hooks";
 
 export function SecurityAuditAccess() {
   return (
@@ -49,10 +42,7 @@ export function SecurityAuditAccess() {
 }
 
 function Logins({ result, title, empty }: { result: "" | "invalid_credentials"; title: string; empty: string }) {
-  const logins = useQuery({
-    queryKey: queryKeys.securityLogins(result),
-    queryFn: () => getAuditLogins(result || undefined),
-  });
+  const logins = useSecurityLogins(result);
   return (
     <section className="space-y-4 rounded-xl border border-border bg-card px-6 py-5">
       <h2 className="text-base font-semibold">{title}</h2>
@@ -75,15 +65,7 @@ function AccountLogins() {
   const [userId, setUserId] = useState("");
   const [opened, setOpened] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const logins = useQuery({
-    queryKey: queryKeys.securityUserLogins(opened ?? ""),
-    queryFn: async () => {
-      const result = await getUserAuditLogins(opened ?? "");
-      await queryClient.invalidateQueries({ queryKey: queryKeys.securityDataAccess });
-      return result;
-    },
-    enabled: opened !== null,
-  });
+  const logins = useSecurityUserLogins(opened, opened !== null);
 
   return (
     <section className="space-y-4 rounded-xl border border-border bg-card px-6 py-5">
@@ -100,7 +82,7 @@ function AccountLogins() {
           }
           setMessage(null);
           if (opened === userId) {
-            void queryClient.invalidateQueries({ queryKey: queryKeys.securityUserLogins(userId) });
+            void queryClient.invalidateQueries({ queryKey: securityAuditKeys.securityUserLogins(userId) });
           } else {
             setOpened(userId);
           }
@@ -124,7 +106,7 @@ function AccountLogins() {
 }
 
 function Alerts() {
-  const alerts = useQuery({ queryKey: queryKeys.securityAlerts, queryFn: getSecurityAlerts });
+  const alerts = useSecurityAlerts();
   return (
     <section className="space-y-4 rounded-xl border border-border bg-card px-6 py-5">
       <h2 className="text-base font-semibold">Alerts</h2>
@@ -148,7 +130,7 @@ function Sessions() {
   const { can } = usePermissions();
   const canRevoke = can(PERMISSIONS.MANAGE_USERS);
   const queryClient = useQueryClient();
-  const sessions = useQuery({ queryKey: queryKeys.securitySessions, queryFn: getAuditSessions });
+  const sessions = useSecuritySessions();
   const [selected, setSelected] = useState<AuditSession | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -194,7 +176,7 @@ function Sessions() {
                   .then(async () => {
                     toast.add({ title: "Session revoked", type: "success" });
                     setSelected(null);
-                    await queryClient.invalidateQueries({ queryKey: queryKeys.securitySessions });
+                    await queryClient.invalidateQueries({ queryKey: securityAuditKeys.securitySessions });
                     await queryClient.invalidateQueries({ queryKey: ["security-audit", "logs"] });
                   })
                   .catch((error: unknown) => setMessage(getErrorMessage(error)))
@@ -211,7 +193,7 @@ function Sessions() {
 }
 
 function ApiAccess() {
-  const access = useQuery({ queryKey: queryKeys.securityApiAccess, queryFn: getApiAccess });
+  const access = useSecurityApiAccess();
   return (
     <section className="space-y-4 rounded-xl border border-border bg-card px-6 py-5">
       <h2 className="text-base font-semibold">API access</h2>
@@ -234,7 +216,7 @@ function ApiAccess() {
 }
 
 function DataAccess() {
-  const records = useQuery({ queryKey: queryKeys.securityDataAccess, queryFn: getDataAccess });
+  const records = useSecurityDataAccess();
   return (
     <section className="space-y-4 rounded-xl border border-border bg-card px-6 py-5">
       <h2 className="text-base font-semibold">Data access</h2>

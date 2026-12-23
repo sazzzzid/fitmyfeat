@@ -1,20 +1,20 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { auditDetailText } from "@/features/access-control";
-import { AUDIT_CATEGORIES, auditLogQuery, isResourceId } from "@/components/admin/security-audit-form";
+import { AUDIT_CATEGORIES, auditLogQuery, isResourceId } from "@/features/security-audit/components/security-audit-form";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { ROUTES, organizationPath } from "@/constants/routes";
 import { getErrorMessage } from "@/lib/api/client";
-import { getAuditLogs, getOrganizationActivity } from "@/lib/api/security-audit";
-import { queryKeys } from "@/lib/api/query-keys";
+import { securityAuditKeys } from "@/features/security-audit/api/security-audit.keys";
 import { formatDateTime } from "@/lib/format";
-import type { AuditEntry } from "@/types/security-audit";
+import type { AuditEntry } from "@/features/security-audit/types/security-audit";
+import { useSecurityAuditLogs, useSecurityOrganizationActivity } from "@/features/security-audit/api/security-audit.hooks";
 
 export function SecurityAuditLog() {
   const [category, setCategory] = useState("admin");
@@ -22,11 +22,7 @@ export function SecurityAuditLog() {
   const [applied, setApplied] = useState({ category: "admin", gymId: "" });
   const [message, setMessage] = useState<string | null>(null);
   const query = auditLogQuery(applied.category, applied.gymId);
-  const logs = useQuery({
-    queryKey: queryKeys.securityAuditLogs(applied.category, applied.gymId),
-    queryFn: () => getAuditLogs("error" in query ? {} : query),
-    enabled: !("error" in query),
-  });
+  const logs = useSecurityAuditLogs(applied.category, applied.gymId, query, !("error" in query));
   const help = AUDIT_CATEGORIES.find((item) => item.value === category)?.help;
 
   return (
@@ -97,15 +93,7 @@ function OrganizationActivity() {
   const [gymId, setGymId] = useState("");
   const [opened, setOpened] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const activity = useQuery({
-    queryKey: queryKeys.securityAuditActivity(opened ?? ""),
-    queryFn: async () => {
-      const result = await getOrganizationActivity(opened ?? "");
-      await queryClient.invalidateQueries({ queryKey: queryKeys.securityDataAccess });
-      return result;
-    },
-    enabled: opened !== null,
-  });
+  const activity = useSecurityOrganizationActivity(opened, opened !== null);
 
   return (
     <section className="space-y-4 rounded-xl border border-border bg-card px-6 py-5">
@@ -124,7 +112,7 @@ function OrganizationActivity() {
           }
           setMessage(null);
           if (opened === gymId) {
-            void queryClient.invalidateQueries({ queryKey: queryKeys.securityAuditActivity(gymId) });
+            void queryClient.invalidateQueries({ queryKey: securityAuditKeys.securityAuditActivity(gymId) });
           } else {
             setOpened(gymId);
           }

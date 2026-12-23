@@ -1,8 +1,7 @@
 "use client";
 
 import { AuditLogTable } from "@/features/audit-log";
-import { SecurityAuditAccess } from "@/components/admin/security-audit-access";
-import { SecurityAuditLog } from "@/components/admin/security-audit-log";
+import { SecurityAuditAccess, SecurityAuditLog } from "@/features/security-audit";
 import { PageHeader } from "@/components/layout/page-header";
 import { ForbiddenBlock, LoadingBlock } from "@/components/layout/page-states";
 import { PERMISSIONS } from "@/constants/permissions";

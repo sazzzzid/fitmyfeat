@@ -155,6 +155,7 @@ Nothing.
 | platform-settings | 5 | 1 | 0 | 107 / 753 | The save is a hand-written handler (follow-up). |
 | operations | 3 | 1 | 0 | 107 / 753 | First half of the `dashboard.ts` split (2.2). `getDashboardOperations` came out of `lib/api/dashboard.ts` into `api/operations.fetchers.ts`, and the four `Operations*` types out of `types/dashboard.ts` into `types/operations.ts`. The rest moves with admin-dashboard. The `dashboardOperations` key moved to `operations.keys.ts`. The organization lifecycle handler still refreshes it, so the index exports `operationsKeys` until the handler follow-up gives it a hook. |
 | technical-operations | 6 | 9 (into 8 hooks) | 0 | 107 / 753 | `REFRESH_MS` (15 s, the monitoring refetch interval) moved from the monitoring component to `constants.ts` so the query options can use it, as `FINANCE_STALE_TIME` did. The backups query is used with and without `enabled`, so its hook defaults `enabled` to `true`. The record and log writes are hand-written handlers (follow-up). |
+| security-audit | 6 | 8 (into 8 hooks) | 0 | 107 / 753 | Two queries (account logins and organization activity) refresh the data-access list inside their `queryFn`. Their query options take the `QueryClient`, and their hooks get it with `useQueryClient()`, the same client the screen used. The session writes are hand-written handlers (follow-up). One still invalidates the literal `["security-audit", "logs"]` prefix. |
 <!-- phase5-rows -->
 ### 2.5 Deferred items
 
@@ -439,10 +440,10 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `saas-onboarding-form.test.ts` | `features/saas-onboarding/components/saas-onboarding-form.test.ts` | Phase 5 |  |
 | `saas-onboarding-form.ts` | `features/saas-onboarding/components/saas-onboarding-form.ts` | Phase 5 |  |
 | `saas-onboarding-view.tsx` | `features/saas-onboarding/components/saas-onboarding-view.tsx` | Phase 5 |  |
-| `security-audit-access.tsx` | `features/security-audit/components/security-audit-access.tsx` |  |  |
-| `security-audit-form.test.ts` | `features/security-audit/components/security-audit-form.test.ts` |  |  |
-| `security-audit-form.ts` | `features/security-audit/components/security-audit-form.ts` |  |  |
-| `security-audit-log.tsx` | `features/security-audit/components/security-audit-log.tsx` |  |  |
+| `security-audit-access.tsx` | `features/security-audit/components/security-audit-access.tsx` | Phase 5 |  |
+| `security-audit-form.test.ts` | `features/security-audit/components/security-audit-form.test.ts` | Phase 5 |  |
+| `security-audit-form.ts` | `features/security-audit/components/security-audit-form.ts` | Phase 5 |  |
+| `security-audit-log.tsx` | `features/security-audit/components/security-audit-log.tsx` | Phase 5 |  |
 | `subscription-actions.test.ts` | `features/subscriptions/components/admin/subscription-actions.test.ts` | Phase 4 |  |
 | `subscription-actions.ts` | `features/subscriptions/components/admin/subscription-actions.ts` | Phase 4 |  |
 | `subscriptions-table.tsx` | `features/subscriptions/components/admin/subscriptions-table.tsx` | Phase 4 |  |
@@ -644,7 +645,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `retry-after.ts` | unchanged |  |  |
 | `roles.ts` | `features/access-control/api/roles.fetchers.ts` | Phase 5 |  |
 | `saas-onboarding.ts` | `features/saas-onboarding/api/saas-onboarding.fetchers.ts` | Phase 5 |  |
-| `security-audit.ts` | `features/security-audit/api/security-audit.fetchers.ts` |  |  |
+| `security-audit.ts` | `features/security-audit/api/security-audit.fetchers.ts` | Phase 5 |  |
 | `staff.ts` | `features/staff/api/staff.fetchers.ts` | Phase 4 |  |
 | `subscriptions.ts` | `features/subscriptions/api/subscriptions.fetchers.ts` | Phase 4 |  |
 | `support.ts` | `features/platform-support/api/support.fetchers.ts` | Phase 5 |  |
@@ -760,7 +761,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `reports.ts` | `features/reports/types/reports.ts` | Phase 4 |  |
 | `role.ts` | `features/access-control/types/role.ts` | Phase 5 |  |
 | `saas-onboarding.ts` | `features/saas-onboarding/types/saas-onboarding.ts` | Phase 5 |  |
-| `security-audit.ts` | `features/security-audit/types/security-audit.ts` |  |  |
+| `security-audit.ts` | `features/security-audit/types/security-audit.ts` | Phase 5 |  |
 | `staff.ts` | `features/staff/types/staff.ts` | Phase 4 |  |
 | `subscription.ts` | `features/subscriptions/types/subscription.ts` | Phase 4 |  |
 | `support.ts` | `features/platform-support/types/support.ts` | Phase 5 |  |

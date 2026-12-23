@@ -7,7 +7,7 @@ import type {
   DataAccessRecord,
   SecurityAlert,
   UserAuditLogin,
-} from "@/types/security-audit";
+} from "@/features/security-audit/types/security-audit";
 
 export async function getAuditLogs(params: { category?: string; gymId?: string }): Promise<{ entries: AuditEntry[] }> {
   const response = await apiClient.get<{ entries: AuditEntry[] }>("/audit/logs", { params });

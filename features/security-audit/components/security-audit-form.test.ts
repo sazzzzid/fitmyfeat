@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { auditLogQuery } from "@/components/admin/security-audit-form";
+import { auditLogQuery } from "@/features/security-audit/components/security-audit-form";
 
 const GYM = "11111111-1111-4111-8111-111111111111";
 
