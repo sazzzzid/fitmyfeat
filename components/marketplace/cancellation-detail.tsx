@@ -17,6 +17,7 @@ import { getErrorMessage, isStatus } from "@/lib/api/client";
 import { getGymReservation } from "@/lib/api/marketplace-reservations";
 import { getCancellations, updateCancellationStatus, updateRefund, uploadRefundScreenshot } from "@/lib/api/marketplace-support";
 import { queryKeys } from "@/lib/api/query-keys";
+import { inventoryKeys } from "@/features/marketplace/inventory";
 import { formatPaise, paiseToRupees } from "@/lib/format";
 import { datetimeLocalValue } from "@/lib/marketplace/manual-upi";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
@@ -57,7 +58,7 @@ export function CancellationDetail({ cancellationId }: { cancellationId: string 
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: ["gym-marketplace", "cancellations"] });
     await queryClient.invalidateQueries({ queryKey: queryKeys.gymMarketplaceReservations });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.inventory });
+    await queryClient.invalidateQueries({ queryKey: inventoryKeys.inventory });
     await queryClient.invalidateQueries({ queryKey: ["gym-marketplace", "reservation"] });
   }
 

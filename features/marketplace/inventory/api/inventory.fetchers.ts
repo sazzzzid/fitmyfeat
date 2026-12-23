@@ -5,7 +5,7 @@ import type {
   InventoryMovement,
   InventoryMovementList,
   InventorySummary,
-} from "@/types/marketplace-inventory";
+} from "@/features/marketplace/inventory/types/marketplace-inventory";
 
 export async function getInventory(): Promise<InventorySummary> {
   const response = await apiClient.get<InventorySummary>("/gym-marketplace/inventory");

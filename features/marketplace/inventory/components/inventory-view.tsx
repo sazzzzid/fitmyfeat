@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ChoiceSelect } from "@/components/layout/choice-select";
@@ -18,8 +18,8 @@ import { API_MESSAGES } from "@/constants/api-messages";
 import { PERMISSIONS } from "@/constants/permissions";
 import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
-import { adjustInventory, getInventory, getInventoryMovements, saveBranchStock } from "@/lib/api/marketplace-inventory";
-import { queryKeys } from "@/lib/api/query-keys";
+import { adjustInventory, saveBranchStock } from "@/features/marketplace/inventory/api/inventory.fetchers";
+import { inventoryKeys } from "@/features/marketplace/inventory/api/inventory.keys";
 import {
   BELOW_RESERVED_MESSAGE,
   OWNER_STOCK_ACTIONS,
@@ -34,32 +34,29 @@ import {
   movementLabel,
   movementShowsStock,
   replacesGymWideStock,
-} from "@/lib/marketplace/inventory";
+} from "@/features/marketplace/inventory/lib/inventory";
 import { formatMarketplaceTime, marketplaceWords } from "@/features/marketplace/shared";
-import type { InventoryProduct, OwnerStockAction } from "@/types/marketplace-inventory";
+import type { InventoryProduct, OwnerStockAction } from "@/features/marketplace/inventory/types/marketplace-inventory";
 import { useOptionalGymConfiguration } from "@/features/gym-setup";
+import { useInventory, useInventoryMovements } from "@/features/marketplace/inventory/api/inventory.hooks";
 
 type StockDialog = { kind: "adjust" | "branch" | "movements"; product: InventoryProduct };
 
 export function InventoryView() {
   const queryClient = useQueryClient();
   const { can } = usePermissions();
-  const inventory = useQuery({ queryKey: queryKeys.inventory, queryFn: getInventory });
+  const inventory = useInventory();
   const linkedProductId = useSearchParams().get("branchStock") ?? "";
   const [chosenDialog, setChosenDialog] = useState<StockDialog | null>(null);
   const [linkClosed, setLinkClosed] = useState(false);
   const linkedProduct = linkedProductId.length > 0 && !linkClosed ? inventory.data?.products.find((product) => product.id === linkedProductId) : undefined;
   const dialog: StockDialog | null = chosenDialog ?? (linkedProduct ? { kind: "branch", product: linkedProduct } : null);
   const movementProductId = dialog?.kind === "movements" ? dialog.product.id : "";
-  const movements = useQuery({
-    queryKey: queryKeys.inventoryMovements(movementProductId),
-    queryFn: () => getInventoryMovements(movementProductId),
-    enabled: movementProductId.length > 0,
-  });
+  const movements = useInventoryMovements(movementProductId, movementProductId.length > 0);
   const configuration = useOptionalGymConfiguration(can(PERMISSIONS.MANAGE_GYM_SETUP));
 
   async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.inventory });
+    await queryClient.invalidateQueries({ queryKey: inventoryKeys.inventory });
   }
 
   function setDialog(next: StockDialog | null) {

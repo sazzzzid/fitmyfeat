@@ -1,4 +1,4 @@
-import type { InventoryAdjustmentBody, InventoryBranchStock, InventoryProduct, OwnerStockAction } from "@/types/marketplace-inventory";
+import type { InventoryAdjustmentBody, InventoryBranchStock, InventoryProduct, OwnerStockAction } from "@/features/marketplace/inventory/types/marketplace-inventory";
 
 export const HOLD_MS = 30 * 60 * 1000;
 

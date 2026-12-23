@@ -41,6 +41,7 @@ import {
 import { getGymReservation, markReservationReady } from "@/lib/api/marketplace-reservations";
 import { getPaymentProof } from "@/features/marketplace/seller";
 import { queryKeys } from "@/lib/api/query-keys";
+import { inventoryKeys } from "@/features/marketplace/inventory";
 import { formatPaise } from "@/lib/format";
 import {
   bankStatusLabel,
@@ -84,7 +85,7 @@ export function PaymentDetail({ reservationId }: { reservationId: string }) {
     await queryClient.invalidateQueries({ queryKey: queryKeys.paymentVerifications });
     await queryClient.invalidateQueries({ queryKey: queryKeys.gymMarketplaceReservations });
     await queryClient.invalidateQueries({ queryKey: queryKeys.gymReservation(reservationId) });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.inventory });
+    await queryClient.invalidateQueries({ queryKey: inventoryKeys.inventory });
   }
 
   async function submitBank(bankStatus: BankStatus) {

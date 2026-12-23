@@ -15,8 +15,8 @@ import {
   movementIsSystem,
   movementShowsStock,
   replacesGymWideStock,
-} from "@/lib/marketplace/inventory";
-import type { InventoryProduct } from "@/types/marketplace-inventory";
+} from "@/features/marketplace/inventory/lib/inventory";
+import type { InventoryProduct } from "@/features/marketplace/inventory/types/marketplace-inventory";
 
 function product(overrides: Partial<InventoryProduct> = {}): InventoryProduct {
   return {

@@ -18,7 +18,6 @@ import { ROUTES, marketplacePaymentPath, marketplacePickupPath } from "@/constan
 import { usePermissions } from "@/lib/session/use-permissions";
 import { formatPaise } from "@/lib/format";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
-import { getInventory } from "@/lib/api/marketplace-inventory";
 import {
   cancelGymMarketplaceReservation,
   getGymMarketplaceProducts,
@@ -31,7 +30,14 @@ import {
   quoteReservation,
   type ReservationQuote,
 } from "@/lib/api/marketplace-reservations";
-import { branchFreeUnits, branchReservationProblem, stockedPerBranch } from "@/lib/marketplace/inventory";
+import {
+  branchFreeUnits,
+  branchReservationProblem,
+  stockedPerBranch,
+  inventoryKeys,
+  type InventoryProduct,
+  useInventory,
+} from "@/features/marketplace/inventory";
 import { queryKeys } from "@/lib/api/query-keys";
 import { useReservationMembers } from "@/features/members";
 import { paymentLinkLabel } from "@/lib/marketplace/manual-upi";
@@ -52,7 +58,6 @@ import {
   type MarketplaceReservation,
   useGymMarketplace,
 } from "@/features/marketplace/shared";
-import type { InventoryProduct } from "@/types/marketplace-inventory";
 import { useOptionalGymConfiguration } from "@/features/gym-setup";
 import { useSellerProfile } from "@/features/marketplace/seller";
 
@@ -61,7 +66,7 @@ export function ProductReservations() {
   const queryClient = useQueryClient();
   const status = useGymMarketplace();
   const products = useQuery({ queryKey: queryKeys.gymMarketplaceProducts, queryFn: getGymMarketplaceProducts });
-  const inventory = useQuery({ queryKey: queryKeys.inventory, queryFn: getInventory });
+  const inventory = useInventory();
   const members = useReservationMembers();
   const reservations = useQuery({ queryKey: queryKeys.gymMarketplaceReservations, queryFn: getGymMarketplaceReservations });
   const seller = useSellerProfile();
@@ -70,7 +75,7 @@ export function ProductReservations() {
 
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: queryKeys.gymMarketplaceReservations });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.inventory });
+    await queryClient.invalidateQueries({ queryKey: inventoryKeys.inventory });
   }
 
   if (status.isPending || products.isPending || members.isPending) {

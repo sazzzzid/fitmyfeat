@@ -1,6 +1,6 @@
 "use client";
 
-import { InventoryView } from "@/components/marketplace/inventory-view";
+import { InventoryView } from "@/features/marketplace/inventory";
 import { MarketplaceScreen } from "@/features/marketplace/shared";
 import { PERMISSIONS } from "@/constants/permissions";
 

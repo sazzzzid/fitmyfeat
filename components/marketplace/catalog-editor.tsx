@@ -20,7 +20,7 @@ import {
   type MarketplaceCategory,
   type ProductVariant,
 } from "@/features/marketplace/shared";
-import { BELOW_RESERVED_MESSAGE, NEGATIVE_STOCK_MESSAGE, productStockError } from "@/lib/marketplace/inventory";
+import { BELOW_RESERVED_MESSAGE, NEGATIVE_STOCK_MESSAGE, productStockError } from "@/features/marketplace/inventory";
 
 /** Stock shown on the edit form. Without it the form leaves stock alone. */
 export interface CatalogStock {

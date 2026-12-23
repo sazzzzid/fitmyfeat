@@ -39,19 +39,22 @@ import {
   createCatalogProduct,
   type ProductImageUpload,
 } from "@/lib/api/marketplace-catalog";
-import { getInventory } from "@/lib/api/marketplace-inventory";
 import { queryKeys } from "@/lib/api/query-keys";
 import { ARCHIVE_MESSAGE, REVIEW_AGAIN_MESSAGE, catalogActions, catalogStatusNote, needsReviewAgain, outOfStockWithNoUnits, ownerCatalogRow } from "@/lib/marketplace/catalog";
-import { branchStockTotal, stockedPerBranch } from "@/lib/marketplace/inventory";
+import {
+  branchStockTotal,
+  stockedPerBranch,
+  type InventoryProduct,
+  useInventory,
+} from "@/features/marketplace/inventory";
 import { marketplaceBranchStockPath } from "@/constants/routes";
 import { marketplaceImageError, readMarketplaceImage, useSellerProfile } from "@/features/marketplace/seller";
-import type { InventoryProduct } from "@/types/marketplace-inventory";
 
 export function OwnerMarketplaceProducts() {
   const queryClient = useQueryClient();
   const status = useGymMarketplace();
   const products = useQuery({ queryKey: queryKeys.gymMarketplaceProducts, queryFn: getGymMarketplaceProducts });
-  const inventory = useQuery({ queryKey: queryKeys.inventory, queryFn: getInventory });
+  const inventory = useInventory();
   const allowed = status.data?.productManagementAllowed === true;
   const categories = useQuery({
     queryKey: queryKeys.gymMarketplaceCategories,

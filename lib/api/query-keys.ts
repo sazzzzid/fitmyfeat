@@ -18,8 +18,6 @@ export const queryKeys = {
   gymMarketplaceProducts: [...queryKeyRoots.gymMarketplace, "products"] as const,
   gymMarketplaceReservations: [...queryKeyRoots.gymMarketplace, "reservations"] as const,
   gymMarketplaceAddon: [...queryKeyRoots.gymMarketplace, "addon"] as const,
-  inventory: [...queryKeyRoots.gymMarketplace, "inventory"] as const,
-  inventoryMovements: (productId = "") => [...queryKeyRoots.gymMarketplace, "inventory", "movements", productId] as const,
   reservationUpiQr: (reservationId: string) => [...queryKeyRoots.gymMarketplace, "reservations", reservationId, "upi-qr"] as const,
   gymReservation: (reservationId: string) => [...queryKeyRoots.gymMarketplace, "reservation", reservationId] as const,
   paymentVerifications: [...queryKeyRoots.gymMarketplace, "payment-verifications"] as const,

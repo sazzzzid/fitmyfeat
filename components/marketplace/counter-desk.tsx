@@ -31,6 +31,7 @@ import {
 } from "@/lib/api/marketplace-pickups";
 import { getGymReservation, markReservationReady } from "@/lib/api/marketplace-reservations";
 import { queryKeys } from "@/lib/api/query-keys";
+import { inventoryKeys } from "@/features/marketplace/inventory";
 import { formatPaise } from "@/lib/format";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import {
@@ -136,7 +137,7 @@ export function CounterDesk({ reservationId }: { reservationId: string }) {
     await queryClient.invalidateQueries({ queryKey: queryKeys.pickupReceipt(reservationId) });
     await queryClient.invalidateQueries({ queryKey: queryKeys.gymMarketplaceReservations });
     await queryClient.invalidateQueries({ queryKey: queryKeys.gymReservation(reservationId) });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.inventory });
+    await queryClient.invalidateQueries({ queryKey: inventoryKeys.inventory });
   }
 
   /** Overlapping actions on one reservation can fail with 409 against the newer state, so reload it first. */
