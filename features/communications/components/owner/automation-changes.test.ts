@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { automationChanges, toDraft } from "@/components/owner/automation-changes";
-import type { AutomationSetting } from "@/types/communication";
+import { automationChanges, toDraft } from "@/features/communications/components/owner/automation-changes";
+import type { AutomationSetting } from "@/features/communications/types/communication";
 
 const saved: AutomationSetting[] = [
   { trigger: "expiry", enabled: false, templateId: null },

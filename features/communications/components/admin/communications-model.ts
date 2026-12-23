@@ -1,6 +1,6 @@
 import type { FinanceRange } from "@/lib/finance-range";
-import type { Channel, ChannelCount, CommunicationAnalytics, MessageTemplate } from "@/types/communication";
-import { CHANNELS } from "@/types/communication";
+import type { Channel, ChannelCount, CommunicationAnalytics, MessageTemplate } from "@/features/communications/types/communication";
+import { CHANNELS } from "@/features/communications/types/communication";
 
 export type ChannelFilter = Channel | "all";
 export type TemplateStatusFilter = "all" | "active" | "inactive";

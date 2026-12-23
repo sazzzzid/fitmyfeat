@@ -1,28 +1,23 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { templateOptionLabel } from "@/components/communications/labels";
+import { templateOptionLabel } from "@/features/communications/constants";
 import { FinanceSection } from "@/features/gym-finance";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { getMessageTemplates, sendGymMessage } from "@/lib/api/communications";
-import { queryKeys } from "@/lib/api/query-keys";
 import { useMemberList } from "@/features/members";
+import { useMessageTemplates, useSendGymMessage } from "@/features/communications/api/communications.hooks";
 
 export function SendMessageSection() {
-  const queryClient = useQueryClient();
   const [memberId, setMemberId] = useState("");
   const [templateId, setTemplateId] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const members = useMemberList("current");
-  const templates = useQuery({ queryKey: queryKeys.messageTemplates, queryFn: getMessageTemplates });
-  const send = useMutation({
-    mutationFn: sendGymMessage,
-    onSuccess: async (saved) => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.gymMessages });
+  const templates = useMessageTemplates();
+  const send = useSendGymMessage({
+    onSuccess: (saved) => {
       const title = saved.status === "failed"
         ? `Message stored as failed.${saved.failureReason ? ` ${saved.failureReason}` : ""}`
         : "Message stored.";

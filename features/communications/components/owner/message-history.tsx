@@ -1,18 +1,16 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { channelLabel, messageStatusLabel, triggerLabel } from "@/components/communications/labels";
+import { channelLabel, messageStatusLabel, triggerLabel } from "@/features/communications/constants";
 import { DateRangeFields } from "@/components/charts/date-range-fields";
 import { FinanceSection } from "@/features/gym-finance";
 import { EmptyBlock, QueryResult } from "@/components/layout/page-states";
 import { StatusText, type StatusTone } from "@/components/layout/status-text";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { getGymMessages } from "@/lib/api/communications";
-import { queryKeys } from "@/lib/api/query-keys";
 import { currentLocalMonthRange, financeRangeError, type FinanceRange } from "@/lib/finance-range";
 import { formatDateTime } from "@/lib/format";
-import type { MessageStatus } from "@/types/communication";
+import type { MessageStatus } from "@/features/communications/types/communication";
+import { useGymMessages } from "@/features/communications/api/communications.hooks";
 
 const TONE: Record<MessageStatus, StatusTone> = {
   sent: "success",
@@ -22,11 +20,7 @@ const TONE: Record<MessageStatus, StatusTone> = {
 export function MessageHistorySection() {
   const [range, setRange] = useState<FinanceRange>(currentLocalMonthRange);
   const error = financeRangeError(range.from, range.to);
-  const messages = useQuery({
-    queryKey: queryKeys.gymMessagesRange(range.from, range.to),
-    queryFn: () => getGymMessages(range.from, range.to),
-    enabled: error === null,
-  });
+  const messages = useGymMessages(range.from, range.to, error === null);
 
   return (
     <FinanceSection

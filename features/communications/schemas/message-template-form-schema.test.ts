@@ -4,8 +4,8 @@ import {
   toCreateTemplateRequest,
   toUpdateTemplateRequest,
   unknownPlaceholder,
-} from "@/components/admin/message-template-form-schema";
-import type { MessageTemplate } from "@/types/communication";
+} from "@/features/communications/schemas/message-template-form-schema";
+import type { MessageTemplate } from "@/features/communications/types/communication";
 
 const template: MessageTemplate = {
   id: "11111111-1111-4111-8111-111111111111",

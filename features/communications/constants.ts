@@ -1,4 +1,4 @@
-import type { AutomationTrigger, Channel, MessageStatus, MessageTrigger } from "@/types/communication";
+import type { AutomationTrigger, Channel, MessageStatus, MessageTrigger } from "@/features/communications/types/communication";
 
 const CHANNEL_LABEL: Record<Channel, string> = {
   whatsapp: "WhatsApp",

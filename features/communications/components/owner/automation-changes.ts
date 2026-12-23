@@ -1,5 +1,5 @@
-import { AUTOMATION_TRIGGERS, type AutomationSetting, type AutomationTrigger, type UpdateAutomationsRequest } from "@/types/communication";
-import { triggerLabel } from "@/components/communications/labels";
+import { AUTOMATION_TRIGGERS, type AutomationSetting, type AutomationTrigger, type UpdateAutomationsRequest } from "@/features/communications/types/communication";
+import { triggerLabel } from "@/features/communications/constants";
 
 export interface AutomationDraft {
   trigger: AutomationTrigger;

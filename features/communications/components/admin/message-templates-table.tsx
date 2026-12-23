@@ -10,8 +10,8 @@ import {
   type ChannelFilter,
   type TemplateFilters,
   type TemplateStatusFilter,
-} from "@/components/admin/communications-model";
-import { channelLabel } from "@/components/communications/labels";
+} from "@/features/communications/components/admin/communications-model";
+import { channelLabel } from "@/features/communications/constants";
 import { QueryResult } from "@/components/layout/page-states";
 import { StatusPill } from "@/components/layout/status-pill";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDateTime } from "@/lib/format";
-import { CHANNELS, type MessageTemplate } from "@/types/communication";
+import { CHANNELS, type MessageTemplate } from "@/features/communications/types/communication";
 
 const CHANNEL_ITEMS: { value: ChannelFilter; label: string }[] = [
   { value: "all", label: "All channels" },

@@ -1,12 +1,11 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { AUTOMATION_DETAIL, templateOptionLabel, triggerLabel } from "@/components/communications/labels";
+import { AUTOMATION_DETAIL, templateOptionLabel, triggerLabel } from "@/features/communications/constants";
 import { FinanceSection } from "@/features/gym-finance";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { QueryResult } from "@/components/layout/page-states";
-import { automationChanges, toDraft, type AutomationDraft } from "@/components/owner/automation-changes";
+import { automationChanges, toDraft, type AutomationDraft } from "@/features/communications/components/owner/automation-changes";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -20,33 +19,24 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { getErrorMessage } from "@/lib/api/client";
-import { getAutomations, getMessageTemplates, runReminders, updateAutomations } from "@/lib/api/communications";
-import { queryKeys } from "@/lib/api/query-keys";
 import { formatCount } from "@/lib/format";
-import type { AutomationTrigger, MessageTemplate, RunRemindersResult } from "@/types/communication";
+import type { AutomationTrigger, MessageTemplate, RunRemindersResult } from "@/features/communications/types/communication";
+import { useAutomations, useMessageTemplates, useRunReminders, useUpdateAutomations } from "@/features/communications/api/communications.hooks";
 
 export function AutomationsSection() {
-  const queryClient = useQueryClient();
   const [draft, setDraft] = useState<AutomationDraft[] | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [confirmRun, setConfirmRun] = useState(false);
-  const automations = useQuery({ queryKey: queryKeys.gymAutomations, queryFn: getAutomations });
-  const templates = useQuery({ queryKey: queryKeys.messageTemplates, queryFn: getMessageTemplates });
+  const automations = useAutomations();
+  const templates = useMessageTemplates();
   const rows = draft ?? automations.data?.automations.map(toDraft) ?? null;
-  const save = useMutation({
-    mutationFn: updateAutomations,
-    onSuccess: async () => {
+  const save = useUpdateAutomations({
+    onSuccess: () => {
       setDraft(null);
       setSaveError(null);
-      await queryClient.invalidateQueries({ queryKey: queryKeys.gymAutomations });
     },
   });
-  const run = useMutation({
-    mutationFn: runReminders,
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.gymMessages });
-    },
-  });
+  const run = useRunReminders();
 
   function updateRow(trigger: AutomationTrigger, patch: Partial<AutomationDraft>) {
     if (!rows) {

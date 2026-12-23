@@ -1,6 +1,5 @@
 import { PageHeader } from "@/components/layout/page-header";
-import { CommunicationGate } from "@/components/owner/communication-gate";
-import { GymCommunicationsView } from "@/components/owner/communications-view";
+import { CommunicationGate, GymCommunicationsView } from "@/features/communications";
 
 export default function OwnerCommunicationsPage() {
   return (

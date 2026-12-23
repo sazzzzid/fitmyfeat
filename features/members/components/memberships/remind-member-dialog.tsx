@@ -1,15 +1,12 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { templateOptionLabel } from "@/components/communications/labels";
+import { templateOptionLabel, useMessageTemplates, useSendGymMessage } from "@/features/communications";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { getMessageTemplates, sendGymMessage } from "@/lib/api/communications";
-import { queryKeys } from "@/lib/api/query-keys";
 
 export function RemindMemberDialog({
   member,
@@ -18,18 +15,11 @@ export function RemindMemberDialog({
   member: { memberId: string; fullName: string } | null;
   onOpenChange: (open: boolean) => void;
 }) {
-  const queryClient = useQueryClient();
   const [templateId, setTemplateId] = useState("");
   const open = member !== null;
-  const templates = useQuery({
-    queryKey: queryKeys.messageTemplates,
-    queryFn: getMessageTemplates,
-    enabled: open,
-  });
-  const send = useMutation({
-    mutationFn: sendGymMessage,
-    onSuccess: async (saved) => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.gymMessages });
+  const templates = useMessageTemplates(open);
+  const send = useSendGymMessage({
+    onSuccess: (saved) => {
       const title = saved.status === "failed"
         ? `Message stored as failed.${saved.failureReason ? ` ${saved.failureReason}` : ""}`
         : "Message stored.";

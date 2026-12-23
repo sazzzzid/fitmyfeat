@@ -10,8 +10,8 @@ import {
   isFiltering,
   orderedChannelRows,
   templateCountLabel,
-} from "@/components/admin/communications-model";
-import type { CommunicationAnalytics, MessageTemplate } from "@/types/communication";
+} from "@/features/communications/components/admin/communications-model";
+import type { CommunicationAnalytics, MessageTemplate } from "@/features/communications/types/communication";
 
 function template(id: string, channel: MessageTemplate["channel"], name: string, body: string, isActive = true): MessageTemplate {
   return { id, channel, name, body, isActive, createdAt: "2026-11-23T05:07:00.000Z" };

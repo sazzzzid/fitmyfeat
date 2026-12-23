@@ -1,8 +1,8 @@
 "use client";
 
-import { AutomationsSection } from "@/components/owner/automations-panel";
-import { MessageHistorySection } from "@/components/owner/message-history";
-import { SendMessageSection } from "@/components/owner/send-message-form";
+import { AutomationsSection } from "@/features/communications/components/owner/automations-panel";
+import { MessageHistorySection } from "@/features/communications/components/owner/message-history";
+import { SendMessageSection } from "@/features/communications/components/owner/send-message-form";
 
 export function GymCommunicationsView() {
   return (

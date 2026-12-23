@@ -8,15 +8,15 @@ import {
   isChannel,
   messageTemplateFormSchema,
   type MessageTemplateFormValues,
-} from "@/components/admin/message-template-form-schema";
-import { channelLabel } from "@/components/communications/labels";
+} from "@/features/communications/schemas/message-template-form-schema";
+import { channelLabel } from "@/features/communications/constants";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { CHANNELS } from "@/types/communication";
+import { CHANNELS } from "@/features/communications/types/communication";
 
 const CHANNEL_ITEMS = CHANNELS.map((channel) => ({ value: channel, label: channelLabel(channel) }));
 const MAX_BODY = 500;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CHANNELS, type Channel, type CreateTemplateRequest, type MessageTemplate, type UpdateTemplateRequest } from "@/types/communication";
+import { CHANNELS, type Channel, type CreateTemplateRequest, type MessageTemplate, type UpdateTemplateRequest } from "@/features/communications/types/communication";
 
 /** Mirrors the backend template rules. The backend stays authoritative. */
 const NOT_ONLY_WHITESPACE = /[^ \t\r\n]/;

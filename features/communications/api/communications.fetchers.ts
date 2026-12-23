@@ -11,7 +11,7 @@ import type {
   SendMessageRequest,
   UpdateAutomationsRequest,
   UpdateTemplateRequest,
-} from "@/types/communication";
+} from "@/features/communications/types/communication";
 
 export async function getMessageTemplates(): Promise<MessageTemplatesResponse> {
   const response = await apiClient.get<MessageTemplatesResponse>("/message-templates");

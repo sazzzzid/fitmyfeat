@@ -127,6 +127,7 @@ Nothing.
 | staff | 14 | 7 (into 4 hooks) | 2 | 107 / 753 | Includes the admin role-template screen. `StaffTitle` and `RoleTemplateName` moved down to `types/staff-role.ts` (the session types use them), and the staff types re-export them. 3 outside screens (leads, website editor, support boards) use the staff hooks. |
 | gym-setup | 24 | 16 (into 4 hooks; 11 outside the feature) | 3 | 107 / 753 | The cache-writing mutations (`setQueryData`) keep their `async`/sync `onSuccess` as before. The two marketplace configuration queries keep their own `retry`, so they use a separate hook, `useOptionalGymConfiguration`. `OwnerProfile` still comes from `types/owner.ts` (users, Phase 5). |
 | gym-finance | 28 | 12 (into 10 hooks, plus the old `useOutstanding` hook moved in) | 0 | 107 / 753 | `components/finance/` is gone. `dashboard-model` went to `features/gym-finance/lib/` (pure logic the query options need, as in members). `FINANCE_STALE_TIME` and `RECENT_LIMIT` went to `constants.ts`. The platform types moved down to `types/platform-finance.ts` (query keys use `ChargeStatus`). The platform fetchers and `chargeStatusLabel` stay here for the admin screens, and their 5 queries stay inline, until platform-finance (Phase 5). A members handler invalidates `["gym-finance"]` through the root constant. |
+| communications | 21 | 7 (into 4 hooks; 1 in members) | 4 | 107 / 753 | Owner and admin screens, plus `components/communications/labels.ts` as `constants.ts`. `components/communications/` is gone. The automations save calls the screen callback before it awaits the refresh, as before. The send-message hook is shared by the send form and the members reminder dialog. |
 <!-- phase4-rows -->
 
 ### 2.5 Deferred items
@@ -137,8 +138,8 @@ Nothing.
 - [x] `MemberListFilter` type import in `lib/api/query-keys.ts`. It went when the member keys moved (Phase 3).
 - [x] `lib/auth/session-bounce.ts` and `cookie-site.ts` (Phase 3).
 - [x] `members-gate` (`getMyGym`) and `member-profile` `Transfer` (`getGymConfiguration`) now use the gym-setup hooks (gym-setup).
-- [ ] `remind-member-dialog`: `getMessageTemplates` (communications) converts when communications moves.
-- [ ] One `useMutation` inside members, `remind-member-dialog`'s `sendGymMessage`, moves to a communications hook in Phase 4.
+- [x] `remind-member-dialog`: `getMessageTemplates` now uses the communications hook (communications).
+- [x] `remind-member-dialog`'s `sendGymMessage` mutation now uses `useSendGymMessage` (communications).
 - [ ] The transitional lint block (2.6) lists the domain folders not moved yet, plus the four shell files in `components/layout/` until `features/shell` moves. Each feature removes what it empties.
 
 - [x] `lead-detail`: the `getStaff` query now uses the staff hooks (staff).
@@ -191,14 +192,14 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `attendance-qr.tsx` | `features/attendance/components/attendance-qr.tsx` | Phase 4 |  |
 | `attendance-reports.tsx` | `features/attendance/components/attendance-reports.tsx` | Phase 4 |  |
 | `attendance-view.tsx` | `features/attendance/components/attendance-view.tsx` | Phase 4 |  |
-| `automation-changes.test.ts` | `features/communications/components/owner/automation-changes.test.ts` |  |  |
-| `automation-changes.ts` | `features/communications/components/owner/automation-changes.ts` |  |  |
-| `automations-panel.tsx` | `features/communications/components/owner/automations-panel.tsx` |  |  |
+| `automation-changes.test.ts` | `features/communications/components/owner/automation-changes.test.ts` | Phase 4 |  |
+| `automation-changes.ts` | `features/communications/components/owner/automation-changes.ts` | Phase 4 |  |
+| `automations-panel.tsx` | `features/communications/components/owner/automations-panel.tsx` | Phase 4 |  |
 | `business-overview-copy.test.ts` | `features/owner-dashboard/components/business-overview-copy.test.ts` |  |  |
 | `business-overview-copy.ts` | `features/owner-dashboard/components/business-overview-copy.ts` |  |  |
 | `business-overview.tsx` | `features/owner-dashboard/components/business-overview.tsx` |  |  |
-| `communication-gate.tsx` | `features/communications/components/owner/communication-gate.tsx` |  |  |
-| `communications-view.tsx` | `features/communications/components/owner/communications-view.tsx` |  |  |
+| `communication-gate.tsx` | `features/communications/components/owner/communication-gate.tsx` | Phase 4 |  |
+| `communications-view.tsx` | `features/communications/components/owner/communications-view.tsx` | Phase 4 |  |
 | `current-plan-card.tsx` | `features/subscriptions/components/owner/current-plan-card.tsx` |  |  |
 | `dashboard-activity.tsx` | `features/owner-dashboard/components/dashboard-activity.tsx` |  |  |
 | `dashboard-card.tsx` | `components/layout/dashboard-card.tsx` | Phase 2 | Q7 |
@@ -291,7 +292,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `membership-payment-fields.tsx` | `features/members/components/memberships/membership-payment-fields.tsx` | Phase 3 | Q4 (plan: features/memberships) |
 | `membership-payment-schema.test.ts` | `features/members/schemas/membership-payment-schema.test.ts` | Phase 3 | Q4 (plan: features/memberships) |
 | `membership-payment-schema.ts` | `features/members/schemas/membership-payment-schema.ts` | Phase 3 | Q4 (plan: features/memberships) |
-| `message-history.tsx` | `features/communications/components/owner/message-history.tsx` |  |  |
+| `message-history.tsx` | `features/communications/components/owner/message-history.tsx` | Phase 4 |  |
 | `owner-dashboard.tsx` | `features/owner-dashboard/components/owner-dashboard.tsx` |  |  |
 | `owner-profile-form.tsx` | `features/gym-setup/components/owner-profile-form.tsx` | Phase 4 |  |
 | `owner-profile-lock.test.ts` | `features/gym-setup/components/owner-profile-lock.test.ts` | Phase 4 |  |
@@ -312,7 +313,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `remind-member-dialog.tsx` | `features/members/components/memberships/remind-member-dialog.tsx` | Phase 3 | Q4 (plan: features/memberships) |
 | `reports-view.tsx` | `features/reports/components/reports-view.tsx` |  |  |
 | `select-plan-dialog.tsx` | `features/subscriptions/components/owner/select-plan-dialog.tsx` |  |  |
-| `send-message-form.tsx` | `features/communications/components/owner/send-message-form.tsx` |  |  |
+| `send-message-form.tsx` | `features/communications/components/owner/send-message-form.tsx` | Phase 4 |  |
 | `staff-dialog.tsx` | `features/staff/components/owner/staff-dialog.tsx` | Phase 4 |  |
 | `staff-form-schema.test.ts` | `features/staff/schemas/staff-form-schema.test.ts` | Phase 4 |  |
 | `staff-form-schema.ts` | `features/staff/schemas/staff-form-schema.ts` | Phase 4 |  |
@@ -347,11 +348,11 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `audit-detail.test.ts` | `features/audit-log/components/audit-detail.test.ts` |  |  |
 | `audit-detail.ts` | `features/audit-log/components/audit-detail.ts` |  |  |
 | `audit-log-table.tsx` | `features/audit-log/components/audit-log-table.tsx` |  |  |
-| `communication-analytics.tsx` | `features/communications/components/admin/communication-analytics.tsx` |  |  |
-| `communication-overview.tsx` | `features/communications/components/admin/communication-overview.tsx` |  |  |
-| `communications-model.test.ts` | `features/communications/components/admin/communications-model.test.ts` |  |  |
-| `communications-model.ts` | `features/communications/components/admin/communications-model.ts` |  |  |
-| `communications-view.tsx` | `features/communications/components/admin/communications-view.tsx` |  |  |
+| `communication-analytics.tsx` | `features/communications/components/admin/communication-analytics.tsx` | Phase 4 |  |
+| `communication-overview.tsx` | `features/communications/components/admin/communication-overview.tsx` | Phase 4 |  |
+| `communications-model.test.ts` | `features/communications/components/admin/communications-model.test.ts` | Phase 4 |  |
+| `communications-model.ts` | `features/communications/components/admin/communications-model.ts` | Phase 4 |  |
+| `communications-view.tsx` | `features/communications/components/admin/communications-view.tsx` | Phase 4 |  |
 | `dashboard-links.test.ts` | `features/admin-dashboard/components/dashboard-links.test.ts` |  |  |
 | `dashboard-links.ts` | `features/admin-dashboard/components/dashboard-links.ts` |  |  |
 | `dashboard-summary.test.ts` | `features/admin-dashboard/components/dashboard-summary.test.ts` |  |  |
@@ -367,11 +368,11 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `finance-toolbar.tsx` | `features/platform-finance/components/finance-toolbar.tsx` |  |  |
 | `gym-features.tsx` | `features/organizations/components/gym-features.tsx` |  |  |
 | `mark-paid-dialog.tsx` | `features/subscriptions/components/admin/mark-paid-dialog.tsx` |  |  |
-| `message-template-dialog.tsx` | `features/communications/components/admin/message-template-dialog.tsx` |  |  |
-| `message-template-form-schema.test.ts` | `features/communications/schemas/message-template-form-schema.test.ts` |  |  |
-| `message-template-form-schema.ts` | `features/communications/schemas/message-template-form-schema.ts` |  |  |
-| `message-template-form.tsx` | `features/communications/components/admin/message-template-form.tsx` |  |  |
-| `message-templates-table.tsx` | `features/communications/components/admin/message-templates-table.tsx` |  |  |
+| `message-template-dialog.tsx` | `features/communications/components/admin/message-template-dialog.tsx` | Phase 4 |  |
+| `message-template-form-schema.test.ts` | `features/communications/schemas/message-template-form-schema.test.ts` | Phase 4 |  |
+| `message-template-form-schema.ts` | `features/communications/schemas/message-template-form-schema.ts` | Phase 4 |  |
+| `message-template-form.tsx` | `features/communications/components/admin/message-template-form.tsx` | Phase 4 |  |
+| `message-templates-table.tsx` | `features/communications/components/admin/message-templates-table.tsx` | Phase 4 |  |
 | `operations-dashboard.tsx` | `features/operations/components/operations-dashboard.tsx` |  |  |
 | `operations-model.test.ts` | `features/operations/components/operations-model.test.ts` |  |  |
 | `operations-model.ts` | `features/operations/components/operations-model.ts` |  |  |
@@ -538,7 +539,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 
 | Source | Destination | Moved | Note |
 | --- | --- | --- | --- |
-| `labels.ts` | `features/communications/constants.ts` |  |  |
+| `labels.ts` | `features/communications/constants.ts` | Phase 4 |  |
 
 ### 4.8 `components/layout` (20 files)
 
@@ -574,7 +575,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `auth.ts` | `features/auth/api/auth.fetchers.ts` | Phase 4 | SPLIT (Q2): getCurrentUser → lib/session/session.fetchers.ts; signIn, register, signOut and the rest stay |
 | `client.test.ts` | unchanged |  |  |
 | `client.ts` | unchanged |  |  |
-| `communications.ts` | `features/communications/api/communications.fetchers.ts` |  |  |
+| `communications.ts` | `features/communications/api/communications.fetchers.ts` | Phase 4 |  |
 | `dashboard.ts` | `features/admin-dashboard/api/admin-dashboard.fetchers.ts` |  | SPLIT: getDashboard, getDashboardActivity stay; getDashboardOperations → features/operations/api/operations.fetchers.ts |
 | `finance.ts` | `features/gym-finance/api/gym-finance.fetchers.ts` | Phase 4 | SPLIT: platform payments/refund/failed/settlements/report → features/platform-finance/api/platform-finance.fetchers.ts |
 | `gym-configuration.ts` | `features/gym-setup/api/gym-configuration.fetchers.ts` | Phase 4 |  |
@@ -700,7 +701,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `attendance.ts` | `features/attendance/types/attendance.ts` | Phase 4 |  |
 | `audit-log.ts` | `features/audit-log/types/audit-log.ts` |  |  |
 | `auth.ts` | `lib/session/types.ts` | Phase 2 | Q2 (plan: features/auth) |
-| `communication.ts` | `features/communications/types/communication.ts` |  |  |
+| `communication.ts` | `features/communications/types/communication.ts` | Phase 4 |  |
 | `dashboard.ts` | `features/admin-dashboard/types/dashboard.ts` |  | SPLIT: PlatformStats, DashboardActivity stay; OperationsDashboard, OperationsPlanCount, OperationsActivity, OperationsError → features/operations/types.ts |
 | `finance.ts` | `features/gym-finance/types/finance.ts` | Phase 4 | SPLIT: ChargeStatus, CHARGE_STATUSES, PlatformCharge, Settlement*, PlatformReport, PlatformPaymentsResponse → features/platform-finance/types/finance.ts |
 | `gym-configuration.ts` | `features/gym-setup/types/gym-configuration.ts` | Phase 4 |  |

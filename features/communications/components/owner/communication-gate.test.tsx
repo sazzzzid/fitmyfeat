@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CommunicationGate } from "@/components/owner/communication-gate";
+import { CommunicationGate } from "@/features/communications/components/owner/communication-gate";
 import { PERMISSIONS, type GymStatus, type Permission } from "@/constants/permissions";
 import type { CurrentUser, StaffSession } from "@/lib/session/types";
 

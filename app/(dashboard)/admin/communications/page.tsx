@@ -1,4 +1,4 @@
-import { CommunicationsView } from "@/components/admin/communications-view";
+import { CommunicationsView } from "@/features/communications";
 
 export default function AdminCommunicationsPage() {
   return <CommunicationsView />;

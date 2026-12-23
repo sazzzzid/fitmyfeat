@@ -101,13 +101,6 @@ export const queryKeys = {
     [...queryKeyRoots.platformFinance, "payments", "collected", status, from, to] as const,
   platformSettlements: [...queryKeyRoots.platformFinance, "settlements"] as const,
   platformReport: (from: string, to: string) => [...queryKeyRoots.platformFinance, "report", from, to] as const,
-  messageTemplates: queryKeyRoots.messageTemplates,
-  /** Prefix of every analytics range. */
-  communicationAnalytics: (from: string, to: string) => [...queryKeyRoots.communications, "analytics", from, to] as const,
-  /** Prefix of every gym message range. */
-  gymMessages: [...queryKeyRoots.gymCommunications, "messages"] as const,
-  gymMessagesRange: (from: string, to: string) => [...queryKeyRoots.gymCommunications, "messages", from, to] as const,
-  gymAutomations: [...queryKeyRoots.gymCommunications, "automations"] as const,
   /** Prefix of admin marketplace settings, gyms, history, and categories. */
   marketplace: queryKeyRoots.marketplace,
   marketplaceSettings: [...queryKeyRoots.marketplace, "settings"] as const,

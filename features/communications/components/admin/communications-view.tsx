@@ -1,22 +1,20 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { CommunicationAnalyticsSection } from "@/components/admin/communication-analytics";
-import { CommunicationOverview } from "@/components/admin/communication-overview";
-import { activeTemplateCount, channelSent, type DeliveryFilters } from "@/components/admin/communications-model";
-import { MessageTemplateDialog } from "@/components/admin/message-template-dialog";
-import { MessageTemplatesSection } from "@/components/admin/message-templates-table";
+import { CommunicationAnalyticsSection } from "@/features/communications/components/admin/communication-analytics";
+import { CommunicationOverview } from "@/features/communications/components/admin/communication-overview";
+import { activeTemplateCount, channelSent, type DeliveryFilters } from "@/features/communications/components/admin/communications-model";
+import { MessageTemplateDialog } from "@/features/communications/components/admin/message-template-dialog";
+import { MessageTemplatesSection } from "@/features/communications/components/admin/message-templates-table";
 import { ForbiddenBlock } from "@/components/layout/page-states";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { PERMISSIONS } from "@/constants/permissions";
 import { usePermissions } from "@/lib/session/use-permissions";
-import { getCommunicationAnalytics, getMessageTemplates } from "@/lib/api/communications";
-import { queryKeys } from "@/lib/api/query-keys";
 import { currentLocalMonthRange } from "@/lib/finance-range";
-import type { MessageTemplate } from "@/types/communication";
+import type { MessageTemplate } from "@/features/communications/types/communication";
+import { useCommunicationAnalytics, useMessageTemplates } from "@/features/communications/api/communications.hooks";
 
 export function CommunicationsView() {
   const { can } = usePermissions();
@@ -26,16 +24,8 @@ export function CommunicationsView() {
   const [editing, setEditing] = useState<MessageTemplate | null>(null);
   const [open, setOpen] = useState(false);
 
-  const templates = useQuery({
-    queryKey: queryKeys.messageTemplates,
-    queryFn: getMessageTemplates,
-    enabled: allowed,
-  });
-  const analytics = useQuery({
-    queryKey: queryKeys.communicationAnalytics(applied.from, applied.to),
-    queryFn: () => getCommunicationAnalytics(applied.from, applied.to),
-    enabled: allowed,
-  });
+  const templates = useMessageTemplates(allowed);
+  const analytics = useCommunicationAnalytics(applied.from, applied.to, allowed);
 
   function openDialog(template: MessageTemplate | null) {
     setEditing(template);

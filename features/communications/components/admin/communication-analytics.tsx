@@ -7,8 +7,8 @@ import {
   formatDeliveryRate,
   type ChannelFilter,
   type DeliveryFilters,
-} from "@/components/admin/communications-model";
-import { channelLabel } from "@/components/communications/labels";
+} from "@/features/communications/components/admin/communications-model";
+import { channelLabel } from "@/features/communications/constants";
 import { QueryResult } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +18,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { financeRangeError } from "@/lib/finance-range";
 import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { CHANNELS, type CommunicationAnalytics } from "@/types/communication";
+import { CHANNELS, type CommunicationAnalytics } from "@/features/communications/types/communication";
 
 const CHANNEL_ITEMS: { value: ChannelFilter; label: string }[] = [
   { value: "all", label: "All channels" },
