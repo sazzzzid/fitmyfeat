@@ -1,7 +1,7 @@
 "use client";
 
 import { AuditLogTable } from "@/components/admin/audit-log-table";
-import { StaffGate } from "@/components/owner/staff-gate";
+import { StaffGate } from "@/features/staff";
 import { ForbiddenBlock } from "@/components/layout/page-states";
 import { PageHeader } from "@/components/layout/page-header";
 import { PERMISSIONS } from "@/constants/permissions";

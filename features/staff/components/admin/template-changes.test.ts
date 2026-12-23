@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changedFlags } from "@/components/admin/template-changes";
+import { changedFlags } from "@/features/staff/components/admin/template-changes";
 
 const current = { view: true, create: true, manage: false };
 

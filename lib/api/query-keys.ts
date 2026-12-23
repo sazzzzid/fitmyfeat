@@ -85,12 +85,6 @@ export const queryKeys = {
     [...queryKeyRoots.subscriptions, "list", status, query.trim(), cursor] as const,
   /** Every subscription row. Not a table page. */
   subscriptionsCollected: [...queryKeyRoots.subscriptions, "collected"] as const,
-  roleTemplates: queryKeyRoots.roleTemplates,
-  staff: queryKeyRoots.staff,
-  staffTrainers: [...queryKeyRoots.staff, "trainers"] as const,
-  staffReception: [...queryKeyRoots.staff, "reception"] as const,
-  staffManagers: [...queryKeyRoots.staff, "managers"] as const,
-  staffProfile: (id: string) => [...queryKeyRoots.staff, "profile", id] as const,
   /** Prefix of both audit lists. Invalidating this refreshes platform and gym. */
   auditLog: queryKeyRoots.auditLog,
   securityAuditLogs: (category: string, gymId: string) => [...queryKeyRoots.securityAudit, "logs", category, gymId] as const,

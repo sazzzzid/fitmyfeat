@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { profilePatch, STAFF_INVALID } from "@/components/owner/staff-management-form";
+import { profilePatch, STAFF_INVALID } from "@/features/staff/components/owner/staff-management-form";
 
 describe("staff management form", () => {
   it("sends a cleared phone and a new bio", () => {

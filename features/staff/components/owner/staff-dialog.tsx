@@ -1,14 +1,16 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { StaffForm } from "@/components/owner/staff-form";
+import { useQueryClient } from "@tanstack/react-query";
+import { StaffForm } from "@/features/staff/components/owner/staff-form";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
-import { createStaff, getRoleTemplates, getStaffProfile, updateStaff, updateStaffProfile } from "@/lib/api/staff";
-import type { CreateStaffRequest, StaffMember, StaffProfilePatch, UpdateStaffRequest } from "@/types/staff";
+import { staffKeys } from "@/features/staff/api/staff.keys";
+import { createStaff, updateStaff, updateStaffProfile } from "@/features/staff/api/staff.fetchers";
+import type { CreateStaffRequest, StaffMember, StaffProfilePatch, UpdateStaffRequest } from "@/features/staff/types/staff";
+import { useRoleTemplates, useStaffProfile } from "@/features/staff/api/staff.hooks";
 
 export function StaffDialog({
   open,
@@ -20,22 +22,14 @@ export function StaffDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const queryClient = useQueryClient();
-  const profile = useQuery({
-    queryKey: queryKeys.staffProfile(staff?.id ?? ""),
-    queryFn: () => getStaffProfile(staff?.id ?? ""),
-    enabled: open && staff !== null,
-  });
-  const templates = useQuery({
-    queryKey: queryKeys.roleTemplates,
-    queryFn: getRoleTemplates,
-    enabled: open && staff !== null,
-  });
+  const profile = useStaffProfile(staff?.id, open && staff !== null);
+  const templates = useRoleTemplates(open && staff !== null);
 
   async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.staff });
+    await queryClient.invalidateQueries({ queryKey: staffKeys.staff });
     await queryClient.invalidateQueries({ queryKey: queryKeys.auditLog });
     if (staff) {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.staffProfile(staff.id) });
+      await queryClient.invalidateQueries({ queryKey: staffKeys.staffProfile(staff.id) });
     }
   }
 

@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
-import { profilePatch } from "@/components/owner/staff-management-form";
+import { profilePatch } from "@/features/staff/components/owner/staff-management-form";
 import {
   ROLE_TEMPLATE_NAMES,
   STAFF_TITLES,
@@ -14,7 +14,7 @@ import {
   toCreateRequest,
   type CreateStaffValues,
   type EditStaffValues,
-} from "@/components/owner/staff-form-schema";
+} from "@/features/staff/schemas/staff-form-schema";
 import { FormField } from "@/components/layout/form-field";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -22,7 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { getErrorMessage } from "@/lib/api/client";
-import type { CreateStaffRequest, RoleTemplate, StaffMember, StaffProfilePatch, UpdateStaffRequest } from "@/types/staff";
+import type { CreateStaffRequest, RoleTemplate, StaffMember, StaffProfilePatch, UpdateStaffRequest } from "@/features/staff/types/staff";
 
 const TITLE_ITEMS = STAFF_TITLES.map((title) => ({ value: title, label: staffTitleLabel(title) }));
 const TEMPLATE_ITEMS = ROLE_TEMPLATE_NAMES.map((name) => ({ value: name, label: name }));

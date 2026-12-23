@@ -1,6 +1,6 @@
-export type StaffTitle = "trainer" | "reception" | "accountant";
+import type { RoleTemplateName, StaffTitle } from "@/types/staff-role";
 
-export type RoleTemplateName = "Owner" | "Manager" | "Staff";
+export type { RoleTemplateName, StaffTitle };
 
 export interface RoleTemplate {
   name: RoleTemplateName;

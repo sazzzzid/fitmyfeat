@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { CONTENT_INVALID, contentPatch, facilityLabel, type ContentDraft } from "@/components/owner/website-content-form";
@@ -18,8 +18,8 @@ import { getErrorMessage } from "@/lib/api/client";
 import { saveWebsiteContent } from "@/lib/api/gym-website";
 import { queryKeys } from "@/lib/api/query-keys";
 import { useMembershipProducts } from "@/features/members";
-import { getStaff } from "@/lib/api/staff";
 import type { WebsiteContent } from "@/types/gym-website";
+import { useStaff } from "@/features/staff";
 
 export function WebsiteContentEditor({ content }: { content: WebsiteContent }) {
   const client = useQueryClient();
@@ -137,7 +137,7 @@ function IdPicker({
 }) {
   const { can } = usePermissions();
   const allowed = kind === "trainers" ? can(PERMISSIONS.MANAGE_STAFF) : can(PERMISSIONS.MANAGE_MEMBERS);
-  const staff = useQuery({ queryKey: queryKeys.staff, queryFn: getStaff, enabled: kind === "trainers" && allowed });
+  const staff = useStaff(kind === "trainers" && allowed);
   const products = useMembershipProducts(kind === "plans" && allowed);
   const [manual, setManual] = useState("");
   const choices = kind === "trainers"

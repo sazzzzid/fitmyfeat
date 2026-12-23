@@ -1,4 +1,4 @@
-import type { StaffProfilePatch } from "@/types/staff";
+import type { StaffProfilePatch } from "@/features/staff/types/staff";
 
 export const STAFF_INVALID = "Staff values are not valid";
 

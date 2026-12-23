@@ -124,6 +124,7 @@ Nothing.
 | auth | 12 | 0 | 0 | 107 / 753 | `useLogout` → `api/auth.hooks.ts`. The write handlers stay for the follow-up. The four shell files in `components/layout/` join the transitional lint list because `dashboard-shell` uses `useLogout`. |
 | leads | 7 | 4 | 0 | 107 / 753 | `submitWebsiteEnquiry` and `submitWebsiteTrial` stay in `leads.fetchers.ts` (exported through the index for `components/public`) until gym-website moves and takes them. |
 | attendance | 8 | 5 | 0 | 107 / 753 | `utcToday` and `isUtcDay` are exported for leads and other screens. |
+| staff | 14 | 7 (into 4 hooks) | 2 | 107 / 753 | Includes the admin role-template screen. `StaffTitle` and `RoleTemplateName` moved down to `types/staff-role.ts` (the session types use them), and the staff types re-export them. 3 outside screens (leads, website editor, support boards) use the staff hooks. |
 <!-- phase4-rows -->
 
 ### 2.5 Deferred items
@@ -310,14 +311,14 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `reports-view.tsx` | `features/reports/components/reports-view.tsx` |  |  |
 | `select-plan-dialog.tsx` | `features/subscriptions/components/owner/select-plan-dialog.tsx` |  |  |
 | `send-message-form.tsx` | `features/communications/components/owner/send-message-form.tsx` |  |  |
-| `staff-dialog.tsx` | `features/staff/components/owner/staff-dialog.tsx` |  |  |
-| `staff-form-schema.test.ts` | `features/staff/schemas/staff-form-schema.test.ts` |  |  |
-| `staff-form-schema.ts` | `features/staff/schemas/staff-form-schema.ts` |  |  |
-| `staff-form.tsx` | `features/staff/components/owner/staff-form.tsx` |  |  |
-| `staff-gate.tsx` | `features/staff/components/owner/staff-gate.tsx` |  |  |
-| `staff-management-form.test.ts` | `features/staff/components/owner/staff-management-form.test.ts` |  |  |
-| `staff-management-form.ts` | `features/staff/components/owner/staff-management-form.ts` |  |  |
-| `staff-table.tsx` | `features/staff/components/owner/staff-table.tsx` |  |  |
+| `staff-dialog.tsx` | `features/staff/components/owner/staff-dialog.tsx` | Phase 4 |  |
+| `staff-form-schema.test.ts` | `features/staff/schemas/staff-form-schema.test.ts` | Phase 4 |  |
+| `staff-form-schema.ts` | `features/staff/schemas/staff-form-schema.ts` | Phase 4 |  |
+| `staff-form.tsx` | `features/staff/components/owner/staff-form.tsx` | Phase 4 |  |
+| `staff-gate.tsx` | `features/staff/components/owner/staff-gate.tsx` | Phase 4 |  |
+| `staff-management-form.test.ts` | `features/staff/components/owner/staff-management-form.test.ts` | Phase 4 |  |
+| `staff-management-form.ts` | `features/staff/components/owner/staff-management-form.ts` | Phase 4 |  |
+| `staff-table.tsx` | `features/staff/components/owner/staff-table.tsx` | Phase 4 |  |
 | `submit-gym-dialog.tsx` | `features/gym-setup/components/submit-gym-dialog.tsx` |  |  |
 | `subscription-overview.tsx` | `features/subscriptions/components/owner/subscription-overview.tsx` |  |  |
 | `support-boards.tsx` | `features/member-support/components/support-boards.tsx` |  |  |
@@ -401,7 +402,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `platform-settings-form.ts` | `features/platform-settings/components/platform-settings-form.ts` |  |  |
 | `platform-settings-view.tsx` | `features/platform-settings/components/platform-settings-view.tsx` |  |  |
 | `platform-settlements.tsx` | `features/platform-finance/components/platform-settlements.tsx` |  |  |
-| `role-templates-table.tsx` | `features/staff/components/admin/role-templates-table.tsx` |  |  |
+| `role-templates-table.tsx` | `features/staff/components/admin/role-templates-table.tsx` | Phase 4 |  |
 | `saas-onboarding-form.test.ts` | `features/saas-onboarding/components/saas-onboarding-form.test.ts` |  |  |
 | `saas-onboarding-form.ts` | `features/saas-onboarding/components/saas-onboarding-form.ts` |  |  |
 | `saas-onboarding-view.tsx` | `features/saas-onboarding/components/saas-onboarding-view.tsx` |  |  |
@@ -424,8 +425,8 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `technical-operations-form.test.ts` | `features/technical-operations/components/technical-operations-form.test.ts` |  |  |
 | `technical-operations-form.ts` | `features/technical-operations/components/technical-operations-form.ts` |  |  |
 | `technical-records.tsx` | `features/technical-operations/components/technical-records.tsx` |  |  |
-| `template-changes.test.ts` | `features/staff/components/admin/template-changes.test.ts` |  |  |
-| `template-changes.ts` | `features/staff/components/admin/template-changes.ts` |  |  |
+| `template-changes.test.ts` | `features/staff/components/admin/template-changes.test.ts` | Phase 4 |  |
+| `template-changes.ts` | `features/staff/components/admin/template-changes.ts` | Phase 4 |  |
 | `user-profile-panels.tsx` | `features/users/components/user-profile-panels.tsx` |  |  |
 | `user-profile.tsx` | `features/users/components/user-profile.tsx` |  |  |
 | `user-role-dialog.test.tsx` | `features/users/components/user-role-dialog.test.tsx` |  |  |
@@ -611,7 +612,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `roles.ts` | `features/access-control/api/roles.fetchers.ts` |  |  |
 | `saas-onboarding.ts` | `features/saas-onboarding/api/saas-onboarding.fetchers.ts` |  |  |
 | `security-audit.ts` | `features/security-audit/api/security-audit.fetchers.ts` |  |  |
-| `staff.ts` | `features/staff/api/staff.fetchers.ts` |  |  |
+| `staff.ts` | `features/staff/api/staff.fetchers.ts` | Phase 4 |  |
 | `subscriptions.ts` | `features/subscriptions/api/subscriptions.fetchers.ts` |  |  |
 | `support.ts` | `features/platform-support/api/support.fetchers.ts` |  |  |
 | `technical-operations.ts` | `features/technical-operations/api/technical-operations.fetchers.ts` |  |  |
@@ -727,7 +728,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `role.ts` | `features/access-control/types/role.ts` |  |  |
 | `saas-onboarding.ts` | `features/saas-onboarding/types/saas-onboarding.ts` |  |  |
 | `security-audit.ts` | `features/security-audit/types/security-audit.ts` |  |  |
-| `staff.ts` | `features/staff/types/staff.ts` |  |  |
+| `staff.ts` | `features/staff/types/staff.ts` | Phase 4 |  |
 | `subscription.ts` | `features/subscriptions/types/subscription.ts` |  |  |
 | `support.ts` | `features/platform-support/types/support.ts` |  |  |
 | `technical-operations.ts` | `features/technical-operations/types/technical-operations.ts` |  |  |

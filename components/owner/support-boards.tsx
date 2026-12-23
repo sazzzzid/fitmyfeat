@@ -26,9 +26,9 @@ import {
   updateSupportAnnouncement,
 } from "@/lib/api/member-support";
 import { queryKeys } from "@/lib/api/query-keys";
-import { getTrainers } from "@/lib/api/staff";
 import { formatDateTime } from "@/lib/format";
 import type { SupportAnnouncement } from "@/types/member-support";
+import { useTrainers } from "@/features/staff";
 
 export function SupportFeedbackList({ canView, canCreate, canManage }: { canView: boolean; canCreate: boolean; canManage: boolean }) {
   const client = useQueryClient();
@@ -93,7 +93,7 @@ export function TrainerNotes({ canView, canManage }: { canView: boolean; canMana
   const client = useQueryClient();
   const { can } = usePermissions();
   const messages = useQuery({ queryKey: queryKeys.memberSupportMessages, queryFn: getTrainerMessages, enabled: canView });
-  const trainers = useQuery({ queryKey: queryKeys.staffTrainers, queryFn: getTrainers, enabled: canManage && can(PERMISSIONS.MANAGE_STAFF) });
+  const trainers = useTrainers(canManage && can(PERMISSIONS.MANAGE_STAFF));
   const [staffId, setStaffId] = useState("");
   const [body, setBody] = useState("");
   const [error, setError] = useState<string | null>(null);

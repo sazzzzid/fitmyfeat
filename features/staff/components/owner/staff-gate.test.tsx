@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { StaffGate } from "@/components/owner/staff-gate";
+import { StaffGate } from "@/features/staff/components/owner/staff-gate";
 import type { GymStatus } from "@/constants/permissions";
 
 const { getMyGym, getCurrentUser } = vi.hoisted(() => ({ getMyGym: vi.fn(), getCurrentUser: vi.fn() }));

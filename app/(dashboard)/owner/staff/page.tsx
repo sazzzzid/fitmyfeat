@@ -1,16 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { StaffDialog } from "@/components/owner/staff-dialog";
-import { StaffGate } from "@/components/owner/staff-gate";
-import { StaffTable } from "@/components/owner/staff-table";
+import { StaffDialog, StaffGate, StaffTable, type StaffMember } from "@/features/staff";
 import { ForbiddenBlock } from "@/components/layout/page-states";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { PERMISSIONS } from "@/constants/permissions";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { usePermissions } from "@/lib/session/use-permissions";
-import type { StaffMember } from "@/types/staff";
 
 export default function OwnerStaffPage() {
   const { can } = usePermissions();

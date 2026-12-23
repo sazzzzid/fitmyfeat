@@ -1,4 +1,4 @@
-import { RoleTemplatesTable } from "@/components/admin/role-templates-table";
+import { RoleTemplatesTable } from "@/features/staff";
 import { PageHeader } from "@/components/layout/page-header";
 
 export default function RoleTemplatesPage() {

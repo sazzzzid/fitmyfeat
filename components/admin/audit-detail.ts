@@ -1,5 +1,4 @@
-import { staffTitleLabel } from "@/components/owner/staff-form-schema";
-import type { StaffTitle } from "@/types/staff";
+import { staffTitleLabel, type StaffTitle } from "@/features/staff";
 
 const ACTION_LABEL: Record<string, string> = {
   staff_created: "Staff created",

@@ -6,7 +6,7 @@ import type {
   StaffMember,
   StaffTitle,
   UpdateStaffRequest,
-} from "@/types/staff";
+} from "@/features/staff/types/staff";
 
 export const STAFF_TITLES = ["trainer", "reception", "accountant"] as const satisfies readonly StaffTitle[];
 

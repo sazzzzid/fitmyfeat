@@ -10,7 +10,7 @@ import {
   toTemplatePatch,
   staffEditPlan,
   type CreateStaffValues,
-} from "@/components/owner/staff-form-schema";
+} from "@/features/staff/schemas/staff-form-schema";
 import { PASSWORD_RULE_MESSAGE } from "@/lib/password-rules";
 
 const valid: CreateStaffValues = {

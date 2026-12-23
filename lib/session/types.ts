@@ -1,5 +1,5 @@
 import type { Permission } from "@/constants/permissions";
-import type { RoleTemplateName, StaffTitle } from "@/types/staff";
+import type { RoleTemplateName, StaffTitle } from "@/types/staff-role";
 
 export interface RegisterResponse {
   email: string;

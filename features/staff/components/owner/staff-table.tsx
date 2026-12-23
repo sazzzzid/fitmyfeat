@@ -1,8 +1,7 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { staffTitleLabel } from "@/components/owner/staff-form-schema";
+import { staffTitleLabel } from "@/features/staff/schemas/staff-form-schema";
 import { EmptyBlock, QueryResult } from "@/components/layout/page-states";
 import { StatusText } from "@/components/layout/status-text";
 import {
@@ -18,9 +17,8 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
-import { disableStaff, enableStaff, getStaff } from "@/lib/api/staff";
-import type { StaffMember } from "@/types/staff";
+import type { StaffMember } from "@/features/staff/types/staff";
+import { useStaff, useToggleStaff } from "@/features/staff/api/staff.hooks";
 
 function accessLine(member: StaffMember): string {
   const flags = [member.view ? "View" : null, member.create ? "Create" : null, member.manage ? "Manage" : null].filter(
@@ -30,7 +28,7 @@ function accessLine(member: StaffMember): string {
 }
 
 export function StaffTable({ onEdit }: { onEdit: (staff: StaffMember) => void }) {
-  const staff = useQuery({ queryKey: queryKeys.staff, queryFn: getStaff });
+  const staff = useStaff();
   const [statusChange, setStatusChange] = useState<StaffMember | null>(null);
 
   return (
@@ -110,13 +108,9 @@ function StaffStatusDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const queryClient = useQueryClient();
   const enabling = staff?.disabled === true;
-  const change = useMutation({
-    mutationFn: (member: StaffMember) => (member.disabled ? enableStaff(member.id) : disableStaff(member.id)),
-    onSuccess: async (_saved, member) => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.staff });
-      await queryClient.invalidateQueries({ queryKey: queryKeys.auditLog });
+  const change = useToggleStaff({
+    onSuccess: (member) => {
       toast.add({ title: member.disabled ? "Staff enabled." : "Staff disabled.", type: "success" });
       onOpenChange(false);
     },

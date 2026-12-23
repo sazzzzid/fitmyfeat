@@ -10,7 +10,7 @@ import type {
   StaffRosterMember,
   UpdateStaffRequest,
   UpdateTemplateRequest,
-} from "@/types/staff";
+} from "@/features/staff/types/staff";
 
 export async function getRoleTemplates(): Promise<RoleTemplatesResponse> {
   const response = await apiClient.get<RoleTemplatesResponse>("/role-templates");

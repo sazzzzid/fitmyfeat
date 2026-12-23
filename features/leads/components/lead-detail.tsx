@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -37,11 +37,11 @@ import {
 } from "@/features/leads/api/leads.fetchers";
 import { queryKeys } from "@/lib/api/query-keys";
 import { leadKeys } from "@/features/leads/api/leads.keys";
-import { getStaff } from "@/lib/api/staff";
 import { formatDateTime, formatDay } from "@/lib/format";
 import { LEAD_STAGES, TRIAL_STATUSES, type LeadDetail, type LeadStage, type TrialStatus } from "@/features/leads/types/lead";
 import { utcToday } from "@/features/attendance";
 import { useLead, useLeadHistory } from "@/features/leads/api/leads.hooks";
+import { useStaff } from "@/features/staff";
 
 export function LeadDetailPanel({ leadId, canManage }: { leadId: string; canManage: boolean }) {
   const lead = useLead(leadId);
@@ -357,7 +357,7 @@ function NoteForm({ leadId }: { leadId: string }) {
 function AssigneeForm({ lead }: { lead: LeadDetail }) {
   const { can } = usePermissions();
   const refresh = useRefreshLead(lead.id);
-  const staff = useQuery({ queryKey: queryKeys.staff, queryFn: getStaff, enabled: can(PERMISSIONS.MANAGE_STAFF) });
+  const staff = useStaff(can(PERMISSIONS.MANAGE_STAFF));
   const [staffId, setStaffId] = useState(lead.assignee?.id ?? "");
   const [error, setError] = useState<string | null>(null);
 

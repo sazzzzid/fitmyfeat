@@ -1,20 +1,18 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { changedFlags, type TemplateFlags } from "@/components/admin/template-changes";
+import { changedFlags, type TemplateFlags } from "@/features/staff/components/admin/template-changes";
 import { EmptyBlock, QueryResult } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
-import { getRoleTemplates, updateRoleTemplate } from "@/lib/api/staff";
-import type { RoleTemplate, UpdateTemplateRequest } from "@/types/staff";
+import type { RoleTemplate } from "@/features/staff/types/staff";
+import { useRoleTemplates, useUpdateRoleTemplate } from "@/features/staff/api/staff.hooks";
 
 export function RoleTemplatesTable() {
-  const templates = useQuery({ queryKey: queryKeys.roleTemplates, queryFn: getRoleTemplates });
+  const templates = useRoleTemplates();
 
   return (
     <QueryResult
@@ -40,18 +38,14 @@ export function RoleTemplatesTable() {
 }
 
 function TemplateEditor({ template }: { template: RoleTemplate }) {
-  const queryClient = useQueryClient();
   const [flags, setFlags] = useState<TemplateFlags>({
     view: template.view,
     create: template.create,
     manage: template.manage,
   });
   const changes = changedFlags(template, flags);
-  const save = useMutation({
-    mutationFn: (body: UpdateTemplateRequest) => updateRoleTemplate(template.name, body),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.roleTemplates });
-      await queryClient.invalidateQueries({ queryKey: queryKeys.auditLog });
+  const save = useUpdateRoleTemplate(template.name, {
+    onSuccess: () => {
       toast.add({ title: "Template updated.", type: "success" });
     },
   });
