@@ -40,12 +40,11 @@ import {
   type ProductImageUpload,
 } from "@/lib/api/marketplace-catalog";
 import { getInventory } from "@/lib/api/marketplace-inventory";
-import { getSellerProfile } from "@/lib/api/marketplace-seller";
 import { queryKeys } from "@/lib/api/query-keys";
 import { ARCHIVE_MESSAGE, REVIEW_AGAIN_MESSAGE, catalogActions, catalogStatusNote, needsReviewAgain, outOfStockWithNoUnits, ownerCatalogRow } from "@/lib/marketplace/catalog";
 import { branchStockTotal, stockedPerBranch } from "@/lib/marketplace/inventory";
 import { marketplaceBranchStockPath } from "@/constants/routes";
-import { marketplaceImageError, readMarketplaceImage } from "@/lib/marketplace/seller";
+import { marketplaceImageError, readMarketplaceImage, useSellerProfile } from "@/features/marketplace/seller";
 import type { InventoryProduct } from "@/types/marketplace-inventory";
 
 export function OwnerMarketplaceProducts() {
@@ -59,12 +58,7 @@ export function OwnerMarketplaceProducts() {
     queryFn: getGymMarketplaceCategories,
     enabled: status.isSuccess,
   });
-  const seller = useQuery({
-    queryKey: queryKeys.sellerProfile,
-    queryFn: getSellerProfile,
-    enabled: status.isSuccess,
-    retry: (failureCount, error) => failureCount < 2 && !isStatus(error, 404) && !isStatus(error, 409),
-  });
+  const seller = useSellerProfile(status.isSuccess);
   const sellerLicense = seller.data?.fssaiLicense ?? null;
 
   async function refresh() {

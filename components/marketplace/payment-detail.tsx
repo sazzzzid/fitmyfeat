@@ -39,7 +39,7 @@ import {
   verifyManualUpiPayment,
 } from "@/lib/api/marketplace-payments";
 import { getGymReservation, markReservationReady } from "@/lib/api/marketplace-reservations";
-import { getPaymentProof } from "@/lib/api/marketplace-seller";
+import { getPaymentProof } from "@/features/marketplace/seller";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatPaise } from "@/lib/format";
 import {

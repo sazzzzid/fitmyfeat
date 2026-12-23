@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { PrivateImage } from "@/features/marketplace/shared";
@@ -10,7 +10,7 @@ import {
   sellerProfileBody,
   sellerProfileSchema,
   type SellerProfileValues,
-} from "@/components/marketplace/seller-form";
+} from "@/features/marketplace/seller/components/seller-form";
 import { FormField } from "@/components/layout/form-field";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { StatusText } from "@/components/layout/status-text";
@@ -26,13 +26,11 @@ import { getErrorMessage, isStatus } from "@/lib/api/client";
 import {
   activateSellerProfile,
   disableSellerProfile,
-  getSellerProfile,
-  getSellerQr,
   testSellerQr,
   updateSellerProfile,
   uploadSellerQr,
-} from "@/lib/api/marketplace-seller";
-import { queryKeys } from "@/lib/api/query-keys";
+} from "@/features/marketplace/seller/api/seller.fetchers";
+import { sellerKeys } from "@/features/marketplace/seller/api/seller.keys";
 import {
   PAUSE_UPI_MESSAGE,
   UPI_RETEST_MESSAGE,
@@ -41,20 +39,17 @@ import {
   readMarketplaceImage,
   sellerStatusLabel,
   shouldWarnUpiRetest,
-} from "@/lib/marketplace/seller";
-import type { SellerProfile } from "@/types/marketplace-seller";
+} from "@/features/marketplace/seller/lib/seller";
+import type { SellerProfile } from "@/features/marketplace/seller/types/marketplace-seller";
+import { useSellerProfile, useSellerQr } from "@/features/marketplace/seller/api/seller.hooks";
 
 export function SellerProfileView() {
   const queryClient = useQueryClient();
-  const profile = useQuery({
-    queryKey: queryKeys.sellerProfile,
-    queryFn: getSellerProfile,
-    retry: (failureCount, error) => failureCount < 2 && !isStatus(error, 404) && !isStatus(error, 409),
-  });
+  const profile = useSellerProfile();
 
   async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.sellerProfile });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.sellerQr });
+    await queryClient.invalidateQueries({ queryKey: sellerKeys.sellerProfile });
+    await queryClient.invalidateQueries({ queryKey: sellerKeys.sellerQr });
   }
 
   if (profile.isPending) {
@@ -295,12 +290,7 @@ function QrSection({
   authorize: boolean;
   onSaved: () => Promise<void>;
 }) {
-  const qr = useQuery({
-    queryKey: queryKeys.sellerQr,
-    queryFn: getSellerQr,
-    enabled: profile.qrUploaded,
-    retry: (failureCount, error) => failureCount < 2 && !isStatus(error, 404),
-  });
+  const qr = useSellerQr(profile.qrUploaded);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [scanned, setScanned] = useState(false);

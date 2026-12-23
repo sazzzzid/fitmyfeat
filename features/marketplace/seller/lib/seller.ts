@@ -1,4 +1,4 @@
-import type { QrTestBody, SellerProfile, SellerProfileStatus } from "@/types/marketplace-seller";
+import type { QrTestBody, SellerProfile, SellerProfileStatus } from "@/features/marketplace/seller/types/marketplace-seller";
 
 export const MAX_MARKETPLACE_IMAGE_BYTES = 2_000_000;
 

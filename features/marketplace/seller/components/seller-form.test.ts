@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sellerProfileBody, sellerProfileSchema } from "@/components/marketplace/seller-form";
+import { sellerProfileBody, sellerProfileSchema } from "@/features/marketplace/seller/components/seller-form";
 
 const values = {
   sellerDisplayName: " North Gym ",

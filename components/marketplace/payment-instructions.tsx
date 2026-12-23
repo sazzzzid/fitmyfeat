@@ -1,7 +1,7 @@
 "use client";
 
 import { PrivateBlobImage } from "@/features/marketplace/shared";
-import { getReservationUpiQr, getSellerQr } from "@/lib/api/marketplace-seller";
+import { getReservationUpiQr, getSellerQr, sellerKeys } from "@/features/marketplace/seller";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatPaise } from "@/lib/format";
 
@@ -49,7 +49,7 @@ export function PaymentInstructions({
 export function SellerQrImage() {
   return (
     <PrivateBlobImage
-      queryKey={queryKeys.sellerQr}
+      queryKey={sellerKeys.sellerQr}
       queryFn={getSellerQr}
       alt="Payment QR code"
       missingMessage="UPI QR code is required"

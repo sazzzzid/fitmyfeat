@@ -9,8 +9,8 @@ import {
   sellerStatusLabel,
   shouldWarnUpiRetest,
   upiIdError,
-} from "@/lib/marketplace/seller";
-import type { SellerProfile } from "@/types/marketplace-seller";
+} from "@/features/marketplace/seller/lib/seller";
+import type { SellerProfile } from "@/features/marketplace/seller/types/marketplace-seller";
 
 function profile(overrides: Partial<SellerProfile> = {}): SellerProfile {
   return {

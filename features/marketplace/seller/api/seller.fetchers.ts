@@ -4,7 +4,7 @@ import type {
   ReconciliationList,
   SellerProfile,
   SellerProfileBody,
-} from "@/types/marketplace-seller";
+} from "@/features/marketplace/seller/types/marketplace-seller";
 
 export async function getSellerProfile(): Promise<SellerProfile> {
   const response = await apiClient.get<SellerProfile>("/gym-marketplace/seller-profile");

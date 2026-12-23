@@ -31,7 +31,6 @@ import {
   quoteReservation,
   type ReservationQuote,
 } from "@/lib/api/marketplace-reservations";
-import { getSellerProfile } from "@/lib/api/marketplace-seller";
 import { branchFreeUnits, branchReservationProblem, stockedPerBranch } from "@/lib/marketplace/inventory";
 import { queryKeys } from "@/lib/api/query-keys";
 import { useReservationMembers } from "@/features/members";
@@ -55,6 +54,7 @@ import {
 } from "@/features/marketplace/shared";
 import type { InventoryProduct } from "@/types/marketplace-inventory";
 import { useOptionalGymConfiguration } from "@/features/gym-setup";
+import { useSellerProfile } from "@/features/marketplace/seller";
 
 export function ProductReservations() {
   const { can } = usePermissions();
@@ -64,11 +64,7 @@ export function ProductReservations() {
   const inventory = useQuery({ queryKey: queryKeys.inventory, queryFn: getInventory });
   const members = useReservationMembers();
   const reservations = useQuery({ queryKey: queryKeys.gymMarketplaceReservations, queryFn: getGymMarketplaceReservations });
-  const seller = useQuery({
-    queryKey: queryKeys.sellerProfile,
-    queryFn: getSellerProfile,
-    retry: (failureCount, error) => failureCount < 2 && !isStatus(error, 404) && !isStatus(error, 409),
-  });
+  const seller = useSellerProfile();
   const configuration = useOptionalGymConfiguration(can(PERMISSIONS.MANAGE_GYM_SETUP));
   const [detail, setDetail] = useState<MarketplaceReservation | null>(null);
 

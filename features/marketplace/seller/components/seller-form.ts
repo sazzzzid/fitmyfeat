@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { textLengthError, fssaiLicenseError, normalizeFssaiLicense } from "@/features/marketplace/shared";
-import { contactNumberError, upiIdError } from "@/lib/marketplace/seller";
-import type { SellerProfile, SellerProfileBody } from "@/types/marketplace-seller";
+import { contactNumberError, upiIdError } from "@/features/marketplace/seller/lib/seller";
+import type { SellerProfile, SellerProfileBody } from "@/features/marketplace/seller/types/marketplace-seller";
 
 function limited(max: number, empty: string) {
   return z.string().superRefine((value, ctx) => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { MarketplaceScreen } from "@/features/marketplace/shared";
-import { SellerProfileView } from "@/components/marketplace/seller-profile";
+import { SellerProfileView } from "@/features/marketplace/seller";
 import { PERMISSIONS } from "@/constants/permissions";
 
 export default function OwnerMarketplaceSellerPage() {

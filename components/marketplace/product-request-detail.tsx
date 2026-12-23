@@ -16,9 +16,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { ROUTES } from "@/constants/routes";
 import { optimizeImage } from "@/lib/images/optimize";
-import { getErrorMessage, isStatus } from "@/lib/api/client";
+import { getErrorMessage } from "@/lib/api/client";
 import { getGymMarketplaceCategories, getGymMarketplaceProducts } from "@/lib/api/marketplace";
-import { getSellerProfile } from "@/lib/api/marketplace-seller";
 import {
   addProductRequestNote,
   createProductFromRequest,
@@ -40,6 +39,7 @@ import {
   requestStatusBody,
   requestStatusLabel,
 } from "@/lib/marketplace/support";
+import { useSellerProfile } from "@/features/marketplace/seller";
 
 export function ProductRequestDetail({ requestId }: { requestId: string }) {
   const queryClient = useQueryClient();
@@ -50,11 +50,7 @@ export function ProductRequestDetail({ requestId }: { requestId: string }) {
   });
   const products = useQuery({ queryKey: queryKeys.gymMarketplaceProducts, queryFn: getGymMarketplaceProducts });
   const categories = useQuery({ queryKey: queryKeys.gymMarketplaceCategories, queryFn: getGymMarketplaceCategories });
-  const seller = useQuery({
-    queryKey: queryKeys.sellerProfile,
-    queryFn: getSellerProfile,
-    retry: (failureCount, error) => failureCount < 2 && !isStatus(error, 404) && !isStatus(error, 409),
-  });
+  const seller = useSellerProfile();
   const sellerLicense = seller.data?.fssaiLicense ?? null;
   const [status, setStatus] = useState("");
   const [reason, setReason] = useState("");
