@@ -1,9 +1,8 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
-import { canEditOwnerProfile } from "@/components/admin/owner-admin";
+import { canEditOwnerProfile } from "@/features/users/components/owner-admin";
 import { organizationStatusLabel } from "@/features/organizations";
 import {
   OrganizationAssignForm,
@@ -11,7 +10,7 @@ import {
   UserActivity,
   UserEditDialog,
   UserSessions,
-} from "@/components/admin/user-profile-panels";
+} from "@/features/users/components/user-profile-panels";
 import { EmptyBlock, ErrorBlock, ForbiddenBlock, LoadingBlock } from "@/components/layout/page-states";
 import { StatusText } from "@/components/layout/status-text";
 import { DashboardCard } from "@/components/layout/dashboard-card";
@@ -22,30 +21,21 @@ import { organizationPath } from "@/constants/routes";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
-import { getUserProfile, unverifyUser, verifyUser } from "@/lib/api/users";
 import { formatDateTime } from "@/lib/format";
+import { useUserProfile, useUserVerification } from "@/features/users/api/users.hooks";
 
 function shown(value: string | null): string {
   return value && value.length > 0 ? value : "—";
 }
 
 export function UserProfileView({ id }: { id: string }) {
-  const queryClient = useQueryClient();
   const current = useCurrentUser();
   const { can } = usePermissions();
   const allowed = current.data !== undefined && can(PERMISSIONS.MANAGE_USERS);
   const [editing, setEditing] = useState(false);
-  const profile = useQuery({
-    queryKey: queryKeys.userProfile(id),
-    queryFn: () => getUserProfile(id),
-    enabled: allowed && id.length > 0,
-  });
-  const verification = useMutation({
-    mutationFn: (verify: boolean) => (verify ? verifyUser(id) : unverifyUser(id)),
+  const profile = useUserProfile(id, allowed && id.length > 0);
+  const verification = useUserVerification(id, {
     onSuccess: (saved) => {
-      queryClient.setQueryData(queryKeys.userProfile(id), saved);
-      void queryClient.invalidateQueries({ queryKey: queryKeys.users });
       toast.add({ title: saved.verifiedAt ? "User verified" : "Verification removed", type: "success" });
     },
   });

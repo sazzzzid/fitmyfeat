@@ -1,6 +1,6 @@
 "use client";
 
-import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import {
   accessActions,
@@ -11,7 +11,7 @@ import {
   profileValueMessage,
   userHistoryDetail,
   userHistoryLabel,
-} from "@/components/admin/owner-admin";
+} from "@/features/users/components/owner-admin";
 import { FormField } from "@/components/layout/form-field";
 import { EmptyBlock, ErrorBlock } from "@/components/layout/page-states";
 import { DashboardCard } from "@/components/layout/dashboard-card";
@@ -28,24 +28,22 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
+import { userKeys } from "@/features/users/api/users.keys";
 import {
   assignUserOrganization,
   changeUserAccess,
-  getUserHistory,
-  getUserLogins,
-  getUserSessions,
   resetUserAccess,
   revokeAllUserSessions,
   revokeUserSession,
   updateUserProfile,
-} from "@/lib/api/users";
+} from "@/features/users/api/users.fetchers";
 import { formatDateTime } from "@/lib/format";
-import type { UserAccessAction, UserProfile } from "@/types/user";
+import type { UserAccessAction, UserProfile } from "@/features/users/types/user";
+import { useUserHistory, useUserLogins, useUserSessions } from "@/features/users/api/users.hooks";
 
 function saveUser(queryClient: ReturnType<typeof useQueryClient>, profile: UserProfile) {
-  queryClient.setQueryData(queryKeys.userProfile(profile.id), profile);
-  void queryClient.invalidateQueries({ queryKey: queryKeys.users });
+  queryClient.setQueryData(userKeys.userProfile(profile.id), profile);
+  void queryClient.invalidateQueries({ queryKey: userKeys.users });
 }
 
 const ACCESS_LABELS: Record<UserAccessAction, string> = {
@@ -169,9 +167,9 @@ export function UserAccessControls({ profile, currentUserId }: { profile: UserPr
             void resetUserAccess(profile.id)
               .then((result) => {
                 toast.add({ title: result.message, type: "success" });
-                void queryClient.invalidateQueries({ queryKey: queryKeys.userProfile(profile.id) });
-                void queryClient.invalidateQueries({ queryKey: queryKeys.userSessions(profile.id) });
-                void queryClient.invalidateQueries({ queryKey: queryKeys.userHistory(profile.id) });
+                void queryClient.invalidateQueries({ queryKey: userKeys.userProfile(profile.id) });
+                void queryClient.invalidateQueries({ queryKey: userKeys.userSessions(profile.id) });
+                void queryClient.invalidateQueries({ queryKey: userKeys.userHistory(profile.id) });
               })
               .catch((error: unknown) => setMessage(getErrorMessage(error)))
               .finally(() => setPending(null));
@@ -247,18 +245,8 @@ export function OrganizationAssignForm({ profile }: { profile: UserProfile }) {
 }
 
 export function UserActivity({ id }: { id: string }) {
-  const logins = useInfiniteQuery({
-    queryKey: queryKeys.userLogins(id),
-    queryFn: ({ pageParam }) => getUserLogins(id, pageParam),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (page) => page.nextCursor ?? undefined,
-  });
-  const history = useInfiniteQuery({
-    queryKey: queryKeys.userHistory(id),
-    queryFn: ({ pageParam }) => getUserHistory(id, pageParam),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (page) => page.nextCursor ?? undefined,
-  });
+  const logins = useUserLogins(id);
+  const history = useUserHistory(id);
   const loginRows = logins.data?.pages.flatMap((page) => page.logins) ?? [];
   const historyRows = history.data?.pages.flatMap((page) => page.entries) ?? [];
 
@@ -314,12 +302,12 @@ export function UserActivity({ id }: { id: string }) {
 
 export function UserSessions({ id }: { id: string }) {
   const queryClient = useQueryClient();
-  const sessions = useQuery({ queryKey: queryKeys.userSessions(id), queryFn: () => getUserSessions(id) });
+  const sessions = useUserSessions(id);
   const [pending, setPending] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
   async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.userSessions(id) });
+    await queryClient.invalidateQueries({ queryKey: userKeys.userSessions(id) });
   }
 
   return (

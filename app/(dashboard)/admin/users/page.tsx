@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { UsersView } from "@/components/admin/users-view";
+import { UsersView } from "@/features/users";
 import { PageHeader } from "@/components/layout/page-header";
 import { LoadingBlock } from "@/components/layout/page-states";
 

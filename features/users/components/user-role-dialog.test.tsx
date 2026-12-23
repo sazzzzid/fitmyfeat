@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { UserRoleDialog } from "@/components/admin/user-role-dialog";
+import { UserRoleDialog } from "@/features/users/components/user-role-dialog";
 import { ApiError } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
+import { userKeys } from "@/features/users/api/users.keys";
 
 const { getRoles, updateUserRole, getCurrentUser } = vi.hoisted(() => ({
   getRoles: vi.fn(),
@@ -12,7 +13,7 @@ const { getRoles, updateUserRole, getCurrentUser } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/api/roles", () => ({ getRoles: () => getRoles() }));
-vi.mock("@/lib/api/users", () => ({ updateUserRole: (body: unknown) => updateUserRole(body) }));
+vi.mock("@/features/users/api/users.fetchers", () => ({ updateUserRole: (body: unknown) => updateUserRole(body) }));
 vi.mock("@/features/auth/api/auth.fetchers", () => ({ signOut: vi.fn() }));
 vi.mock("@/lib/session/session.fetchers", () => ({ getCurrentUser: () => getCurrentUser() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }));
@@ -75,7 +76,7 @@ describe("UserRoleDialog", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save role" }));
 
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.users });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: userKeys.users });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.currentUser });
   });
 

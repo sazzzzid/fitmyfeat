@@ -147,6 +147,7 @@ Nothing.
 | --- | --- | --- | --- | --- | --- |
 | organizations | 14 | 7 (into 7 hooks; 1 in the support gym picker) | 6 (2 here, 4 in subscriptions) | 107 / 753 | `organization-actions` went to `lib/` (the list query options use `ALL_ORGANIZATIONS`). The entitlement panel uses 4 new subscriptions hooks (`useAssignOrganizationPlan`, `useChangeOrganizationPlan`, `useSuspendOrganizationPlan`, `useResumeOrganizationPlan`). Each calls the screen callback first and then awaits the refresh, as before. So the subscriptions index no longer exports those fetchers or `subscriptionKeys`. The gym-feature switch keeps its optimistic update and rollback in `useUpdateGymFeaturePermission`. Verification writes the profile and refreshes the lists without waiting, then toasts, as before. The `organizationWebsite` key stays in `query-keys.ts` for platform-website. `lib/api/websites.ts` uses `listOrganizations` through the index and is on the transitional lint list until platform-website moves. |
 | saas-onboarding | 5 | 2 (into 2 hooks) | 0 | 107 / 753 | The Reload button still invalidates the literal `["saas-onboarding"]` prefix (a handler, left for the follow-up). |
+| users | 15 (14 here, 1 to gym-setup) | 6 (into 6 hooks) | 2 | 107 / 753 | `types/owner.ts` (`OwnerProfile`) went to `features/gym-setup/types/`, not users as planned: only gym-setup's owner-profile fetcher and hook use it, so gym-setup does not import users. `useUpdateUserRole` keeps the role dialog's order: await the user lists, the parent's `onSaved`, await the signed-in user when the change affects them, then toast and close. Verification writes the profile and refreshes the lists without waiting, then toasts. The role dialog's roles query waits for access-control. |
 <!-- phase5-rows -->
 ### 2.5 Deferred items
 
@@ -365,8 +366,8 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | --- | --- | --- | --- |
 | `admin-dashboard-panel.tsx` | `components/layout/admin-dashboard-panel.tsx` | Phase 2 | domain-free panel used by admin-dashboard and operations: moved down |
 | `admin-dashboard.tsx` | `features/admin-dashboard/components/admin-dashboard.tsx` |  |  |
-| `assignable-roles.test.ts` | `features/users/components/assignable-roles.test.ts` |  |  |
-| `assignable-roles.ts` | `features/users/components/assignable-roles.ts` |  |  |
+| `assignable-roles.test.ts` | `features/users/components/assignable-roles.test.ts` | Phase 5 |  |
+| `assignable-roles.ts` | `features/users/components/assignable-roles.ts` | Phase 5 |  |
 | `audit-detail.test.ts` | `features/audit-log/components/audit-detail.test.ts` | Phase 4 |  |
 | `audit-detail.ts` | `features/audit-log/components/audit-detail.ts` | Phase 4 |  |
 | `audit-log-table.tsx` | `features/audit-log/components/audit-log-table.tsx` | Phase 4 |  |
@@ -406,10 +407,10 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `organization-list.tsx` | `features/organizations/components/organization-list.tsx` | Phase 5 |  |
 | `organization-profile.tsx` | `features/organizations/components/organization-profile.tsx` | Phase 5 |  |
 | `organization-website.tsx` | `features/platform-website/components/organization-website.tsx` |  |  |
-| `owner-admin.test.ts` | `features/users/components/owner-admin.test.ts` |  |  |
-| `owner-admin.ts` | `features/users/components/owner-admin.ts` |  |  |
-| `owner-create-form.tsx` | `features/users/components/owner-create-form.tsx` |  |  |
-| `owner-list.tsx` | `features/users/components/owner-list.tsx` |  |  |
+| `owner-admin.test.ts` | `features/users/components/owner-admin.test.ts` | Phase 5 |  |
+| `owner-admin.ts` | `features/users/components/owner-admin.ts` | Phase 5 |  |
+| `owner-create-form.tsx` | `features/users/components/owner-create-form.tsx` | Phase 5 |  |
+| `owner-list.tsx` | `features/users/components/owner-list.tsx` | Phase 5 |  |
 | `permission-groups.tsx` | `features/access-control/components/permission-groups.tsx` |  |  |
 | `plan-dialog.tsx` | `features/subscriptions/components/admin/plan-dialog.tsx` | Phase 4 |  |
 | `plan-form-schema.test.ts` | `features/subscriptions/schemas/plan-form-schema.test.ts` | Phase 4 |  |
@@ -452,12 +453,12 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `technical-records.tsx` | `features/technical-operations/components/technical-records.tsx` |  |  |
 | `template-changes.test.ts` | `features/staff/components/admin/template-changes.test.ts` | Phase 4 |  |
 | `template-changes.ts` | `features/staff/components/admin/template-changes.ts` | Phase 4 |  |
-| `user-profile-panels.tsx` | `features/users/components/user-profile-panels.tsx` |  |  |
-| `user-profile.tsx` | `features/users/components/user-profile.tsx` |  |  |
-| `user-role-dialog.test.tsx` | `features/users/components/user-role-dialog.test.tsx` |  |  |
-| `user-role-dialog.tsx` | `features/users/components/user-role-dialog.tsx` |  |  |
-| `users-table.tsx` | `features/users/components/users-table.tsx` |  |  |
-| `users-view.tsx` | `features/users/components/users-view.tsx` |  |  |
+| `user-profile-panels.tsx` | `features/users/components/user-profile-panels.tsx` | Phase 5 |  |
+| `user-profile.tsx` | `features/users/components/user-profile.tsx` | Phase 5 |  |
+| `user-role-dialog.test.tsx` | `features/users/components/user-role-dialog.test.tsx` | Phase 5 |  |
+| `user-role-dialog.tsx` | `features/users/components/user-role-dialog.tsx` | Phase 5 |  |
+| `users-table.tsx` | `features/users/components/users-table.tsx` | Phase 5 |  |
+| `users-view.tsx` | `features/users/components/users-view.tsx` | Phase 5 |  |
 | `website-form.test.ts` | `features/platform-website/components/website-form.test.ts` |  |  |
 | `website-form.ts` | `features/platform-website/components/website-form.ts` |  |  |
 | `website-settings.tsx` | `features/platform-website/components/website-settings.tsx` |  |  |
@@ -641,7 +642,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `subscriptions.ts` | `features/subscriptions/api/subscriptions.fetchers.ts` | Phase 4 |  |
 | `support.ts` | `features/platform-support/api/support.fetchers.ts` |  |  |
 | `technical-operations.ts` | `features/technical-operations/api/technical-operations.fetchers.ts` |  |  |
-| `users.ts` | `features/users/api/users.fetchers.ts` |  |  |
+| `users.ts` | `features/users/api/users.fetchers.ts` | Phase 5 |  |
 | `websites.ts` | `features/platform-website/api/websites.fetchers.ts` |  |  |
 
 ### 4.10 `lib/auth` (20 files)
@@ -745,7 +746,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `member.ts` | `features/members/types/member.ts` | Phase 3 | Q7: SPLIT, PaymentMethod and PAYMENT_METHODS stay in types/payment.ts |
 | `membership-product.ts` | `features/members/types/membership-product.ts` | Phase 3 |  |
 | `organization.ts` | `features/organizations/types/organization.ts` | Phase 5 |  |
-| `owner.ts` | `features/users/types/owner.ts` |  |  |
+| `owner.ts` | `features/users/types/owner.ts` | Phase 5 |  |
 | `plan.ts` | `features/subscriptions/types/plan.ts` | Phase 4 | Q7: SPLIT, PlanLimit stays in types/plan-limit.ts |
 | `platform-role.ts` | `features/access-control/types/platform-role.ts` |  |  |
 | `platform-settings.ts` | `features/platform-settings/types/platform-settings.ts` |  |  |
@@ -757,7 +758,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `subscription.ts` | `features/subscriptions/types/subscription.ts` | Phase 4 |  |
 | `support.ts` | `features/platform-support/types/support.ts` |  |  |
 | `technical-operations.ts` | `features/technical-operations/types/technical-operations.ts` |  |  |
-| `user.ts` | `features/users/types/user.ts` |  |  |
+| `user.ts` | `features/users/types/user.ts` | Phase 5 |  |
 | `website.ts` | `features/platform-website/types/website.ts` |  | Q7: SPLIT, GymWebsite stays in types/gym-website-host.ts |
 
 ### 4.14 `hooks` (3 files)

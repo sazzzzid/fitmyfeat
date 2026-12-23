@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ownerCreateMessage } from "@/components/admin/owner-admin";
+import { ownerCreateMessage } from "@/features/users/components/owner-admin";
 import { PasswordField } from "@/features/auth";
 import { FormField } from "@/components/layout/form-field";
 import { PageHeader } from "@/components/layout/page-header";
@@ -13,7 +13,7 @@ import { userPath } from "@/constants/routes";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage } from "@/lib/api/client";
-import { createGymOwner } from "@/lib/api/users";
+import { createGymOwner } from "@/features/users/api/users.fetchers";
 
 export function OwnerCreateForm() {
   const router = useRouter();

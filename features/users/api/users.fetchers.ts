@@ -10,7 +10,7 @@ import type {
   UserProfile,
   UserSessionList,
   UsersResponse,
-} from "@/types/user";
+} from "@/features/users/types/user";
 
 /** `q` matches email and is omitted when blank. One page. */
 export async function getUsers(query?: string, cursor?: string): Promise<UsersResponse> {

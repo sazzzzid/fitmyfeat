@@ -1,8 +1,8 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { assignableRoleNames } from "@/components/admin/assignable-roles";
+import { assignableRoleNames } from "@/features/users/components/assignable-roles";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -20,13 +20,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
-import { useCurrentUser } from "@/lib/session/use-current-user";
 import { getErrorMessage } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
-import { shouldRefreshSession } from "@/lib/session/session";
 import { getRoles } from "@/lib/api/roles";
-import { updateUserRole } from "@/lib/api/users";
-import type { UserAccount } from "@/types/user";
+import type { UserAccount } from "@/features/users/types/user";
+import { useUpdateUserRole } from "@/features/users/api/users.hooks";
 
 export function UserRoleDialog({
   user,
@@ -39,22 +37,15 @@ export function UserRoleDialog({
   onOpenChange: (open: boolean) => void;
   onSaved?: () => void;
 }) {
-  const queryClient = useQueryClient();
-  const currentUser = useCurrentUser();
   const [roleName, setRoleName] = useState<string | null>(user?.role ?? null);
   const roles = useQuery({
     queryKey: queryKeys.roles,
     queryFn: getRoles,
     enabled: open,
   });
-  const save = useMutation({
-    mutationFn: updateUserRole,
-    onSuccess: async (_saved, body) => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.users });
-      onSaved?.();
-      if (currentUser.data && shouldRefreshSession(currentUser.data, { email: body.email })) {
-        await queryClient.invalidateQueries({ queryKey: queryKeys.currentUser });
-      }
+  const save = useUpdateUserRole({
+    onSaved: () => onSaved?.(),
+    onSuccess: () => {
       toast.add({ title: "Role updated", type: "success" });
       onOpenChange(false);
     },

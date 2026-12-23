@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { OwnerList } from "@/components/admin/owner-list";
-import { UsersTable } from "@/components/admin/users-table";
+import { OwnerList } from "@/features/users/components/owner-list";
+import { UsersTable } from "@/features/users/components/users-table";
 import { ROUTES } from "@/constants/routes";
 import { cn } from "@/lib/utils";
 

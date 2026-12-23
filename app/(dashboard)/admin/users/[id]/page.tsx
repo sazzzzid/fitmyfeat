@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { UserProfileView } from "@/components/admin/user-profile";
+import { UserProfileView } from "@/features/users";
 
 export default function UserProfilePage() {
   const params = useParams<{ id: string }>();

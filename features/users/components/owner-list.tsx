@@ -1,6 +1,5 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { organizationStatusLabel } from "@/features/organizations";
@@ -16,9 +15,8 @@ import { ROUTES, userPath } from "@/constants/routes";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
-import { listGymOwners } from "@/lib/api/users";
 import { cn } from "@/lib/utils";
+import { useGymOwners } from "@/features/users/api/users.hooks";
 
 export function OwnerList() {
   const user = useCurrentUser();
@@ -39,11 +37,7 @@ export function OwnerList() {
     seen.current = search;
     setCursor(null);
   }, [search, setCursor]);
-  const list = useQuery({
-    queryKey: queryKeys.ownerList(search, cursor),
-    queryFn: () => listGymOwners(search, cursor || undefined),
-    enabled: allowed,
-  });
+  const list = useGymOwners(search, cursor, allowed);
   const owners = list.data?.owners ?? [];
 
   return (

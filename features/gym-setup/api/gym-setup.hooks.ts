@@ -5,7 +5,7 @@ import { gymSetupKeys } from "@/features/gym-setup/api/gym-setup.keys";
 import { completeGymSetup, createGym } from "@/features/gym-setup/api/gyms.fetchers";
 import { updateOwnerProfile } from "@/features/gym-setup/api/owner-profile.fetchers";
 import type { Gym } from "@/features/gym-setup/types/gym";
-import type { OwnerProfile } from "@/types/owner";
+import type { OwnerProfile } from "@/features/gym-setup/types/owner";
 import { optionalGymConfigurationQuery, gymConfigurationQuery, myGymQuery, ownerProfileQuery } from "@/features/gym-setup/api/gym-setup.queries";
 
 export function useMyGym(enabled = true) {

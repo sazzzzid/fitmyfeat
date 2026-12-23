@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assignableRoleNames, canChangeUserRole } from "@/components/admin/assignable-roles";
+import { assignableRoleNames, canChangeUserRole } from "@/features/users/components/assignable-roles";
 import { ROLES } from "@/constants/permissions";
 
 describe("assignable roles", () => {

@@ -1,21 +1,19 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { canChangeUserRole } from "@/components/admin/assignable-roles";
+import { canChangeUserRole } from "@/features/users/components/assignable-roles";
 import { useListCursor } from "@/components/layout/list-cursor";
 import { PageControls } from "@/components/layout/page-controls";
 import { EmptyBlock, LoadingBlock, QueryResult } from "@/components/layout/page-states";
-import { UserRoleDialog } from "@/components/admin/user-role-dialog";
+import { UserRoleDialog } from "@/features/users/components/user-role-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PERMISSIONS } from "@/constants/permissions";
 import { usePermissions } from "@/lib/session/use-permissions";
-import { getUsers } from "@/lib/api/users";
-import { queryKeys } from "@/lib/api/query-keys";
-import type { UserAccount } from "@/types/user";
+import type { UserAccount } from "@/features/users/types/user";
+import { useUsers } from "@/features/users/api/users.hooks";
 
 export function UsersTable() {
   return (
@@ -44,10 +42,7 @@ function UsersTableBody() {
     seenSearch.current = search;
     setCursor(null);
   }, [search, setCursor]);
-  const users = useQuery({
-    queryKey: queryKeys.usersList(search, cursor),
-    queryFn: () => getUsers(search, cursor),
-  });
+  const users = useUsers(search, cursor);
 
   return (
     <QueryResult

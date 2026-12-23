@@ -1,6 +1,6 @@
 import { newPasswordMessage } from "@/lib/password-rules";
 import { isGymEmail } from "@/features/gym-setup";
-import type { UserAccessAction, UserProfile } from "@/types/user";
+import type { UserAccessAction, UserProfile } from "@/features/users/types/user";
 
 const LOGIN_LABELS: Record<string, string> = {
   success: "Success",

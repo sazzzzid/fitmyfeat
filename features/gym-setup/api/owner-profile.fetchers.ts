@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api/client";
-import type { OwnerProfile } from "@/types/owner";
+import type { OwnerProfile } from "@/features/gym-setup/types/owner";
 
 export async function getOwnerProfile(): Promise<OwnerProfile> {
   const response = await apiClient.get<OwnerProfile>("/owner-profile");
