@@ -1,5 +1,6 @@
 import type { MemberImportRow } from "@/types/member";
 import { isMemberGender } from "@/components/owner/member-gender";
+import { cleanFullName, cleanText } from "@/components/owner/member-text";
 
 export const MEMBER_VALUES_INVALID = "Member values are not valid";
 const TAG = /^[\w .,&-]{1,40}$/;
@@ -32,7 +33,8 @@ export function importBody(
   rows: ImportDraftRow[],
   allowDuplicateContact: boolean,
 ): { members: MemberImportRow[]; allowDuplicateContact?: boolean } | { error: string } {
-  const filled = rows.filter(
+  // Cleaned the same way as add and edit, before the checks. A row of only spaces counts as empty.
+  const filled = rows.map(cleanImportRow).filter(
     (row) =>
       row.fullName.length > 0 ||
       row.contact.length > 0 ||
@@ -64,6 +66,16 @@ export function importBody(
     members.push(member);
   }
   return allowDuplicateContact ? { members, allowDuplicateContact: true } : { members };
+}
+
+function cleanImportRow(row: ImportDraftRow): ImportDraftRow {
+  return {
+    fullName: cleanFullName(row.fullName),
+    contact: cleanText(row.contact),
+    gender: row.gender,
+    notes: cleanText(row.notes),
+    tag: cleanText(row.tag),
+  };
 }
 
 export function isTag(value: string): boolean {

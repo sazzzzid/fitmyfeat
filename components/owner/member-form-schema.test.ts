@@ -4,6 +4,7 @@ import {
   isDuplicateContactError,
   memberFormSchema,
   toCreateRequest,
+  toFormValues,
   toUpdateRequest,
   type MemberFormValues,
 } from "@/components/owner/member-form-schema";
@@ -41,7 +42,6 @@ describe("memberFormSchema", () => {
     ["fullName", ""],
     ["fullName", "   \t"],
     ["fullName", "a".repeat(101)],
-    ["contact", "\n"],
     ["contact", "c".repeat(255)],
   ])("rejects %s %j", (field, value) => {
     expect(memberFormSchema.safeParse({ ...valid, [field]: value }).success).toBe(false);
@@ -64,6 +64,9 @@ describe("memberFormSchema", () => {
 
   it("allows an edit to leave contact blank and rejects the display hyphen", () => {
     expect(memberFormSchema.safeParse({ ...valid, contact: "" }).success).toBe(true);
+    // Only whitespace cleans to blank: allowed on edit, where blank is not sent, and required on create.
+    expect(memberFormSchema.safeParse({ ...valid, contact: "\n" }).success).toBe(true);
+    expect(createMemberFormSchema.safeParse({ ...created, contact: " \n" }).success).toBe(false);
     expect(memberFormSchema.safeParse({ ...valid, contact: "-" }).success).toBe(false);
     expect(createMemberFormSchema.safeParse({ ...created, contact: "" }).success).toBe(false);
     expect(createMemberFormSchema.safeParse({ ...created, contact: "-" }).success).toBe(false);
@@ -93,15 +96,16 @@ describe("toCreateRequest", () => {
     expect(toCreateRequest(valid)).toBeNull();
   });
 
-  it("sends the chosen gender and null notes when the textarea is empty", () => {
-    expect(toCreateRequest(created)).toEqual({ fullName: "Asha Rao", contact: "555-0100", gender: "female", notes: null });
+  it("sends the chosen gender and leaves notes out when the textarea is empty", () => {
+    expect(toCreateRequest(created)).toEqual({ fullName: "Asha Rao", contact: "555-0100", gender: "female" });
+    expect(toCreateRequest({ ...created, notes: "   " })).not.toHaveProperty("notes");
     expect(toCreateRequest(created)).not.toHaveProperty("createdAt");
     expect(toCreateRequest(created)).not.toHaveProperty("joiningDate");
     expect(toCreateRequest(created)).not.toHaveProperty("joinedAt");
   });
 
-  it("keeps notes exactly, including surrounding whitespace", () => {
-    expect(toCreateRequest({ ...created, notes: "  mornings  " })?.notes).toBe("  mornings  ");
+  it("trims notes at both ends and keeps the inside", () => {
+    expect(toCreateRequest({ ...created, notes: "  mornings,  weekdays  " })?.notes).toBe("mornings,  weekdays");
   });
 
   it("omits allowDuplicateContact unless the owner confirms", () => {
@@ -110,7 +114,6 @@ describe("toCreateRequest", () => {
       fullName: "Asha Rao",
       contact: "555-0100",
       gender: "female",
-      notes: null,
       allowDuplicateContact: true,
     });
   });
@@ -163,5 +166,37 @@ describe("isDuplicateContactError", () => {
     expect(isDuplicateContactError(new ApiError(409, "Member limit reached"))).toBe(false);
     expect(isDuplicateContactError(new ApiError(400, "Contact is already used by Bea"))).toBe(false);
     expect(isDuplicateContactError(new Error("Contact is already used by Bea"))).toBe(false);
+  });
+});
+
+describe("member text cleanup", () => {
+  it("sends \"  Rahul   Sharma \" as \"Rahul Sharma\" on add", () => {
+    const parsed = createMemberFormSchema.parse({ ...created, fullName: "  Rahul   Sharma " });
+    expect(parsed.fullName).toBe("Rahul Sharma");
+    expect(toCreateRequest({ ...created, fullName: "  Rahul   Sharma " })?.fullName).toBe("Rahul Sharma");
+  });
+
+  it("blocks a name of only spaces with the required message", () => {
+    const result = createMemberFormSchema.safeParse({ ...created, fullName: "   " });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toBe("Full name is required");
+  });
+
+  it("trims contact and tags without changing case or the phone format", () => {
+    const body = toCreateRequest({ ...created, contact: "  +91 98765-43210 ", tags: [" VIP ", "VIP", "  ", "Morning"] });
+    expect(body?.contact).toBe("+91 98765-43210");
+    expect(body?.tags).toEqual(["VIP", "Morning"]);
+    expect(toCreateRequest({ ...created, fullName: "rAHUL  mehta" })?.fullName).toBe("rAHUL mehta");
+  });
+
+  it("sends nothing when an old \" Rahul\" is opened and saved unchanged", () => {
+    const stored = member({ fullName: " Rahul", notes: " evenings ", tags: [" VIP"] });
+    expect(toUpdateRequest(toFormValues(stored), stored)).toBeNull();
+  });
+
+  it("sends the cleaned name on edit, and null when notes that existed are cleared to spaces", () => {
+    expect(toUpdateRequest({ ...valid, fullName: " Bea   Shah " }, member())).toEqual({ fullName: "Bea Shah" });
+    expect(toUpdateRequest({ ...valid, notes: "   " }, member({ notes: "evenings" }))).toEqual({ notes: null });
+    expect(toUpdateRequest({ ...valid, notes: "   " }, member({ notes: "  " }))).toBeNull();
   });
 });

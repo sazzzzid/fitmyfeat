@@ -41,4 +41,14 @@ describe("member records", () => {
       error: "Member values are not valid",
     });
   });
+
+  it("cleans an import row the same way as add", () => {
+    expect(
+      importBody([{ fullName: "  Rahul   Sharma ", contact: " 98765 43210 ", gender: "male", notes: "  ", tag: " VIP " }], false),
+    ).toEqual({ members: [{ fullName: "Rahul Sharma", contact: "98765 43210", gender: "male", tags: ["VIP"] }] });
+    expect(importBody([{ fullName: "   ", contact: "555", gender: "male", notes: "", tag: "" }], false)).toEqual({
+      error: "Member values are not valid",
+    });
+  });
 });
+

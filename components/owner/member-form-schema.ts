@@ -3,6 +3,7 @@ import { isMemberGender } from "@/components/owner/member-gender";
 import { isStoredContact } from "@/components/owner/member-contact";
 import { API_MESSAGES } from "@/constants/api-messages";
 import { isStatus } from "@/lib/api/client";
+import { cleanFullName, cleanMemberText, cleanNotes, cleanTags, cleanText } from "@/components/owner/member-text";
 import { MEMBER_GENDERS, type CreateMemberRequest, type Member, type UpdateMemberRequest } from "@/types/member";
 
 /** Mirrors the backend member rules. The backend stays authoritative. */
@@ -17,19 +18,27 @@ const requiredText = (label: string, max: number) =>
 
 const TAG = /^[\w .,&-]{1,40}$/;
 const genderValue = z.enum(MEMBER_GENDERS, "Member values are not valid");
-const editableContact = z
-  .string()
-  .max(254, "Contact must be 254 characters or fewer")
-  .refine((value) => value.length === 0 || isStoredContact(value), "Member values are not valid");
+/** Each text field is cleaned first, so a value of only spaces fails as required. */
+const cleaned = (clean: (value: string) => string) => z.string().transform(clean);
+const editableContact = cleaned(cleanText).pipe(
+  z
+    .string()
+    .max(254, "Contact must be 254 characters or fewer")
+    .refine((value) => value.length === 0 || isStoredContact(value), "Member values are not valid"),
+);
 
 export const memberFormSchema = z.object({
-  // Stored exactly as submitted, so values are not trimmed.
-  fullName: requiredText("Full name", 100),
+  fullName: cleaned(cleanFullName).pipe(requiredText("Full name", 100)),
   contact: editableContact,
-  notes: z.string().max(1000, "Notes must be 1000 characters or fewer"),
+  notes: cleaned(cleanText).pipe(z.string().max(1000, "Notes must be 1000 characters or fewer")),
   tags: z
-    .array(z.string().regex(TAG, "Member values are not valid").regex(NOT_ONLY_WHITESPACE, "Member values are not valid"))
-    .max(10, "Member values are not valid"),
+    .array(z.string())
+    .transform(cleanTags)
+    .pipe(
+      z
+        .array(z.string().regex(TAG, "Member values are not valid").regex(NOT_ONLY_WHITESPACE, "Member values are not valid"))
+        .max(10, "Member values are not valid"),
+    ),
   /** Empty on edit until a gender is chosen. Create uses `createMemberFormSchema`, which rejects empty. */
   gender: z.union([z.literal(""), genderValue]),
 });
@@ -37,7 +46,7 @@ export const memberFormSchema = z.object({
 /** Create has no default gender. Only the three lowercase values are accepted. */
 export const createMemberFormSchema = memberFormSchema.extend({
   gender: genderValue,
-  contact: requiredText("Contact", 254).refine(isStoredContact, "Member values are not valid"),
+  contact: cleaned(cleanText).pipe(requiredText("Contact", 254).refine(isStoredContact, "Member values are not valid")),
 });
 
 export type MemberFormValues = z.infer<typeof memberFormSchema>;
@@ -54,38 +63,45 @@ export function toFormValues(member: Member): MemberFormValues {
   };
 }
 
-/** An empty notes field stores no notes. The duplicate flag is sent only after the owner confirms. Returns null when gender was not chosen. */
-export function toCreateRequest(values: MemberFormValues, allowDuplicate = false): CreateMemberRequest | null {
+/**
+ * Values are cleaned first. Empty notes are left out. The duplicate flag is sent only after the owner
+ * confirms. Returns null when gender was not chosen.
+ */
+export function toCreateRequest(raw: MemberFormValues, allowDuplicate = false): CreateMemberRequest | null {
+  const values = cleanMemberText(raw);
   if (!isMemberGender(values.gender) || !isStoredContact(values.contact)) {
     return null;
   }
+  const notes = cleanNotes(values.notes);
   return {
     fullName: values.fullName,
     contact: values.contact,
     gender: values.gender,
-    notes: values.notes.length > 0 ? values.notes : null,
+    ...(notes !== null ? { notes } : {}),
     ...(values.tags.length > 0 ? { tags: values.tags } : {}),
     ...(allowDuplicate ? { allowDuplicateContact: true } : {}),
   };
 }
 
 /**
- * Sends only the fields that changed. Clearing the textarea sends `null`, which is the only way to
- * remove notes the backend already stored. Returns null when nothing changed, so no request is sent.
+ * Sends only the fields that changed. The stored and the new values are both cleaned before they are
+ * compared, so a stored " Rahul" saved unchanged sends nothing. Clearing notes that existed sends `null`,
+ * which is the only way to remove them. Returns null when nothing changed, so no request is sent.
  */
-export function toUpdateRequest(values: MemberFormValues, member: Member): UpdateMemberRequest | null {
+export function toUpdateRequest(raw: MemberFormValues, member: Member): UpdateMemberRequest | null {
+  const values = cleanMemberText(raw);
   const body: UpdateMemberRequest = {};
-  if (values.fullName !== member.fullName) {
+  if (values.fullName !== cleanFullName(member.fullName)) {
     body.fullName = values.fullName;
   }
-  if (isStoredContact(values.contact) && values.contact !== member.contact) {
+  if (isStoredContact(values.contact) && values.contact !== cleanText(member.contact ?? "")) {
     body.contact = values.contact;
   }
-  const notes = values.notes.length > 0 ? values.notes : null;
-  if (notes !== member.notes) {
+  const notes = cleanNotes(values.notes);
+  if (notes !== cleanNotes(member.notes)) {
     body.notes = notes;
   }
-  const currentTags = member.tags ?? [];
+  const currentTags = cleanTags(member.tags ?? []);
   if (values.tags.length !== currentTags.length || values.tags.some((tag, index) => tag !== currentTags[index])) {
     body.tags = values.tags;
   }
