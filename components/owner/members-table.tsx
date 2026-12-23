@@ -131,15 +131,17 @@ export function MembersTable({
         />
       ) : members.data ? (
         <>
-          <Table className="table-fixed">
+          {/* Fixed layout gives the Member column only the space left over, so the table keeps a
+              minimum width and scrolls on narrow screens instead of shrinking that column to nothing. */}
+          <Table className="min-w-[69rem] table-fixed">
             <colgroup>
-              <col className="w-[7.5rem]" />
+              <col className="w-[5.5rem]" />
               <col />
-              <col className="w-[9.5rem]" />
-              <col className="w-[8.5rem]" />
-              <col className="w-[8.5rem]" />
-              <col className="w-[8.5rem]" />
-              <col className="w-[8.5rem]" />
+              <col className="w-[9rem]" />
+              <col className="w-[7.5rem]" />
+              <col className="w-[9rem]" />
+              <col className="w-[7.5rem]" />
+              <col className="w-[7.5rem]" />
               <col className="w-[8.75rem]" />
             </colgroup>
             <TableHeader>
@@ -182,9 +184,9 @@ export function MembersTable({
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell>{memberContactText(member.contact)}</TableCell>
+                    <TableCell className="truncate" title={memberContactText(member.contact)}>{memberContactText(member.contact)}</TableCell>
                     <TableCell>{formatDate(member.createdAt)}</TableCell>
-                    <TableCell>{membership ? membership.productName : <span className="text-muted-foreground">—</span>}</TableCell>
+                    <TableCell className="truncate" title={membership?.productName}>{membership ? membership.productName : <span className="text-muted-foreground">—</span>}</TableCell>
                     <TableCell>
                       {membership ? (
                         <StatusText label={STATUS_LABEL[membership.status]} tone={STATUS_TONE[membership.status]} />

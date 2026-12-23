@@ -7,7 +7,9 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-x-auto"
+      // `contain: inline-size` keeps a wide table from widening a grid or flex parent on small
+      // screens. The table scrolls inside this box instead of pushing the page sideways.
+      className="relative w-full max-w-full overflow-x-auto [contain:inline-size]"
     >
       <table
         data-slot="table"

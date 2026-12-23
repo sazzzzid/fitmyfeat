@@ -1,7 +1,7 @@
 import { csvCell } from "@/lib/csv";
 import type { FinanceRange } from "@/lib/finance-range";
 import { formatMonth } from "@/lib/format";
-import type { Expense, GymIncome, GymTransaction } from "@/types/finance";
+import type { Expense, GymIncome, GymTransaction, IncomeAction } from "@/types/finance";
 import type { PaymentMethod } from "@/types/member";
 
 /** Rows added to a finance table each time Load more is pressed. */
@@ -156,6 +156,8 @@ export interface FinanceActivity {
   title: string;
   detail: string;
   method: PaymentMethod | null;
+  /** How the payment was taken. Null for an expense. */
+  action: IncomeAction | null;
   amount: number;
   memberId: string | null;
   listPrice: number | null;
@@ -174,6 +176,7 @@ export function toActivities(income: readonly GymIncome[], expenses: readonly Ex
       title: payment.memberName,
       detail: payment.productName,
       method: payment.method,
+      action: payment.action,
       amount: payment.amountReceived,
       memberId: payment.memberId,
       listPrice: payment.listPrice,
@@ -189,6 +192,7 @@ export function toActivities(income: readonly GymIncome[], expenses: readonly Ex
       title: expense.category,
       detail: expense.notes && expense.notes.length > 0 ? expense.notes : "—",
       method: null,
+      action: null,
       amount: expense.amount,
       memberId: null,
       listPrice: null,
@@ -210,6 +214,7 @@ export function transactionActivity(row: GymTransaction): FinanceActivity {
       title: row.memberName ?? "—",
       detail: row.productName ?? "—",
       method: row.method,
+      action: row.action,
       amount: row.amount,
       memberId: row.memberId,
       listPrice: row.listPrice,
@@ -226,6 +231,7 @@ export function transactionActivity(row: GymTransaction): FinanceActivity {
     title: row.category ?? "—",
     detail: row.notes && row.notes.length > 0 ? row.notes : "—",
     method: null,
+    action: null,
     amount: row.amount,
     memberId: null,
     listPrice: null,

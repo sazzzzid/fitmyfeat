@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ledgerKindLabel, paymentMethodLabel } from "@/components/finance/labels";
+import { incomeActionLabel, ledgerKindLabel, paymentMethodLabel } from "@/components/finance/labels";
 import type { FinanceActivity } from "@/components/finance/dashboard-model";
 import { PaymentDocumentDialog, type PaymentDocumentSelection } from "@/components/owner/payment-document";
 import { Button } from "@/components/ui/button";
@@ -40,6 +40,7 @@ export function FinanceTransactionSheet({
               <dl className="flex flex-col gap-3 px-4 text-sm">
                 <Detail label={activity.kind === "income" ? "Member" : "Category"} value={activity.title} />
                 {activity.kind === "income" ? <Detail label="Product" value={activity.detail} /> : null}
+                {activity.action ? <Detail label="Action" value={incomeActionLabel(activity.action)} /> : null}
                 {activity.listPrice !== null ? (
                   <Detail label="List price" value={formatRupees(activity.listPrice)} />
                 ) : null}

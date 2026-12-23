@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Ellipsis } from "lucide-react";
-import { ledgerKindLabel, paymentMethodLabel } from "@/components/finance/labels";
+import { incomeActionLabel, ledgerKindLabel, paymentMethodLabel } from "@/components/finance/labels";
 import type { FinanceActivity } from "@/components/finance/dashboard-model";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +33,7 @@ export function FinanceActivityTable({
           <TableHead>Member / Description</TableHead>
           <TableHead className="hidden md:table-cell">Product</TableHead>
           <TableHead>Type</TableHead>
+          <TableHead className="hidden sm:table-cell">Action</TableHead>
           <TableHead className="hidden sm:table-cell">Method</TableHead>
           <TableHead className="text-right">Amount</TableHead>
           <TableHead className="w-12 text-right">
@@ -53,6 +54,7 @@ export function FinanceActivityTable({
               {row.kind === "income" ? row.detail : "—"}
             </TableCell>
             <TableCell>{ledgerKindLabel(row.kind)}</TableCell>
+            <TableCell className="hidden sm:table-cell">{row.action ? incomeActionLabel(row.action) : "—"}</TableCell>
             <TableCell className="hidden sm:table-cell">{row.method ? paymentMethodLabel(row.method) : "—"}</TableCell>
             <TableCell
               className={cn(
