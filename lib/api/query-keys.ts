@@ -2,8 +2,6 @@ import { queryKeyRoots } from "@/lib/api/query-key-roots";
 
 export const queryKeys = {
   currentUser: queryKeyRoots.currentUser,
-  dashboard: queryKeyRoots.dashboard,
-  dashboardActivity: (from: string, to: string) => [...queryKeyRoots.dashboard, "activity", from, to] as const,
   /** Prefix of admin marketplace settings, gyms, history, and categories. */
   marketplace: queryKeyRoots.marketplace,
   marketplaceSettings: [...queryKeyRoots.marketplace, "settings"] as const,

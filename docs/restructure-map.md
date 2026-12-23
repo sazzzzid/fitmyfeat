@@ -156,7 +156,8 @@ Nothing.
 | operations | 3 | 1 | 0 | 107 / 753 | First half of the `dashboard.ts` split (2.2). `getDashboardOperations` came out of `lib/api/dashboard.ts` into `api/operations.fetchers.ts`, and the four `Operations*` types out of `types/dashboard.ts` into `types/operations.ts`. The rest moves with admin-dashboard. The `dashboardOperations` key moved to `operations.keys.ts`. The organization lifecycle handler still refreshes it, so the index exports `operationsKeys` until the handler follow-up gives it a hook. |
 | technical-operations | 6 | 9 (into 8 hooks) | 0 | 107 / 753 | `REFRESH_MS` (15 s, the monitoring refetch interval) moved from the monitoring component to `constants.ts` so the query options can use it, as `FINANCE_STALE_TIME` did. The backups query is used with and without `enabled`, so its hook defaults `enabled` to `true`. The record and log writes are hand-written handlers (follow-up). |
 | security-audit | 6 | 8 (into 8 hooks) | 0 | 107 / 753 | Two queries (account logins and organization activity) refresh the data-access list inside their `queryFn`. Their query options take the `QueryClient`, and their hooks get it with `useQueryClient()`, the same client the screen used. The session writes are hand-written handlers (follow-up). One still invalidates the literal `["security-audit", "logs"]` prefix. |
-<!-- phase5-rows -->
+| admin-dashboard | 7 | 2 (into 2 hooks) | 0 | 107 / 753 | Second half of the `dashboard.ts` split. `lib/api/dashboard.ts` (now `getDashboard` and `getDashboardActivity` only) and `types/dashboard.ts` (`PlatformStats`, `DashboardActivity`) moved with `git mv`. The 2 dashboard keys moved to `admin-dashboard.keys.ts`. The organization activate handler refreshes `["dashboard"]` through the root constant. `components/admin/` is now empty and gone, and has left the transitional lint list. |
+
 ### 2.5 Deferred items
 
 - [x] `useLogout` moved to `features/auth/api/auth.hooks.ts` (Phase 4, auth).
@@ -167,7 +168,7 @@ Nothing.
 - [x] `members-gate` (`getMyGym`) and `member-profile` `Transfer` (`getGymConfiguration`) now use the gym-setup hooks (gym-setup).
 - [x] `remind-member-dialog`: `getMessageTemplates` now uses the communications hook (communications).
 - [x] `remind-member-dialog`'s `sendGymMessage` mutation now uses `useSendGymMessage` (communications).
-- [ ] The transitional lint block (2.6) now lists only `components/admin`, `components/marketplace` and `lib/marketplace`. (`lib/api/websites.ts` was on it from organizations until platform-website.) Phases 5 and 6 remove them as they empty.
+- [ ] The transitional lint block (2.6) now lists only `components/marketplace` and `lib/marketplace`. `components/admin` left it in Phase 5 (admin-dashboard, last), and `lib/api/websites.ts` was on it from organizations until platform-website. Phase 6 removes the rest as it empties them.
 
 - [x] `lead-detail`: the `getStaff` query now uses the staff hooks (staff).
 - [x] gym-website: `submitWebsiteEnquiry` and `submitWebsiteTrial` cut out of `leads.fetchers.ts` into `features/gym-website/api/public-website.fetchers.ts`.
@@ -177,6 +178,8 @@ Nothing.
 - [x] platform-finance (Phase 5): `types/platform-finance.ts` moved into `features/platform-finance/types/`. `lib/api/query-keys.ts` no longer imports it, because the platform keys moved with it.
 
 - [x] platform-finance (Phase 5): the mark-failed mutation in `fail-subscription-dialog` now uses `useMarkSubscriptionFailed` from the platform-finance index.
+
+- [ ] Handler follow-up: the operations index exports `operationsKeys` only because the organization lifecycle handler (`organization-dialogs`) refreshes `dashboardOperations`. Drop the export when that handler becomes a hook.
 
 **Phase 7 checklist**
 - [ ] Remove the transitional import block from `eslint.config.mjs`.
@@ -373,7 +376,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | Source | Destination | Moved | Note |
 | --- | --- | --- | --- |
 | `admin-dashboard-panel.tsx` | `components/layout/admin-dashboard-panel.tsx` | Phase 2 | domain-free panel used by admin-dashboard and operations: moved down |
-| `admin-dashboard.tsx` | `features/admin-dashboard/components/admin-dashboard.tsx` |  |  |
+| `admin-dashboard.tsx` | `features/admin-dashboard/components/admin-dashboard.tsx` | Phase 5 |  |
 | `assignable-roles.test.ts` | `features/users/components/assignable-roles.test.ts` | Phase 5 |  |
 | `assignable-roles.ts` | `features/users/components/assignable-roles.ts` | Phase 5 |  |
 | `audit-detail.test.ts` | `features/audit-log/components/audit-detail.test.ts` | Phase 4 |  |
@@ -384,10 +387,10 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `communications-model.test.ts` | `features/communications/components/admin/communications-model.test.ts` | Phase 4 |  |
 | `communications-model.ts` | `features/communications/components/admin/communications-model.ts` | Phase 4 |  |
 | `communications-view.tsx` | `features/communications/components/admin/communications-view.tsx` | Phase 4 |  |
-| `dashboard-links.test.ts` | `features/admin-dashboard/components/dashboard-links.test.ts` |  |  |
-| `dashboard-links.ts` | `features/admin-dashboard/components/dashboard-links.ts` |  |  |
-| `dashboard-summary.test.ts` | `features/admin-dashboard/components/dashboard-summary.test.ts` |  |  |
-| `dashboard-summary.ts` | `features/admin-dashboard/components/dashboard-summary.ts` |  |  |
+| `dashboard-links.test.ts` | `features/admin-dashboard/components/dashboard-links.test.ts` | Phase 5 |  |
+| `dashboard-links.ts` | `features/admin-dashboard/components/dashboard-links.ts` | Phase 5 |  |
+| `dashboard-summary.test.ts` | `features/admin-dashboard/components/dashboard-summary.test.ts` | Phase 5 |  |
+| `dashboard-summary.ts` | `features/admin-dashboard/components/dashboard-summary.ts` | Phase 5 |  |
 | `deactivate-plan-dialog.tsx` | `features/subscriptions/components/admin/deactivate-plan-dialog.tsx` | Phase 4 |  |
 | `entitlement-actions.test.ts` | `features/organizations/components/entitlement-actions.test.ts` | Phase 5 |  |
 | `entitlement-actions.ts` | `features/organizations/components/entitlement-actions.ts` | Phase 5 |  |
@@ -607,7 +610,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `client.test.ts` | unchanged |  |  |
 | `client.ts` | unchanged |  |  |
 | `communications.ts` | `features/communications/api/communications.fetchers.ts` | Phase 4 |  |
-| `dashboard.ts` | `features/admin-dashboard/api/admin-dashboard.fetchers.ts` |  | SPLIT: getDashboard, getDashboardActivity stay; getDashboardOperations → features/operations/api/operations.fetchers.ts |
+| `dashboard.ts` | `features/admin-dashboard/api/admin-dashboard.fetchers.ts` | Phase 5 | SPLIT: getDashboard, getDashboardActivity stay; getDashboardOperations → features/operations/api/operations.fetchers.ts |
 | `finance.ts` | `features/gym-finance/api/gym-finance.fetchers.ts` | Phase 4 | SPLIT: platform payments/refund/failed/settlements/report → features/platform-finance/api/platform-finance.fetchers.ts |
 | `gym-configuration.ts` | `features/gym-setup/api/gym-configuration.fetchers.ts` | Phase 4 |  |
 | `gym-overview.ts` | `features/owner-dashboard/api/gym-overview.fetchers.ts` | Phase 4 |  |
@@ -733,7 +736,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `audit-log.ts` | `features/audit-log/types/audit-log.ts` | Phase 4 |  |
 | `auth.ts` | `lib/session/types.ts` | Phase 2 | Q2 (plan: features/auth) |
 | `communication.ts` | `features/communications/types/communication.ts` | Phase 4 |  |
-| `dashboard.ts` | `features/admin-dashboard/types/dashboard.ts` |  | SPLIT: PlatformStats, DashboardActivity stay; OperationsDashboard, OperationsPlanCount, OperationsActivity, OperationsError → features/operations/types.ts |
+| `dashboard.ts` | `features/admin-dashboard/types/dashboard.ts` | Phase 5 | SPLIT: PlatformStats, DashboardActivity stay; OperationsDashboard, OperationsPlanCount, OperationsActivity, OperationsError → features/operations/types.ts |
 | `finance.ts` | `features/gym-finance/types/finance.ts` | Phase 4 | SPLIT: ChargeStatus, CHARGE_STATUSES, PlatformCharge, Settlement*, PlatformReport, PlatformPaymentsResponse → features/platform-finance/types/finance.ts |
 | `gym-configuration.ts` | `features/gym-setup/types/gym-configuration.ts` | Phase 4 |  |
 | `gym-overview.ts` | `features/owner-dashboard/types/gym-overview.ts` | Phase 4 |  |

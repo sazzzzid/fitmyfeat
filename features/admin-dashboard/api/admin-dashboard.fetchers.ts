@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api/client";
-import type { DashboardActivity, PlatformStats } from "@/types/dashboard";
+import type { DashboardActivity, PlatformStats } from "@/features/admin-dashboard/types/dashboard";
 
 export async function getDashboard(): Promise<PlatformStats> {
   const response = await apiClient.get<PlatformStats>("/dashboard");

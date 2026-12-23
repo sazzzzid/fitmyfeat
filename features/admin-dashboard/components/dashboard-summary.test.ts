@@ -14,10 +14,10 @@ import {
   subscriptionActiveCount,
   subscriptionIssueCount,
   subscriptionIssuesTitle,
-} from "@/components/admin/dashboard-summary";
+} from "@/features/admin-dashboard/components/dashboard-summary";
 import type { AuditEntry } from "@/features/audit-log";
 import type { AdminSubscription } from "@/features/subscriptions";
-import type { PlatformStats } from "@/types/dashboard";
+import type { PlatformStats } from "@/features/admin-dashboard/types/dashboard";
 
 const STATS: PlatformStats = {
   userCount: 4,

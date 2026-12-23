@@ -1,6 +1,6 @@
 import { auditActionLabel, formatAuditDetail, type AuditEntry } from "@/features/audit-log";
 import type { AdminSubscription } from "@/features/subscriptions";
-import type { PlatformStats } from "@/types/dashboard";
+import type { PlatformStats } from "@/features/admin-dashboard/types/dashboard";
 
 const GYM_STATUS_ROWS = [
   { key: "setupInProgressCount" as const, label: "Setup in progress" },

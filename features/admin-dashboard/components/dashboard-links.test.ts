@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dashboardHref } from "@/components/admin/dashboard-links";
+import { dashboardHref } from "@/features/admin-dashboard/components/dashboard-links";
 import { PERMISSIONS, type Permission } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
 

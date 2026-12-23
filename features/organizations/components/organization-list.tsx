@@ -31,7 +31,7 @@ import { useCurrentUser } from "@/lib/session/use-current-user";
 import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
 import { changeOrganizationStatus } from "@/features/organizations/api/organizations.fetchers";
-import { queryKeys } from "@/lib/api/query-keys";
+import { queryKeyRoots } from "@/lib/api/query-key-roots";
 import { organizationKeys } from "@/features/organizations/api/organizations.keys";
 import { formatDate } from "@/lib/format";
 import { ORGANIZATION_STATUSES, type OrganizationListItem } from "@/features/organizations/types/organization";
@@ -234,7 +234,7 @@ function ActivateOrganizationDialog({
               void changeOrganizationStatus(organization.id, "activate")
                 .then(async () => {
                   await queryClient.invalidateQueries({ queryKey: organizationKeys.organizations });
-                  await queryClient.invalidateQueries({ queryKey: queryKeys.dashboard });
+                  await queryClient.invalidateQueries({ queryKey: queryKeyRoots.dashboard });
                   toast.add({ title: "Gym activated", type: "success" });
                   onOpenChange(false);
                 })

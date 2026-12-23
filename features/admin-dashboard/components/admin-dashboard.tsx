@@ -1,10 +1,10 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { AdminDashboardPanel, AdminKpiCard } from "@/components/layout/admin-dashboard-panel";
-import { dashboardHref } from "@/components/admin/dashboard-links";
+import { dashboardHref } from "@/features/admin-dashboard/components/dashboard-links";
 import {
   DASHBOARD_RANGES,
   dashboardRangeDates,
@@ -15,7 +15,7 @@ import {
   subscriptionActiveCount,
   subscriptionIssueCount,
   type DashboardRange,
-} from "@/components/admin/dashboard-summary";
+} from "@/features/admin-dashboard/components/dashboard-summary";
 import { ErrorBlock, ForbiddenBlock } from "@/components/layout/page-states";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -23,15 +23,15 @@ import { PERMISSIONS, type Permission } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { usePermissions } from "@/lib/session/use-permissions";
-import { getDashboard, getDashboardActivity } from "@/lib/api/dashboard";
-import { queryKeys } from "@/lib/api/query-keys";
+import { adminDashboardKeys } from "@/features/admin-dashboard/api/admin-dashboard.keys";
 import { useAllSubscriptions } from "@/features/subscriptions";
 import { queryKeyRoots } from "@/lib/api/query-key-roots";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
 import { formatCount, formatRelativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { DashboardActivity, PlatformStats } from "@/types/dashboard";
+import type { DashboardActivity, PlatformStats } from "@/features/admin-dashboard/types/dashboard";
 import { usePlatformAuditLog } from "@/features/audit-log";
+import { useDashboard, useDashboardActivity } from "@/features/admin-dashboard/api/admin-dashboard.hooks";
 
 function RangeControl({
   value,
@@ -469,12 +469,8 @@ export function AdminDashboard() {
   const [range, setRange] = useState<DashboardRange>("7d");
   const dates = dashboardRangeDates(range);
 
-  const stats = useQuery({ queryKey: queryKeys.dashboard, queryFn: getDashboard });
-  const history = useQuery({
-    queryKey: queryKeys.dashboardActivity(dates.from, dates.to),
-    queryFn: () => getDashboardActivity(dates.from, dates.to),
-    enabled: can(PERMISSIONS.VIEW_DASHBOARD),
-  });
+  const stats = useDashboard();
+  const history = useDashboardActivity(dates.from, dates.to, can(PERMISSIONS.VIEW_DASHBOARD));
   const subscriptions = useAllSubscriptions(canSubscriptions);
   const audit = usePlatformAuditLog(dates, canAudit);
 
@@ -482,7 +478,7 @@ export function AdminDashboard() {
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     void Promise.all([
-      queryClient.refetchQueries({ queryKey: queryKeys.dashboard }),
+      queryClient.refetchQueries({ queryKey: adminDashboardKeys.dashboard }),
       queryClient.refetchQueries({ queryKey: queryKeyRoots.subscriptions }),
       queryClient.refetchQueries({ queryKey: queryKeyRoots.auditLog }),
     ]).finally(() => setRefreshing(false));
