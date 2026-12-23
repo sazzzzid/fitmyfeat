@@ -1,7 +1,7 @@
 "use client";
 
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { getOutstanding } from "@/lib/api/finance";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { collectOutstanding, getOutstanding } from "@/lib/api/finance";
 import { queryKeys } from "@/lib/api/query-keys";
 
 /**
@@ -17,6 +17,19 @@ export function useOutstanding(query: string, enabled = true) {
     queryFn: ({ pageParam }) => getOutstanding(query, pageParam),
     initialPageParam: "",
     getNextPageParam: (page) => page.nextCursor ?? undefined,
+    enabled,
+    staleTime: FINANCE_STALE_TIME,
+  });
+}
+
+/**
+ * Every outstanding member for one search, for a sort the server does not do. Each search has its own
+ * key, so rows from two searches never mix, and leaving a search aborts its load through `signal`.
+ */
+export function useAllOutstanding(query: string, enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.gymOutstandingAll(query),
+    queryFn: ({ signal }) => collectOutstanding(query, signal),
     enabled,
     staleTime: FINANCE_STALE_TIME,
   });

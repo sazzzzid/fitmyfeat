@@ -161,15 +161,38 @@ export async function createExpense(body: CreateExpenseRequest): Promise<Expense
   return response.data;
 }
 
-/** `q` matches the member name and is omitted when blank. `total` is the filtered total in rupees. One page. */
-export async function getOutstanding(query?: string, cursor?: string): Promise<OutstandingResponse> {
+/**
+ * `q` matches the member name and is omitted when blank. `total` is the filtered total in rupees. One page,
+ * largest unpaid amount first. The API has no `sort` param, so none is sent.
+ */
+export async function getOutstanding(query?: string, cursor?: string, signal?: AbortSignal): Promise<OutstandingResponse> {
   const q = query?.trim();
   const response = await apiClient.get<unknown>("/gym-finance/outstanding", {
     params: pageParams({ q }, pageCursor(cursor)),
+    signal,
   });
   const page = parsePage<OutstandingResponse["members"][number]>(response.data, "members");
   const total = typeof page.total === "number" ? page.total : 0;
   return { total, members: page.items, nextCursor: page.nextCursor };
+}
+
+/**
+ * Every outstanding member for one search, following `nextCursor` to the last page. Aborting the signal
+ * stops the walk. `total` comes from the first page.
+ */
+export async function collectOutstanding(query: string, signal?: AbortSignal): Promise<OutstandingResponse> {
+  let total = 0;
+  let first = true;
+  const members = await collectPages(async (cursor) => {
+    signal?.throwIfAborted();
+    const page = await getOutstanding(query, cursor, signal);
+    if (first) {
+      total = page.total;
+      first = false;
+    }
+    return { items: page.members, nextCursor: page.nextCursor };
+  });
+  return { total, members, nextCursor: null };
 }
 
 export async function getLedger(from: string, to: string): Promise<LedgerResponse> {

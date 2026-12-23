@@ -6,12 +6,13 @@ import {
   loadedMembersLabel,
   OUTSTANDING_SORTS,
   parseOutstandingSort,
+  sortNeedsAllPages,
   sortOutstanding,
   type OutstandingSort,
 } from "@/components/finance/ledger-view";
 import { LoadMoreButton } from "@/components/layout/load-more-button";
 import { EmptyBlock, ErrorBlock } from "@/components/layout/page-states";
-import { useOutstanding } from "@/components/owner/finance-queries";
+import { useAllOutstanding, useOutstanding } from "@/components/owner/finance-queries";
 import { RemindMemberDialog } from "@/components/owner/remind-member-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,7 +32,11 @@ const STATUS_LABEL: Record<OutstandingMember["membershipStatus"], string> = {
   none: "No membership",
 };
 
-/** Name search is sent as `q`. Product, due date, and status come from the response. */
+/**
+ * Name search is sent as `q`. Product, due date, and status come from the response.
+ * The default sort is the server order, one page per Load more. Any other sort loads every page for the
+ * search first and sorts the whole list. Until that finishes the old order stays, with a loading state.
+ */
 export function FinanceDues() {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -45,7 +50,14 @@ export function FinanceDues() {
   const outstanding = useOutstanding(applied);
   const pages = outstanding.data?.pages;
   const members = pages?.flatMap((page) => page.members) ?? [];
-  const visible = sortOutstanding(members, sort);
+  const needsAll = sortNeedsAllPages(sort);
+  const all = useAllOutstanding(applied, needsAll);
+  // A retry after an error keeps the error status while it fetches, so it counts as loading too.
+  const allLoading = needsAll && (all.isPending || (all.isError && all.isFetching));
+  const allFailed = needsAll && all.isError && !all.isFetching;
+  const sorted = needsAll && all.data && !allLoading && !allFailed;
+  const visible = sorted ? sortOutstanding(all.data.members, sort) : sortOutstanding(members, "unpaid");
+  const total = sorted ? all.data.total : (pages?.[0]?.total ?? 0);
 
   if (pages && members.length === 0 && applied.length === 0) {
     return <EmptyBlock title="All members are paid up." description="Nobody has an unpaid gap right now." />;
@@ -55,8 +67,8 @@ export function FinanceDues() {
     <div className="flex flex-col gap-4">
       {pages ? (
         <p className="text-sm">
-          <span className="font-medium tabular-nums">{formatRupees(pages[0]?.total ?? 0)}</span>
-          {" "}pending from {loadedMembersLabel(members.length, outstanding.hasNextPage)}
+          <span className="font-medium tabular-nums">{formatRupees(total)}</span>
+          {" "}pending from {sorted ? loadedMembersLabel(visible.length, false) : loadedMembersLabel(visible.length, outstanding.hasNextPage)}
         </p>
       ) : null}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -67,8 +79,13 @@ export function FinanceDues() {
           onChange={(event) => setQuery(event.target.value)}
           className="sm:max-w-xs"
         />
-        <Select items={OUTSTANDING_SORTS} value={sort} onValueChange={(value) => setSort(parseOutstandingSort(value))}>
-          <SelectTrigger aria-label="Sort" className="sm:w-36">
+        <Select
+          items={OUTSTANDING_SORTS}
+          value={sort}
+          disabled={allLoading}
+          onValueChange={(value) => setSort(parseOutstandingSort(value))}
+        >
+          <SelectTrigger aria-label="Sort" className="sm:w-40">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -78,12 +95,21 @@ export function FinanceDues() {
           </SelectContent>
         </Select>
       </div>
-      {outstanding.isLoading ? <Skeleton className="h-40 w-full rounded-xl" /> : null}
+      {allLoading ? (
+        <p role="status" className="text-sm text-muted-foreground">Loading every pending due to sort the full list…</p>
+      ) : null}
+      {allFailed ? (
+        <ErrorBlock
+          message={`Could not load every due to sort, so the list keeps its previous order. ${getErrorMessage(all.error)}`}
+          onRetry={() => void all.refetch()}
+        />
+      ) : null}
+      {outstanding.isLoading || allLoading ? <Skeleton className="h-40 w-full rounded-xl" /> : null}
       {outstanding.isError ? (
         <ErrorBlock message={getErrorMessage(outstanding.error)} onRetry={() => void outstanding.refetch()} />
       ) : null}
-      {pages && !outstanding.isError && visible.length === 0 ? <EmptyBlock title="No members match that search." /> : null}
-      {visible.length > 0 ? (
+      {pages && !outstanding.isError && !allLoading && visible.length === 0 ? <EmptyBlock title="No members match that search." /> : null}
+      {visible.length > 0 && !allLoading ? (
         <Table>
           <TableHeader>
             <TableRow>
@@ -125,7 +151,7 @@ export function FinanceDues() {
           </TableBody>
         </Table>
       ) : null}
-      {!outstanding.isError && outstanding.hasNextPage ? (
+      {!sorted && !allLoading && !outstanding.isError && outstanding.hasNextPage ? (
         <LoadMoreButton loading={outstanding.isFetchingNextPage} onClick={() => void outstanding.fetchNextPage()} />
       ) : null}
       <RemindMemberDialog member={remind} onOpenChange={(open) => { if (!open) setRemind(null); }} />

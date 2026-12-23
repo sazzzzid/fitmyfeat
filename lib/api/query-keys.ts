@@ -152,6 +152,8 @@ export const queryKeys = {
   gymOutstanding: ["gym-finance", "outstanding"] as const,
   /** Pages of outstanding members for one name search. The overview and the dues tab share the empty search. */
   gymOutstandingQuery: (query: string) => ["gym-finance", "outstanding", query.trim()] as const,
+  /** Every page for one search, loaded to sort the whole list. */
+  gymOutstandingAll: (query: string) => ["gym-finance", "outstanding", query.trim(), "all"] as const,
   gymLedger: (from: string, to: string) => ["gym-finance", "ledger", from, to] as const,
   gymReport: (from: string, to: string) => ["gym-finance", "report", from, to] as const,
   gymInvoice: (id: string) => ["gym-finance", "invoice", id] as const,
