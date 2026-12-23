@@ -1,5 +1,5 @@
 import { formatCount } from "@/lib/format";
-import type { OutstandingMember } from "@/types/finance";
+import type { OutstandingMember } from "@/features/gym-finance/types/finance";
 
 export const OUTSTANDING_SORTS = [
   { value: "unpaid", label: "Unpaid" },

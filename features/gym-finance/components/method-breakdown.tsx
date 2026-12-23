@@ -1,8 +1,8 @@
-import { methodShares, type MethodShare } from "@/components/finance/dashboard-model";
-import { paymentMethodLabel } from "@/components/finance/labels";
+import { methodShares, type MethodShare } from "@/features/gym-finance/lib/dashboard-model";
+import { paymentMethodLabel } from "@/features/gym-finance/constants";
 import { formatRupees } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { GymIncome, GymReport } from "@/types/finance";
+import type { GymIncome, GymReport } from "@/features/gym-finance/types/finance";
 import type { FinanceRange } from "@/lib/finance-range";
 
 const TOTAL_ROWS = [

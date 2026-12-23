@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { channelLabel, messageStatusLabel, triggerLabel } from "@/components/communications/labels";
 import { DateRangeFields } from "@/components/charts/date-range-fields";
-import { FinanceSection } from "@/components/finance/finance-section";
+import { FinanceSection } from "@/features/gym-finance";
 import { EmptyBlock, QueryResult } from "@/components/layout/page-states";
 import { StatusText, type StatusTone } from "@/components/layout/status-text";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";

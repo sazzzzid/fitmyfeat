@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { barShare, sortOutstanding } from "@/components/finance/ledger-view";
-import type { OutstandingMember } from "@/types/finance";
+import { barShare, sortOutstanding } from "@/features/gym-finance/components/ledger-view";
+import type { OutstandingMember } from "@/features/gym-finance/types/finance";
 
 const members: OutstandingMember[] = [
   { memberId: "a", fullName: "Meera Shah", unpaidAmount: 150000, productName: "Monthly", dueOn: "2026-11-01", membershipStatus: "active" },

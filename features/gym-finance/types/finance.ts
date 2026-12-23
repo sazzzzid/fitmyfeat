@@ -1,52 +1,5 @@
 import type { PaymentMethod } from "@/types/payment";
 
-export const CHARGE_STATUSES = ["paid", "failed", "refunded"] as const;
-export type ChargeStatus = (typeof CHARGE_STATUSES)[number];
-
-/** Platform charge amounts are rupees. `500` is ₹500. */
-export interface PlatformCharge {
-  id: string;
-  gymId: string;
-  gymName: string | null;
-  subscriptionId: string;
-  planName: string;
-  amount: number;
-  commissionPercent: number;
-  commission: number;
-  status: ChargeStatus;
-  recordedAt: string;
-  refundedAt: string | null;
-}
-
-export interface PlatformPaymentsResponse {
-  payments: PlatformCharge[];
-  nextCursor?: string | null;
-}
-
-export interface Settlement {
-  id: string;
-  month: string;
-  amount: number;
-  settledAt: string;
-}
-
-export interface SettlementsResponse {
-  settlements: Settlement[];
-}
-
-export interface CreateSettlementRequest {
-  month: string;
-}
-
-export interface PlatformReport {
-  revenue: number;
-  refunded: number;
-  commission: number;
-  failed: number;
-  failedCount: number;
-  net: number;
-}
-
 export const INCOME_ACTIONS = ["assign", "renew", "switch"] as const;
 export type IncomeAction = (typeof INCOME_ACTIONS)[number];
 

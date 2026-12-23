@@ -1,12 +1,12 @@
 "use client";
 
 import { ALL_GYMS, type ChargeFilter, type FinanceFilters } from "@/components/admin/finance-model";
-import { chargeStatusLabel } from "@/components/finance/labels";
+import { chargeStatusLabel } from "@/features/gym-finance";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { CHARGE_STATUSES } from "@/types/finance";
+import { CHARGE_STATUSES } from "@/types/platform-finance";
 
 const STATUS_OPTIONS: { value: ChargeFilter; label: string }[] = [
   { value: "all", label: "All" },

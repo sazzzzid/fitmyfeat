@@ -13,8 +13,8 @@ import {
   toActivities,
   topPlan,
   transactionActivity,
-} from "@/components/finance/dashboard-model";
-import type { Expense, GymIncome } from "@/types/finance";
+} from "@/features/gym-finance/lib/dashboard-model";
+import type { Expense, GymIncome } from "@/features/gym-finance/types/finance";
 
 
 function payment(partial: Partial<GymIncome> & Pick<GymIncome, "id" | "paidOn" | "amountReceived">): GymIncome {

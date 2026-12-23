@@ -1,12 +1,12 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { FinanceDues } from "@/components/owner/finance-dues";
+import { FinanceDues } from "@/features/gym-finance/components/finance-dues";
 
 const { getOutstanding } = vi.hoisted(() => ({ getOutstanding: vi.fn() }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
-vi.mock("@/lib/api/finance", async (importOriginal: () => Promise<typeof import("@/lib/api/finance")>) => ({
+vi.mock("@/features/gym-finance/api/gym-finance.fetchers", async (importOriginal: () => Promise<typeof import("@/features/gym-finance/api/gym-finance.fetchers")>) => ({
   ...(await importOriginal()),
   getOutstanding: (...args: unknown[]) => getOutstanding(...args),
 }));

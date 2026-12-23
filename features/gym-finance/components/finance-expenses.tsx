@@ -1,19 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { categoryTotals, inPaidRange, ROW_STEP } from "@/components/finance/dashboard-model";
-import { paymentMethodLabel } from "@/components/finance/labels";
-import { barShare } from "@/components/finance/ledger-view";
+import { categoryTotals, inPaidRange, ROW_STEP } from "@/features/gym-finance/lib/dashboard-model";
+import { paymentMethodLabel } from "@/features/gym-finance/constants";
+import { barShare } from "@/features/gym-finance/components/ledger-view";
 import { LoadMoreButton } from "@/components/layout/load-more-button";
 import { EmptyBlock, ErrorBlock } from "@/components/layout/page-states";
-import { ExpenseDialog } from "@/components/owner/expense-dialog";
+import { ExpenseDialog } from "@/features/gym-finance/components/expense-dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getErrorMessage } from "@/lib/api/client";
 import { formatDay, formatRupees } from "@/lib/format";
 import type { FinanceRange } from "@/lib/finance-range";
-import type { Expense } from "@/types/finance";
+import type { Expense } from "@/features/gym-finance/types/finance";
 
 /** `expenses` is every row in the range, so the category totals cover the whole period. */
 export function FinanceExpenses({

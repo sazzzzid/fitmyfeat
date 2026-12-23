@@ -2,9 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { incomeActionLabel, ledgerKindLabel, paymentMethodLabel } from "@/components/finance/labels";
-import type { FinanceActivity } from "@/components/finance/dashboard-model";
-import { PaymentDocumentDialog, type PaymentDocumentSelection } from "@/components/owner/payment-document";
+import { incomeActionLabel, ledgerKindLabel, paymentMethodLabel } from "@/features/gym-finance/constants";
+import type { FinanceActivity } from "@/features/gym-finance/lib/dashboard-model";
+import { PaymentDocumentDialog, type PaymentDocumentSelection } from "@/features/gym-finance/components/payment-document";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ROUTES } from "@/constants/routes";

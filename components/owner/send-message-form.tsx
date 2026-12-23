@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { templateOptionLabel } from "@/components/communications/labels";
-import { FinanceSection } from "@/components/finance/finance-section";
+import { FinanceSection } from "@/features/gym-finance";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";

@@ -1,6 +1,6 @@
 "use client";
 
-import { CashflowChart } from "@/components/finance/cashflow-chart";
+import { CashflowChart } from "@/features/gym-finance/components/cashflow-chart";
 import {
   cashflowSeries,
   chartBucket,
@@ -11,15 +11,15 @@ import {
   seriesHasActivity,
   topPlan,
   type FinanceActivity,
-} from "@/components/finance/dashboard-model";
-import { MethodBreakdown, MethodTotalsTable } from "@/components/finance/method-breakdown";
-import { FinanceActivityTable } from "@/components/owner/finance-activity-table";
+} from "@/features/gym-finance/lib/dashboard-model";
+import { MethodBreakdown, MethodTotalsTable } from "@/features/gym-finance/components/method-breakdown";
+import { FinanceActivityTable } from "@/features/gym-finance/components/finance-activity-table";
 import { EmptyBlock, ErrorBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDay, formatRupees } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { Expense, GymIncome, GymReport } from "@/types/finance";
+import type { Expense, GymIncome, GymReport } from "@/features/gym-finance/types/finance";
 import type { FinanceRange } from "@/lib/finance-range";
 import { getErrorMessage } from "@/lib/api/client";
 

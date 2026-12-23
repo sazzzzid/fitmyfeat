@@ -12,7 +12,7 @@ import {
   recentActivity,
 } from "@/components/owner/dashboard-summary";
 import { formatPlanEnd } from "@/lib/format";
-import type { GymIncome } from "@/types/finance";
+import type { GymIncome } from "@/features/gym-finance";
 import type { Member } from "@/features/members";
 
 function member(id: string, overrides: Partial<Member> = {}, plan: string | null = "Basic", end = "2026-11-25T10:00:00.000Z"): Member {

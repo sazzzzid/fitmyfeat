@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { FinanceOverview } from "@/components/owner/finance-overview";
-import type { GymIncome, GymReport } from "@/types/finance";
+import { FinanceOverview } from "@/features/gym-finance/components/finance-overview";
+import type { GymIncome, GymReport } from "@/features/gym-finance/types/finance";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 

@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { markSubscriptionFailed } from "@/lib/api/finance";
+import { markSubscriptionFailed } from "@/features/gym-finance";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatPaise } from "@/lib/format";
 import type { AdminSubscription } from "@/types/subscription";

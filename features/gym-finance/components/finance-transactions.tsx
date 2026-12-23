@@ -1,6 +1,5 @@
 "use client";
 
-import { useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import {
   ACTIVITY_KINDS,
@@ -15,9 +14,8 @@ import {
   type ActivityMethod,
   type ActivitySort,
   type FinanceActivity,
-} from "@/components/finance/dashboard-model";
-import { FinanceActivityTable } from "@/components/owner/finance-activity-table";
-import { FINANCE_STALE_TIME } from "@/components/owner/finance-queries";
+} from "@/features/gym-finance/lib/dashboard-model";
+import { FinanceActivityTable } from "@/features/gym-finance/components/finance-activity-table";
 import { LoadMoreButton } from "@/components/layout/load-more-button";
 import { EmptyBlock, ErrorBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
@@ -25,10 +23,9 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getErrorMessage } from "@/lib/api/client";
-import { getTransactions } from "@/lib/api/finance";
-import { queryKeys } from "@/lib/api/query-keys";
 import { downloadCsv } from "@/lib/csv";
 import type { FinanceRange } from "@/lib/finance-range";
+import { useTransactions } from "@/features/gym-finance/api/gym-finance.hooks";
 
 /** The server filters, searches, and sorts. Each Load more fetches the next 100 rows. */
 export function FinanceTransactions({
@@ -47,24 +44,7 @@ export function FinanceTransactions({
     const timer = window.setTimeout(() => setSearch(query.trim()), 300);
     return () => window.clearTimeout(timer);
   }, [query]);
-  const transactions = useInfiniteQuery({
-    queryKey: queryKeys.gymTransactionsList(range.from, range.to, kind, method, search, sort),
-    queryFn: ({ pageParam }) =>
-      getTransactions(
-        {
-          from: range.from,
-          to: range.to,
-          kind: kind === "all" ? undefined : kind,
-          method: method === "all" ? undefined : method,
-          q: search,
-          sort,
-        },
-        pageParam,
-      ),
-    initialPageParam: "",
-    getNextPageParam: (page) => page.nextCursor ?? undefined,
-    staleTime: FINANCE_STALE_TIME,
-  });
+  const transactions = useTransactions(range.from, range.to, kind, method, search, sort);
   const rows = transactions.data?.pages.flatMap((page) => page.transactions.map(transactionActivity)) ?? [];
 
   return (

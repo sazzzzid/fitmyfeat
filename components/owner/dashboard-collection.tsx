@@ -1,30 +1,22 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { QueryResult } from "@/components/layout/page-states";
 import { DashboardCard } from "@/components/layout/dashboard-card";
 import { percentChange } from "@/components/owner/dashboard-summary";
 import { ROUTES } from "@/constants/routes";
-import { getGymReport } from "@/lib/api/finance";
-import { queryKeys } from "@/lib/api/query-keys";
 import { currentLocalMonthRange, previousPeriodRange } from "@/lib/finance-range";
 import { formatRupees } from "@/lib/format";
+import { useGymReport } from "@/features/gym-finance";
 
 /** One number and a link. Charts, payment methods, and tables stay on the Finance page. */
 export function CollectionSnapshot() {
   const now = new Date();
   const thisMonth = currentLocalMonthRange(now);
   const lastMonth = previousPeriodRange(now);
-  const current = useQuery({
-    queryKey: queryKeys.gymReport(thisMonth.from, thisMonth.to),
-    queryFn: () => getGymReport(thisMonth.from, thisMonth.to),
-  });
-  const previous = useQuery({
-    queryKey: queryKeys.gymReport(lastMonth.from, lastMonth.to),
-    queryFn: () => getGymReport(lastMonth.from, lastMonth.to),
-  });
+  const current = useGymReport(thisMonth.from, thisMonth.to);
+  const previous = useGymReport(lastMonth.from, lastMonth.to);
   const change = current.data && previous.data ? percentChange(current.data.income, previous.data.income) : null;
 
   return (

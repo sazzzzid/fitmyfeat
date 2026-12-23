@@ -3,8 +3,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
-import { EXPENSE_CATEGORIES } from "@/components/finance/dashboard-model";
-import { paymentMethodLabel } from "@/components/finance/labels";
+import { EXPENSE_CATEGORIES } from "@/features/gym-finance/lib/dashboard-model";
+import { paymentMethodLabel } from "@/features/gym-finance/constants";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";
 import {
@@ -12,14 +12,14 @@ import {
   expenseFormSchema,
   toExpenseRequest,
   type ExpenseFormValues,
-} from "@/components/owner/expense-form-schema";
+} from "@/features/gym-finance/schemas/expense-form-schema";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { createExpense } from "@/lib/api/finance";
-import { queryKeys } from "@/lib/api/query-keys";
+import { createExpense } from "@/features/gym-finance/api/gym-finance.fetchers";
+import { gymFinanceKeys } from "@/features/gym-finance/api/gym-finance.keys";
 import { PAYMENT_METHODS } from "@/types/payment";
 
 const METHOD_ITEMS = [
@@ -38,7 +38,7 @@ export function ExpenseForm({ onSaved }: { onSaved?: () => void }) {
   const onSubmit = form.handleSubmit(async (values) => {
     try {
       await createExpense(toExpenseRequest(values));
-      await queryClient.invalidateQueries({ queryKey: queryKeys.gymFinance });
+      await queryClient.invalidateQueries({ queryKey: gymFinanceKeys.gymFinance });
       form.reset(emptyExpenseForm());
       toast.add({ title: "Expense recorded.", type: "success" });
       onSaved?.();

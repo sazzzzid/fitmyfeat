@@ -8,10 +8,10 @@ import {
   parseOutstandingSort,
   sortOutstanding,
   type OutstandingSort,
-} from "@/components/finance/ledger-view";
+} from "@/features/gym-finance/components/ledger-view";
 import { LoadMoreButton } from "@/components/layout/load-more-button";
 import { EmptyBlock, ErrorBlock } from "@/components/layout/page-states";
-import { useOutstanding } from "@/components/owner/finance-queries";
+import { useOutstanding } from "@/features/gym-finance/api/gym-finance.hooks";
 import { RemindMemberDialog } from "@/features/members";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +21,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ROUTES } from "@/constants/routes";
 import { getErrorMessage } from "@/lib/api/client";
 import { formatDay, formatRupees } from "@/lib/format";
-import type { OutstandingMember } from "@/types/finance";
+import type { OutstandingMember } from "@/features/gym-finance/types/finance";
 
 const STATUS_LABEL: Record<OutstandingMember["membershipStatus"], string> = {
   active: "Active",

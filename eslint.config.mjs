@@ -96,7 +96,7 @@ function featureBlocks(own) {
  * the folders it empties; Phase 7 removes this list.
  */
 const LEGACY_UI = [
-  ...["admin", "communications", "finance", "marketplace", "owner", "public"].map((name) => `components/${name}/${SOURCE}`),
+  ...["admin", "communications", "marketplace", "owner", "public"].map((name) => `components/${name}/${SOURCE}`),
   // The shell files go to features/shell, last in Phase 4.
   ...["dashboard-shell", "app-sidebar", "mobile-sidebar", "header"].map((name) => `components/layout/${name}.tsx`),
 ];

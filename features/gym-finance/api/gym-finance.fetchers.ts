@@ -1,9 +1,7 @@
 import { apiClient } from "@/lib/api/client";
 import { collectPages, LIST_LIMIT, pageCursor, pageParams, parsePage } from "@/lib/api/pages";
 import type {
-  ChargeStatus,
   CreateExpenseRequest,
-  CreateSettlementRequest,
   Expense,
   ExpensesResponse,
   GymIncome,
@@ -14,13 +12,17 @@ import type {
   Invoice,
   LedgerResponse,
   OutstandingResponse,
+  Receipt,
+} from "@/features/gym-finance/types/finance";
+import type {
+  ChargeStatus,
+  CreateSettlementRequest,
   PlatformCharge,
   PlatformPaymentsResponse,
   PlatformReport,
-  Receipt,
   Settlement,
   SettlementsResponse,
-} from "@/types/finance";
+} from "@/types/platform-finance";
 import type { PaymentMethod } from "@/types/payment";
 
 export interface PlatformPaymentQuery {

@@ -5,12 +5,12 @@ import { IndianRupee, Percent, TrendingUp, Undo2, type LucideIcon } from "lucide
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getErrorMessage } from "@/lib/api/client";
-import { getPlatformReport } from "@/lib/api/finance";
+import { getPlatformReport } from "@/features/gym-finance";
 import { queryKeys } from "@/lib/api/query-keys";
 import { financeRangeError } from "@/lib/finance-range";
 import { formatRupees } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { PlatformReport } from "@/types/finance";
+import type { PlatformReport } from "@/types/platform-finance";
 
 interface Kpi {
   label: string;

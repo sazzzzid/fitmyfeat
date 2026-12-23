@@ -1,7 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { gymTitle, paymentMethodLabel } from "@/components/finance/labels";
+import { gymTitle, paymentMethodLabel } from "@/features/gym-finance/constants";
 import { LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,10 +11,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { getErrorMessage } from "@/lib/api/client";
-import { getInvoice, getReceipt } from "@/lib/api/finance";
-import { queryKeys } from "@/lib/api/query-keys";
 import { formatDay, formatRupees } from "@/lib/format";
-import type { Invoice, Receipt } from "@/types/finance";
+import type { Invoice, Receipt } from "@/features/gym-finance/types/finance";
+import { useInvoice, useReceipt } from "@/features/gym-finance/api/gym-finance.hooks";
 
 export type PaymentDocumentSelection = { paymentId: string; kind: "invoice" | "receipt" } | null;
 
@@ -52,10 +50,7 @@ function PaymentDocumentBody({ paymentId, kind }: { paymentId: string; kind: "in
 }
 
 function InvoiceDocument({ paymentId }: { paymentId: string }) {
-  const invoice = useQuery({
-    queryKey: queryKeys.gymInvoice(paymentId),
-    queryFn: () => getInvoice(paymentId),
-  });
+  const invoice = useInvoice(paymentId);
 
   return (
     <DocumentFrame
@@ -72,10 +67,7 @@ function InvoiceDocument({ paymentId }: { paymentId: string }) {
 }
 
 function ReceiptDocument({ paymentId }: { paymentId: string }) {
-  const receipt = useQuery({
-    queryKey: queryKeys.gymReceipt(paymentId),
-    queryFn: () => getReceipt(paymentId),
-  });
+  const receipt = useReceipt(paymentId);
 
   return (
     <DocumentFrame

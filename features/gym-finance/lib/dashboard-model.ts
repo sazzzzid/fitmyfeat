@@ -1,7 +1,7 @@
 import { csvCell } from "@/lib/csv";
 import type { FinanceRange } from "@/lib/finance-range";
 import { formatMonth } from "@/lib/format";
-import type { Expense, GymIncome, GymTransaction, IncomeAction } from "@/types/finance";
+import type { Expense, GymIncome, GymTransaction, IncomeAction } from "@/features/gym-finance/types/finance";
 import type { PaymentMethod } from "@/types/payment";
 
 /** Rows added to a finance table each time Load more is pressed. */

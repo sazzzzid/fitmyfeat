@@ -12,7 +12,7 @@ import {
   type FinanceFilters,
 } from "@/components/admin/finance-model";
 import { FinancePanel } from "@/components/admin/finance-panel";
-import { chargeStatusLabel } from "@/components/finance/labels";
+import { chargeStatusLabel, getPlatformPayments, refundPlatformCharge } from "@/features/gym-finance";
 import { useListCursor } from "@/components/layout/list-cursor";
 import { PageControls } from "@/components/layout/page-controls";
 import { LoadingBlock, QueryResult } from "@/components/layout/page-states";
@@ -30,12 +30,11 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { getPlatformPayments, refundPlatformCharge } from "@/lib/api/finance";
 import { downloadCsv } from "@/lib/csv";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatDateTime, formatRupees } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { ChargeStatus, PlatformCharge } from "@/types/finance";
+import type { ChargeStatus, PlatformCharge } from "@/types/platform-finance";
 
 const BADGE: Record<ChargeStatus, { variant: "secondary" | "destructive" | "default"; className: string }> = {
   paid: { variant: "secondary", className: "bg-success/10 text-success" },

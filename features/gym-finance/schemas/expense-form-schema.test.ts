@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { expenseFormSchema, toExpenseRequest, type ExpenseFormValues } from "@/components/owner/expense-form-schema";
+import { expenseFormSchema, toExpenseRequest, type ExpenseFormValues } from "@/features/gym-finance/schemas/expense-form-schema";
 
 function values(overrides: Partial<ExpenseFormValues> = {}): ExpenseFormValues {
   return {

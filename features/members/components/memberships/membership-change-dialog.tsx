@@ -26,7 +26,7 @@ import {
 } from "@/features/members/api/membership-records.fetchers";
 import { useMemberProfile, useMembershipProducts } from "@/features/members/api/members.hooks";
 import { renewMembership } from "@/features/members/api/memberships.fetchers";
-import { queryKeys } from "@/lib/api/query-keys";
+import { queryKeyRoots } from "@/lib/api/query-key-roots";
 import { memberKeys } from "@/features/members/api/members.keys";
 import { formatPlanEnd, formatRupees } from "@/lib/format";
 
@@ -161,7 +161,7 @@ export function MembershipChangeDialog({
                   return;
                 }
                 await refresh();
-                await queryClient.invalidateQueries({ queryKey: queryKeys.gymFinance });
+                await queryClient.invalidateQueries({ queryKey: queryKeyRoots.gymFinance });
                 toast.add({ title, type: "success" });
                 onOpenChange(false);
               } catch (saveError) {

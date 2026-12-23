@@ -1,6 +1,6 @@
 import { csvCell } from "@/lib/csv";
 import type { FinanceRange } from "@/lib/finance-range";
-import type { ChargeStatus, PlatformCharge } from "@/types/finance";
+import type { ChargeStatus, PlatformCharge } from "@/types/platform-finance";
 import type { AdminSubscription } from "@/types/subscription";
 
 export type ChargeFilter = ChargeStatus | "all";

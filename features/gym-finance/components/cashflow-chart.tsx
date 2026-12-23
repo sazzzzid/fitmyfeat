@@ -1,4 +1,4 @@
-import type { CashflowPoint } from "@/components/finance/dashboard-model";
+import type { CashflowPoint } from "@/features/gym-finance/lib/dashboard-model";
 import { formatRupees } from "@/lib/format";
 
 function axisRupees(paise: number): string {

@@ -20,7 +20,7 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { createSettlement, getSettlements } from "@/lib/api/finance";
+import { createSettlement, getSettlements } from "@/features/gym-finance";
 import { queryKeys } from "@/lib/api/query-keys";
 import { currentUtcMonth, settlementMonthError } from "@/lib/finance-range";
 import { formatDateTime, formatMonth, formatRupees } from "@/lib/format";

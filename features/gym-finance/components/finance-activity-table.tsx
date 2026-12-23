@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { Ellipsis } from "lucide-react";
-import { incomeActionLabel, ledgerKindLabel, paymentMethodLabel } from "@/components/finance/labels";
-import type { FinanceActivity } from "@/components/finance/dashboard-model";
+import { incomeActionLabel, ledgerKindLabel, paymentMethodLabel } from "@/features/gym-finance/constants";
+import type { FinanceActivity } from "@/features/gym-finance/lib/dashboard-model";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,

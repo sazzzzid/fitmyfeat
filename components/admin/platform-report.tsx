@@ -7,11 +7,11 @@ import { QueryResult } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { getPlatformReport } from "@/lib/api/finance";
+import { getPlatformReport } from "@/features/gym-finance";
 import { queryKeys } from "@/lib/api/query-keys";
 import { financeRangeError, type FinanceRange } from "@/lib/finance-range";
 import { formatCount, formatRupees } from "@/lib/format";
-import type { PlatformReport } from "@/types/finance";
+import type { PlatformReport } from "@/types/platform-finance";
 
 function Line({ label, detail, value }: { label: string; detail?: string; value: string }) {
   return (

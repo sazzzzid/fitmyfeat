@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Download, RefreshCw } from "lucide-react";
 import {
@@ -10,20 +10,25 @@ import {
   toActivities,
   transactionActivity,
   type FinanceActivity,
-} from "@/components/finance/dashboard-model";
+} from "@/features/gym-finance/lib/dashboard-model";
 import { DateRangePicker } from "@/components/charts/date-range-picker";
-import { loadedMembersLabel } from "@/components/finance/ledger-view";
-import { FinanceDues } from "@/components/owner/finance-dues";
-import { FinanceExpenses } from "@/components/owner/finance-expenses";
-import { FinanceOverview } from "@/components/owner/finance-overview";
-import { FINANCE_STALE_TIME, useOutstanding } from "@/components/owner/finance-queries";
-import { FinanceTransactionSheet } from "@/components/owner/finance-transaction-sheet";
-import { FinanceTransactions } from "@/components/owner/finance-transactions";
+import { loadedMembersLabel } from "@/features/gym-finance/components/ledger-view";
+import { FinanceDues } from "@/features/gym-finance/components/finance-dues";
+import { FinanceExpenses } from "@/features/gym-finance/components/finance-expenses";
+import { FinanceOverview } from "@/features/gym-finance/components/finance-overview";
+import {
+  useOutstanding,
+  useFinanceExpenses,
+  useFinanceIncome,
+  useFinanceReport,
+  useRecentTransactions,
+} from "@/features/gym-finance/api/gym-finance.hooks";
+import { FinanceTransactionSheet } from "@/features/gym-finance/components/finance-transaction-sheet";
+import { FinanceTransactions } from "@/features/gym-finance/components/finance-transactions";
 import { Button } from "@/components/ui/button";
-import { collectExpenses, collectGymIncome, getGymReport, getTransactions } from "@/lib/api/finance";
 import { downloadCsv } from "@/lib/csv";
 import { currentLocalMonthRange, type FinanceRange } from "@/lib/finance-range";
-import { queryKeys } from "@/lib/api/query-keys";
+import { gymFinanceKeys } from "@/features/gym-finance/api/gym-finance.keys";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -35,8 +40,6 @@ const TABS = [
 
 type FinanceTab = (typeof TABS)[number]["id"];
 
-/** Rows in the overview "Recent transactions". View all opens the Transactions tab, which pages by 100. */
-const RECENT_LIMIT = 10;
 
 /**
  * Income and expenses are loaded once per date range for the overview charts and the expenses tab, which
@@ -48,36 +51,11 @@ export function GymFinanceView() {
   const [tab, setTab] = useState<FinanceTab>("overview");
   const [opened, setOpened] = useState<FinanceActivity | null>(null);
   const priorRange = comparisonRange(range);
-  const income = useQuery({
-    queryKey: queryKeys.gymIncomeCollected(range.from, range.to),
-    queryFn: () => collectGymIncome(range),
-    enabled: tab === "overview",
-    staleTime: FINANCE_STALE_TIME,
-  });
-  const expenses = useQuery({
-    queryKey: queryKeys.gymExpensesCollected(range.from, range.to),
-    queryFn: () => collectExpenses(range),
-    enabled: tab === "overview" || tab === "expenses",
-    staleTime: FINANCE_STALE_TIME,
-  });
-  const report = useQuery({
-    queryKey: queryKeys.gymReport(range.from, range.to),
-    queryFn: () => getGymReport(range.from, range.to),
-    enabled: tab === "overview",
-    staleTime: FINANCE_STALE_TIME,
-  });
-  const prior = useQuery({
-    queryKey: queryKeys.gymReport(priorRange.from, priorRange.to),
-    queryFn: () => getGymReport(priorRange.from, priorRange.to),
-    enabled: tab === "overview",
-    staleTime: FINANCE_STALE_TIME,
-  });
-  const recent = useQuery({
-    queryKey: queryKeys.gymRecentTransactions(range.from, range.to),
-    queryFn: () => getTransactions(range, undefined, RECENT_LIMIT),
-    enabled: tab === "overview",
-    staleTime: FINANCE_STALE_TIME,
-  });
+  const income = useFinanceIncome(range, tab === "overview");
+  const expenses = useFinanceExpenses(range, tab === "overview" || tab === "expenses");
+  const report = useFinanceReport(range.from, range.to, tab === "overview");
+  const prior = useFinanceReport(priorRange.from, priorRange.to, tab === "overview");
+  const recent = useRecentTransactions(range, tab === "overview");
   const outstanding = useOutstanding("", tab === "overview");
   const outstandingPages = outstanding.data?.pages;
   const outstandingSummary = outstandingPages
@@ -127,7 +105,7 @@ export function GymFinanceView() {
             variant="outline"
             size="icon"
             aria-label="Refresh"
-            onClick={() => void queryClient.invalidateQueries({ queryKey: queryKeys.gymFinance })}
+            onClick={() => void queryClient.invalidateQueries({ queryKey: gymFinanceKeys.gymFinance })}
           >
             <RefreshCw />
           </Button>

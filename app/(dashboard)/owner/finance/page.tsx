@@ -1,5 +1,4 @@
-import { GymFinanceGate } from "@/components/owner/gym-finance-gate";
-import { GymFinanceView } from "@/components/owner/gym-finance-view";
+import { GymFinanceGate, GymFinanceView } from "@/features/gym-finance";
 
 export default function OwnerFinancePage() {
   return (

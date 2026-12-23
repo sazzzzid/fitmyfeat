@@ -1,6 +1,6 @@
 "use client";
 
-import { ExpenseForm } from "@/components/owner/expense-form";
+import { ExpenseForm } from "@/features/gym-finance/components/expense-form";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export function ExpenseDialog({

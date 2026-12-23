@@ -1,4 +1,5 @@
-import type { ChargeStatus, IncomeAction, LedgerEntry } from "@/types/finance";
+import type { IncomeAction, LedgerEntry } from "@/features/gym-finance/types/finance";
+import type { ChargeStatus } from "@/types/platform-finance";
 import type { PaymentMethod } from "@/types/payment";
 
 const CHARGE_STATUS_LABEL: Record<ChargeStatus, string> = {
@@ -38,3 +39,12 @@ export function ledgerKindLabel(kind: LedgerEntry["kind"]): string {
 export function gymTitle(name: string): string {
   return name.trim().length > 0 ? name : "Unnamed gym";
 }
+
+/**
+ * Switching tabs re-enables a query, which refetches it when stale. A short stale time reuses the cache instead.
+ * Refresh and a saved expense invalidate `["gym-finance"]`, which refetches regardless.
+ */
+export const FINANCE_STALE_TIME = 60_000;
+
+/** Rows in the overview "Recent transactions". View all opens the Transactions tab, which pages by 100. */
+export const RECENT_LIMIT = 10;

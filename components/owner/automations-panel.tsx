@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { AUTOMATION_DETAIL, templateOptionLabel, triggerLabel } from "@/components/communications/labels";
-import { FinanceSection } from "@/components/finance/finance-section";
+import { FinanceSection } from "@/features/gym-finance";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { QueryResult } from "@/components/layout/page-states";
 import { automationChanges, toDraft, type AutomationDraft } from "@/components/owner/automation-changes";

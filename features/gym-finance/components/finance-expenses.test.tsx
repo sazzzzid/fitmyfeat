@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { FinanceExpenses } from "@/components/owner/finance-expenses";
-import type { Expense } from "@/types/finance";
+import { FinanceExpenses } from "@/features/gym-finance/components/finance-expenses";
+import type { Expense } from "@/features/gym-finance/types/finance";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 
