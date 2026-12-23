@@ -1,19 +1,17 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { FinanceKpis } from "@/components/admin/finance-kpis";
-import { defaultFinanceFilters, gymOptions, type FinanceFilters } from "@/components/admin/finance-model";
-import { FinanceToolbar } from "@/components/admin/finance-toolbar";
-import { PlatformPayments } from "@/components/admin/platform-payments";
-import { PlatformReportSection } from "@/components/admin/platform-report";
-import { PlatformSettlements } from "@/components/admin/platform-settlements";
+import { FinanceKpis } from "@/features/platform-finance/components/finance-kpis";
+import { defaultFinanceFilters, gymOptions, type FinanceFilters } from "@/features/platform-finance/lib/finance-model";
+import { FinanceToolbar } from "@/features/platform-finance/components/finance-toolbar";
+import { PlatformPayments } from "@/features/platform-finance/components/platform-payments";
+import { PlatformReportSection } from "@/features/platform-finance/components/platform-report";
+import { PlatformSettlements } from "@/features/platform-finance/components/platform-settlements";
 import { ForbiddenBlock } from "@/components/layout/page-states";
 import { PERMISSIONS } from "@/constants/permissions";
 import { usePermissions } from "@/lib/session/use-permissions";
-import { collectPlatformPayments } from "@/features/gym-finance";
-import { queryKeys } from "@/lib/api/query-keys";
 import { currentLocalMonthRange, financeRangeError } from "@/lib/finance-range";
+import { useCollectedPlatformPayments } from "@/features/platform-finance/api/platform-finance.hooks";
 
 export function PlatformFinanceView() {
   const { can } = usePermissions();
@@ -23,16 +21,7 @@ export function PlatformFinanceView() {
   const [error, setError] = useState<string | null>(null);
   const allowed = can(PERMISSIONS.MANAGE_PLATFORM_FINANCE);
 
-  const gymChoices = useQuery({
-    queryKey: queryKeys.platformPaymentsCollected(applied.status, applied.from, applied.to),
-    queryFn: () =>
-      collectPlatformPayments({
-        status: applied.status === "all" ? undefined : applied.status,
-        from: applied.from,
-        to: applied.to,
-      }),
-    enabled: allowed,
-  });
+  const gymChoices = useCollectedPlatformPayments(applied.status, applied.from, applied.to, allowed);
   const gyms = useMemo(() => gymOptions(gymChoices.data?.payments ?? []), [gymChoices.data]);
 
   if (!allowed) {

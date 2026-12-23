@@ -1,17 +1,15 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { FinancePanel } from "@/components/admin/finance-panel";
+import { FinancePanel } from "@/features/platform-finance/components/finance-panel";
 import { QueryResult } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { getPlatformReport } from "@/features/gym-finance";
-import { queryKeys } from "@/lib/api/query-keys";
 import { financeRangeError, type FinanceRange } from "@/lib/finance-range";
 import { formatCount, formatRupees } from "@/lib/format";
-import type { PlatformReport } from "@/types/platform-finance";
+import type { PlatformReport } from "@/features/platform-finance/types/platform-finance";
+import { usePlatformReport } from "@/features/platform-finance/api/platform-finance.hooks";
 
 function Line({ label, detail, value }: { label: string; detail?: string; value: string }) {
   return (
@@ -46,10 +44,7 @@ export function PlatformReportSection({ initialRange }: { initialRange: FinanceR
   const [draft, setDraft] = useState<FinanceRange>(initialRange);
   const [range, setRange] = useState<FinanceRange>(initialRange);
   const [error, setError] = useState<string | null>(null);
-  const report = useQuery({
-    queryKey: queryKeys.platformReport(range.from, range.to),
-    queryFn: () => getPlatformReport(range.from, range.to),
-  });
+  const report = usePlatformReport(range.from, range.to);
 
   function onGenerate(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

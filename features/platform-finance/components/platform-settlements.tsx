@@ -1,8 +1,7 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { FinancePanel } from "@/components/admin/finance-panel";
+import { FinancePanel } from "@/features/platform-finance/components/finance-panel";
 import { QueryResult } from "@/components/layout/page-states";
 import {
   AlertDialog,
@@ -20,24 +19,17 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { createSettlement, getSettlements } from "@/features/gym-finance";
-import { queryKeys } from "@/lib/api/query-keys";
 import { currentUtcMonth, settlementMonthError } from "@/lib/finance-range";
 import { formatDateTime, formatMonth, formatRupees } from "@/lib/format";
+import { useCreateSettlement, useSettlements } from "@/features/platform-finance/api/platform-finance.hooks";
 
 export function PlatformSettlements() {
-  const queryClient = useQueryClient();
   const [month, setMonth] = useState(currentUtcMonth());
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const settlements = useQuery({
-    queryKey: queryKeys.platformSettlements,
-    queryFn: getSettlements,
-  });
-  const settle = useMutation({
-    mutationFn: (value: string) => createSettlement(value),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.platformFinance });
+  const settlements = useSettlements();
+  const settle = useCreateSettlement({
+    onSuccess: () => {
       toast.add({ title: "Settlement recorded.", type: "success" });
       setConfirming(false);
     },

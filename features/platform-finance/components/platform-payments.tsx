@@ -1,6 +1,5 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { Suspense, useEffect, useRef, useState } from "react";
 import {
@@ -10,9 +9,9 @@ import {
   paymentCountLabel,
   shortId,
   type FinanceFilters,
-} from "@/components/admin/finance-model";
-import { FinancePanel } from "@/components/admin/finance-panel";
-import { chargeStatusLabel, getPlatformPayments, refundPlatformCharge } from "@/features/gym-finance";
+} from "@/features/platform-finance/lib/finance-model";
+import { FinancePanel } from "@/features/platform-finance/components/finance-panel";
+import { chargeStatusLabel } from "@/features/platform-finance/constants";
 import { useListCursor } from "@/components/layout/list-cursor";
 import { PageControls } from "@/components/layout/page-controls";
 import { LoadingBlock, QueryResult } from "@/components/layout/page-states";
@@ -31,10 +30,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
 import { downloadCsv } from "@/lib/csv";
-import { queryKeys } from "@/lib/api/query-keys";
 import { formatDateTime, formatRupees } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { ChargeStatus, PlatformCharge } from "@/types/platform-finance";
+import type { ChargeStatus, PlatformCharge } from "@/features/platform-finance/types/platform-finance";
+import { usePlatformPayments, useRefundPlatformCharge } from "@/features/platform-finance/api/platform-finance.hooks";
 
 const BADGE: Record<ChargeStatus, { variant: "secondary" | "destructive" | "default"; className: string }> = {
   paid: { variant: "secondary", className: "bg-success/10 text-success" },
@@ -76,19 +75,7 @@ function PlatformPaymentsBody({ filters }: { filters: FinanceFilters }) {
     seen.current = filterKey;
     setCursor(null);
   }, [filterKey, setCursor]);
-  const payments = useQuery({
-    queryKey: queryKeys.platformPayments(filters.status, filters.from, filters.to, filters.gymId, cursor),
-    queryFn: () =>
-      getPlatformPayments(
-        {
-          status: filters.status === "all" ? undefined : filters.status,
-          from: filters.from,
-          to: filters.to,
-          gymId: filters.gymId === ALL_GYMS ? undefined : filters.gymId,
-        },
-        cursor,
-      ),
-  });
+  const payments = usePlatformPayments(filters.status, filters.from, filters.to, filters.gymId, cursor);
   const rows = payments.data?.payments ?? [];
   const narrowed = filters.status !== "all" || filters.gymId !== ALL_GYMS;
 
@@ -218,11 +205,8 @@ function RefundChargeDialog({
   charge: PlatformCharge | null;
   onOpenChange: (open: boolean) => void;
 }) {
-  const queryClient = useQueryClient();
-  const refund = useMutation({
-    mutationFn: (target: PlatformCharge) => refundPlatformCharge(target.id),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.platformFinance });
+  const refund = useRefundPlatformCharge({
+    onSuccess: () => {
       toast.add({ title: "Charge refunded.", type: "success" });
       onOpenChange(false);
     },

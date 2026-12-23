@@ -1,16 +1,14 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { IndianRupee, Percent, TrendingUp, Undo2, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getErrorMessage } from "@/lib/api/client";
-import { getPlatformReport } from "@/features/gym-finance";
-import { queryKeys } from "@/lib/api/query-keys";
 import { financeRangeError } from "@/lib/finance-range";
 import { formatRupees } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { PlatformReport } from "@/types/platform-finance";
+import type { PlatformReport } from "@/features/platform-finance/types/platform-finance";
+import { usePlatformReport } from "@/features/platform-finance/api/platform-finance.hooks";
 
 interface Kpi {
   label: string;
@@ -36,11 +34,7 @@ const KPIS: readonly Kpi[] = [
 /** Money for the selected period. Figures come from the platform report for the applied date range. */
 export function FinanceKpis({ from, to }: { from: string; to: string }) {
   const valid = financeRangeError(from, to) === null;
-  const report = useQuery({
-    queryKey: queryKeys.platformReport(from, to),
-    queryFn: () => getPlatformReport(from, to),
-    enabled: valid,
-  });
+  const report = usePlatformReport(from, to, valid);
 
   return (
     <section aria-label="Financial overview" className="space-y-2">

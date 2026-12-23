@@ -149,6 +149,7 @@ Nothing.
 | saas-onboarding | 5 | 2 (into 2 hooks) | 0 | 107 / 753 | The Reload button still invalidates the literal `["saas-onboarding"]` prefix (a handler, left for the follow-up). |
 | users | 15 (14 here, 1 to gym-setup) | 6 (into 6 hooks) | 2 | 107 / 753 | `types/owner.ts` (`OwnerProfile`) went to `features/gym-setup/types/`, not users as planned: only gym-setup's owner-profile fetcher and hook use it, so gym-setup does not import users. `useUpdateUserRole` keeps the role dialog's order: await the user lists, the parent's `onSaved`, await the signed-in user when the change affects them, then toast and close. Verification writes the profile and refreshes the lists without waiting, then toasts. The role dialog's roles query waits for access-control. |
 | access-control | 9 | 5 (into 4 hooks; 1 in the users role dialog) | 0 | 107 / 753 | Role and permission-group writes are hand-written handlers (follow-up). `auditDetailText` is exported through the index for the security audit log and support screens. |
+| platform-finance | 10 | 5 (into 4 hooks) | 3 (1 in the subscriptions fail dialog) | 107 / 753 | Clears the four deferred finance items (2.5). The platform fetchers came out of `gym-finance.fetchers.ts` into `api/platform-finance.fetchers.ts`, and `chargeStatusLabel` out of `gym-finance/constants.ts` into `constants.ts`. The gym-finance index no longer exports them. `types/platform-finance.ts` moved into `types/`, and the 5 platform keys into `platform-finance.keys.ts`, so `query-keys.ts` no longer imports a type. `finance-model` went to `lib/` (the query options use `ALL_GYMS` and `ChargeFilter`). `useMarkSubscriptionFailed` refreshes `["subscriptions"]` through the root constant, then platform finance, then toasts, as before. |
 <!-- phase5-rows -->
 ### 2.5 Deferred items
 
@@ -165,11 +166,11 @@ Nothing.
 - [x] `lead-detail`: the `getStaff` query now uses the staff hooks (staff).
 - [x] gym-website: `submitWebsiteEnquiry` and `submitWebsiteTrial` cut out of `leads.fetchers.ts` into `features/gym-website/api/public-website.fetchers.ts`.
 
-- [ ] platform-finance (Phase 5): cut the platform fetchers out of `gym-finance.fetchers.ts` and `chargeStatusLabel` out of `gym-finance/constants.ts`, move `types/platform-finance.ts`, and convert the 5 inline platform queries.
+- [x] platform-finance (Phase 5): the platform fetchers are cut out of `gym-finance.fetchers.ts` into `platform-finance.fetchers.ts`, `chargeStatusLabel` out of `gym-finance/constants.ts` into `platform-finance/constants.ts`, and the 5 inline platform queries use 4 platform-finance hooks.
 
-- [ ] platform-finance (Phase 5): move `types/platform-finance.ts` into `features/platform-finance/types/` (interim shared file from gym-finance, Phase 4).
+- [x] platform-finance (Phase 5): `types/platform-finance.ts` moved into `features/platform-finance/types/`. `lib/api/query-keys.ts` no longer imports it, because the platform keys moved with it.
 
-- [ ] platform-finance (Phase 5): the mark-failed mutation in `fail-subscription-dialog` stays inline, because `markSubscriptionFailed` is a platform-finance fetcher still in `gym-finance.fetchers.ts`.
+- [x] platform-finance (Phase 5): the mark-failed mutation in `fail-subscription-dialog` now uses `useMarkSubscriptionFailed` from the platform-finance index.
 
 **Phase 7 checklist**
 - [ ] Remove the transitional import block from `eslint.config.mjs`.
@@ -385,11 +386,11 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `entitlement-actions.test.ts` | `features/organizations/components/entitlement-actions.test.ts` | Phase 5 |  |
 | `entitlement-actions.ts` | `features/organizations/components/entitlement-actions.ts` | Phase 5 |  |
 | `fail-subscription-dialog.tsx` | `features/subscriptions/components/admin/fail-subscription-dialog.tsx` | Phase 4 |  |
-| `finance-kpis.tsx` | `features/platform-finance/components/finance-kpis.tsx` |  |  |
-| `finance-model.test.ts` | `features/platform-finance/components/finance-model.test.ts` |  |  |
-| `finance-model.ts` | `features/platform-finance/components/finance-model.ts` |  |  |
-| `finance-panel.tsx` | `features/platform-finance/components/finance-panel.tsx` |  |  |
-| `finance-toolbar.tsx` | `features/platform-finance/components/finance-toolbar.tsx` |  |  |
+| `finance-kpis.tsx` | `features/platform-finance/components/finance-kpis.tsx` | Phase 5 |  |
+| `finance-model.test.ts` | `features/platform-finance/components/finance-model.test.ts` | Phase 5 |  |
+| `finance-model.ts` | `features/platform-finance/components/finance-model.ts` | Phase 5 |  |
+| `finance-panel.tsx` | `features/platform-finance/components/finance-panel.tsx` | Phase 5 |  |
+| `finance-toolbar.tsx` | `features/platform-finance/components/finance-toolbar.tsx` | Phase 5 |  |
 | `gym-features.tsx` | `features/organizations/components/gym-features.tsx` | Phase 5 |  |
 | `mark-paid-dialog.tsx` | `features/subscriptions/components/admin/mark-paid-dialog.tsx` | Phase 4 |  |
 | `message-template-dialog.tsx` | `features/communications/components/admin/message-template-dialog.tsx` | Phase 4 |  |
@@ -418,9 +419,9 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `plan-form-schema.ts` | `features/subscriptions/schemas/plan-form-schema.ts` | Phase 4 | Q7: SPLIT, rupeesToPaise and paiseToRupees → lib/format.ts |
 | `plan-form.tsx` | `features/subscriptions/components/admin/plan-form.tsx` | Phase 4 |  |
 | `plans-table.tsx` | `features/subscriptions/components/admin/plans-table.tsx` | Phase 4 |  |
-| `platform-finance-view.tsx` | `features/platform-finance/components/platform-finance-view.tsx` |  |  |
-| `platform-payments.tsx` | `features/platform-finance/components/platform-payments.tsx` |  |  |
-| `platform-report.tsx` | `features/platform-finance/components/platform-report.tsx` |  |  |
+| `platform-finance-view.tsx` | `features/platform-finance/components/platform-finance-view.tsx` | Phase 5 |  |
+| `platform-payments.tsx` | `features/platform-finance/components/platform-payments.tsx` | Phase 5 |  |
+| `platform-report.tsx` | `features/platform-finance/components/platform-report.tsx` | Phase 5 |  |
 | `platform-role-audit.tsx` | `features/access-control/components/platform-role-audit.tsx` | Phase 5 |  |
 | `platform-role-form.test.ts` | `features/access-control/components/platform-role-form.test.ts` | Phase 5 |  |
 | `platform-role-form.ts` | `features/access-control/components/platform-role-form.ts` | Phase 5 |  |
@@ -428,7 +429,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `platform-settings-form.test.ts` | `features/platform-settings/components/platform-settings-form.test.ts` |  |  |
 | `platform-settings-form.ts` | `features/platform-settings/components/platform-settings-form.ts` |  |  |
 | `platform-settings-view.tsx` | `features/platform-settings/components/platform-settings-view.tsx` |  |  |
-| `platform-settlements.tsx` | `features/platform-finance/components/platform-settlements.tsx` |  |  |
+| `platform-settlements.tsx` | `features/platform-finance/components/platform-settlements.tsx` | Phase 5 |  |
 | `role-templates-table.tsx` | `features/staff/components/admin/role-templates-table.tsx` | Phase 4 |  |
 | `saas-onboarding-form.test.ts` | `features/saas-onboarding/components/saas-onboarding-form.test.ts` | Phase 5 |  |
 | `saas-onboarding-form.ts` | `features/saas-onboarding/components/saas-onboarding-form.ts` | Phase 5 |  |

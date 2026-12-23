@@ -11,8 +11,8 @@ import {
   paymentCountLabel,
   shortId,
   subscriptionLabel,
-} from "@/components/admin/finance-model";
-import type { PlatformCharge } from "@/types/platform-finance";
+} from "@/features/platform-finance/lib/finance-model";
+import type { PlatformCharge } from "@/features/platform-finance/types/platform-finance";
 import type { AdminSubscription } from "@/features/subscriptions";
 
 function subscription(id: string, gymId: string, gymName: string | null, planName: string): AdminSubscription {

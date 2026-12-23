@@ -1,4 +1,4 @@
-import { PlatformFinanceView } from "@/components/admin/platform-finance-view";
+import { PlatformFinanceView } from "@/features/platform-finance";
 import { PageHeader } from "@/components/layout/page-header";
 
 export default function AdminFinancePage() {

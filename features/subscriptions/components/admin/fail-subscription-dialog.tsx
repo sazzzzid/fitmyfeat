@@ -1,6 +1,5 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -13,9 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { markSubscriptionFailed } from "@/features/gym-finance";
-import { queryKeys } from "@/lib/api/query-keys";
-import { subscriptionKeys } from "@/features/subscriptions/api/subscriptions.keys";
+import { useMarkSubscriptionFailed } from "@/features/platform-finance";
 import { formatPaise } from "@/lib/format";
 import type { AdminSubscription } from "@/features/subscriptions/types/subscription";
 
@@ -35,12 +32,8 @@ export function FailSubscriptionDialog({
   subscription: AdminSubscription | null;
   onOpenChange: (open: boolean) => void;
 }) {
-  const queryClient = useQueryClient();
-  const fail = useMutation({
-    mutationFn: (target: AdminSubscription) => markSubscriptionFailed(target.id),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: subscriptionKeys.subscriptions });
-      await queryClient.invalidateQueries({ queryKey: queryKeys.platformFinance });
+  const fail = useMarkSubscriptionFailed<AdminSubscription>({
+    onSuccess: () => {
       toast.add({ title: "Subscription marked failed.", type: "success" });
       onOpenChange(false);
     },

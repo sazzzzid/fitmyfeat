@@ -1,16 +1,5 @@
 import type { IncomeAction, LedgerEntry } from "@/features/gym-finance/types/finance";
-import type { ChargeStatus } from "@/types/platform-finance";
 import type { PaymentMethod } from "@/types/payment";
-
-const CHARGE_STATUS_LABEL: Record<ChargeStatus, string> = {
-  paid: "Paid",
-  failed: "Failed",
-  refunded: "Refunded",
-};
-
-export function chargeStatusLabel(status: ChargeStatus): string {
-  return CHARGE_STATUS_LABEL[status];
-}
 
 const INCOME_ACTION_LABEL: Record<IncomeAction, string> = {
   assign: "Assign",

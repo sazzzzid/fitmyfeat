@@ -1,5 +1,4 @@
 import { queryKeyRoots } from "@/lib/api/query-key-roots";
-import type { ChargeStatus } from "@/types/platform-finance";
 
 export const queryKeys = {
   currentUser: queryKeyRoots.currentUser,
@@ -38,14 +37,6 @@ export const queryKeys = {
   securitySessions: [...queryKeyRoots.securityAudit, "sessions"] as const,
   securityApiAccess: [...queryKeyRoots.securityAudit, "api-access"] as const,
   securityDataAccess: [...queryKeyRoots.securityAudit, "data-access"] as const,
-  /** Prefix of every platform finance query. */
-  platformFinance: queryKeyRoots.platformFinance,
-  platformPayments: (status: ChargeStatus | "all", from: string, to: string, gymId: string, cursor = "") =>
-    [...queryKeyRoots.platformFinance, "payments", status, from, to, gymId, cursor] as const,
-  platformPaymentsCollected: (status: ChargeStatus | "all", from: string, to: string) =>
-    [...queryKeyRoots.platformFinance, "payments", "collected", status, from, to] as const,
-  platformSettlements: [...queryKeyRoots.platformFinance, "settlements"] as const,
-  platformReport: (from: string, to: string) => [...queryKeyRoots.platformFinance, "report", from, to] as const,
   /** Prefix of admin marketplace settings, gyms, history, and categories. */
   marketplace: queryKeyRoots.marketplace,
   marketplaceSettings: [...queryKeyRoots.marketplace, "settings"] as const,

@@ -1,4 +1,4 @@
-// Platform charges, settlements and the platform report. Goes to features/platform-finance in Phase 5.
+// Platform charges, settlements and the platform report.
 export const CHARGE_STATUSES = ["paid", "failed", "refunded"] as const;
 export type ChargeStatus = (typeof CHARGE_STATUSES)[number];
 
