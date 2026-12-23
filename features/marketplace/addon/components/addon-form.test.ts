@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { addonCatalogSchema, catalogCreateBody, catalogPatch } from "@/components/marketplace/addon-form";
-import type { MarketplaceAddonCatalog } from "@/types/marketplace-addon";
+import { addonCatalogSchema, catalogCreateBody, catalogPatch } from "@/features/marketplace/addon/components/addon-form";
+import type { MarketplaceAddonCatalog } from "@/features/marketplace/addon/types/marketplace-addon";
 
 const current: MarketplaceAddonCatalog = {
   monthlyPricePaise: 10000,

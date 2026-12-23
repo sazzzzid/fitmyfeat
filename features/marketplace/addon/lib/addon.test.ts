@@ -8,8 +8,8 @@ import {
   separateCatalogPrice,
   visibleAdminAddonActions,
   primaryAdminAddonAction,
-} from "@/lib/marketplace/addon";
-import type { MarketplaceAddonView } from "@/types/marketplace-addon";
+} from "@/features/marketplace/addon/lib/addon";
+import type { MarketplaceAddonView } from "@/features/marketplace/addon/types/marketplace-addon";
 
 function view(overrides: Partial<MarketplaceAddonView> = {}): MarketplaceAddonView {
   return {

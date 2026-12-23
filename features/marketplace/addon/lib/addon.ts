@@ -3,7 +3,7 @@ import type {
   AddonBillingInterval,
   MarketplaceAddonCatalog,
   MarketplaceAddonView,
-} from "@/types/marketplace-addon";
+} from "@/features/marketplace/addon/types/marketplace-addon";
 
 export const ADDON_INTERVALS = ["monthly", "quarterly", "yearly"] as const satisfies readonly AddonBillingInterval[];
 

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { paiseToRupees, rupeesToPaise } from "@/lib/format";
 import { textLengthError } from "@/features/marketplace/shared";
-import type { MarketplaceAddonCatalog, UpdateMarketplaceAddonBody } from "@/types/marketplace-addon";
+import type { MarketplaceAddonCatalog, UpdateMarketplaceAddonBody } from "@/features/marketplace/addon/types/marketplace-addon";
 
 const RUPEES = /^\d+(\.\d{1,2})?$/;
 const WHOLE_DAYS = /^\d+$/;

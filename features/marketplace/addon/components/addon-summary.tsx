@@ -7,8 +7,8 @@ import {
   formatAddonWhen,
   intervalLabel,
   separateCatalogPrice,
-} from "@/lib/marketplace/addon";
-import type { MarketplaceAddonView } from "@/types/marketplace-addon";
+} from "@/features/marketplace/addon/lib/addon";
+import type { MarketplaceAddonView } from "@/features/marketplace/addon/types/marketplace-addon";
 
 export function AddonSummary({ view }: { view: MarketplaceAddonView }) {
   const notices = addonNotices(view);

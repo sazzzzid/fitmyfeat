@@ -1,7 +1,7 @@
 "use client";
 
 import { MarketplaceScreen } from "@/features/marketplace/shared";
-import { OwnerMarketplaceAddon } from "@/components/marketplace/owner-addon";
+import { OwnerMarketplaceAddon } from "@/features/marketplace/addon";
 import { PERMISSIONS } from "@/constants/permissions";
 
 export default function OwnerMarketplaceAddonPage() {

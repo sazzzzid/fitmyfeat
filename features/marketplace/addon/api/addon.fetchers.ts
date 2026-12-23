@@ -6,7 +6,7 @@ import type {
   MarketplaceAddonHistory,
   MarketplaceAddonView,
   UpdateMarketplaceAddonBody,
-} from "@/types/marketplace-addon";
+} from "@/features/marketplace/addon/types/marketplace-addon";
 
 export async function getMarketplaceAddon(): Promise<MarketplaceAddonCatalog> {
   const response = await apiClient.get<MarketplaceAddonCatalog>("/marketplace/addon");

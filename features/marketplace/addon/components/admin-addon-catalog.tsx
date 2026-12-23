@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import {
@@ -11,7 +11,7 @@ import {
   catalogPatch,
   emptyCatalogForm,
   type AddonCatalogValues,
-} from "@/components/marketplace/addon-form";
+} from "@/features/marketplace/addon/components/addon-form";
 import { FormField } from "@/components/layout/form-field";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { StatusText } from "@/components/layout/status-text";
@@ -22,24 +22,21 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
-import { createMarketplaceAddon, getMarketplaceAddon, updateMarketplaceAddon } from "@/lib/api/marketplace-addon";
-import { queryKeys } from "@/lib/api/query-keys";
-import { ADDON_INTERVALS, catalogIntervalPrice, intervalLabel } from "@/lib/marketplace/addon";
+import { createMarketplaceAddon, updateMarketplaceAddon } from "@/features/marketplace/addon/api/addon.fetchers";
+import { addonKeys } from "@/features/marketplace/addon/api/addon.keys";
+import { ADDON_INTERVALS, catalogIntervalPrice, intervalLabel } from "@/features/marketplace/addon/lib/addon";
 import { formatPaise } from "@/lib/format";
-import type { MarketplaceAddonCatalog } from "@/types/marketplace-addon";
+import type { MarketplaceAddonCatalog } from "@/features/marketplace/addon/types/marketplace-addon";
+import { useMarketplaceAddon } from "@/features/marketplace/addon/api/addon.hooks";
 
 export function AdminAddonCatalog() {
   const queryClient = useQueryClient();
   const [conflict, setConflict] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
-  const catalog = useQuery({
-    queryKey: queryKeys.marketplaceAddon,
-    queryFn: getMarketplaceAddon,
-    retry: (failureCount, error) => failureCount < 2 && !isStatus(error, 404),
-  });
+  const catalog = useMarketplaceAddon();
 
   async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.marketplaceAddon });
+    await queryClient.invalidateQueries({ queryKey: addonKeys.marketplaceAddon });
   }
 
   if (catalog.isPending) {
@@ -62,7 +59,7 @@ export function AdminAddonCatalog() {
             onSubmit={async (values) => {
               try {
                 const created = await createMarketplaceAddon(catalogCreateBody(values));
-                queryClient.setQueryData(queryKeys.marketplaceAddon, created);
+                queryClient.setQueryData(addonKeys.marketplaceAddon, created);
                 toast.add({ title: "Marketplace add-on saved", type: "success" });
                 setConflict(null);
                 setEditing(false);
@@ -103,7 +100,7 @@ export function AdminAddonCatalog() {
               throw new Error(patch.error);
             }
             const updated = await updateMarketplaceAddon(patch);
-            queryClient.setQueryData(queryKeys.marketplaceAddon, updated);
+            queryClient.setQueryData(addonKeys.marketplaceAddon, updated);
             toast.add({ title: "Marketplace add-on saved", type: "success" });
             setEditing(false);
             await refresh();

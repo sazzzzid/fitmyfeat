@@ -174,6 +174,7 @@ Nothing.
 | marketplace/payments | 10 | 4 (into 4 hooks) | 0 | 108 / 756 | Keys exported as `marketplacePaymentKeys`: `upi-payment-form` already has a local idempotency-key `Map` named `paymentKeys`. `payments.fetchers.ts` and `manual-upi.ts` changed only in their import lines. In `upi-payment-form` and `payment-detail` only imports, the key object name in the invalidations (same values, same order) and the verification read (now `usePaymentVerification`, same key, fetcher and `enabled`) changed. The admin proof image still passes `queryKey`/`queryFn` to `PrivateBlobImage` until the support commit. UPI flow: see the notes (2.6). |
 | marketplace/pickups | 7 | 4 (into 4 hooks) | 0 | 108 / 756 | `pickups.fetchers.ts`, `counter.ts` and `counter-receipt` changed only in their import lines. The receipt query keeps `retry: (failureCount, error) => failureCount < 2 && !isStatus(error, 404)` in `pickupReceiptQuery`. The search query keeps the `?? ""` fallbacks and its in-`queryFn` validation. The counter desk's stored idempotency keys and its balance, adjustment and handover calls are unchanged; only the 2 key names in `refresh()` changed (same values, same order). UPI flow: see the notes (2.6). |
 | marketplace/support | 12 | 6 (into 5 hooks) + the 5 `PrivateBlobImage` props | 0 | 108 / 756 | `cancellation-detail` and `cancellations` read the same list, so both use `useCancellations(status, enabled = true)`; the detail passes `""` and `cancellationId.length > 0`, as before. The unused `reconciliations` key moved here with the other `gym-marketplace` support keys. **`PrivateBlobImage`** now takes `query` (a feature's query options) and spreads it before its own `retry: (failureCount, error) => failureCount < 2 && !isStatus(error, 404)`, so every image keeps that rule. The 5 callers: `sellerQrQuery`, `reservationUpiQrQuery`, `paymentProofQuery` (seller), `adminPaymentProofQuery` (payments) and `requestImageQuery` (support). `reservationUpiQr` and `paymentProof` moved, unchanged, into `sellerKeys`. The seller index no longer exports fetchers or `sellerKeys`. UPI flow: see the notes (2.6). |
+| marketplace/addon | 10 | 4 (into 4 hooks) | 0 | 108 / 756 | The admin and owner catalog reads keep `retry: (failureCount, error) => failureCount < 2 && !isStatus(error, 404)` in their query options. The `setQueryData` writes after create, update, request and trial use `addonKeys` (same values). `admin-gym-addon` also reads the gym list, whose fetcher is still in `lib/api/marketplace.ts`; it moves to the admin hook in the next commit. |
 <!-- phase6-rows -->
 
 ### 2.5 Deferred items
@@ -497,13 +498,13 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 
 | Source | Destination | Moved | Note |
 | --- | --- | --- | --- |
-| `addon-form.test.ts` | `features/marketplace/addon/components/addon-form.test.ts` |  |  |
-| `addon-form.ts` | `features/marketplace/addon/components/addon-form.ts` |  |  |
-| `addon-summary.tsx` | `features/marketplace/addon/components/addon-summary.tsx` |  |  |
-| `admin-addon-catalog.tsx` | `features/marketplace/addon/components/admin-addon-catalog.tsx` |  |  |
+| `addon-form.test.ts` | `features/marketplace/addon/components/addon-form.test.ts` | Phase 6 |  |
+| `addon-form.ts` | `features/marketplace/addon/components/addon-form.ts` | Phase 6 |  |
+| `addon-summary.tsx` | `features/marketplace/addon/components/addon-summary.tsx` | Phase 6 |  |
+| `admin-addon-catalog.tsx` | `features/marketplace/addon/components/admin-addon-catalog.tsx` | Phase 6 |  |
 | `admin-categories.tsx` | `features/marketplace/catalog/components/admin-categories.tsx` | Phase 6 |  |
 | `admin-complaints.tsx` | `features/marketplace/support/components/admin-complaints.tsx` | Phase 6 |  |
-| `admin-gym-addon.tsx` | `features/marketplace/addon/components/admin-gym-addon.tsx` |  |  |
+| `admin-gym-addon.tsx` | `features/marketplace/addon/components/admin-gym-addon.tsx` | Phase 6 |  |
 | `admin-gyms.tsx` | `features/marketplace/admin/components/admin-gyms.tsx` |  |  |
 | `admin-history.tsx` | `features/marketplace/admin/components/admin-history.tsx` |  |  |
 | `admin-payment-reviews.tsx` | `features/marketplace/payments/components/admin-payment-reviews.tsx` | Phase 6 |  |
@@ -527,7 +528,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `marketplace-notifications.tsx` | `features/marketplace/activity/components/marketplace-notifications.tsx` | Phase 6 |  |
 | `marketplace-report.tsx` | `features/marketplace/activity/components/marketplace-report.tsx` | Phase 6 |  |
 | `marketplace-screen.tsx` | `features/marketplace/shared/components/marketplace-screen.tsx` | Phase 6 |  |
-| `owner-addon.tsx` | `features/marketplace/addon/components/owner-addon.tsx` |  |  |
+| `owner-addon.tsx` | `features/marketplace/addon/components/owner-addon.tsx` | Phase 6 |  |
 | `owner-products.tsx` | `features/marketplace/catalog/components/owner-products.tsx` | Phase 6 |  |
 | `owner-status.tsx` | `features/marketplace/shared/components/owner-status.tsx` | Phase 6 |  |
 | `owner-upi-screen.tsx` | `features/marketplace/payments/components/owner-upi-screen.tsx` | Phase 6 |  |
@@ -638,7 +639,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `leads.ts` | `features/leads/api/leads.fetchers.ts` | Phase 4 | SPLIT: submitWebsiteEnquiry, submitWebsiteTrial → features/gym-website/api/public-website.fetchers.ts |
 | `marketing.ts` | `features/marketing/api/marketing.fetchers.ts` | Phase 4 |  |
 | `marketplace-activity.ts` | `features/marketplace/activity/api/activity.fetchers.ts` | Phase 6 |  |
-| `marketplace-addon.ts` | `features/marketplace/addon/api/addon.fetchers.ts` |  |  |
+| `marketplace-addon.ts` | `features/marketplace/addon/api/addon.fetchers.ts` | Phase 6 |  |
 | `marketplace-catalog.ts` | `features/marketplace/catalog/api/catalog.fetchers.ts` | Phase 6 |  |
 | `marketplace-inventory.ts` | `features/marketplace/inventory/api/inventory.fetchers.ts` | Phase 6 |  |
 | `marketplace-payments.ts` | `features/marketplace/payments/api/payments.fetchers.ts` | Phase 6 |  |
@@ -705,8 +706,8 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | --- | --- | --- | --- |
 | `activity.test.ts` | `features/marketplace/activity/lib/activity.test.ts` | Phase 6 |  |
 | `activity.ts` | `features/marketplace/activity/lib/activity.ts` | Phase 6 |  |
-| `addon.test.ts` | `features/marketplace/addon/lib/addon.test.ts` |  |  |
-| `addon.ts` | `features/marketplace/addon/lib/addon.ts` |  |  |
+| `addon.test.ts` | `features/marketplace/addon/lib/addon.test.ts` | Phase 6 |  |
+| `addon.ts` | `features/marketplace/addon/lib/addon.ts` | Phase 6 |  |
 | `catalog.test.ts` | `features/marketplace/catalog/lib/catalog.test.ts` | Phase 6 |  |
 | `catalog.ts` | `features/marketplace/catalog/lib/catalog.ts` | Phase 6 |  |
 | `compliance.test.ts` | `features/marketplace/shared/lib/compliance.test.ts` | Phase 6 |  |
@@ -764,7 +765,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `lead.ts` | `features/leads/types/lead.ts` | Phase 4 |  |
 | `marketing.ts` | `features/marketing/types/marketing.ts` | Phase 4 |  |
 | `marketplace-activity.ts` | `features/marketplace/activity/types/marketplace-activity.ts` | Phase 6 | Q12: a types/ folder (plan: types.ts) |
-| `marketplace-addon.ts` | `features/marketplace/addon/types/marketplace-addon.ts` |  | Q12: a types/ folder (plan: types.ts) |
+| `marketplace-addon.ts` | `features/marketplace/addon/types/marketplace-addon.ts` | Phase 6 | Q12: a types/ folder (plan: types.ts) |
 | `marketplace-inventory.ts` | `features/marketplace/inventory/types/marketplace-inventory.ts` | Phase 6 | Q12: a types/ folder (plan: types.ts) |
 | `marketplace-payment.ts` | `features/marketplace/payments/types/marketplace-payment.ts` | Phase 6 | Q12: a types/ folder (plan: types.ts) |
 | `marketplace-pickup.ts` | `features/marketplace/pickups/types/marketplace-pickup.ts` | Phase 6 | Q12: a types/ folder (plan: types.ts) |

@@ -5,8 +5,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { AddonSummary } from "@/components/marketplace/addon-summary";
-import { complimentarySchema, type ComplimentaryValues } from "@/components/marketplace/addon-form";
+import { AddonSummary } from "@/features/marketplace/addon/components/addon-summary";
+import { complimentarySchema, type ComplimentaryValues } from "@/features/marketplace/addon/components/addon-form";
 import { reasonSchema, type ReasonValues, gymListName } from "@/features/marketplace/shared";
 import { ReasonDialog } from "@/features/marketplace/support";
 import { ChoiceSelect } from "@/components/layout/choice-select";
@@ -32,8 +32,6 @@ import { getErrorMessage, isStatus } from "@/lib/api/client";
 import { getMarketplaceGyms } from "@/lib/api/marketplace";
 import {
   assignMarketplaceAddon,
-  getMarketplaceGymAddon,
-  getMarketplaceGymAddonHistory,
   grantComplimentaryMarketplaceAddon,
   markMarketplaceAddonPaid,
   reactivateMarketplaceAddon,
@@ -41,8 +39,9 @@ import {
   revokeMarketplaceAddon,
   startMarketplaceAddonTrial,
   suspendMarketplaceAddon,
-} from "@/lib/api/marketplace-addon";
+} from "@/features/marketplace/addon/api/addon.fetchers";
 import { queryKeys } from "@/lib/api/query-keys";
+import { addonKeys } from "@/features/marketplace/addon/api/addon.keys";
 import {
   ADDON_INTERVALS,
   addonActionLabel,
@@ -53,29 +52,22 @@ import {
   primaryAdminAddonAction,
   visibleAdminAddonActions,
   type AdminAddonAction,
-} from "@/lib/marketplace/addon";
-import type { AddonBillingInterval, MarketplaceAddonHistory, MarketplaceAddonView } from "@/types/marketplace-addon";
+} from "@/features/marketplace/addon/lib/addon";
+import type { AddonBillingInterval, MarketplaceAddonHistory, MarketplaceAddonView } from "@/features/marketplace/addon/types/marketplace-addon";
+import { useMarketplaceGymAddon, useMarketplaceGymAddonHistory } from "@/features/marketplace/addon/api/addon.hooks";
 
 const REVOKE_COPY = "This stops marketplace access. Existing reservations stay and can still be fulfilled.";
 
 export function AdminGymAddon({ gymId }: { gymId: string }) {
   const queryClient = useQueryClient();
   const gyms = useQuery({ queryKey: queryKeys.marketplaceGyms, queryFn: getMarketplaceGyms });
-  const addon = useQuery({
-    queryKey: queryKeys.marketplaceGymAddon(gymId),
-    queryFn: () => getMarketplaceGymAddon(gymId),
-    enabled: gymId.length > 0,
-  });
-  const history = useQuery({
-    queryKey: queryKeys.marketplaceGymAddonHistory(gymId),
-    queryFn: () => getMarketplaceGymAddonHistory(gymId),
-    enabled: gymId.length > 0,
-  });
+  const addon = useMarketplaceGymAddon(gymId, gymId.length > 0);
+  const history = useMarketplaceGymAddonHistory(gymId, gymId.length > 0);
   const gym = gyms.data?.gyms.find((item) => item.gymId === gymId);
 
   async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.marketplaceGymAddon(gymId) });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.marketplaceGymAddonHistory(gymId) });
+    await queryClient.invalidateQueries({ queryKey: addonKeys.marketplaceGymAddon(gymId) });
+    await queryClient.invalidateQueries({ queryKey: addonKeys.marketplaceGymAddonHistory(gymId) });
     await queryClient.invalidateQueries({ queryKey: queryKeys.marketplaceGyms });
   }
 

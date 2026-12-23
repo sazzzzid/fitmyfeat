@@ -1,9 +1,9 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
-import { AddonSummary } from "@/components/marketplace/addon-summary";
+import { AddonSummary } from "@/features/marketplace/addon/components/addon-summary";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
@@ -13,8 +13,11 @@ import { API_MESSAGES } from "@/constants/api-messages";
 import { ROUTES } from "@/constants/routes";
 import { formatPaise } from "@/lib/format";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
-import { getGymMarketplaceAddon, requestGymMarketplaceAddon, startGymMarketplaceAddonTrial } from "@/lib/api/marketplace-addon";
-import { queryKeys } from "@/lib/api/query-keys";
+import {
+  requestGymMarketplaceAddon,
+  startGymMarketplaceAddonTrial,
+} from "@/features/marketplace/addon/api/addon.fetchers";
+import { addonKeys } from "@/features/marketplace/addon/api/addon.keys";
 import { marketplaceSharedKeys } from "@/features/marketplace/shared";
 import {
   ADDON_INTERVALS,
@@ -22,19 +25,16 @@ import {
   catalogIntervalPrice,
   intervalLabel,
   ownerPurchaseBlock,
-} from "@/lib/marketplace/addon";
-import type { AddonBillingInterval, MarketplaceAddonView } from "@/types/marketplace-addon";
+} from "@/features/marketplace/addon/lib/addon";
+import type { AddonBillingInterval, MarketplaceAddonView } from "@/features/marketplace/addon/types/marketplace-addon";
+import { useGymMarketplaceAddon } from "@/features/marketplace/addon/api/addon.hooks";
 
 export function OwnerMarketplaceAddon() {
   const queryClient = useQueryClient();
-  const addon = useQuery({
-    queryKey: queryKeys.gymMarketplaceAddon,
-    queryFn: getGymMarketplaceAddon,
-    retry: (failureCount, error) => failureCount < 2 && !isStatus(error, 404),
-  });
+  const addon = useGymMarketplaceAddon();
 
   async function apply(view: MarketplaceAddonView) {
-    queryClient.setQueryData(queryKeys.gymMarketplaceAddon, view);
+    queryClient.setQueryData(addonKeys.gymMarketplaceAddon, view);
     await queryClient.invalidateQueries({ queryKey: marketplaceSharedKeys.gymMarketplace });
   }
 

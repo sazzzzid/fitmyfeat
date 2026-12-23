@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { AdminGymAddon } from "@/components/marketplace/admin-gym-addon";
+import { AdminGymAddon } from "@/features/marketplace/addon";
 import { MarketplaceScreen } from "@/features/marketplace/shared";
 import { PERMISSIONS } from "@/constants/permissions";
 
