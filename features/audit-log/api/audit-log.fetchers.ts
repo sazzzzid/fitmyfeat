@@ -1,6 +1,6 @@
 import { apiClient } from "@/lib/api/client";
 import { pageCursor, pageParams, parsePage } from "@/lib/api/pages";
-import type { AuditEntry, AuditLogResponse, AuditScope } from "@/types/audit-log";
+import type { AuditEntry, AuditLogResponse, AuditScope } from "@/features/audit-log/types/audit-log";
 
 /** `from` and `to` are inclusive `YYYY-MM-DD`. Omit both to read the whole scope. One page. */
 export async function getAuditLog(

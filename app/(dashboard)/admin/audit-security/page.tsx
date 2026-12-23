@@ -1,6 +1,6 @@
 "use client";
 
-import { AuditLogTable } from "@/components/admin/audit-log-table";
+import { AuditLogTable } from "@/features/audit-log";
 import { SecurityAuditAccess } from "@/components/admin/security-audit-access";
 import { SecurityAuditLog } from "@/components/admin/security-audit-log";
 import { PageHeader } from "@/components/layout/page-header";

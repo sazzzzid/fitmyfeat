@@ -6,8 +6,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
 import { staffKeys } from "@/features/staff/api/staff.keys";
+import { queryKeyRoots } from "@/lib/api/query-key-roots";
 import { createStaff, updateStaff, updateStaffProfile } from "@/features/staff/api/staff.fetchers";
 import type { CreateStaffRequest, StaffMember, StaffProfilePatch, UpdateStaffRequest } from "@/features/staff/types/staff";
 import { useRoleTemplates, useStaffProfile } from "@/features/staff/api/staff.hooks";
@@ -27,7 +27,7 @@ export function StaffDialog({
 
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: staffKeys.staff });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.auditLog });
+    await queryClient.invalidateQueries({ queryKey: queryKeyRoots.auditLog });
     if (staff) {
       await queryClient.invalidateQueries({ queryKey: staffKeys.staffProfile(staff.id) });
     }

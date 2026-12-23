@@ -23,7 +23,6 @@ import { PERMISSIONS, type Permission } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { usePermissions } from "@/lib/session/use-permissions";
-import { getAuditLog } from "@/lib/api/audit-log";
 import { getDashboard, getDashboardActivity } from "@/lib/api/dashboard";
 import { queryKeys } from "@/lib/api/query-keys";
 import { useAllSubscriptions } from "@/features/subscriptions";
@@ -32,6 +31,7 @@ import { getErrorMessage, isStatus } from "@/lib/api/client";
 import { formatCount, formatRelativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { DashboardActivity, PlatformStats } from "@/types/dashboard";
+import { usePlatformAuditLog } from "@/features/audit-log";
 
 function RangeControl({
   value,
@@ -476,11 +476,7 @@ export function AdminDashboard() {
     enabled: can(PERMISSIONS.VIEW_DASHBOARD),
   });
   const subscriptions = useAllSubscriptions(canSubscriptions);
-  const audit = useQuery({
-    queryKey: queryKeys.auditLogList("platform", dates.from, dates.to),
-    queryFn: () => getAuditLog("platform", dates),
-    enabled: canAudit,
-  });
+  const audit = usePlatformAuditLog(dates, canAudit);
 
   const [refreshing, setRefreshing] = useState(false);
   const onRefresh = useCallback(() => {
@@ -488,7 +484,7 @@ export function AdminDashboard() {
     void Promise.all([
       queryClient.refetchQueries({ queryKey: queryKeys.dashboard }),
       queryClient.refetchQueries({ queryKey: queryKeyRoots.subscriptions }),
-      queryClient.refetchQueries({ queryKey: queryKeys.auditLog }),
+      queryClient.refetchQueries({ queryKey: queryKeyRoots.auditLog }),
     ]).finally(() => setRefreshing(false));
   }, [queryClient]);
 

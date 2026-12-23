@@ -15,7 +15,7 @@ import {
   subscriptionIssueCount,
   subscriptionIssuesTitle,
 } from "@/components/admin/dashboard-summary";
-import type { AuditEntry } from "@/types/audit-log";
+import type { AuditEntry } from "@/features/audit-log";
 import type { AdminSubscription } from "@/features/subscriptions";
 import type { PlatformStats } from "@/types/dashboard";
 

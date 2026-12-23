@@ -132,7 +132,8 @@ Nothing.
 | member-support | 8 | 5 (into 5 hooks) | 0 | 107 / 753 | Its writes are hand-written handlers (follow-up). |
 | gym-website | 15 | 3 (into 3 hooks) | 0 | 107 / 753 | Owner website screens, the public gym site (`components/public/` is gone) and `gym-site-link` from `components/layout/`. The public enquiry and trial fetchers moved from leads into `api/public-website.fetchers.ts`. The public forms still use the lead-form helpers through the leads index. |
 | subscriptions | 24 | 9 (into 6 hooks; 4 in admin organization and dashboard screens) | 6 | 107 / 753 | Owner and admin screens, plans and subscriptions, and `subscription-status-text` from `components/layout/`. `PlanLimit` moved down to `types/plan-limit.ts` (Q7; `lib/format.ts` uses it). `subscription-actions` went to `lib/` (the query options use `SubscriptionFilter`). The `organizationSubscriptions` key moved here with its hook. The admin dashboard refetches through the `["subscriptions"]` root constant. |
-| reports | 3 | 1 | 0 | 107 / 753 | | |
+| reports | 3 | 1 | 0 | 107 / 753 | |
+| audit-log | 5 | 2 (1 in the admin dashboard) | 0 | 107 / 753 | `AuditScope` came with the list key, so `query-keys.ts` no longer imports it. A staff handler and the admin dashboard refresh `["audit-log"]` through the root constant. |
 <!-- phase4-rows -->
 
 ### 2.5 Deferred items
@@ -352,9 +353,9 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `admin-dashboard.tsx` | `features/admin-dashboard/components/admin-dashboard.tsx` |  |  |
 | `assignable-roles.test.ts` | `features/users/components/assignable-roles.test.ts` |  |  |
 | `assignable-roles.ts` | `features/users/components/assignable-roles.ts` |  |  |
-| `audit-detail.test.ts` | `features/audit-log/components/audit-detail.test.ts` |  |  |
-| `audit-detail.ts` | `features/audit-log/components/audit-detail.ts` |  |  |
-| `audit-log-table.tsx` | `features/audit-log/components/audit-log-table.tsx` |  |  |
+| `audit-detail.test.ts` | `features/audit-log/components/audit-detail.test.ts` | Phase 4 |  |
+| `audit-detail.ts` | `features/audit-log/components/audit-detail.ts` | Phase 4 |  |
+| `audit-log-table.tsx` | `features/audit-log/components/audit-log-table.tsx` | Phase 4 |  |
 | `communication-analytics.tsx` | `features/communications/components/admin/communication-analytics.tsx` | Phase 4 |  |
 | `communication-overview.tsx` | `features/communications/components/admin/communication-overview.tsx` | Phase 4 |  |
 | `communications-model.test.ts` | `features/communications/components/admin/communications-model.test.ts` | Phase 4 |  |
@@ -578,7 +579,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | Source | Destination | Moved | Note |
 | --- | --- | --- | --- |
 | `attendance.ts` | `features/attendance/api/attendance.fetchers.ts` | Phase 4 |  |
-| `audit-log.ts` | `features/audit-log/api/audit-log.fetchers.ts` |  |  |
+| `audit-log.ts` | `features/audit-log/api/audit-log.fetchers.ts` | Phase 4 |  |
 | `auth.ts` | `features/auth/api/auth.fetchers.ts` | Phase 4 | SPLIT (Q2): getCurrentUser → lib/session/session.fetchers.ts; signIn, register, signOut and the rest stay |
 | `client.test.ts` | unchanged |  |  |
 | `client.ts` | unchanged |  |  |
@@ -706,7 +707,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | Source | Destination | Moved | Note |
 | --- | --- | --- | --- |
 | `attendance.ts` | `features/attendance/types/attendance.ts` | Phase 4 |  |
-| `audit-log.ts` | `features/audit-log/types/audit-log.ts` |  |  |
+| `audit-log.ts` | `features/audit-log/types/audit-log.ts` | Phase 4 |  |
 | `auth.ts` | `lib/session/types.ts` | Phase 2 | Q2 (plan: features/auth) |
 | `communication.ts` | `features/communications/types/communication.ts` | Phase 4 |  |
 | `dashboard.ts` | `features/admin-dashboard/types/dashboard.ts` |  | SPLIT: PlatformStats, DashboardActivity stay; OperationsDashboard, OperationsPlanCount, OperationsActivity, OperationsError → features/operations/types.ts |

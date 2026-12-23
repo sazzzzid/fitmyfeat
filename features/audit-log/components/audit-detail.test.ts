@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAuditDetail } from "@/components/admin/audit-detail";
+import { formatAuditDetail } from "@/features/audit-log/components/audit-detail";
 
 describe("formatAuditDetail", () => {
   it("names only the template flags that changed", () => {

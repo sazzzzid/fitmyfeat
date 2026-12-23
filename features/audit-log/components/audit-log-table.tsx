@@ -1,16 +1,14 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { Suspense } from "react";
-import { auditActionLabel, formatAuditDetail } from "@/components/admin/audit-detail";
+import { auditActionLabel, formatAuditDetail } from "@/features/audit-log/components/audit-detail";
 import { useListCursor } from "@/components/layout/list-cursor";
 import { PageControls } from "@/components/layout/page-controls";
 import { EmptyBlock, LoadingBlock, QueryResult } from "@/components/layout/page-states";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { getAuditLog } from "@/lib/api/audit-log";
-import { queryKeys } from "@/lib/api/query-keys";
 import { formatDateTime } from "@/lib/format";
-import type { AuditScope } from "@/types/audit-log";
+import type { AuditScope } from "@/features/audit-log/types/audit-log";
+import { useAuditLogPage } from "@/features/audit-log/api/audit-log.hooks";
 
 export function AuditLogTable({ scope }: { scope: AuditScope }) {
   return (
@@ -22,10 +20,7 @@ export function AuditLogTable({ scope }: { scope: AuditScope }) {
 
 function AuditLogBody({ scope }: { scope: AuditScope }) {
   const { cursor, setCursor } = useListCursor();
-  const log = useQuery({
-    queryKey: queryKeys.auditLogList(scope, "", "", cursor),
-    queryFn: () => getAuditLog(scope, undefined, cursor),
-  });
+  const log = useAuditLogPage(scope, cursor);
 
   return (
     <QueryResult

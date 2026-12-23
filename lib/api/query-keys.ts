@@ -1,5 +1,4 @@
 import { queryKeyRoots } from "@/lib/api/query-key-roots";
-import type { AuditScope } from "@/types/audit-log";
 import type { ChargeStatus } from "@/types/platform-finance";
 
 export const queryKeys = {
@@ -56,8 +55,6 @@ export const queryKeys = {
   supportFeedback: [...queryKeyRoots.support, "feedback"] as const,
   saasOnboarding: (filter: string) => [...queryKeyRoots.saasOnboarding, filter] as const,
   saasOnboardingGym: (gymId: string) => [...queryKeyRoots.saasOnboarding, "gym", gymId] as const,
-  /** Prefix of both audit lists. Invalidating this refreshes platform and gym. */
-  auditLog: queryKeyRoots.auditLog,
   securityAuditLogs: (category: string, gymId: string) => [...queryKeyRoots.securityAudit, "logs", category, gymId] as const,
   securityAuditActivity: (gymId: string) => [...queryKeyRoots.securityAudit, "activity", gymId] as const,
   securityLogins: (result: string) => [...queryKeyRoots.securityAudit, "logins", result] as const,
@@ -66,7 +63,6 @@ export const queryKeys = {
   securitySessions: [...queryKeyRoots.securityAudit, "sessions"] as const,
   securityApiAccess: [...queryKeyRoots.securityAudit, "api-access"] as const,
   securityDataAccess: [...queryKeyRoots.securityAudit, "data-access"] as const,
-  auditLogList: (scope: AuditScope, from = "", to = "", cursor = "") => [...queryKeyRoots.auditLog, scope, from, to, cursor] as const,
   /** Prefix of every platform finance query. */
   platformFinance: queryKeyRoots.platformFinance,
   platformPayments: (status: ChargeStatus | "all", from: string, to: string, gymId: string, cursor = "") =>
