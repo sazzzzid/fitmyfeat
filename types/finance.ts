@@ -171,9 +171,23 @@ export interface Receipt {
   method: PaymentMethod;
 }
 
+/** Rupees for one payment method in the report range. */
+export interface MethodTotals {
+  income: number;
+  expense: number;
+  net: number;
+}
+
 export interface GymReport {
   income: number;
   expense: number;
   net: number;
   outstanding: number;
+  /** `unspecified` holds expenses recorded without a method. Missing in old cached data. */
+  byMethod?: {
+    cash: MethodTotals;
+    upi: MethodTotals;
+    card: MethodTotals;
+    unspecified: MethodTotals;
+  };
 }

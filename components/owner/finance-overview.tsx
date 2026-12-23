@@ -12,7 +12,7 @@ import {
   topPlan,
   type FinanceActivity,
 } from "@/components/finance/dashboard-model";
-import { MethodBreakdown } from "@/components/finance/method-breakdown";
+import { MethodBreakdown, MethodTotalsTable } from "@/components/finance/method-breakdown";
 import { FinanceActivityTable } from "@/components/owner/finance-activity-table";
 import { EmptyBlock, ErrorBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
@@ -116,9 +116,15 @@ export function FinanceOverview({
         <section className="rounded-xl border border-border bg-card px-4 py-4">
           <h2 className="text-base font-semibold">Payment methods</h2>
           <div className="mt-4">
-            {listsLoading ? <Skeleton className="h-28 w-full" /> : null}
-            {!listsLoading && listsError ? <ErrorBlock message={getErrorMessage(listsError)} onRetry={onRetryLists} /> : null}
-            {!listsLoading && !listsError && income ? <MethodBreakdown income={income} range={range} /> : null}
+            {report?.byMethod ? (
+              <MethodTotalsTable byMethod={report.byMethod} />
+            ) : (
+              <>
+                {listsLoading ? <Skeleton className="h-28 w-full" /> : null}
+                {!listsLoading && listsError ? <ErrorBlock message={getErrorMessage(listsError)} onRetry={onRetryLists} /> : null}
+                {!listsLoading && !listsError && income ? <MethodBreakdown income={income} range={range} /> : null}
+              </>
+            )}
           </div>
         </section>
       </div>

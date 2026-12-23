@@ -2,8 +2,46 @@ import { methodShares, type MethodShare } from "@/components/finance/dashboard-m
 import { paymentMethodLabel } from "@/components/finance/labels";
 import { formatRupees } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { GymIncome } from "@/types/finance";
+import type { GymIncome, GymReport } from "@/types/finance";
 import type { FinanceRange } from "@/lib/finance-range";
+
+const TOTAL_ROWS = [
+  { key: "cash", label: "Cash" },
+  { key: "upi", label: "UPI" },
+  { key: "card", label: "Card" },
+  { key: "unspecified", label: "Unspecified" },
+] as const;
+
+/** Income, expense and net per method from the report. "Unspecified" is expenses recorded without a method. */
+export function MethodTotalsTable({ byMethod }: { byMethod: NonNullable<GymReport["byMethod"]> }) {
+  return (
+    <table className="w-full text-sm">
+      <thead>
+        <tr className="text-left text-muted-foreground">
+          <th scope="col" className="pb-2 font-normal">Method</th>
+          <th scope="col" className="pb-2 text-right font-normal">Income</th>
+          <th scope="col" className="pb-2 text-right font-normal">Expense</th>
+          <th scope="col" className="pb-2 text-right font-normal">Net</th>
+        </tr>
+      </thead>
+      <tbody>
+        {TOTAL_ROWS.map(({ key, label }) => {
+          const totals = byMethod[key];
+          return (
+            <tr key={key} className="border-t border-border">
+              <th scope="row" className="py-2 text-left font-normal">{label}</th>
+              <td className="py-2 text-right tabular-nums">{formatRupees(totals.income)}</td>
+              <td className="py-2 text-right tabular-nums">{formatRupees(totals.expense)}</td>
+              <td className={cn("py-2 text-right tabular-nums", totals.net < 0 && "text-destructive")}>
+                {formatRupees(totals.net)}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
 
 const STROKE = ["stroke-primary", "stroke-foreground", "stroke-muted-foreground"] as const;
 
