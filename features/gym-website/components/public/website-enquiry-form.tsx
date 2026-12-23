@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { publicEnquiryMessage, websiteEnquiry, submitWebsiteEnquiry } from "@/features/leads";
+import { publicEnquiryMessage, websiteEnquiry } from "@/features/leads";
+import { submitWebsiteEnquiry } from "@/features/gym-website/api/public-website.fetchers";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

@@ -1,15 +1,13 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { WebsiteContentEditor } from "@/components/owner/website-content-editor";
-import { WebsiteDomainPanel } from "@/components/owner/website-domain-panel";
-import { WebsiteMedia } from "@/components/owner/website-media";
+import { WebsiteContentEditor } from "@/features/gym-website/components/owner/website-content-editor";
+import { WebsiteDomainPanel } from "@/features/gym-website/components/owner/website-domain-panel";
+import { WebsiteMedia } from "@/features/gym-website/components/owner/website-media";
 import { LogoTile } from "@/components/layout/gym-logo-tile";
 import { DashboardCard } from "@/components/layout/dashboard-card";
 import { ActiveGymSetupGate } from "@/features/gym-setup";
 import { QueryResult } from "@/components/layout/page-states";
-import { getMyWebsite, getMyWebsiteTemplates } from "@/lib/api/gym-website";
-import { queryKeys } from "@/lib/api/query-keys";
+import { useMyWebsite, useMyWebsiteTemplates } from "@/features/gym-website/api/gym-website.hooks";
 
 export function OwnerWebsite() {
   return (
@@ -20,8 +18,8 @@ export function OwnerWebsite() {
 }
 
 function WebsiteBody() {
-  const website = useQuery({ queryKey: queryKeys.gymWebsite, queryFn: getMyWebsite });
-  const templates = useQuery({ queryKey: queryKeys.gymWebsiteTemplates, queryFn: getMyWebsiteTemplates });
+  const website = useMyWebsite();
+  const templates = useMyWebsiteTemplates();
 
   return (
     <QueryResult isLoading={website.isLoading} isError={website.isError} error={website.error} onRetry={() => void website.refetch()}>

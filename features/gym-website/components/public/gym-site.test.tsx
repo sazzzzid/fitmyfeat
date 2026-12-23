@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { GymSite } from "@/components/public/gym-site";
-import type { PublicGymPage } from "@/types/gym-website";
+import { GymSite } from "@/features/gym-website/components/public/gym-site";
+import type { PublicGymPage } from "@/features/gym-website/types/gym-website";
 
 const ATTACK_IMG = "<img src=x onerror=alert(1)>";
 const ATTACK_SCRIPT = "<script>alert(1)</script>";
@@ -30,7 +30,7 @@ const page: PublicGymPage = {
 
 const { getPublicWebsite } = vi.hoisted(() => ({ getPublicWebsite: vi.fn() }));
 
-vi.mock("@/lib/api/gym-website", () => ({
+vi.mock("@/features/gym-website/api/gym-website.fetchers", () => ({
   getPublicWebsite: (...args: unknown[]) => getPublicWebsite(...args),
   getPublicGalleryImage: vi.fn(),
 }));

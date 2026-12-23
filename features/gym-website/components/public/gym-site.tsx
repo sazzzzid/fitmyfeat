@@ -1,17 +1,16 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { WebsiteEnquiryForm } from "@/components/public/website-enquiry-form";
-import { WebsiteTrialForm } from "@/components/public/website-trial-form";
+import { WebsiteEnquiryForm } from "@/features/gym-website/components/public/website-enquiry-form";
+import { WebsiteTrialForm } from "@/features/gym-website/components/public/website-trial-form";
 import { LogoTile } from "@/components/layout/gym-logo-tile";
-import { EXTERNAL_LINK_REL, safeExternalUrl, safeHexColor } from "@/components/public/public-content";
+import { EXTERNAL_LINK_REL, safeExternalUrl, safeHexColor } from "@/features/gym-website/components/public/public-content";
 import { WEBSITE_NOT_FOUND } from "@/features/leads";
-import { getPublicGalleryImage, getPublicWebsite } from "@/lib/api/gym-website";
-import { queryKeys } from "@/lib/api/query-keys";
+import { getPublicGalleryImage } from "@/features/gym-website/api/gym-website.fetchers";
 import { formatRupees } from "@/lib/format";
-import type { PublicGymPage } from "@/types/gym-website";
+import type { PublicGymPage } from "@/features/gym-website/types/gym-website";
+import { usePublicWebsite } from "@/features/gym-website/api/gym-website.hooks";
 
 export function GymSiteRoute() {
   const params = useParams<{ subdomain: string }>();
@@ -23,11 +22,7 @@ export function GymSiteRoute() {
 }
 
 export function GymSite({ subdomain }: { subdomain: string }) {
-  const page = useQuery({
-    queryKey: queryKeys.publicWebsite(subdomain),
-    queryFn: () => getPublicWebsite(subdomain),
-   
-  });
+  const page = usePublicWebsite(subdomain);
 
   useEffect(() => {
     if (page.data?.seo.title) {

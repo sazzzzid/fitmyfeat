@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { customDomainValue, sslLabel } from "@/components/admin/website-form";
-import { GymSiteLink } from "@/components/layout/gym-site-link";
+import { GymSiteLink } from "@/features/gym-website/components/owner/gym-site-link";
 import { DashboardCard } from "@/components/layout/dashboard-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,8 +19,8 @@ import {
   removeMyDomain,
   unpublishWebsite,
   verifyMyDomain,
-} from "@/lib/api/gym-website";
-import { queryKeys } from "@/lib/api/query-keys";
+} from "@/features/gym-website/api/gym-website.fetchers";
+import { gymWebsiteKeys } from "@/features/gym-website/api/gym-website.keys";
 import type { GymWebsite, WebsiteTemplate } from "@/types/website";
 
 export function WebsiteDomainPanel({ domain, templates }: { domain: GymWebsite; templates: WebsiteTemplate[] }) {
@@ -139,6 +139,6 @@ function DnsLines({ records }: { records: { type: string; host: string; value: s
 function useRefreshWebsite(): () => void {
   const client = useQueryClient();
   return () => {
-    void client.invalidateQueries({ queryKey: queryKeys.gymWebsite });
+    void client.invalidateQueries({ queryKey: gymWebsiteKeys.gymWebsite });
   };
 }

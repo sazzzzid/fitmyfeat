@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { galleryFileError, testimonialBody } from "@/components/owner/website-content-form";
+import { galleryFileError, testimonialBody } from "@/features/gym-website/components/owner/website-content-form";
 import { DashboardCard } from "@/components/layout/dashboard-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,9 +10,9 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
 import { optimizeImage } from "@/lib/images/optimize";
 import { getErrorMessage } from "@/lib/api/client";
-import { addTestimonial, deleteGalleryImage, deleteTestimonial, getOwnedGalleryImage, uploadGalleryImage } from "@/lib/api/gym-website";
-import { queryKeys } from "@/lib/api/query-keys";
-import type { WebsiteImage, WebsiteQuote } from "@/types/gym-website";
+import { addTestimonial, deleteGalleryImage, deleteTestimonial, getOwnedGalleryImage, uploadGalleryImage } from "@/features/gym-website/api/gym-website.fetchers";
+import { gymWebsiteKeys } from "@/features/gym-website/api/gym-website.keys";
+import type { WebsiteImage, WebsiteQuote } from "@/features/gym-website/types/gym-website";
 
 export function WebsiteMedia({ gallery, testimonials }: { gallery: WebsiteImage[]; testimonials: WebsiteQuote[] }) {
   const client = useQueryClient();
@@ -21,7 +21,7 @@ export function WebsiteMedia({ gallery, testimonials }: { gallery: WebsiteImage[
   const [quote, setQuote] = useState("");
 
   function refresh() {
-    void client.invalidateQueries({ queryKey: queryKeys.gymWebsite });
+    void client.invalidateQueries({ queryKey: gymWebsiteKeys.gymWebsite });
   }
 
   return (

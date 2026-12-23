@@ -1,4 +1,4 @@
-import type { WebsiteContent } from "@/types/gym-website";
+import type { WebsiteContent } from "@/features/gym-website/types/gym-website";
 
 export const CONTENT_INVALID = "Website content is not valid";
 export const IMAGE_INVALID = "Website image must be an image";

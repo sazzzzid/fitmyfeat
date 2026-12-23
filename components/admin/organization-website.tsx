@@ -5,7 +5,7 @@ import { useState } from "react";
 import { currentEntitlement } from "@/components/admin/entitlement-actions";
 import { customDomainValue, includesCustomDomain, sslLabel, subdomainValue, templateChoices } from "@/components/admin/website-form";
 import { ChoiceSelect } from "@/components/layout/choice-select";
-import { GymSiteLink } from "@/components/layout/gym-site-link";
+import { GymSiteLink } from "@/features/gym-website";
 import { FormField } from "@/components/layout/form-field";
 import { ErrorBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";

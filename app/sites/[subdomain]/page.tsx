@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { GymSiteRoute } from "@/components/public/gym-site";
+import { GymSiteRoute } from "@/features/gym-website";
 
 export default function PublicGymPage() {
   return (

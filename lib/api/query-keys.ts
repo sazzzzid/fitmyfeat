@@ -5,9 +5,6 @@ import type { ChargeStatus } from "@/types/platform-finance";
 
 export const queryKeys = {
   currentUser: queryKeyRoots.currentUser,
-  gymWebsite: queryKeyRoots.gymWebsite,
-  gymWebsiteTemplates: [...queryKeyRoots.gymWebsite, "templates"] as const,
-  publicWebsite: (subdomain: string) => [...queryKeyRoots.websitePage, subdomain] as const,
   dashboard: queryKeyRoots.dashboard,
   gymOverview: queryKeyRoots.gymOverview,
   reports: queryKeyRoots.reports,

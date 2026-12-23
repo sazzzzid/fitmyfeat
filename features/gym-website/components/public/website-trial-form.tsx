@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { publicEnquiryMessage, websiteTrial, submitWebsiteTrial } from "@/features/leads";
+import { publicEnquiryMessage, websiteTrial } from "@/features/leads";
+import { submitWebsiteTrial } from "@/features/gym-website/api/public-website.fetchers";
 import { utcToday } from "@/features/attendance";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

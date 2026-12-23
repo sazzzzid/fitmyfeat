@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
-import { CONTENT_INVALID, contentPatch, facilityLabel, type ContentDraft } from "@/components/owner/website-content-form";
+import { CONTENT_INVALID, contentPatch, facilityLabel, type ContentDraft } from "@/features/gym-website/components/owner/website-content-form";
 import { DashboardCard } from "@/components/layout/dashboard-card";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -15,10 +15,10 @@ import { PERMISSIONS } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
 import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage } from "@/lib/api/client";
-import { saveWebsiteContent } from "@/lib/api/gym-website";
-import { queryKeys } from "@/lib/api/query-keys";
+import { saveWebsiteContent } from "@/features/gym-website/api/gym-website.fetchers";
+import { gymWebsiteKeys } from "@/features/gym-website/api/gym-website.keys";
 import { useMembershipProducts } from "@/features/members";
-import type { WebsiteContent } from "@/types/gym-website";
+import type { WebsiteContent } from "@/features/gym-website/types/gym-website";
 import { useStaff } from "@/features/staff";
 
 export function WebsiteContentEditor({ content }: { content: WebsiteContent }) {
@@ -55,7 +55,7 @@ export function WebsiteContentEditor({ content }: { content: WebsiteContent }) {
     setError(null);
     try {
       await saveWebsiteContent(body);
-      void client.invalidateQueries({ queryKey: queryKeys.gymWebsite });
+      void client.invalidateQueries({ queryKey: gymWebsiteKeys.gymWebsite });
       toast.add({ title: "Page saved", type: "success" });
     } catch (caught) {
       setError(getErrorMessage(caught));

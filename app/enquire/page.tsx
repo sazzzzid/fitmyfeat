@@ -1,4 +1,4 @@
-import { WebsiteEnquiryForm } from "@/components/public/website-enquiry-form";
+import { WebsiteEnquiryForm } from "@/features/gym-website";
 
 export default function EnquirePage() {
   return (

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { safeExternalUrl, safeHexColor } from "@/components/public/public-content";
+import { safeExternalUrl, safeHexColor } from "@/features/gym-website/components/public/public-content";
 
 describe("safeHexColor", () => {
   it("keeps #rrggbb and drops anything else", () => {

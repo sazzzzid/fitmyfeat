@@ -130,6 +130,7 @@ Nothing.
 | communications | 21 | 7 (into 4 hooks; 1 in members) | 4 | 107 / 753 | Owner and admin screens, plus `components/communications/labels.ts` as `constants.ts`. `components/communications/` is gone. The automations save calls the screen callback before it awaits the refresh, as before. The send-message hook is shared by the send form and the members reminder dialog. |
 | marketing | 10 | 6 (into 5 hooks) | 0 | 107 / 753 | Its writes are hand-written handlers (follow-up). |
 | member-support | 8 | 5 (into 5 hooks) | 0 | 107 / 753 | Its writes are hand-written handlers (follow-up). |
+| gym-website | 15 | 3 (into 3 hooks) | 0 | 107 / 753 | Owner website screens, the public gym site (`components/public/` is gone) and `gym-site-link` from `components/layout/`. The public enquiry and trial fetchers moved from leads into `api/public-website.fetchers.ts`. The public forms still use the lead-form helpers through the leads index. |
 <!-- phase4-rows -->
 
 ### 2.5 Deferred items
@@ -145,7 +146,7 @@ Nothing.
 - [ ] The transitional lint block (2.6) lists the domain folders not moved yet, plus the four shell files in `components/layout/` until `features/shell` moves. Each feature removes what it empties.
 
 - [x] `lead-detail`: the `getStaff` query now uses the staff hooks (staff).
-- [ ] gym-website: cut `submitWebsiteEnquiry` and `submitWebsiteTrial` out of `leads.fetchers.ts` into `features/gym-website/api/public-website.fetchers.ts`.
+- [x] gym-website: `submitWebsiteEnquiry` and `submitWebsiteTrial` cut out of `leads.fetchers.ts` into `features/gym-website/api/public-website.fetchers.ts`.
 
 - [ ] platform-finance (Phase 5): cut the platform fetchers out of `gym-finance.fetchers.ts` and `chargeStatusLabel` out of `gym-finance/constants.ts`, move `types/platform-finance.ts`, and convert the 5 inline platform queries.
 
@@ -300,7 +301,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `owner-profile-lock.test.ts` | `features/gym-setup/components/owner-profile-lock.test.ts` | Phase 4 |  |
 | `owner-profile-lock.ts` | `features/gym-setup/components/owner-profile-lock.ts` | Phase 4 |  |
 | `owner-profile-view.tsx` | `features/gym-setup/components/owner-profile-view.tsx` | Phase 4 |  |
-| `owner-website.tsx` | `features/gym-website/components/owner/owner-website.tsx` |  |  |
+| `owner-website.tsx` | `features/gym-website/components/owner/owner-website.tsx` | Phase 4 |  |
 | `payment-document.tsx` | `features/gym-finance/components/payment-document.tsx` | Phase 4 |  |
 | `plan-actions.test.ts` | `features/subscriptions/components/owner/plan-actions.test.ts` |  |  |
 | `plan-actions.ts` | `features/subscriptions/components/owner/plan-actions.ts` |  |  |
@@ -333,11 +334,11 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `support-tickets.tsx` | `features/member-support/components/support-tickets.tsx` | Phase 4 |  |
 | `support-view.tsx` | `features/member-support/components/support-view.tsx` | Phase 4 |  |
 | `suspended-member.test.tsx` | `features/members/components/members/suspended-member.test.tsx` | Phase 3 | Q4 |
-| `website-content-editor.tsx` | `features/gym-website/components/owner/website-content-editor.tsx` |  |  |
-| `website-content-form.test.ts` | `features/gym-website/components/owner/website-content-form.test.ts` |  |  |
-| `website-content-form.ts` | `features/gym-website/components/owner/website-content-form.ts` |  |  |
-| `website-domain-panel.tsx` | `features/gym-website/components/owner/website-domain-panel.tsx` |  |  |
-| `website-media.tsx` | `features/gym-website/components/owner/website-media.tsx` |  |  |
+| `website-content-editor.tsx` | `features/gym-website/components/owner/website-content-editor.tsx` | Phase 4 |  |
+| `website-content-form.test.ts` | `features/gym-website/components/owner/website-content-form.test.ts` | Phase 4 |  |
+| `website-content-form.ts` | `features/gym-website/components/owner/website-content-form.ts` | Phase 4 |  |
+| `website-domain-panel.tsx` | `features/gym-website/components/owner/website-domain-panel.tsx` | Phase 4 |  |
+| `website-media.tsx` | `features/gym-website/components/owner/website-media.tsx` | Phase 4 |  |
 
 ### 4.2 `components/admin` (99 files)
 
@@ -514,12 +515,12 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 
 | Source | Destination | Moved | Note |
 | --- | --- | --- | --- |
-| `gym-site.test.tsx` | `features/gym-website/components/public/gym-site.test.tsx` |  |  |
-| `gym-site.tsx` | `features/gym-website/components/public/gym-site.tsx` |  |  |
-| `public-content.test.ts` | `features/gym-website/components/public/public-content.test.ts` |  |  |
-| `public-content.ts` | `features/gym-website/components/public/public-content.ts` |  |  |
-| `website-enquiry-form.tsx` | `features/gym-website/components/public/website-enquiry-form.tsx` |  |  |
-| `website-trial-form.tsx` | `features/gym-website/components/public/website-trial-form.tsx` |  |  |
+| `gym-site.test.tsx` | `features/gym-website/components/public/gym-site.test.tsx` | Phase 4 |  |
+| `gym-site.tsx` | `features/gym-website/components/public/gym-site.tsx` | Phase 4 |  |
+| `public-content.test.ts` | `features/gym-website/components/public/public-content.test.ts` | Phase 4 |  |
+| `public-content.ts` | `features/gym-website/components/public/public-content.ts` | Phase 4 |  |
+| `website-enquiry-form.tsx` | `features/gym-website/components/public/website-enquiry-form.tsx` | Phase 4 |  |
+| `website-trial-form.tsx` | `features/gym-website/components/public/website-trial-form.tsx` | Phase 4 |  |
 
 ### 4.6 `components/finance` (11 files)
 
@@ -551,7 +552,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `choice-select.tsx` | unchanged |  |  |
 | `dashboard-shell.tsx` | `features/shell/components/dashboard-shell.tsx` |  | Q3 (plan: stays in components/layout) |
 | `form-field.tsx` | unchanged |  |  |
-| `gym-site-link.tsx` | `features/gym-website/components/owner/gym-site-link.tsx` |  | domain link; also used by platform-website via index.ts |
+| `gym-site-link.tsx` | `features/gym-website/components/owner/gym-site-link.tsx` | Phase 4 | domain link; also used by platform-website via index.ts |
 | `header.tsx` | `features/shell/components/header.tsx` |  | Q3 (plan: stays in components/layout) |
 | `list-cursor.ts` | unchanged |  |  |
 | `load-more-button.tsx` | unchanged |  |  |
@@ -583,7 +584,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `gym-configuration.ts` | `features/gym-setup/api/gym-configuration.fetchers.ts` | Phase 4 |  |
 | `gym-overview.ts` | `features/owner-dashboard/api/gym-overview.fetchers.ts` |  |  |
 | `gym-permissions.ts` | `features/organizations/api/gym-permissions.fetchers.ts` |  |  |
-| `gym-website.ts` | `features/gym-website/api/gym-website.fetchers.ts` |  |  |
+| `gym-website.ts` | `features/gym-website/api/gym-website.fetchers.ts` | Phase 4 |  |
 | `gyms.ts` | `features/gym-setup/api/gyms.fetchers.ts` | Phase 4 |  |
 | `leads.ts` | `features/leads/api/leads.fetchers.ts` | Phase 4 | SPLIT: submitWebsiteEnquiry, submitWebsiteTrial → features/gym-website/api/public-website.fetchers.ts |
 | `marketing.ts` | `features/marketing/api/marketing.fetchers.ts` | Phase 4 |  |
@@ -709,7 +710,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `gym-configuration.ts` | `features/gym-setup/types/gym-configuration.ts` | Phase 4 |  |
 | `gym-overview.ts` | `features/owner-dashboard/types/gym-overview.ts` |  |  |
 | `gym-permission.ts` | `features/organizations/types/gym-permission.ts` |  |  |
-| `gym-website.ts` | `features/gym-website/types/gym-website.ts` |  |  |
+| `gym-website.ts` | `features/gym-website/types/gym-website.ts` | Phase 4 |  |
 | `gym.ts` | `features/gym-setup/types/gym.ts` | Phase 4 |  |
 | `lead.ts` | `features/leads/types/lead.ts` | Phase 4 |  |
 | `marketing.ts` | `features/marketing/types/marketing.ts` | Phase 4 |  |

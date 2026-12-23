@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { contentPatch, CONTENT_INVALID } from "@/components/owner/website-content-form";
-import type { WebsiteContent } from "@/types/gym-website";
+import { contentPatch, CONTENT_INVALID } from "@/features/gym-website/components/owner/website-content-form";
+import type { WebsiteContent } from "@/features/gym-website/types/gym-website";
 
 const empty: WebsiteContent = {
   headline: null,

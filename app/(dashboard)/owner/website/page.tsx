@@ -1,4 +1,4 @@
-import { OwnerWebsite } from "@/components/owner/owner-website";
+import { OwnerWebsite } from "@/features/gym-website";
 import { PageHeader } from "@/components/layout/page-header";
 
 export default function OwnerWebsitePage() {

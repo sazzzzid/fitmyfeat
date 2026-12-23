@@ -1,6 +1,6 @@
 import { apiClient, publicApiClient } from "@/lib/api/client";
 import type { GymWebsite, WebsiteTemplateList } from "@/types/website";
-import type { GymWebsiteEditor, PublicGymPage, WebsiteContent, WebsiteImage, WebsiteQuote } from "@/types/gym-website";
+import type { GymWebsiteEditor, PublicGymPage, WebsiteContent, WebsiteImage, WebsiteQuote } from "@/features/gym-website/types/gym-website";
 
 export async function getMyWebsite(): Promise<GymWebsiteEditor> {
   const response = await apiClient.get<GymWebsiteEditor>("/gyms/me/website");
