@@ -183,31 +183,12 @@ Nothing.
 | --- | --- | --- | --- | --- | --- |
 | currentUser key | 1 (`lib/api/query-keys.ts` → `lib/session/session.keys.ts`) | 0 | 0 | 108 / 756 | The last entry, `currentUser` (`queryKeyRoots.currentUser`), moved with git mv to `lib/session`, next to its reader `useCurrentUser`, as `sessionKeys`. Same value. The 5 features that write or refresh it (auth, users, members, access-control) import it from there. `lib/api/query-keys.ts` is gone. |
 | lint at error | 0 | 0 | 0 | 108 / 756 | The transitional block (`LEGACY_UI`, `LEGACY_LOGIC`, `LEGACY` and its two guarded blocks) is gone, and `BOUNDARY_SEVERITY` is `"error"`. `pnpm lint` reports 0 violations. The 54 lint cases now expect error severity. |
+| empty folders, follow-ups | 0 | 0 | 0 | 108 / 756 | Git tracks no folders, so removing the empty ones changed no tracked file. `components/admin` was the last empty one on disk; `components/owner`, `auth`, `public`, `communications`, `finance`, `marketplace` and `lib/marketplace`, `lib/auth` were already gone. Every file left in `lib/api/`, `types/` and `hooks/` is infrastructure or shared on purpose, and each has importers. The deferred items (2.5) and the follow-ups (10.2) moved to `docs/restructure-follow-ups.md`. The three handler calls in 7.2.1 that crossed a feature line show as resolved by the Phase 6 thin hooks. |
 <!-- phase7-rows -->
 
 ### 2.5 Deferred items
 
-- [x] `useLogout` moved to `features/auth/api/auth.hooks.ts` (Phase 4, auth).
-- [x] Split `gates.test.tsx` (Phase 3).
-- [x] `dashboard-shell` moved with `features/shell` (Phase 4, last). It imports auth and gym-setup through their index files.
-- [x] `MemberListFilter` type import in `lib/api/query-keys.ts`. It went when the member keys moved (Phase 3).
-- [x] `lib/auth/session-bounce.ts` and `cookie-site.ts` (Phase 3).
-- [x] `members-gate` (`getMyGym`) and `member-profile` `Transfer` (`getGymConfiguration`) now use the gym-setup hooks (gym-setup).
-- [x] `remind-member-dialog`: `getMessageTemplates` now uses the communications hook (communications).
-- [x] `remind-member-dialog`'s `sendGymMessage` mutation now uses `useSendGymMessage` (communications).
-- [x] The transitional lint lists (2.6) are empty. `components/admin` left in Phase 5 (admin-dashboard, last), `lib/api/websites.ts` was on it from organizations until platform-website, and Phase 6 (marketplace/admin, last) removed `components/marketplace`, `lib/marketplace` and the marketplace fetchers and types.
-
-- [x] `lead-detail`: the `getStaff` query now uses the staff hooks (staff).
-- [x] gym-website: `submitWebsiteEnquiry` and `submitWebsiteTrial` cut out of `leads.fetchers.ts` into `features/gym-website/api/public-website.fetchers.ts`.
-
-- [x] platform-finance (Phase 5): the platform fetchers are cut out of `gym-finance.fetchers.ts` into `platform-finance.fetchers.ts`, `chargeStatusLabel` out of `gym-finance/constants.ts` into `platform-finance/constants.ts`, and the 5 inline platform queries use 4 platform-finance hooks.
-
-- [x] platform-finance (Phase 5): `types/platform-finance.ts` moved into `features/platform-finance/types/`. `lib/api/query-keys.ts` no longer imports it, because the platform keys moved with it.
-
-- [x] platform-finance (Phase 5): the mark-failed mutation in `fail-subscription-dialog` now uses `useMarkSubscriptionFailed` from the platform-finance index.
-
-- [ ] Handler follow-up: the operations index exports `operationsKeys` only because the organization lifecycle handler (`organization-dialogs`) refreshes `dashboardOperations`. Drop the export when that handler becomes a hook.
-- [ ] Handler follow-up: the marketplace shared, inventory, catalog, reservations and admin indexes export their keys (`marketplaceSharedKeys`, `inventoryKeys`, `catalogKeys`, `reservationKeys`, `marketplaceAdminKeys`) only for handlers in other sub-features that refresh or write those caches. Drop each export when those handlers become hooks.
+Moved to `docs/restructure-follow-ups.md` in Phase 7: the open items are follow-ups 1 and 2 there, and the items resolved during the restructure are listed at its end.
 
 **Phase 7 checklist**
 - [x] Remove the transitional import block from `eslint.config.mjs` and set `BOUNDARY_SEVERITY` to `"error"` (Phase 7). 0 violations.
@@ -218,7 +199,7 @@ Nothing.
 
 - **A `lib/` folder inside a feature.** `member-filter` and `member-contact` are plain logic used by keys, hooks and components. They are not components, schemas or types, so they sit in `features/members/lib/`. The feature layout in `docs/feature-structure.md` should allow `lib/` for this.
 - **Outside queries converted early.** Eight screens in other features read member data. Converting them now, to members hooks with the same keys, means no fetcher crosses a feature boundary. The alternative was letting them import members fetchers until their own phase.
-- **Legacy folders and the boundary rule.** Domain code that has not moved yet (for example `components/owner/`) must use members. Under the Phase 1 rule it could not import `features/` at all. A new lint block lets those folders import a feature through its `index.ts` only. They still can't use deep paths, `features/shell` or `app/`.
+- **Legacy folders and the boundary rule.** Domain code that has not moved yet (for example `components/owner/`) must use members. Under the Phase 1 rule it could not import `features/` at all. A new lint block lets those folders import a feature through its `index.ts` only. They still can't use deep paths, `features/shell` or `app/`. The block emptied phase by phase and was removed in Phase 7.
 - **Handlers still use keys.** The handlers kept for the mutation-hook follow-up still call `queryClient.invalidateQueries` with `memberKeys` from the components. The layering table says components don't use raw keys. That becomes true when the follow-up converts them.
 - **Manual UPI flow (Phase 6).** Request order and `idempotencyKey` handling are unchanged. Beyond import paths, the lines changed in the flow are:
   - key object names in the cache refreshes after each step (`reservationKeys`, `inventoryKeys`, `marketplacePaymentKeys`, `pickupKeys` instead of `queryKeys`), with the same values in the same order;
@@ -2313,12 +2294,12 @@ These call a `lib/api` function from an event handler, outside any hook, and man
 | --- | --- | --- | --- |
 | `components/auth/session-expired-dialog.tsx:59` | `getCurrentUser` | auth → lib/session | allowed: `lib/session` is infrastructure |
 | `components/auth/sign-in-form.tsx:43` | `getCurrentUser` | auth → lib/session | allowed: `lib/session` is infrastructure |
-| `components/marketplace/counter-desk.tsx:254` | `cancelGymMarketplaceReservation` | marketplace/pickups → marketplace/reservations | open (2.3, Phase 6) |
-| `components/marketplace/counter-desk.tsx:231` | `markReservationReady` | marketplace/pickups → marketplace/reservations | open (2.3, Phase 6) |
-| `components/marketplace/payment-detail.tsx:297` | `markReservationReady` | marketplace/payments → marketplace/reservations | open (2.3, Phase 6) |
-| `components/marketplace/payment-detail.tsx:444` | `getPaymentProof` | marketplace/payments → marketplace/seller | a query, see 7.4 |
-| `components/marketplace/payment-instructions.tsx:64` | `getReservationUpiQr` | marketplace/payments → marketplace/seller | a query, see 7.4 |
-| `components/marketplace/payment-instructions.tsx:53` | `getSellerQr` | marketplace/payments → marketplace/seller | a query, see 7.4 |
+| `components/marketplace/counter-desk.tsx:254` | `cancelGymMarketplaceReservation` | marketplace/pickups → marketplace/reservations | resolved: thin hook from the reservations index (Phase 6); the handler keeps its own refresh |
+| `components/marketplace/counter-desk.tsx:231` | `markReservationReady` | marketplace/pickups → marketplace/reservations | resolved: thin hook from the reservations index (Phase 6); the handler keeps its own refresh |
+| `components/marketplace/payment-detail.tsx:297` | `markReservationReady` | marketplace/payments → marketplace/reservations | resolved: thin hook from the reservations index (Phase 6); the handler keeps its own refresh |
+| `components/marketplace/payment-detail.tsx:444` | `getPaymentProof` | marketplace/payments → marketplace/seller | a query: `PrivateBlobImage` query options (Phase 6) |
+| `components/marketplace/payment-instructions.tsx:64` | `getReservationUpiQr` | marketplace/payments → marketplace/seller | a query: `PrivateBlobImage` query options (Phase 6) |
+| `components/marketplace/payment-instructions.tsx:53` | `getSellerQr` | marketplace/payments → marketplace/seller | a query: `PrivateBlobImage` query options (Phase 6) |
 | `hooks/use-auth.ts:29` | `signOut` | hooks → auth | same feature after the split (`useLogout` and `signOut` both in auth) |
 
 ### 7.3 Inline literal keys
@@ -2970,7 +2951,7 @@ Each page or layout in `app/` and the domain components and hooks it imports tod
 | `app/(dashboard)/admin/roles/page.tsx` | Redirect only, to `ROUTES.adminPlatformRoles`. |
 | Unused API functions | `getLedger` (finance), `getReconciliations` (marketplace-seller), `getReception` and `getManagers` (staff). `getGymIncome` and `getExpenses` are used only inside `finance.ts` by `collect*`. The three unused marketplace product wrappers are deleted by the merge (5.3). |
 | Unused query keys | `gymLedger`, `reconciliations`, `staffReception` and `staffManagers` match the unused functions above. `gymExpenses` and `gymOutstanding` are prefixes with no reader or invalidator of their own. Their values are kept. |
-| Path parameters | 83 fetcher paths interpolate a parameter without `encodeURIComponent` (10.1). |
+| Path parameters | 83 fetcher paths interpolate a parameter without `encodeURIComponent` (10.1). 81 are left; follow-up 3 in `docs/restructure-follow-ups.md` lists them by current file. |
 
 ### 10.1 Path parameters without encoding (follow-up, Q8)
 
@@ -2993,10 +2974,7 @@ Left unchanged in this restructure. These are 83 template paths in `lib/api/`. T
 
 ### 10.2 Follow-ups after Phase 7
 
-1. **Mutation hooks.** Convert the hand-written write handlers (7.2), one feature per PR, with the Q1 pattern. Toast order and request count stay exactly as today.
-2. **Path parameters.** Encode the 81 parameters left in 10.1.
-3. **Auth UI copy.** Split `AUTH_COPY` and `signInPath` out of `lib/session/flow.ts` into `features/auth`.
-4. **Queries with a side effect.** `securityUserLoginsQuery` and `securityOrganizationActivityQuery` (security-audit) refresh the data-access list inside their `queryFn`, after loading. Rework them after the restructure, not before.
+Moved to `docs/restructure-follow-ups.md` in Phase 7: mutation hooks for the handlers, the key exports kept for handlers, the 81 path parameters left from 10.1, the security-audit queries with a side effect, the Content-Type on the bodyless publish, and the `AUTH_COPY` split.
 
 ## 11. How this map was made
 
