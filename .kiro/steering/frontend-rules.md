@@ -40,7 +40,7 @@ Mandatory unless the project owner explicitly overrides them. The frontend is a 
 - There is no staff sign-up, invite email, password reset, or delete. The owner sets the password and gives it to the person. A template edit does not change staff already created. Do not send `template` together with `view`, `create`, or `manage`.
 
 ### Phase 5: finance
-- Source of truth: the finance functions in `lib/api/finance.ts` and the types in `types/finance.ts`.
+- Source of truth: the fetchers in `features/gym-finance/api/gym-finance.fetchers.ts` and `features/platform-finance/api/platform-finance.fetchers.ts`, and the types in those features' `types/` folders.
 - Permission `manage_platform_finance` is locked on Super_Admin. Permission `manage_gym_finance` is for the gym owner. Staff never reach gym finance.
 - Super admin (`/admin/finance`): platform charges, a full refund of a paid charge, a failed charge on a `pending_payment` subscription, one settlement per month, and the platform report. Gym names and plan names are joined from `GET /subscriptions`. A charge does not carry them.
 - Gym owner (`/owner/finance`), and only when the gym is `active`: income from membership payments, expenses, outstanding dues, the gym report, an invoice, and a receipt. There is no separate way to add income.
@@ -48,13 +48,13 @@ Mandatory unless the project owner explicitly overrides them. The frontend is a 
 - A refund does not change the subscription end date. The server calculates the settlement amount.
 
 ### Phase 6: communications
-- Source of truth: `lib/api/communications.ts` and `types/communication.ts`.
+- Source of truth: `features/communications/api/communications.fetchers.ts` and `features/communications/types/communication.ts`.
 - Permission `manage_message_templates` is locked on Super_Admin. Permission `manage_communications` is for the gym owner. Staff never reach gym communications. The owner screens require an `active` gym.
 - Super admin (`/admin/communications`): message templates and delivery analytics for a date range. Channels are `whatsapp`, `sms`, and `push`. A template update sends only the fields that changed and never sends `channel`. Placeholders are only `{{memberName}}`, `{{gymName}}`, `{{endDate}}`, and `{{unpaidAmount}}`.
 - Gym owner (`/owner/communications`): message history for a date range, send a message by `memberId` and `templateId` (the channel and body come from the template), and automations for `expiry`, `payment`, and `inactive`. A stored message keeps the body from send time. Running reminders invalidates the message list.
 
 ### Later areas
-- Source of truth for each: its `lib/api/<area>.ts` functions and `types/<area>.ts`. Routes and gating permissions are in `constants/navigation.ts`. These owner screens need an `active` gym when the status is known. Staff reach only the member links.
+- Source of truth for each: its feature's `api/*.fetchers.ts` and `types/` (marketplace: `features/marketplace/<sub>/`). Routes and gating permissions are in `constants/navigation.ts`. These owner screens need an `active` gym when the status is known. Staff reach only the member links.
 - Marketplace. Super admin (`/admin/marketplace/*`, `manage_marketplace`): gym access, categories, product moderation, payment reviews, policies, complaints, add-on, notifications, history, audit, settings. Gym owner (`/owner/marketplace/*`, `manage_gym_marketplace`): products, inventory, reservations, manual UPI payment verification, pickups, product requests, cancellations, complaints, seller UPI settings, report, notifications, audit. There is no payment gateway: an owner verifies each UPI payment by hand.
 - Leads and CRM (`/owner/leads`, `leads`). Public website enquiries and trial requests create leads.
 - Marketing (`/owner/marketing`, `marketing`): offers, coupons, campaigns, loyalty.
@@ -76,12 +76,17 @@ Mandatory unless the project owner explicitly overrides them. The frontend is a 
 - `GET /dashboard` stays the current snapshot. `GET /dashboard/activity?from=&to=` returns `accountsCreated`, `gymsSubmitted`, `gymsActivated`, `subscriptionsStarted`, and `subscriptionsExpired` for a caller with `view_dashboard`. Do not compute those counts from the audit log or the snapshot.
 - The browser session is only the HttpOnly cookie `shark.access-token`, sent with credentials. `POST /auth/sign-in` may still return `{ accessToken }`; ignore it. Never store a token in memory, `localStorage`, or `sessionStorage`, and never send `Authorization: Bearer`. Do not read the cookie from JavaScript. `POST /auth/sign-out` returns 204. A 403 `Staff account is disabled` is not a session.
 - A 401 on a change opens the session dialog and the change is sent once more after the same account signs in. A 401 on a query with data on screen opens the dialog; with nothing on screen it goes to `/sign-in?next=<path>` (`safeNextPath` checks `next`).
-- Every new password is 10 to 128 characters, not trimmed (`lib/auth/password-rules.ts`). Sign-in checks no length. A 429 shows "Too many attempts, try again later" and disables submit until `Retry-After`; it is never retried.
+- Every new password is 10 to 128 characters, not trimmed (`lib/password-rules.ts`). Sign-in checks no length. A 429 shows "Too many attempts, try again later" and disables submit until `Retry-After`; it is never retried.
 - Build nothing for a later phase until its contract exists.
 
 ## Stack
 - Next.js (App Router), React, TypeScript (strict), Tailwind, shadcn/ui, React Hook Form, Zod, TanStack Query, Axios. Zustand is optional.
 - Don't add a dependency if the existing stack, React/Next, Tailwind/shadcn, or TanStack Query can do it.
+
+## Structure
+- Code is organized by business domain under `features/<name>/` (marketplace: `features/marketplace/<sub>/`). Each feature has `api/` (`<name>.fetchers.ts`, `<name>.keys.ts`, `<name>.queries.ts`, `<name>.hooks.ts`), `components/`, and as needed `lib/`, `schemas/`, `types/`, `constants.ts`, behind an `index.ts` with named exports only (no `export *`).
+- Imports point one way: `app/` → `features/` → `components/`, `lib/`, `hooks/`, `constants/`, `types/`, `providers/`. Shared folders never import a feature or `app/`. A feature or `app/` uses another feature only through its `index.ts`. Only `app/` imports `features/shell`. `pnpm lint` fails on a violation.
+- Where a new file goes: an endpoint call is a fetcher in the owning feature's `api/`; a read is query options plus a hook; a write is a mutation hook; a screen goes in the feature's `components/`; a form schema in `schemas/`; an API type in the feature's `types/`. Domain-free UI goes in `components/`, infrastructure in `lib/`, generic hooks in `hooks/`. The full table is in `docs/feature-structure.md`.
 
 ## Code conventions
 - Absolute imports only (`@/*`). No `../../` traversal. Adjacent relative imports only when clearly clearer.
@@ -92,11 +97,11 @@ Mandatory unless the project owner explicitly overrides them. The frontend is a 
 - No premature `useMemo`/`useCallback`/virtualization.
 
 ## API and data
-- All backend calls live in `lib/api/`. No raw Axios in components.
+- All backend calls are fetchers in a feature's `api/<name>.fetchers.ts` (the current user: `lib/session/session.fetchers.ts`). Components and pages never import `apiClient`, `publicApiClient` or Axios.
 - One Axios client (`lib/api/client.ts`): base URL (`NEXT_PUBLIC_API_URL`), auth header, common config, normalized errors. Components never write `Authorization: Bearer ...`.
-- Session handling is centralized in `lib/auth/session.ts`, `lib/auth/session-expiry.ts`, and `lib/auth/unauthorized.ts`. `lib/auth/token.ts` only removes tokens older clients stored. The JWT carries no permissions. Don't invent claims.
-- Server state goes through TanStack Query. Don't copy API data into Zustand. Use Zustand only for client-only global state (sidebar, UI prefs).
-- Query keys: `["owner-profile"]`, `["gym","me"]`, `["dashboard"]`, `["users"]`, `["roles"]`, `["gyms","pending"]`. Phase 2: `["plans"]` (available), `["plans","all"]`, `["subscriptions","me"]`, `["subscriptions","list",status]`. Phase 3: `["members", filter]` (invalidating `["members"]` refreshes every filter), `["membership-products"]`. Phase 4: `["role-templates"]`, `["staff"]`, `["audit-log","platform"]`, `["audit-log","gym"]` (invalidating `["audit-log"]` refreshes both). Phase 5: `["platform-finance"]` (payments, settlements, report) and `["gym-finance"]` (income, expenses, outstanding, ledger, report, invoice, receipt). Phase 6: `["message-templates"]`, `["communications","analytics",from,to]`, `["gym-communications","messages"]`, `["gym-communications","automations"]`.
+- Session handling is centralized in `lib/session/session.ts`, `lib/session/session-expiry.ts`, and `lib/session/unauthorized.ts`. `lib/session/token.ts` only removes tokens older clients stored. The JWT carries no permissions. Don't invent claims.
+- Server state goes through TanStack Query. Components read it through feature hooks (`api/*.hooks.ts`) built on query options (`api/*.queries.ts`), never `useQuery` with an inline function. Writes use mutation hooks; the hand-written handlers that remain are listed in `docs/restructure-follow-ups.md`. Don't copy API data into Zustand. Use Zustand only for client-only global state (sidebar, UI prefs).
+- Query keys are defined in each feature's `api/*.keys.ts`, on the roots in `lib/api/query-key-roots.ts` (the current user: `lib/session/session.keys.ts`). A feature refreshing another feature's data uses the root constant. Values: `["owner-profile"]`, `["gym","me"]`, `["dashboard"]`, `["users"]`, `["roles"]`, `["gyms","pending"]`. Phase 2: `["plans"]` (available), `["plans","all"]`, `["subscriptions","me"]`, `["subscriptions","list",status]`. Phase 3: `["members", filter]` (invalidating `["members"]` refreshes every filter), `["membership-products"]`. Phase 4: `["role-templates"]`, `["staff"]`, `["audit-log","platform"]`, `["audit-log","gym"]` (invalidating `["audit-log"]` refreshes both). Phase 5: `["platform-finance"]` (payments, settlements, report) and `["gym-finance"]` (income, expenses, outstanding, ledger, report, invoice, receipt). Phase 6: `["message-templates"]`, `["communications","analytics",from,to]`, `["gym-communications","messages"]`, `["gym-communications","automations"]`.
 - After mutations, invalidate affected queries (e.g. activate gym invalidates `["gyms","pending"]` and `["dashboard"]`; plan create/update invalidates `["plans"]`; trial and plan request invalidate `["subscriptions","me"]`; mark paid invalidates `["subscriptions"]` and `["platform-finance"]`; member create, edit, leave, restore, and every membership action invalidate `["members"]`; product create, edit, and activation invalidate `["membership-products"]`; a refund, a failed charge, or a settlement invalidates `["platform-finance"]`; an expense invalidates `["gym-finance"]`; a template create or edit invalidates `["message-templates"]`; a sent message, a reminder run, or an automation change invalidates `["gym-communications","messages"]`). Never reload the page.
 - Member search is sent as `q` on `GET /members` after trim. The members page also stores it beside `status`, so a refresh and the finance "View member" link keep it. Changing status must not drop `q`.
 - The admin dashboard date range drives `GET /dashboard/activity` and the audit preview. Account, gym, and subscription cards stay the current `GET /dashboard` snapshot.
@@ -105,7 +110,7 @@ Mandatory unless the project owner explicitly overrides them. The frontend is a 
 ## Forms
 - React Hook Form + Zod + shadcn for all forms. No many-`useState` forms.
 - Zod gives friendly frontend validation. The backend stays authoritative, and its validation errors must be displayed.
-- Form implementation lives in `components/<domain>/*-form.tsx`. Pages only compose it.
+- Form components live in `features/<name>/components/`, their Zod schemas in `features/<name>/schemas/`. Pages only compose them.
 - Split complex forms into logical sections inside one file. Don't make a component per input.
 
 ## UI
@@ -150,9 +155,9 @@ Mandatory unless the project owner explicitly overrides them. The frontend is a 
 - Prefer the simplest implementation that satisfies the requirement. No generic CRUD/form/table factories, service/repository layers, or extra providers.
 - Duplication beats premature abstraction. Extract at three or more real repetitions, and only if it's clearer.
 - Split components by responsibility, not line count.
-- Shared components only with real reuse (PageHeader, EmptyState, ConfirmDialog, StatusBadge, LoadingState). Domain UI stays in `components/owner` and `components/admin`.
-- Custom hooks only for meaningful reusable behavior (`use-auth`, `use-permissions`).
-- Constants only in `constants/` (`permissions.ts`, `routes.ts`, `navigation.ts`).
+- Shared components only with real reuse (PageHeader, EmptyState, ConfirmDialog, StatusBadge, LoadingState), in `components/`. Domain UI stays in its feature's `components/`.
+- Custom hooks only for meaningful reusable behavior: data hooks in a feature's `api/*.hooks.ts`, session hooks in `lib/session/` (`useCurrentUser`, `usePermissions`), generic hooks in `hooks/` (`use-retry-cooldown`).
+- App-wide constants in `constants/` (`permissions.ts`, `routes.ts`, `navigation.ts`). Constants used by one feature go in its `constants.ts`.
 - Before creating a file or adding a dependency, check that nothing existing solves it.
 - Keep changes focused. No unrelated refactors.
 

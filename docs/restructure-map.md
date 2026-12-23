@@ -184,6 +184,7 @@ Nothing.
 | currentUser key | 1 (`lib/api/query-keys.ts` → `lib/session/session.keys.ts`) | 0 | 0 | 108 / 756 | The last entry, `currentUser` (`queryKeyRoots.currentUser`), moved with git mv to `lib/session`, next to its reader `useCurrentUser`, as `sessionKeys`. Same value. The 5 features that write or refresh it (auth, users, members, access-control) import it from there. `lib/api/query-keys.ts` is gone. |
 | lint at error | 0 | 0 | 0 | 108 / 756 | The transitional block (`LEGACY_UI`, `LEGACY_LOGIC`, `LEGACY` and its two guarded blocks) is gone, and `BOUNDARY_SEVERITY` is `"error"`. `pnpm lint` reports 0 violations. The 54 lint cases now expect error severity. |
 | empty folders, follow-ups | 0 | 0 | 0 | 108 / 756 | Git tracks no folders, so removing the empty ones changed no tracked file. `components/admin` was the last empty one on disk; `components/owner`, `auth`, `public`, `communications`, `finance`, `marketplace` and `lib/marketplace`, `lib/auth` were already gone. Every file left in `lib/api/`, `types/` and `hooks/` is infrastructure or shared on purpose, and each has importers. The deferred items (2.5) and the follow-ups (10.2) moved to `docs/restructure-follow-ups.md`. The three handler calls in 7.2.1 that crossed a feature line show as resolved by the Phase 6 thin hooks. |
+| docs | 0 | 0 | 0 | 108 / 756 | `docs/ARCHITECTURE.md` (folders, layers, coding patterns), `.kiro/steering/frontend-rules.md` (a Structure section; the source-of-truth, API, forms and hooks rules point at `features/` and `lib/session/`), `AGENTS.md` (a project section after the two blocks `next dev` writes, which are unchanged) and `docs/feature-structure.md` (final state, lint at error, a "Where does a new file go" table). Only structure and data-access rules changed; the domain and contract rules are as they were. |
 <!-- phase7-rows -->
 
 ### 2.5 Deferred items
@@ -193,7 +194,7 @@ Moved to `docs/restructure-follow-ups.md` in Phase 7: the open items are follow-
 **Phase 7 checklist**
 - [x] Remove the transitional import block from `eslint.config.mjs` and set `BOUNDARY_SEVERITY` to `"error"` (Phase 7). 0 violations.
 - [x] `lib/api/query-keys.ts` held only `currentUser` (`queryKeyRoots.currentUser`), read by `lib/session` and written or refreshed by auth, users, members and access-control. It moved to `lib/session/session.keys.ts` with the same value, and the file is gone (Phase 7).
-- [ ] Restore and update `docs/ARCHITECTURE.md` and `.kiro/steering/frontend-rules.md` with the new structure.
+- [x] Restore and update `docs/ARCHITECTURE.md` and `.kiro/steering/frontend-rules.md`, and update `AGENTS.md` and `docs/feature-structure.md`, for the final structure (Phase 7).
 
 ### 2.6 Pilot notes: where the pattern did not fit
 

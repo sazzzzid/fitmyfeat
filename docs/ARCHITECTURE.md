@@ -7,41 +7,52 @@ FitMyFeat is the web client for a gym SaaS. It is a thin client: the backend (`f
 
 ## Folders
 
+The code is organized by business domain. `docs/feature-structure.md` gives the full rules, the layout inside a feature and where a new file goes.
+
 | Path | Contents |
 | --- | --- |
-| `app/` | Routes. `(auth)` holds sign-in, register, forgot and reset password. `(dashboard)` holds `/admin/*` and `/owner/*` behind the server session check in `(dashboard)/layout.tsx`. `sites/[subdomain]` is the public gym site, `enquire` the public enquiry form, `api/health` the release health check. |
+| `app/` | Routes. `(auth)` holds sign-in, register, forgot and reset password. `(dashboard)` holds `/admin/*` and `/owner/*` behind the server session check in `(dashboard)/layout.tsx`. `sites/[subdomain]` is the public gym site, `enquire` the public enquiry form, `api/health` the release health check. Pages only compose feature components. |
+| `features/<name>/` | One business domain each (members, staff, gym-finance, organizations, …): its fetchers, query keys, query options, hooks, components, form schemas, types and constants. Other code uses a feature only through its `index.ts`. |
+| `features/marketplace/<sub>/` | The marketplace, split into sub-features (`catalog`, `reservations`, `payments`, `pickups`, …). Each is its own feature with its own `index.ts`. |
+| `features/shell/` | Dashboard shell, sidebars, header, tab brand. Only `app/` imports it. |
 | `components/ui/` | shadcn primitives. |
-| `components/layout/` | Dashboard shell, sidebar, header, page header, page states, form field, list cursor, theme. |
-| `components/auth/` | Auth forms, `RedirectIfSignedIn`, and the session-expired dialog. |
-| `components/admin/`, `components/owner/`, `components/marketplace/`, `components/finance/`, `components/public/` | Domain screens. A `.ts` file next to a `.tsx` holds the pure logic and has a `.test.ts`. |
-| `lib/api/` | One module per backend area, the Axios clients (`client.ts`), query keys, cursor pagination (`pages.ts`), query retry policy. |
-| `lib/auth/` | Session flow (`flow.ts`, `session.ts`, `session-expiry.ts`, `unauthorized.ts`), server session check, password rules, rate-limit cooldown, navigation. |
-| `lib/` | Formatting, CSV, date ranges, gym hosts, image resizing, security headers, health report, marketplace rules. |
-| `types/` | API shapes, one file per backend area. |
-| `constants/` | `permissions.ts`, `routes.ts`, `navigation.ts`, `theme.ts`. |
-| `hooks/` | `use-auth`, `use-permissions`, `use-retry-cooldown`. |
+| `components/layout/`, `components/charts/` | Domain-free building blocks: page header, page states, form field, list cursor, status pills, theme; date range pickers, figure list. |
+| `lib/api/` | The Axios clients (`client.ts`), cursor pagination (`pages.ts`), query retry policy, rate-limit and `Retry-After` helpers, and `query-key-roots.ts`. |
+| `lib/session/` | Session flow (`flow.ts`, `session.ts`, `session-expiry.ts`, `unauthorized.ts`), server session check, the current user (`useCurrentUser`, `usePermissions`, `getCurrentUser`, `sessionKeys`), navigation, member capabilities. |
+| `lib/` | Formatting, CSV, date ranges, gym hosts, image resizing, password rules, security headers, health report. |
+| `types/` | Types several layers share: payment method, plan limit, gym website host, staff role. |
+| `constants/` | `permissions.ts`, `routes.ts`, `navigation.ts`, `api-messages.ts`, `theme.ts`. |
+| `hooks/` | `use-retry-cooldown`. |
+| `providers/` | `query-provider.tsx`: the query retry policy and central query error handling. |
 | `proxy.ts` | Rewrites a gym subdomain on `/` to `/sites/{subdomain}` and passes the request path to the dashboard layout. |
 | `instrumentation.ts` | Startup check that the API cookie can reach the web host. |
 | `scripts/` | `check-env.mjs`, release, rollback, service setup. |
 
+Imports point one way: `app/` → `features/` → shared layers (`components/`, `lib/`, `hooks/`, `constants/`, `types/`, `providers/`). Shared layers never import a feature. `eslint.config.mjs` enforces this and fails `pnpm lint` on a violation.
+
 ## Layers
 
 ```
-app/.../page.tsx                    PageHeader + one view, in <Suspense>
-  components/<domain>/*-view.tsx     "use client": useQuery / useMutation
-    lib/api/<area>.ts                typed function with a verb name
-      lib/api/client.ts              apiClient (cookie) or publicApiClient (no cookie)
-    pure logic in *.ts next to the view, tested with Vitest
+app/.../page.tsx                          PageHeader + one feature component, in <Suspense>
+  features/<name>/components/*.tsx        "use client": calls hooks, shows toasts and dialogs
+    features/<name>/api/<name>.hooks.ts    useQuery / useMutation
+      <name>.queries.ts                    queryOptions: one key + one fetcher
+        <name>.keys.ts                     key factory on lib/api/query-key-roots.ts
+        <name>.fetchers.ts                 one typed function per endpoint, verb names
+          lib/api/client.ts                apiClient (cookie) or publicApiClient (no cookie)
+    pure logic in *.ts next to the component, tested with Vitest
 ```
+
+Fetchers, keys and query options import no React, TanStack Query hooks or UI, so server code can use them too. Some writes are still hand-written handlers that call a fetcher of their own feature; `docs/restructure-follow-ups.md` tracks converting them to mutation hooks.
 
 ## Coding patterns
 
 - Pages only compose. Old URLs are server redirects (`/login` to `/sign-in`, `/admin/roles` to `/admin/platform-roles`).
-- All HTTP goes through `lib/api/*`. Every failure becomes `ApiError(statusCode, message, { requestId, retryAfterSeconds })`. Components use `getErrorMessage`, `isStatus`, and constants for backend messages.
+- All HTTP goes through a feature's `api/*.fetchers.ts` (or `lib/session/session.fetchers.ts` for the current user), on the clients in `lib/api/client.ts`. Every failure becomes `ApiError(statusCode, message, { requestId, retryAfterSeconds })`. Components use `getErrorMessage`, `isStatus`, and constants for backend messages.
 - Lists use cursor pagination: `pageParams` always sends `limit=100` and omits the first-page cursor, `parsePage` checks the envelope, `useListCursor` keeps `cursor` in the URL. Only dashboards and pickers call `collectPages`.
 - Server state lives only in TanStack Query. Query keys are prefixes, so invalidating `["members"]` refreshes every member list. Queries never retry 400, 401, 403, 404, or 429.
 - Mutations invalidate affected prefixes, refresh `["current-user"]` when the change affects the signed-in user, show a toast, and close the dialog. Errors show inline with `role="alert"`.
-- Forms use React Hook Form with a Zod schema in `*-form-schema.ts` and mapper functions that send only changed fields.
+- Forms use React Hook Form with a Zod schema in the feature's `schemas/*-form-schema.ts` and mapper functions that send only changed fields.
 - `QueryResult`, `LoadingBlock`, `ErrorBlock`, `EmptyBlock`, and `ForbiddenBlock` give every view its loading, error, empty, and 403 states. An error with an API request id shows it as the reference.
 - Gates (`MembersGate`, `StaffGate`, `GymFinanceGate`, `CommunicationGate`, `ActiveGymSetupGate`) render a feature only for an `active` gym. Finance, communication, and website gates also refuse staff.
 - Colors come from tokens in `app/globals.css`. Files are kebab-case, components PascalCase, imports `@/...`, and `unknown` replaces `any`.
@@ -72,7 +83,7 @@ A 429 shows "Too many attempts, try again later" and disables submit until `Retr
 Staff with any member flag go to `/owner/members`. `Super_Admin` or `view_dashboard` go to `/admin`. `Gym_Owner`, `manage_gym_setup`, or `create_gym` go to `/owner`. Otherwise the first matching permission picks the page, and an account with none sees "No access yet".
 
 ### Passwords
-Every new password (register, reset, owner create, staff create and change) is 10 to 128 characters and is not trimmed (`lib/auth/password-rules.ts`). Sign-in checks no length.
+Every new password (register, reset, owner create, staff create and change) is 10 to 128 characters and is not trimmed (`lib/password-rules.ts`). Sign-in checks no length.
 
 ## Authorization
 
@@ -83,7 +94,7 @@ Every new password (register, reset, owner create, staff create and change) is 1
 3. Staff flags `view`, `create`, `manage`, which replace permissions on the member screens.
 4. Gym status `setup_in_progress`, `pending`, `active`. Most gym features need `active`.
 
-`navigationFor()` builds the sidebar from these. `lib/auth/navigation-roles.test.ts` pins the sidebar for Super_Admin, Platform_Admin, Support_Admin, Read_Only_Admin, a review-only custom role, a Gym_Owner by gym status, and staff by flags.
+`navigationFor()` builds the sidebar from these. `lib/session/navigation-roles.test.ts` pins the sidebar for Super_Admin, Platform_Admin, Support_Admin, Read_Only_Admin, a review-only custom role, a Gym_Owner by gym status, and staff by flags.
 
 ### Super Admin and other platform roles
 `Super_Admin` lands on `/admin` and cannot lose `view_dashboard`, `manage_users`, `manage_roles`, `review_gyms`, `manage_plans`, `manage_subscriptions`, `manage_platform_finance`, or `manage_message_templates`. Custom platform roles are managed on `/admin/platform-roles` (rank, parent, platform, support, and privileged access, permission groups). Only privileged roles can hold `manage_roles` or `manage_platform_finance`. Gym feature switches show only for `Super_Admin`.
