@@ -6,8 +6,7 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
 // Import boundaries for the feature-based structure. See docs/feature-structure.md.
-// Phase 7 of the restructure switches this to "error".
-const BOUNDARY_SEVERITY = "warn";
+const BOUNDARY_SEVERITY = "error";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SOURCE = "**/*.{ts,tsx,mts}";
@@ -90,22 +89,9 @@ function featureBlocks(own) {
   ];
 }
 
-/**
- * Domain code that has not moved into features/ yet. Until its phase moves it, it may use a moved
- * feature through that feature's index.ts, the same way another feature would. Each phase removes
- * the folders it empties; Phase 7 removes this list.
- */
-// Empty since Phase 6: every domain folder has moved.
-const LEGACY_UI = [];
-const LEGACY_LOGIC = [];
-const LEGACY = [noDeepImports(null), NO_APP, NO_SHELL];
-
 const boundaries = [
   restrict(["lib", "hooks", "constants", "types", "providers"].map((layer) => `${layer}/${SOURCE}`), [NO_FEATURES]),
   ...restrictUi([`components/${SOURCE}`], [NO_FEATURES]),
-  // ESLint refuses a block with no files, so an empty list adds no block.
-  ...(LEGACY_LOGIC.length > 0 ? [restrict(LEGACY_LOGIC, LEGACY)] : []),
-  ...(LEGACY_UI.length > 0 ? restrictUi(LEGACY_UI, LEGACY) : []),
   ...restrictUi([`app/${SOURCE}`], [noDeepImports(null)]),
   ...GROUPED_FEATURES.map((name) => restrict([`features/${name}/*.{ts,tsx}`], [noDeepImports(null), NO_APP, NO_SHELL])),
   ...FEATURES.flatMap(featureBlocks),

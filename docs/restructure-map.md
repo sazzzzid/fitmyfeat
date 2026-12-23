@@ -182,6 +182,7 @@ Nothing.
 | Step | Files moved | Queries converted | Mutations moved | Test files / cases | Notes |
 | --- | --- | --- | --- | --- | --- |
 | currentUser key | 1 (`lib/api/query-keys.ts` → `lib/session/session.keys.ts`) | 0 | 0 | 108 / 756 | The last entry, `currentUser` (`queryKeyRoots.currentUser`), moved with git mv to `lib/session`, next to its reader `useCurrentUser`, as `sessionKeys`. Same value. The 5 features that write or refresh it (auth, users, members, access-control) import it from there. `lib/api/query-keys.ts` is gone. |
+| lint at error | 0 | 0 | 0 | 108 / 756 | The transitional block (`LEGACY_UI`, `LEGACY_LOGIC`, `LEGACY` and its two guarded blocks) is gone, and `BOUNDARY_SEVERITY` is `"error"`. `pnpm lint` reports 0 violations. The 54 lint cases now expect error severity. |
 <!-- phase7-rows -->
 
 ### 2.5 Deferred items
@@ -209,8 +210,8 @@ Nothing.
 - [ ] Handler follow-up: the marketplace shared, inventory, catalog, reservations and admin indexes export their keys (`marketplaceSharedKeys`, `inventoryKeys`, `catalogKeys`, `reservationKeys`, `marketplaceAdminKeys`) only for handlers in other sub-features that refresh or write those caches. Drop each export when those handlers become hooks.
 
 **Phase 7 checklist**
-- [ ] Remove the transitional import block from `eslint.config.mjs`.
-- [ ] `lib/api/query-keys.ts` holds only `currentUser` (`queryKeyRoots.currentUser`), read by `lib/session` and written or refreshed by auth, users, members and access-control. Move it out with the same value and delete the file.
+- [x] Remove the transitional import block from `eslint.config.mjs` and set `BOUNDARY_SEVERITY` to `"error"` (Phase 7). 0 violations.
+- [x] `lib/api/query-keys.ts` held only `currentUser` (`queryKeyRoots.currentUser`), read by `lib/session` and written or refreshed by auth, users, members and access-control. It moved to `lib/session/session.keys.ts` with the same value, and the file is gone (Phase 7).
 - [ ] Restore and update `docs/ARCHITECTURE.md` and `.kiro/steering/frontend-rules.md` with the new structure.
 
 ### 2.6 Pilot notes: where the pattern did not fit
