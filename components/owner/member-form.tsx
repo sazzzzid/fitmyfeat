@@ -11,7 +11,13 @@ import {
   type MemberFormValues,
 } from "@/components/owner/member-form-schema";
 import { GENDER_CHOICES, isMemberGender } from "@/components/owner/member-gender";
-import { MEMBER_IMAGE_INVALID, keepMemberImage, memberImageProblem, memberImageUrl } from "@/components/owner/member-image";
+import {
+  MEMBER_IMAGE_INVALID,
+  PhotoNotUploadedError,
+  keepMemberImage,
+  memberImageProblem,
+  memberImageUrl,
+} from "@/components/owner/member-image";
 import { isTag } from "@/components/owner/member-record-form";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";
@@ -88,7 +94,8 @@ export function MemberForm({
         setDuplicateMessage(getErrorMessage(error));
         return;
       }
-      form.setError("root", { message: getErrorMessage(error) });
+      // The details were stored. The form stays open, and saving again sends only the photo.
+      form.setError("root", { message: error instanceof PhotoNotUploadedError ? error.message : getErrorMessage(error) });
     }
   });
 

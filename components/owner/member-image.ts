@@ -60,8 +60,8 @@ export function memberCreateForm(body: CreateMemberRequest, image: File): FormDa
 }
 
 /**
- * A photo replacement is multipart. `notes: null` cannot be expressed as a form field, so it is left
- * out and the caller sends that clear as JSON after the photo is stored.
+ * A photo replacement is multipart. `notes: null` cannot be expressed as a form field, so a body that
+ * clears notes is sent as JSON first and the photo follows on its own. See `MemberDialog`.
  */
 export function memberUpdateForm(body: UpdateMemberRequest, image: File): FormData {
   const form = new FormData();
@@ -82,4 +82,17 @@ export function memberUpdateForm(body: UpdateMemberRequest, image: File): FormDa
   }
   form.append("image", image);
   return form;
+}
+
+export const PHOTO_NOT_UPLOADED = "Details saved, but the photo was not uploaded.";
+
+/** The text fields were stored and only the photo failed. Saving again sends only the photo. */
+export class PhotoNotUploadedError extends Error {
+  readonly reason: string | null;
+
+  constructor(reason: string | null) {
+    super(reason ? `${PHOTO_NOT_UPLOADED} ${reason}` : PHOTO_NOT_UPLOADED);
+    this.name = "PhotoNotUploadedError";
+    this.reason = reason;
+  }
 }
