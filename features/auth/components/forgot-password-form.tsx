@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { AuthCard, FormNotice, SubmitButton } from "@/components/auth/auth-card";
+import { AuthCard, FormNotice, SubmitButton } from "@/features/auth/components/auth-card";
 import { FormField } from "@/components/layout/form-field";
 import { ROUTES } from "@/constants/routes";
 import { useRetryCooldown } from "@/hooks/use-retry-cooldown";
-import { forgotPassword } from "@/lib/api/auth";
+import { forgotPassword } from "@/features/auth/api/auth.fetchers";
 import { getErrorMessage } from "@/lib/api/client";
 import { AUTH_COPY } from "@/lib/session/flow";
 import { cooldownSeconds } from "@/lib/api/rate-limit";

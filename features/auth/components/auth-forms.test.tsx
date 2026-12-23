@@ -2,9 +2,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { RegisterForm } from "@/components/auth/register-form";
-import { ResetPasswordForm } from "@/components/auth/reset-password-form";
-import { SignInForm } from "@/components/auth/sign-in-form";
+import { RegisterForm } from "@/features/auth/components/register-form";
+import { ResetPasswordForm } from "@/features/auth/components/reset-password-form";
+import { SignInForm } from "@/features/auth/components/sign-in-form";
 import { ApiError } from "@/lib/api/client";
 import { AUTH_COPY } from "@/lib/session/flow";
 import { PASSWORD_RULE_MESSAGE } from "@/lib/password-rules";
@@ -23,7 +23,7 @@ const { auth, router, search } = vi.hoisted(() => ({
   search: { value: "" },
 }));
 
-vi.mock("@/lib/api/auth", () => auth);
+vi.mock("@/features/auth/api/auth.fetchers", () => auth);
 vi.mock("@/lib/session/session.fetchers", () => ({ getCurrentUser: auth.getCurrentUser }));
 vi.mock("next/navigation", () => ({
   useRouter: () => router,

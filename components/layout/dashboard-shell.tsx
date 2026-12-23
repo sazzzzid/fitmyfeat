@@ -2,14 +2,13 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useState } from "react";
-import { SessionExpiredDialog } from "@/components/auth/session-expired-dialog";
+import { SessionExpiredDialog, useLogout } from "@/features/auth";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { Header } from "@/components/layout/header";
 import { MobileSidebar } from "@/components/layout/mobile-sidebar";
 import { documentBrand, PLATFORM_ICON, PLATFORM_NAME } from "@/components/layout/tab-brand";
 import { ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { PERMISSIONS, ROLES } from "@/constants/permissions";
-import { useLogout } from "@/hooks/use-auth";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { isStatus } from "@/lib/api/client";
 import { logoImageUrl } from "@/lib/gym-identity";

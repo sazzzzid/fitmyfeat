@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { AxiosError, type AxiosAdapter, type AxiosResponse, type InternalAxiosRequestConfig } from "axios";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SessionExpiredDialog } from "@/components/auth/session-expired-dialog";
+import { SessionExpiredDialog } from "@/features/auth/components/session-expired-dialog";
 import { MemberDialog, type Member } from "@/features/members";
 import { apiClient } from "@/lib/api/client";
 import { sessionAbandoned } from "@/lib/session/session-expiry";

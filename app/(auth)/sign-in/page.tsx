@@ -1,6 +1,5 @@
 import { Suspense } from "react";
-import { RedirectIfSignedIn } from "@/components/auth/redirect-if-signed-in";
-import { SignInForm } from "@/components/auth/sign-in-form";
+import { RedirectIfSignedIn, SignInForm } from "@/features/auth";
 
 export default function SignInPage() {
   return (

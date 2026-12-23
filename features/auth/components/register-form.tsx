@@ -1,55 +1,37 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { AuthCard, FormNotice, SubmitButton } from "@/components/auth/auth-card";
-import { PasswordField } from "@/components/auth/password-field";
+import { AuthCard, FormNotice, SubmitButton } from "@/features/auth/components/auth-card";
+import { PasswordField } from "@/features/auth/components/password-field";
+import { FormField } from "@/components/layout/form-field";
+import { toast } from "@/components/ui/toast";
 import { ROUTES } from "@/constants/routes";
 import { useRetryCooldown } from "@/hooks/use-retry-cooldown";
-import { resetPassword } from "@/lib/api/auth";
+import { register } from "@/features/auth/api/auth.fetchers";
 import { getErrorMessage } from "@/lib/api/client";
-import { AUTH_COPY, offersNewResetLink, resetToken } from "@/lib/session/flow";
+import { AUTH_COPY } from "@/lib/session/flow";
 import { newPasswordMessage } from "@/lib/password-rules";
 import { cooldownSeconds } from "@/lib/api/rate-limit";
 
-interface ResetValues {
+interface RegisterValues {
+  email: string;
   password: string;
   confirm: string;
 }
 
-function ResetLink() {
-  return (
-    <Link href={ROUTES.forgotPassword} className="inline-block text-sm text-foreground underline-offset-4 hover:underline">
-      Forgot Password?
-    </Link>
-  );
-}
-
-export function ResetPasswordForm() {
+export function RegisterForm() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const token = resetToken(searchParams.get("token"));
   const cooldown = useRetryCooldown();
   const [pending, setPending] = useState(false);
-  const form = useForm<ResetValues>({
-    defaultValues: { password: "", confirm: "" },
+  const form = useForm<RegisterValues>({
+    defaultValues: { email: "", password: "", confirm: "" },
   });
 
   const { errors } = form.formState;
   const error = errors.root?.message ?? null;
-
-  if (!token) {
-    return (
-      <AuthCard>
-        <div className="space-y-5">
-          <FormNotice message={AUTH_COPY.resetInvalid} tone="error" />
-          <ResetLink />
-        </div>
-      </AuthCard>
-    );
-  }
 
   const onSubmit = form.handleSubmit(async (values) => {
     form.clearErrors();
@@ -64,8 +46,9 @@ export function ResetPasswordForm() {
     }
     setPending(true);
     try {
-      await resetPassword(token, values.password);
-      router.replace(`${ROUTES.login}?reset=1`);
+      await register(values.email, values.password);
+      toast.add({ title: "Account created", type: "success" });
+      router.push(ROUTES.login);
     } catch (caught) {
       const wait = cooldownSeconds(caught);
       if (wait !== null) {
@@ -78,11 +61,12 @@ export function ResetPasswordForm() {
   });
 
   return (
-    <AuthCard>
+    <AuthCard backHref={ROUTES.login} description="Create a gym owner account. You can sign in after this.">
       <form onSubmit={onSubmit} className="space-y-5" noValidate>
+        <FormField id="email" label="Email" type="email" autoComplete="email" {...form.register("email")} />
         <PasswordField
           id="password"
-          label="New password"
+          label="Password"
           autoComplete="new-password"
           error={errors.password?.message}
           {...form.register("password")}
@@ -95,10 +79,15 @@ export function ResetPasswordForm() {
           {...form.register("confirm")}
         />
         <SubmitButton pending={pending} cooldownSeconds={cooldown.secondsLeft}>
-          Reset password
+          Create account
         </SubmitButton>
         <FormNotice message={error} tone="error" />
-        {error && offersNewResetLink(error) ? <ResetLink /> : null}
+        <p className="text-sm text-muted-foreground">
+          Already registered?{" "}
+          <Link href={ROUTES.login} className="text-foreground underline-offset-4 hover:underline">
+            Sign in
+          </Link>
+        </p>
       </form>
     </AuthCard>
   );

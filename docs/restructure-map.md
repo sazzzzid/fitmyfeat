@@ -65,12 +65,15 @@ Scale of the work:
 | `features/auth`, `features/shell` | Agreed: `features/auth` first in Phase 4, `features/shell` last in Phase 4. |
 | Checks | From Phase 3, typecheck, test, lint and build run on each commit from a clean checkout (a separate git worktree), not on the working tree. |
 | Deferred items | Keep a running list in this map (2.5) and tick each item off when it is resolved. |
+| Phase 3 review | Approved, pending a manual check of the members screens. The 4 mutation hooks await invalidation before the screen's callback, as the originals did. Accepted: the transitional import block, `lib/` inside features, the partial mock, the `memberPagesQuery` name and the `collectMemberPages(undefined)` call. |
+| Phase 4 commits | One commit per feature on the phase branch, auth first and shell last. Each passes all four checks on a clean checkout. The report gives files moved, queries converted, mutations converted and test file/case counts per feature. |
+| Phase 7 docs | Restore and update `docs/ARCHITECTURE.md` and `.kiro/steering/frontend-rules.md`. |
 
 One small follow-on of these decisions: `components/admin/admin-dashboard-panel.tsx` has no domain imports and is used by admin-dashboard and operations. Following the plan's "prefer moving the shared piece down", it goes to `components/layout/`.
 
 ### 2.3 Still open
 
-- **Phase 7 docs.** The answer arrived twice as the unfilled template "[restore and update them / skip them]". Should Phase 7 restore and update `docs/ARCHITECTURE.md` and `.kiro/steering/frontend-rules.md` (deleted in the working tree), or skip them?
+Nothing.
 
 ### 2.4 Progress
 
@@ -114,9 +117,16 @@ One small follow-on of these decisions: `components/admin/admin-dashboard-panel.
 - **One test mock** became partial (`importOriginal`): `assign-membership-dialog.test.tsx` mocks `memberships.fetchers`, and the hooks module now reads the other membership actions when it loads.
 - **Counts.** 107 test files, 753 cases, as before.
 
+**Phase 4 (owner features)**, one commit per feature:
+
+| Feature | Files moved | Queries converted | Mutations moved | Test files / cases | Notes |
+| --- | --- | --- | --- | --- | --- |
+| auth | 12 | 0 | 0 | 107 / 753 | `useLogout` → `api/auth.hooks.ts`. The write handlers stay for the follow-up. The four shell files in `components/layout/` join the transitional lint list because `dashboard-shell` uses `useLogout`. |
+<!-- phase4-rows -->
+
 ### 2.5 Deferred items
 
-- [ ] `useLogout` is still in `hooks/use-auth.ts`. It moves with `features/auth` (Phase 4, first).
+- [x] `useLogout` moved to `features/auth/api/auth.hooks.ts` (Phase 4, auth).
 - [x] Split `gates.test.tsx` (Phase 3).
 - [ ] `components/layout/dashboard-shell.tsx` still imports auth and gym code. It moves with `features/shell` (Phase 4, last).
 - [x] `MemberListFilter` type import in `lib/api/query-keys.ts`. It went when the member keys moved (Phase 3).
@@ -126,7 +136,11 @@ One small follow-on of these decisions: `components/admin/admin-dashboard-panel.
   - `member-profile` `Transfer`: `getGymConfiguration` (gym-setup);
   - `remind-member-dialog`: `getMessageTemplates` (communications).
 - [ ] One `useMutation` inside members, `remind-member-dialog`'s `sendGymMessage`, moves to a communications hook in Phase 4.
-- [ ] The legacy lint block (2.6) lists `components/{admin,auth,communications,finance,marketplace,owner,public}` and `lib/marketplace`. Each phase removes the folders it empties, and Phase 7 removes the block.
+- [ ] The transitional lint block (2.6) lists the domain folders not moved yet, plus the four shell files in `components/layout/` until `features/shell` moves. Each feature removes what it empties.
+
+**Phase 7 checklist**
+- [ ] Remove the transitional import block from `eslint.config.mjs`.
+- [ ] Restore and update `docs/ARCHITECTURE.md` and `.kiro/steering/frontend-rules.md` with the new structure.
 
 ### 2.6 Pilot notes: where the pattern did not fit
 
@@ -474,16 +488,16 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 
 | Source | Destination | Moved | Note |
 | --- | --- | --- | --- |
-| `auth-card.tsx` | `features/auth/components/auth-card.tsx` |  |  |
-| `auth-forms.test.tsx` | `features/auth/components/auth-forms.test.tsx` |  |  |
-| `forgot-password-form.tsx` | `features/auth/components/forgot-password-form.tsx` |  |  |
-| `password-field.tsx` | `features/auth/components/password-field.tsx` |  |  |
-| `redirect-if-signed-in.tsx` | `features/auth/components/redirect-if-signed-in.tsx` |  |  |
-| `register-form.tsx` | `features/auth/components/register-form.tsx` |  |  |
-| `reset-password-form.tsx` | `features/auth/components/reset-password-form.tsx` |  |  |
-| `session-expired-dialog.test.tsx` | `features/auth/components/session-expired-dialog.test.tsx` |  |  |
-| `session-expired-dialog.tsx` | `features/auth/components/session-expired-dialog.tsx` |  |  |
-| `sign-in-form.tsx` | `features/auth/components/sign-in-form.tsx` |  |  |
+| `auth-card.tsx` | `features/auth/components/auth-card.tsx` | Phase 4 |  |
+| `auth-forms.test.tsx` | `features/auth/components/auth-forms.test.tsx` | Phase 4 |  |
+| `forgot-password-form.tsx` | `features/auth/components/forgot-password-form.tsx` | Phase 4 |  |
+| `password-field.tsx` | `features/auth/components/password-field.tsx` | Phase 4 |  |
+| `redirect-if-signed-in.tsx` | `features/auth/components/redirect-if-signed-in.tsx` | Phase 4 |  |
+| `register-form.tsx` | `features/auth/components/register-form.tsx` | Phase 4 |  |
+| `reset-password-form.tsx` | `features/auth/components/reset-password-form.tsx` | Phase 4 |  |
+| `session-expired-dialog.test.tsx` | `features/auth/components/session-expired-dialog.test.tsx` | Phase 4 |  |
+| `session-expired-dialog.tsx` | `features/auth/components/session-expired-dialog.tsx` | Phase 4 |  |
+| `sign-in-form.tsx` | `features/auth/components/sign-in-form.tsx` | Phase 4 |  |
 
 ### 4.5 `components/public` (6 files)
 
@@ -549,7 +563,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | --- | --- | --- | --- |
 | `attendance.ts` | `features/attendance/api/attendance.fetchers.ts` |  |  |
 | `audit-log.ts` | `features/audit-log/api/audit-log.fetchers.ts` |  |  |
-| `auth.ts` | `features/auth/api/auth.fetchers.ts` | Phase 2 (split: getCurrentUser) | SPLIT (Q2): getCurrentUser → lib/session/session.fetchers.ts; signIn, register, signOut and the rest stay |
+| `auth.ts` | `features/auth/api/auth.fetchers.ts` | Phase 4 | SPLIT (Q2): getCurrentUser → lib/session/session.fetchers.ts; signIn, register, signOut and the rest stay |
 | `client.test.ts` | unchanged |  |  |
 | `client.ts` | unchanged |  |  |
 | `communications.ts` | `features/communications/api/communications.fetchers.ts` |  |  |
@@ -719,7 +733,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 
 | Source | Destination | Moved | Note |
 | --- | --- | --- | --- |
-| `use-auth.ts` | `features/auth/api/auth.hooks.ts` | Phase 2 (split: useCurrentUser) | Q2: SPLIT, useCurrentUser → lib/session/use-current-user.ts (done); useLogout stays here until features/auth moves |
+| `use-auth.ts` | `features/auth/api/auth.hooks.ts` | Phase 4 | Q2: SPLIT, useCurrentUser → lib/session/use-current-user.ts (done); useLogout stays here until features/auth moves |
 | `use-permissions.ts` | `lib/session/use-permissions.ts` | Phase 2 | Q2 (plan: features/auth) |
 | `use-retry-cooldown.ts` | unchanged |  | generic hook, unchanged |
 

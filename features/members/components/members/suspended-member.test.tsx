@@ -18,7 +18,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/owner/members",
   useSearchParams: () => new URLSearchParams(""),
 }));
-vi.mock("@/lib/api/auth", () => ({ signOut: vi.fn() }));
+vi.mock("@/features/auth/api/auth.fetchers", () => ({ signOut: vi.fn() }));
 vi.mock("@/lib/session/session.fetchers", () => ({ getCurrentUser: () => getCurrentUser() }));
 vi.mock("@/features/members/api/members.fetchers", async (importOriginal: () => Promise<typeof import("@/features/members/api/members.fetchers")>) => ({
   ...(await importOriginal()),

@@ -1,5 +1,4 @@
-import { RedirectIfSignedIn } from "@/components/auth/redirect-if-signed-in";
-import { RegisterForm } from "@/components/auth/register-form";
+import { RedirectIfSignedIn, RegisterForm } from "@/features/auth";
 
 export default function RegisterPage() {
   return (

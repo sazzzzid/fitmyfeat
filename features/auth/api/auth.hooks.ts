@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { signOut } from "@/lib/api/auth";
+import { signOut } from "@/features/auth/api/auth.fetchers";
 import { clearSession } from "@/lib/session/session";
 import { ROUTES } from "@/constants/routes";
 

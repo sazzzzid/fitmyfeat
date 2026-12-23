@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ownerCreateMessage } from "@/components/admin/owner-admin";
-import { PasswordField } from "@/components/auth/password-field";
+import { PasswordField } from "@/features/auth";
 import { FormField } from "@/components/layout/form-field";
 import { PageHeader } from "@/components/layout/page-header";
 import { ForbiddenBlock, LoadingBlock } from "@/components/layout/page-states";

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
-import { useLogout } from "@/hooks/use-auth";
+import { useLogout } from "@/features/auth";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { isStatus } from "@/lib/api/client";
 import { homePath, isLeavingDisabledStaff, isStaffDisabled, leaveDisabledStaff } from "@/lib/session/session";
