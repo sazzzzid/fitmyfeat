@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ROUTES } from "@/constants/routes";
+import { memberPath } from "@/constants/routes";
 import { getErrorMessage } from "@/lib/api/client";
 import { formatDay, formatRupees } from "@/lib/format";
 import type { OutstandingMember } from "@/types/finance";
@@ -108,14 +108,16 @@ export function FinanceDues() {
                     <Button type="button" variant="outline" size="sm" onClick={() => setRemind(member)}>
                       Remind
                     </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => router.push(`${ROUTES.ownerMembers}?q=${encodeURIComponent(member.fullName)}`)}
-                    >
-                      View member
-                    </Button>
+                    {member.memberId ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => router.push(memberPath(member.memberId))}
+                      >
+                        View member
+                      </Button>
+                    ) : null}
                   </div>
                 </TableCell>
               </TableRow>

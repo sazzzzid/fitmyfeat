@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { MemberDialog } from "@/components/owner/member-dialog";
+import { MembershipActionDialog } from "@/components/owner/membership-action-dialog";
 import { memberCapabilities } from "@/components/owner/member-capabilities";
 import { isMemberGymBlocked } from "@/components/owner/member-access";
 import { documentFileError, noteBody } from "@/components/owner/member-record-form";
@@ -94,6 +95,7 @@ export function MemberProfileScreen({ id }: { id: string }) {
 function ProfileHeader({ member, canManage }: { member: MemberProfile; canManage: boolean }) {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
+  const [restoring, setRestoring] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const left = member.leftAt !== null;
@@ -140,7 +142,12 @@ function ProfileHeader({ member, canManage }: { member: MemberProfile; canManage
         ) : (
           <span className="text-sm text-muted-foreground">No membership</span>
         )}
-        {left ? <span className="text-sm text-muted-foreground">Left {formatDateTime(member.leftAt ?? "")}</span> : null}
+        {left ? (
+          <span className="flex items-center gap-2">
+            <StatusText label="Left" tone="muted" />
+            <span className="text-sm text-muted-foreground">{formatDateTime(member.leftAt ?? "")}</span>
+          </span>
+        ) : null}
       </div>
       {member.membership || member.branch ? (
         <dl className="grid gap-4 text-sm sm:grid-cols-3">
@@ -179,9 +186,16 @@ function ProfileHeader({ member, canManage }: { member: MemberProfile; canManage
           {member.accountStatus !== "suspended" ? <Button type="button" variant="outline" disabled={pending} onClick={() => void changeStatus("suspended")}>Suspend</Button> : null}
         </div>
       ) : null}
+      {canManage && left ? (
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" onClick={() => setRestoring(true)}>Restore</Button>
+        </div>
+      ) : null}
       {error ? <p className="text-sm text-destructive" role="alert">{error}</p> : null}
       <p className="text-xs text-muted-foreground">Account status does not mark the member as left and does not freeze the membership. Leave is a separate action on the members list.</p>
       <MemberDialog open={editing} member={member} onOpenChange={setEditing} />
+      {/* Restore refreshes every `["members"]` query, which includes this profile. */}
+      <MembershipActionDialog action="restore" member={member} open={restoring} onOpenChange={setRestoring} />
     </DashboardCard>
   );
 }

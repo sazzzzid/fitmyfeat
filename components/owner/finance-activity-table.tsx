@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ROUTES } from "@/constants/routes";
+import { memberPath } from "@/constants/routes";
 import { formatDay, formatRupees } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -73,7 +73,7 @@ export function FinanceActivityTable({
                   <DropdownMenuItem onClick={() => onOpen(row)}>View details</DropdownMenuItem>
                   {row.memberId ? (
                     <DropdownMenuItem
-                      onClick={() => router.push(`${ROUTES.ownerMembers}?q=${encodeURIComponent(row.title)}`)}
+                      onClick={() => router.push(memberPath(row.memberId ?? ""))}
                     >
                       View member
                     </DropdownMenuItem>

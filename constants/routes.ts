@@ -92,7 +92,7 @@ export function marketplaceGymAddonPath(gymId: string): string {
 }
 
 export function memberPath(id: string): string {
-  return `${ROUTES.ownerMembers}/${id}`;
+  return `${ROUTES.ownerMembers}/${encodeURIComponent(id)}`;
 }
 
 export function marketplacePaymentPath(reservationId: string): string {

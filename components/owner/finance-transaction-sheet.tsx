@@ -7,7 +7,7 @@ import type { FinanceActivity } from "@/components/finance/dashboard-model";
 import { PaymentDocumentDialog, type PaymentDocumentSelection } from "@/components/owner/payment-document";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { ROUTES } from "@/constants/routes";
+import { memberPath } from "@/constants/routes";
 import { formatDay, formatRupees } from "@/lib/format";
 
 export function FinanceTransactionSheet({
@@ -61,7 +61,7 @@ export function FinanceTransactionSheet({
                 {activity.memberId ? (
                   <Button
                     type="button"
-                    onClick={() => router.push(`${ROUTES.ownerMembers}?q=${encodeURIComponent(activity.title)}`)}
+                    onClick={() => router.push(memberPath(activity.memberId ?? ""))}
                   >
                     View member
                   </Button>
