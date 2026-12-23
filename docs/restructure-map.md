@@ -153,6 +153,7 @@ Nothing.
 | platform-website | 7 | 5 (into 4 hooks) | 0 | 107 / 753 | `types/website.ts` split as planned (Q7), with one difference. `GymWebsite` and `DnsRecord` went down to `types/gym-website-host.ts`, and so did `WebsiteTemplate` and `WebsiteTemplateList`, because the owner website screens read templates from their own `/gyms/me/website/templates` endpoint. The `git mv` target keeps only `WebsiteSettings` and `WebsiteSettingsUpdate`. The 5 website keys moved, `organizationWebsite` included. `lib/api/websites.ts` is off the transitional lint list. Its writes are hand-written handlers (follow-up). gym-website uses `customDomainValue` and `sslLabel` through this index (the planned edge in section 8). |
 | platform-support | 9 | 9 (into 9 hooks) | 0 | 107 / 753 | The hooks are named `useSupport…` so they don't read like the member-support or saas-onboarding hooks. The tickets hook takes the filter object the screen already computes, so the request params are unchanged. The ticket and publishing writes are hand-written handlers (follow-up). They still invalidate literal `["support", "tickets"]` prefixes. |
 | platform-settings | 5 | 1 | 0 | 107 / 753 | The save is a hand-written handler (follow-up). |
+| operations | 3 | 1 | 0 | 107 / 753 | First half of the `dashboard.ts` split (2.2). `getDashboardOperations` came out of `lib/api/dashboard.ts` into `api/operations.fetchers.ts`, and the four `Operations*` types out of `types/dashboard.ts` into `types/operations.ts`. The rest moves with admin-dashboard. The `dashboardOperations` key moved to `operations.keys.ts`. The organization lifecycle handler still refreshes it, so the index exports `operationsKeys` until the handler follow-up gives it a hook. |
 <!-- phase5-rows -->
 ### 2.5 Deferred items
 
@@ -401,9 +402,9 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `message-template-form-schema.ts` | `features/communications/schemas/message-template-form-schema.ts` | Phase 4 |  |
 | `message-template-form.tsx` | `features/communications/components/admin/message-template-form.tsx` | Phase 4 |  |
 | `message-templates-table.tsx` | `features/communications/components/admin/message-templates-table.tsx` | Phase 4 |  |
-| `operations-dashboard.tsx` | `features/operations/components/operations-dashboard.tsx` |  |  |
-| `operations-model.test.ts` | `features/operations/components/operations-model.test.ts` |  |  |
-| `operations-model.ts` | `features/operations/components/operations-model.ts` |  |  |
+| `operations-dashboard.tsx` | `features/operations/components/operations-dashboard.tsx` | Phase 5 |  |
+| `operations-model.test.ts` | `features/operations/components/operations-model.test.ts` | Phase 5 |  |
+| `operations-model.ts` | `features/operations/components/operations-model.ts` | Phase 5 |  |
 | `organization-actions.test.ts` | `features/organizations/components/organization-actions.test.ts` | Phase 5 |  |
 | `organization-actions.ts` | `features/organizations/components/organization-actions.ts` | Phase 5 |  |
 | `organization-create-form.tsx` | `features/organizations/components/organization-create-form.tsx` | Phase 5 |  |

@@ -1,4 +1,4 @@
-import type { OperationsDashboard } from "@/types/dashboard";
+import type { OperationsDashboard } from "@/features/operations/types/operations";
 
 const BYTE_UNITS = ["B", "KB", "MB", "GB", "TB"] as const;
 

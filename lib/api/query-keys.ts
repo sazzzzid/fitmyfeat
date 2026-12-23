@@ -3,7 +3,6 @@ import { queryKeyRoots } from "@/lib/api/query-key-roots";
 export const queryKeys = {
   currentUser: queryKeyRoots.currentUser,
   dashboard: queryKeyRoots.dashboard,
-  dashboardOperations: [...queryKeyRoots.dashboard, "operations"] as const,
   technicalMonitoring: [...queryKeyRoots.operations, "monitoring"] as const,
   technicalLogs: [...queryKeyRoots.operations, "logs"] as const,
   technicalJobs: [...queryKeyRoots.operations, "jobs"] as const,

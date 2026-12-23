@@ -1,4 +1,4 @@
-import { OperationsDashboard } from "@/components/admin/operations-dashboard";
+import { OperationsDashboard } from "@/features/operations";
 
 export default function AdminOperationsPage() {
   return <OperationsDashboard />;

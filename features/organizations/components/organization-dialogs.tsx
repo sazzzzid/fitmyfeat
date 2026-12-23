@@ -30,14 +30,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
 import { assignOrganizationOwner, changeOrganizationStatus, updateOrganization } from "@/features/organizations/api/organizations.fetchers";
-import { queryKeys } from "@/lib/api/query-keys";
+import { operationsKeys } from "@/features/operations";
 import { organizationKeys } from "@/features/organizations/api/organizations.keys";
 import type { LifecycleAction, OrganizationProfile } from "@/features/organizations/types/organization";
 
 function saveOrganization(queryClient: ReturnType<typeof useQueryClient>, organization: OrganizationProfile) {
   queryClient.setQueryData(organizationKeys.organization(organization.id), organization);
   void queryClient.invalidateQueries({ queryKey: organizationKeys.organizations });
-  void queryClient.invalidateQueries({ queryKey: queryKeys.dashboardOperations });
+  void queryClient.invalidateQueries({ queryKey: operationsKeys.dashboardOperations });
 }
 
 export function OrganizationEditDialog({

@@ -1,9 +1,8 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { AdminDashboardPanel, AdminKpiCard } from "@/components/layout/admin-dashboard-panel";
-import { FEATURE_USAGE, barWidth, formatBytes, subscriptionRows } from "@/components/admin/operations-model";
+import { FEATURE_USAGE, barWidth, formatBytes, subscriptionRows } from "@/features/operations/components/operations-model";
 import { ErrorBlock, ForbiddenBlock, LoadingBlock } from "@/components/layout/page-states";
 import { StatusPill } from "@/components/layout/status-pill";
 import { Button } from "@/components/ui/button";
@@ -11,11 +10,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { PERMISSIONS } from "@/constants/permissions";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { usePermissions } from "@/lib/session/use-permissions";
-import { getDashboardOperations } from "@/lib/api/dashboard";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
 import { formatCount, formatDateTime } from "@/lib/format";
-import type { OperationsDashboard as OperationsSnapshot } from "@/types/dashboard";
+import type { OperationsDashboard as OperationsSnapshot } from "@/features/operations/types/operations";
+import { useDashboardOperations } from "@/features/operations/api/operations.hooks";
 
 function CountTile({ label, value, support }: { label: string; value: number; support: string }) {
   return <AdminKpiCard label={label} value={formatCount(value)} support={support} />;
@@ -175,14 +173,7 @@ export function OperationsDashboard() {
   const user = useCurrentUser();
   const { can } = usePermissions();
   const allowed = user.data !== undefined && user.data.staff === undefined && can(PERMISSIONS.VIEW_DASHBOARD);
-  const operations = useQuery({
-    queryKey: queryKeys.dashboardOperations,
-    queryFn: getDashboardOperations,
-    enabled: allowed,
-   
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
+  const operations = useDashboardOperations(allowed);
   const [refreshing, setRefreshing] = useState(false);
 
   function refresh() {

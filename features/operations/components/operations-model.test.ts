@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barWidth, formatBytes, subscriptionRows } from "@/components/admin/operations-model";
+import { barWidth, formatBytes, subscriptionRows } from "@/features/operations/components/operations-model";
 
 describe("formatBytes", () => {
   it("formats stored logo bytes without showing a currency", () => {
