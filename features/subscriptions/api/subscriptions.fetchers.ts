@@ -10,7 +10,7 @@ import type {
   SelectPlanRequest,
   Subscription,
   SubscriptionsResponse,
-} from "@/types/subscription";
+} from "@/features/subscriptions/types/subscription";
 
 /** Returns null when the owner has no gym (404). */
 export async function getMySubscription(): Promise<MySubscriptionResponse | null> {

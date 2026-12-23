@@ -1,5 +1,5 @@
 import { PageHeader } from "@/components/layout/page-header";
-import { SubscriptionOverview } from "@/components/owner/subscription-overview";
+import { SubscriptionOverview } from "@/features/subscriptions";
 
 export default function OwnerSubscriptionPage() {
   return (

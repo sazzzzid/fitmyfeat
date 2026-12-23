@@ -2,10 +2,10 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { parseStatusFilter, type SubscriptionFilter } from "@/components/admin/subscription-actions";
-import { SubscriptionsTable } from "@/components/admin/subscriptions-table";
+import { parseStatusFilter, type SubscriptionFilter } from "@/features/subscriptions/lib/subscription-actions";
+import { SubscriptionsTable } from "@/features/subscriptions/components/admin/subscriptions-table";
 import { ForbiddenBlock } from "@/components/layout/page-states";
-import { subscriptionStatusLabel } from "@/components/layout/subscription-status-text";
+import { subscriptionStatusLabel } from "@/features/subscriptions/components/subscription-status-text";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";

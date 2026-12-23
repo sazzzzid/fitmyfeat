@@ -17,7 +17,6 @@ import { PERMISSIONS } from "@/constants/permissions";
 import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
-import { getOrganizationSubscriptions } from "@/lib/api/subscriptions";
 import {
   activateOrganizationDomain,
   activateOrganizationSubdomain,
@@ -32,6 +31,7 @@ import {
   verifyOrganizationDomain,
 } from "@/lib/api/websites";
 import type { DnsRecord, GymWebsite } from "@/types/website";
+import { useOrganizationSubscriptions } from "@/features/subscriptions";
 
 export function OrganizationWebsite({ organizationId, archived }: { organizationId: string; archived: boolean }) {
   const { can } = usePermissions();
@@ -49,11 +49,7 @@ function GymWebsitePanel({ organizationId, archived }: { organizationId: string;
     queryFn: () => getOrganizationWebsite(organizationId),
   });
   const templates = useQuery({ queryKey: queryKeys.websiteTemplates, queryFn: getWebsiteTemplates });
-  const subscriptions = useQuery({
-    queryKey: queryKeys.organizationSubscriptions(organizationId),
-    queryFn: () => getOrganizationSubscriptions(organizationId),
-    enabled: can(PERMISSIONS.MANAGE_SUBSCRIPTIONS),
-  });
+  const subscriptions = useOrganizationSubscriptions(organizationId, can(PERMISSIONS.MANAGE_SUBSCRIPTIONS));
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
 

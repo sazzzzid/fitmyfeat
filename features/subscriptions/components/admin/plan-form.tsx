@@ -9,7 +9,7 @@ import {
   toUpdateRequest,
   type PlanFormMode,
   type PlanFormValues,
-} from "@/components/admin/plan-form-schema";
+} from "@/features/subscriptions/schemas/plan-form-schema";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { getErrorMessage } from "@/lib/api/client";
-import type { Plan } from "@/types/plan";
+import type { Plan } from "@/features/subscriptions/types/plan";
 
 type LimitName = "maxMembers" | "maxStaff" | "maxBranches" | "maxStorageBytes";
 

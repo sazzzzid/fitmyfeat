@@ -1,17 +1,15 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { EmptyBlock, QueryResult } from "@/components/layout/page-states";
-import { planActions } from "@/components/owner/plan-actions";
-import { PlanDetails } from "@/components/owner/plan-details";
-import { SelectPlanDialog, type PlanSelection } from "@/components/owner/select-plan-dialog";
+import { planActions } from "@/features/subscriptions/components/owner/plan-actions";
+import { PlanDetails } from "@/features/subscriptions/components/owner/plan-details";
+import { SelectPlanDialog, type PlanSelection } from "@/features/subscriptions/components/owner/select-plan-dialog";
 import { Button } from "@/components/ui/button";
-import { getAvailablePlans } from "@/lib/api/plans";
-import { queryKeys } from "@/lib/api/query-keys";
 import { formatPaise } from "@/lib/format";
-import type { Plan } from "@/types/plan";
-import type { MySubscriptionResponse } from "@/types/subscription";
+import type { Plan } from "@/features/subscriptions/types/plan";
+import type { MySubscriptionResponse } from "@/features/subscriptions/types/subscription";
+import { useAvailablePlans } from "@/features/subscriptions/api/subscriptions.hooks";
 
 function trialText(days: number): string {
   return days === 0 ? "No free trial" : `${days}-day free trial`;
@@ -59,7 +57,7 @@ function PlanCardActions({
 
 export function PlanList({ subscription }: { subscription: MySubscriptionResponse | null }) {
   const [selection, setSelection] = useState<PlanSelection | null>(null);
-  const plans = useQuery({ queryKey: queryKeys.plans, queryFn: getAvailablePlans });
+  const plans = useAvailablePlans();
 
   return (
     <section className="space-y-4" aria-labelledby="available-plans-title">

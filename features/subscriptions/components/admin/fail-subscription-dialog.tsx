@@ -15,8 +15,9 @@ import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
 import { markSubscriptionFailed } from "@/features/gym-finance";
 import { queryKeys } from "@/lib/api/query-keys";
+import { subscriptionKeys } from "@/features/subscriptions/api/subscriptions.keys";
 import { formatPaise } from "@/lib/format";
-import type { AdminSubscription } from "@/types/subscription";
+import type { AdminSubscription } from "@/features/subscriptions/types/subscription";
 
 function Detail({ label, value }: { label: string; value: string }) {
   return (
@@ -38,7 +39,7 @@ export function FailSubscriptionDialog({
   const fail = useMutation({
     mutationFn: (target: AdminSubscription) => markSubscriptionFailed(target.id),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions });
+      await queryClient.invalidateQueries({ queryKey: subscriptionKeys.subscriptions });
       await queryClient.invalidateQueries({ queryKey: queryKeys.platformFinance });
       toast.add({ title: "Subscription marked failed.", type: "success" });
       onOpenChange(false);

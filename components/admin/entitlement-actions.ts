@@ -1,4 +1,4 @@
-import type { OrganizationSubscription } from "@/types/subscription";
+import type { OrganizationSubscription } from "@/features/subscriptions";
 
 export function periodIsOpen(end: string | null, now = Date.now()): boolean {
   if (!end) {

@@ -1,4 +1,4 @@
-import type { PlanLimit } from "@/types/plan";
+import type { PlanLimit } from "@/types/plan-limit";
 
 const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
 const number = new Intl.NumberFormat("en-IN");

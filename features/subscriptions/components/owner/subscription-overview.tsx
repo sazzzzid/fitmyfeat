@@ -1,19 +1,17 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { EmptyBlock, ForbiddenBlock, QueryResult } from "@/components/layout/page-states";
-import { CurrentPlanCard } from "@/components/owner/current-plan-card";
-import { PlanList } from "@/components/owner/plan-list";
+import { CurrentPlanCard } from "@/features/subscriptions/components/owner/current-plan-card";
+import { PlanList } from "@/features/subscriptions/components/owner/plan-list";
 import { buttonVariants } from "@/components/ui/button";
 import { GYM_STATUS, PERMISSIONS, ROLES } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { usePermissions } from "@/lib/session/use-permissions";
-import { queryKeys } from "@/lib/api/query-keys";
-import { getMySubscription } from "@/lib/api/subscriptions";
 import { cn } from "@/lib/utils";
 import { useMyGym } from "@/features/gym-setup";
+import { useMySubscription } from "@/features/subscriptions/api/subscriptions.hooks";
 
 function CreateGymEmpty() {
   return (
@@ -30,7 +28,7 @@ function CreateGymEmpty() {
 }
 
 function ActiveGymSubscription() {
-  const subscription = useQuery({ queryKey: queryKeys.subscriptionsMe, queryFn: getMySubscription });
+  const subscription = useMySubscription();
 
   return (
     <div className="space-y-8">
@@ -48,7 +46,7 @@ function ActiveGymSubscription() {
 }
 
 function SubscriptionWithoutGym() {
-  const subscription = useQuery({ queryKey: queryKeys.subscriptionsMe, queryFn: getMySubscription });
+  const subscription = useMySubscription();
 
   return (
     <QueryResult

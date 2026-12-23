@@ -1,7 +1,6 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { SubscriptionAction } from "@/components/admin/subscription-actions";
+import type { SubscriptionAction } from "@/features/subscriptions/lib/subscription-actions";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -14,10 +13,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
-import { markSubscriptionPaid } from "@/lib/api/subscriptions";
+import { useMarkSubscriptionPaid } from "@/features/subscriptions/api/subscriptions.hooks";
 import { formatPaise } from "@/lib/format";
-import type { AdminSubscription } from "@/types/subscription";
+import type { AdminSubscription } from "@/features/subscriptions/types/subscription";
 
 export type MarkPaidSelection = { action: SubscriptionAction; subscription: AdminSubscription };
 
@@ -54,12 +52,8 @@ export function MarkPaidDialog({
   selection: MarkPaidSelection | null;
   onOpenChange: (open: boolean) => void;
 }) {
-  const queryClient = useQueryClient();
-  const markPaid = useMutation({
-    mutationFn: ({ subscription }: MarkPaidSelection) => markSubscriptionPaid(subscription.id),
-    onSuccess: async (_saved, { action }) => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions });
-      await queryClient.invalidateQueries({ queryKey: queryKeys.platformFinance });
+  const markPaid = useMarkSubscriptionPaid<MarkPaidSelection>({
+    onSuccess: ({ action }) => {
       toast.add({ title: COPY[action].success, type: "success" });
       onOpenChange(false);
     },

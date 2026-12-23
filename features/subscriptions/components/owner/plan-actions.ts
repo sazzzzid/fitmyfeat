@@ -1,6 +1,6 @@
 import { SUBSCRIPTION_STATUS } from "@/constants/permissions";
-import type { Plan } from "@/types/plan";
-import type { MySubscriptionResponse } from "@/types/subscription";
+import type { Plan } from "@/features/subscriptions/types/plan";
+import type { MySubscriptionResponse } from "@/features/subscriptions/types/subscription";
 
 /**
  * - `request`: no pending request yet.

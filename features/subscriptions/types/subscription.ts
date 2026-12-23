@@ -1,5 +1,6 @@
 import type { SubscriptionStatus } from "@/constants/permissions";
-import type { BillingInterval, PlanFeatures, PlanLimit } from "@/types/plan";
+import type { BillingInterval, PlanFeatures } from "@/features/subscriptions/types/plan";
+import type { PlanLimit } from "@/types/plan-limit";
 
 /**
  * A trialing, active, or expired subscription reports the plan values copied when it started or was

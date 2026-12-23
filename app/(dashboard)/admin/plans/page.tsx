@@ -1,15 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { PlanDialog } from "@/components/admin/plan-dialog";
-import { PlansTable } from "@/components/admin/plans-table";
+import { PlanDialog, PlansTable, type Plan } from "@/features/subscriptions";
 import { PageHeader } from "@/components/layout/page-header";
 import { ForbiddenBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { PERMISSIONS } from "@/constants/permissions";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { usePermissions } from "@/lib/session/use-permissions";
-import type { Plan } from "@/types/plan";
 
 export default function AdminPlansPage() {
   const user = useCurrentUser();

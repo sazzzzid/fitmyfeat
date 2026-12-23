@@ -1,6 +1,6 @@
 import { CheckIcon } from "lucide-react";
 import { formatLimit, humanizeFlag } from "@/lib/format";
-import type { PlanLimit } from "@/types/plan";
+import type { PlanLimit } from "@/types/plan-limit";
 
 /** Limits and features, shared by the current plan card and the plan cards so both read the same way. */
 export function PlanDetails({

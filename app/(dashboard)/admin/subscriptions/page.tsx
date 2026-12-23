@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { SubscriptionsView } from "@/components/admin/subscriptions-view";
+import { SubscriptionsView } from "@/features/subscriptions";
 import { PageHeader } from "@/components/layout/page-header";
 import { LoadingBlock } from "@/components/layout/page-states";
 

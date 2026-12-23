@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { paiseToRupees, rupeesToPaise } from "@/lib/format";
-import type { BillingInterval, CreatePlanRequest, Plan, PlanFeatures, PlanLimit, UpdatePlanRequest } from "@/types/plan";
+import type { BillingInterval, CreatePlanRequest, Plan, PlanFeatures, UpdatePlanRequest } from "@/features/subscriptions/types/plan";
+import type { PlanLimit } from "@/types/plan-limit";
 
 /** Mirrors the backend Plan rules. The backend stays authoritative. */
 export const MAX_INT = 2_147_483_647;

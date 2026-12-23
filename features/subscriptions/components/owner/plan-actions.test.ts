@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { planActions } from "@/components/owner/plan-actions";
+import { planActions } from "@/features/subscriptions/components/owner/plan-actions";
 import type { SubscriptionStatus } from "@/constants/permissions";
-import type { MySubscriptionResponse, Subscription } from "@/types/subscription";
+import type { MySubscriptionResponse, Subscription } from "@/features/subscriptions/types/subscription";
 
 const pro = { code: "pro", trialDays: 14 };
 const basic = { code: "basic", trialDays: 7 };

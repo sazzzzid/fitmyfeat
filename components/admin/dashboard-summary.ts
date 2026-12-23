@@ -1,6 +1,6 @@
 import { auditActionLabel, formatAuditDetail } from "@/components/admin/audit-detail";
 import type { AuditEntry } from "@/types/audit-log";
-import type { AdminSubscription } from "@/types/subscription";
+import type { AdminSubscription } from "@/features/subscriptions";
 import type { PlatformStats } from "@/types/dashboard";
 
 const GYM_STATUS_ROWS = [

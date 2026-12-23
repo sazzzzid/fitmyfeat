@@ -1,5 +1,6 @@
-/** A plan limit. `null` means unlimited. `0` means none. */
-export type PlanLimit = number | null;
+import type { PlanLimit } from "@/types/plan-limit";
+
+export type { PlanLimit };
 
 export type BillingInterval = "monthly" | "quarterly" | "yearly";
 

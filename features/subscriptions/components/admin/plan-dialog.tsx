@@ -1,19 +1,19 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { PlanForm } from "@/components/admin/plan-form";
+import { PlanForm } from "@/features/subscriptions/components/admin/plan-form";
 import {
   EMPTY_PLAN_FORM,
   toCreateRequest,
   toFormValues,
   toUpdateRequest,
   type PlanFormValues,
-} from "@/components/admin/plan-form-schema";
+} from "@/features/subscriptions/schemas/plan-form-schema";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
-import { createPlan, updatePlan } from "@/lib/api/plans";
-import { queryKeys } from "@/lib/api/query-keys";
-import type { Plan } from "@/types/plan";
+import { createPlan, updatePlan } from "@/features/subscriptions/api/plans.fetchers";
+import { subscriptionKeys } from "@/features/subscriptions/api/subscriptions.keys";
+import type { Plan } from "@/features/subscriptions/types/plan";
 
 /** `plan` null means create; a plan means edit. */
 export function PlanDialog({
@@ -38,7 +38,7 @@ export function PlanDialog({
     } else {
       await createPlan(toCreateRequest(values));
     }
-    await queryClient.invalidateQueries({ queryKey: queryKeys.plans });
+    await queryClient.invalidateQueries({ queryKey: subscriptionKeys.plans });
     toast.add({ title: plan ? "Plan updated." : "Plan created.", type: "success" });
     onOpenChange(false);
   }

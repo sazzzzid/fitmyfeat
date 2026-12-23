@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api/client";
-import type { CreatePlanRequest, Plan, PlansResponse, UpdatePlanRequest } from "@/types/plan";
+import type { CreatePlanRequest, Plan, PlansResponse, UpdatePlanRequest } from "@/features/subscriptions/types/plan";
 
 export async function getAvailablePlans(): Promise<PlansResponse> {
   const response = await apiClient.get<PlansResponse>("/plans");

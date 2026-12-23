@@ -1,6 +1,5 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -13,9 +12,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { updatePlan } from "@/lib/api/plans";
-import { queryKeys } from "@/lib/api/query-keys";
-import type { Plan } from "@/types/plan";
+import { useDeactivatePlan } from "@/features/subscriptions/api/subscriptions.hooks";
+import type { Plan } from "@/features/subscriptions/types/plan";
 
 export function DeactivatePlanDialog({
   plan,
@@ -26,11 +24,8 @@ export function DeactivatePlanDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const queryClient = useQueryClient();
-  const deactivate = useMutation({
-    mutationFn: (code: string) => updatePlan(code, { isActive: false }),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.plans });
+  const deactivate = useDeactivatePlan({
+    onSuccess: () => {
       toast.add({ title: "Plan deactivated.", type: "success" });
       onOpenChange(false);
     },

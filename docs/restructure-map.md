@@ -131,6 +131,7 @@ Nothing.
 | marketing | 10 | 6 (into 5 hooks) | 0 | 107 / 753 | Its writes are hand-written handlers (follow-up). |
 | member-support | 8 | 5 (into 5 hooks) | 0 | 107 / 753 | Its writes are hand-written handlers (follow-up). |
 | gym-website | 15 | 3 (into 3 hooks) | 0 | 107 / 753 | Owner website screens, the public gym site (`components/public/` is gone) and `gym-site-link` from `components/layout/`. The public enquiry and trial fetchers moved from leads into `api/public-website.fetchers.ts`. The public forms still use the lead-form helpers through the leads index. |
+| subscriptions | 24 | 9 (into 6 hooks; 4 in admin organization and dashboard screens) | 6 | 107 / 753 | Owner and admin screens, plans and subscriptions, and `subscription-status-text` from `components/layout/`. `PlanLimit` moved down to `types/plan-limit.ts` (Q7; `lib/format.ts` uses it). `subscription-actions` went to `lib/` (the query options use `SubscriptionFilter`). The `organizationSubscriptions` key moved here with its hook. The admin dashboard refetches through the `["subscriptions"]` root constant. |
 <!-- phase4-rows -->
 
 ### 2.5 Deferred items
@@ -149,6 +150,8 @@ Nothing.
 - [x] gym-website: `submitWebsiteEnquiry` and `submitWebsiteTrial` cut out of `leads.fetchers.ts` into `features/gym-website/api/public-website.fetchers.ts`.
 
 - [ ] platform-finance (Phase 5): cut the platform fetchers out of `gym-finance.fetchers.ts` and `chargeStatusLabel` out of `gym-finance/constants.ts`, move `types/platform-finance.ts`, and convert the 5 inline platform queries.
+
+- [ ] platform-finance (Phase 5): the mark-failed mutation in `fail-subscription-dialog` stays inline, because `markSubscriptionFailed` is a platform-finance fetcher still in `gym-finance.fetchers.ts`.
 
 **Phase 7 checklist**
 - [ ] Remove the transitional import block from `eslint.config.mjs`.
@@ -203,7 +206,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `business-overview.tsx` | `features/owner-dashboard/components/business-overview.tsx` |  |  |
 | `communication-gate.tsx` | `features/communications/components/owner/communication-gate.tsx` | Phase 4 |  |
 | `communications-view.tsx` | `features/communications/components/owner/communications-view.tsx` | Phase 4 |  |
-| `current-plan-card.tsx` | `features/subscriptions/components/owner/current-plan-card.tsx` |  |  |
+| `current-plan-card.tsx` | `features/subscriptions/components/owner/current-plan-card.tsx` | Phase 4 |  |
 | `dashboard-activity.tsx` | `features/owner-dashboard/components/dashboard-activity.tsx` |  |  |
 | `dashboard-card.tsx` | `components/layout/dashboard-card.tsx` | Phase 2 | Q7 |
 | `dashboard-collection.tsx` | `features/owner-dashboard/components/dashboard-collection.tsx` |  |  |
@@ -303,10 +306,10 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `owner-profile-view.tsx` | `features/gym-setup/components/owner-profile-view.tsx` | Phase 4 |  |
 | `owner-website.tsx` | `features/gym-website/components/owner/owner-website.tsx` | Phase 4 |  |
 | `payment-document.tsx` | `features/gym-finance/components/payment-document.tsx` | Phase 4 |  |
-| `plan-actions.test.ts` | `features/subscriptions/components/owner/plan-actions.test.ts` |  |  |
-| `plan-actions.ts` | `features/subscriptions/components/owner/plan-actions.ts` |  |  |
-| `plan-details.tsx` | `features/subscriptions/components/owner/plan-details.tsx` |  |  |
-| `plan-list.tsx` | `features/subscriptions/components/owner/plan-list.tsx` |  |  |
+| `plan-actions.test.ts` | `features/subscriptions/components/owner/plan-actions.test.ts` | Phase 4 |  |
+| `plan-actions.ts` | `features/subscriptions/components/owner/plan-actions.ts` | Phase 4 |  |
+| `plan-details.tsx` | `features/subscriptions/components/owner/plan-details.tsx` | Phase 4 |  |
+| `plan-list.tsx` | `features/subscriptions/components/owner/plan-list.tsx` | Phase 4 |  |
 | `product-dialog.tsx` | `features/members/components/membership-products/product-dialog.tsx` | Phase 3 | Q4: merged, two-way imports with members (plan: features/memberships) |
 | `product-form-schema.test.ts` | `features/members/schemas/product-form-schema.test.ts` | Phase 3 | Q4: merged, two-way imports with members (plan: features/memberships) |
 | `product-form-schema.ts` | `features/members/schemas/product-form-schema.ts` | Phase 3 | Q4: merged, two-way imports with members (plan: features/memberships) |
@@ -315,7 +318,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `profile-card.tsx` | `features/gym-setup/components/profile-card.tsx` | Phase 4 |  |
 | `remind-member-dialog.tsx` | `features/members/components/memberships/remind-member-dialog.tsx` | Phase 3 | Q4 (plan: features/memberships) |
 | `reports-view.tsx` | `features/reports/components/reports-view.tsx` |  |  |
-| `select-plan-dialog.tsx` | `features/subscriptions/components/owner/select-plan-dialog.tsx` |  |  |
+| `select-plan-dialog.tsx` | `features/subscriptions/components/owner/select-plan-dialog.tsx` | Phase 4 |  |
 | `send-message-form.tsx` | `features/communications/components/owner/send-message-form.tsx` | Phase 4 |  |
 | `staff-dialog.tsx` | `features/staff/components/owner/staff-dialog.tsx` | Phase 4 |  |
 | `staff-form-schema.test.ts` | `features/staff/schemas/staff-form-schema.test.ts` | Phase 4 |  |
@@ -326,7 +329,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `staff-management-form.ts` | `features/staff/components/owner/staff-management-form.ts` | Phase 4 |  |
 | `staff-table.tsx` | `features/staff/components/owner/staff-table.tsx` | Phase 4 |  |
 | `submit-gym-dialog.tsx` | `features/gym-setup/components/submit-gym-dialog.tsx` | Phase 4 |  |
-| `subscription-overview.tsx` | `features/subscriptions/components/owner/subscription-overview.tsx` |  |  |
+| `subscription-overview.tsx` | `features/subscriptions/components/owner/subscription-overview.tsx` | Phase 4 |  |
 | `support-boards.tsx` | `features/member-support/components/support-boards.tsx` | Phase 4 |  |
 | `support-form.test.ts` | `features/member-support/components/support-form.test.ts` | Phase 4 |  |
 | `support-form.ts` | `features/member-support/components/support-form.ts` | Phase 4 |  |
@@ -360,17 +363,17 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `dashboard-links.ts` | `features/admin-dashboard/components/dashboard-links.ts` |  |  |
 | `dashboard-summary.test.ts` | `features/admin-dashboard/components/dashboard-summary.test.ts` |  |  |
 | `dashboard-summary.ts` | `features/admin-dashboard/components/dashboard-summary.ts` |  |  |
-| `deactivate-plan-dialog.tsx` | `features/subscriptions/components/admin/deactivate-plan-dialog.tsx` |  |  |
+| `deactivate-plan-dialog.tsx` | `features/subscriptions/components/admin/deactivate-plan-dialog.tsx` | Phase 4 |  |
 | `entitlement-actions.test.ts` | `features/organizations/components/entitlement-actions.test.ts` |  |  |
 | `entitlement-actions.ts` | `features/organizations/components/entitlement-actions.ts` |  |  |
-| `fail-subscription-dialog.tsx` | `features/subscriptions/components/admin/fail-subscription-dialog.tsx` |  |  |
+| `fail-subscription-dialog.tsx` | `features/subscriptions/components/admin/fail-subscription-dialog.tsx` | Phase 4 |  |
 | `finance-kpis.tsx` | `features/platform-finance/components/finance-kpis.tsx` |  |  |
 | `finance-model.test.ts` | `features/platform-finance/components/finance-model.test.ts` |  |  |
 | `finance-model.ts` | `features/platform-finance/components/finance-model.ts` |  |  |
 | `finance-panel.tsx` | `features/platform-finance/components/finance-panel.tsx` |  |  |
 | `finance-toolbar.tsx` | `features/platform-finance/components/finance-toolbar.tsx` |  |  |
 | `gym-features.tsx` | `features/organizations/components/gym-features.tsx` |  |  |
-| `mark-paid-dialog.tsx` | `features/subscriptions/components/admin/mark-paid-dialog.tsx` |  |  |
+| `mark-paid-dialog.tsx` | `features/subscriptions/components/admin/mark-paid-dialog.tsx` | Phase 4 |  |
 | `message-template-dialog.tsx` | `features/communications/components/admin/message-template-dialog.tsx` | Phase 4 |  |
 | `message-template-form-schema.test.ts` | `features/communications/schemas/message-template-form-schema.test.ts` | Phase 4 |  |
 | `message-template-form-schema.ts` | `features/communications/schemas/message-template-form-schema.ts` | Phase 4 |  |
@@ -392,11 +395,11 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `owner-create-form.tsx` | `features/users/components/owner-create-form.tsx` |  |  |
 | `owner-list.tsx` | `features/users/components/owner-list.tsx` |  |  |
 | `permission-groups.tsx` | `features/access-control/components/permission-groups.tsx` |  |  |
-| `plan-dialog.tsx` | `features/subscriptions/components/admin/plan-dialog.tsx` |  |  |
-| `plan-form-schema.test.ts` | `features/subscriptions/schemas/plan-form-schema.test.ts` |  |  |
-| `plan-form-schema.ts` | `features/subscriptions/schemas/plan-form-schema.ts` | Phase 2 (split: rupee helpers) | Q7: SPLIT, rupeesToPaise and paiseToRupees → lib/format.ts |
-| `plan-form.tsx` | `features/subscriptions/components/admin/plan-form.tsx` |  |  |
-| `plans-table.tsx` | `features/subscriptions/components/admin/plans-table.tsx` |  |  |
+| `plan-dialog.tsx` | `features/subscriptions/components/admin/plan-dialog.tsx` | Phase 4 |  |
+| `plan-form-schema.test.ts` | `features/subscriptions/schemas/plan-form-schema.test.ts` | Phase 4 |  |
+| `plan-form-schema.ts` | `features/subscriptions/schemas/plan-form-schema.ts` | Phase 4 | Q7: SPLIT, rupeesToPaise and paiseToRupees → lib/format.ts |
+| `plan-form.tsx` | `features/subscriptions/components/admin/plan-form.tsx` | Phase 4 |  |
+| `plans-table.tsx` | `features/subscriptions/components/admin/plans-table.tsx` | Phase 4 |  |
 | `platform-finance-view.tsx` | `features/platform-finance/components/platform-finance-view.tsx` |  |  |
 | `platform-payments.tsx` | `features/platform-finance/components/platform-payments.tsx` |  |  |
 | `platform-report.tsx` | `features/platform-finance/components/platform-report.tsx` |  |  |
@@ -416,10 +419,10 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `security-audit-form.test.ts` | `features/security-audit/components/security-audit-form.test.ts` |  |  |
 | `security-audit-form.ts` | `features/security-audit/components/security-audit-form.ts` |  |  |
 | `security-audit-log.tsx` | `features/security-audit/components/security-audit-log.tsx` |  |  |
-| `subscription-actions.test.ts` | `features/subscriptions/components/admin/subscription-actions.test.ts` |  |  |
-| `subscription-actions.ts` | `features/subscriptions/components/admin/subscription-actions.ts` |  |  |
-| `subscriptions-table.tsx` | `features/subscriptions/components/admin/subscriptions-table.tsx` |  |  |
-| `subscriptions-view.tsx` | `features/subscriptions/components/admin/subscriptions-view.tsx` |  |  |
+| `subscription-actions.test.ts` | `features/subscriptions/components/admin/subscription-actions.test.ts` | Phase 4 |  |
+| `subscription-actions.ts` | `features/subscriptions/components/admin/subscription-actions.ts` | Phase 4 |  |
+| `subscriptions-table.tsx` | `features/subscriptions/components/admin/subscriptions-table.tsx` | Phase 4 |  |
+| `subscriptions-view.tsx` | `features/subscriptions/components/admin/subscriptions-view.tsx` | Phase 4 |  |
 | `support-form.test.ts` | `features/platform-support/components/support-form.test.ts` |  |  |
 | `support-form.ts` | `features/platform-support/components/support-form.ts` |  |  |
 | `support-gym-select.tsx` | `features/platform-support/components/support-gym-select.tsx` |  |  |
@@ -563,7 +566,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `page-states.tsx` | unchanged |  |  |
 | `status-pill.tsx` | unchanged |  |  |
 | `status-text.tsx` | unchanged |  |  |
-| `subscription-status-text.tsx` | `features/subscriptions/components/subscription-status-text.tsx` |  | subscription domain; used by owner and admin subscription screens |
+| `subscription-status-text.tsx` | `features/subscriptions/components/subscription-status-text.tsx` | Phase 4 | subscription domain; used by owner and admin subscription screens |
 | `tab-brand.test.ts` | `features/shell/components/tab-brand.test.ts` |  | Q3 (plan: stays in components/layout) |
 | `tab-brand.ts` | `features/shell/components/tab-brand.ts` |  | Q3 (plan: stays in components/layout) |
 | `theme-sync.tsx` | unchanged |  |  |
@@ -606,7 +609,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `owner-profile.ts` | `features/gym-setup/api/owner-profile.fetchers.ts` | Phase 4 |  |
 | `pages.test.ts` | unchanged |  |  |
 | `pages.ts` | unchanged |  |  |
-| `plans.ts` | `features/subscriptions/api/plans.fetchers.ts` |  |  |
+| `plans.ts` | `features/subscriptions/api/plans.fetchers.ts` | Phase 4 |  |
 | `platform-roles.ts` | `features/access-control/api/platform-roles.fetchers.ts` |  |  |
 | `platform-settings.ts` | `features/platform-settings/api/platform-settings.fetchers.ts` |  |  |
 | `query-keys.ts` | `lib/api/query-key-roots.ts` | Phase 2 (roots created) | SPLIT: roots stay here, sub-keys to each feature's keys.ts |
@@ -619,7 +622,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `saas-onboarding.ts` | `features/saas-onboarding/api/saas-onboarding.fetchers.ts` |  |  |
 | `security-audit.ts` | `features/security-audit/api/security-audit.fetchers.ts` |  |  |
 | `staff.ts` | `features/staff/api/staff.fetchers.ts` | Phase 4 |  |
-| `subscriptions.ts` | `features/subscriptions/api/subscriptions.fetchers.ts` |  |  |
+| `subscriptions.ts` | `features/subscriptions/api/subscriptions.fetchers.ts` | Phase 4 |  |
 | `support.ts` | `features/platform-support/api/support.fetchers.ts` |  |  |
 | `technical-operations.ts` | `features/technical-operations/api/technical-operations.fetchers.ts` |  |  |
 | `users.ts` | `features/users/api/users.fetchers.ts` |  |  |
@@ -727,7 +730,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `membership-product.ts` | `features/members/types/membership-product.ts` | Phase 3 |  |
 | `organization.ts` | `features/organizations/types/organization.ts` |  |  |
 | `owner.ts` | `features/users/types/owner.ts` |  |  |
-| `plan.ts` | `features/subscriptions/types/plan.ts` |  | Q7: SPLIT, PlanLimit stays in types/plan-limit.ts |
+| `plan.ts` | `features/subscriptions/types/plan.ts` | Phase 4 | Q7: SPLIT, PlanLimit stays in types/plan-limit.ts |
 | `platform-role.ts` | `features/access-control/types/platform-role.ts` |  |  |
 | `platform-settings.ts` | `features/platform-settings/types/platform-settings.ts` |  |  |
 | `reports.ts` | `features/reports/types/reports.ts` |  |  |
@@ -735,7 +738,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `saas-onboarding.ts` | `features/saas-onboarding/types/saas-onboarding.ts` |  |  |
 | `security-audit.ts` | `features/security-audit/types/security-audit.ts` |  |  |
 | `staff.ts` | `features/staff/types/staff.ts` | Phase 4 |  |
-| `subscription.ts` | `features/subscriptions/types/subscription.ts` |  |  |
+| `subscription.ts` | `features/subscriptions/types/subscription.ts` | Phase 4 |  |
 | `support.ts` | `features/platform-support/types/support.ts` |  |  |
 | `technical-operations.ts` | `features/technical-operations/types/technical-operations.ts` |  |  |
 | `user.ts` | `features/users/types/user.ts` |  |  |

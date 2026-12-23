@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canMarkSubscriptionFailed, parseStatusFilter, subscriptionAction } from "@/components/admin/subscription-actions";
+import { canMarkSubscriptionFailed, parseStatusFilter, subscriptionAction } from "@/features/subscriptions/lib/subscription-actions";
 
 describe("parseStatusFilter", () => {
   it.each(["trialing", "pending_payment", "active", "failed", "expired"] as const)("keeps %s", (status) => {

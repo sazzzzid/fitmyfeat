@@ -1,6 +1,5 @@
 import { queryKeyRoots } from "@/lib/api/query-key-roots";
 import type { AuditScope } from "@/types/audit-log";
-import type { SubscriptionStatus } from "@/constants/permissions";
 import type { ChargeStatus } from "@/types/platform-finance";
 
 export const queryKeys = {
@@ -41,10 +40,6 @@ export const queryKeys = {
   /** Gym feature switches for one organization. Invalidating this also refreshes its audit pages. */
   gymPermissions: (id: string) => [...queryKeyRoots.organizations, id, "permissions"] as const,
   gymPermissionAudit: (id: string, cursor = "") => [...queryKeyRoots.organizations, id, "permissions", "audit", cursor] as const,
-  organizationSubscriptions: (id: string) => [...queryKeyRoots.organizations, id, "subscriptions"] as const,
-  /** Available plans. Also the prefix of `plansAll`, so invalidating it refreshes both lists. */
-  plans: queryKeyRoots.plans,
-  plansAll: [...queryKeyRoots.plans, "all"] as const,
   websiteSettings: [...queryKeyRoots.website, "settings"] as const,
   websiteTemplates: [...queryKeyRoots.website, "templates"] as const,
   websiteHostnames: [...queryKeyRoots.website, "hostnames"] as const,
@@ -62,13 +57,6 @@ export const queryKeys = {
   supportFeedback: [...queryKeyRoots.support, "feedback"] as const,
   saasOnboarding: (filter: string) => [...queryKeyRoots.saasOnboarding, filter] as const,
   saasOnboardingGym: (gymId: string) => [...queryKeyRoots.saasOnboarding, "gym", gymId] as const,
-  /** Prefix of every subscription query. */
-  subscriptions: queryKeyRoots.subscriptions,
-  subscriptionsMe: [...queryKeyRoots.subscriptions, "me"] as const,
-  subscriptionsList: (status: SubscriptionStatus | "all", query = "", cursor = "") =>
-    [...queryKeyRoots.subscriptions, "list", status, query.trim(), cursor] as const,
-  /** Every subscription row. Not a table page. */
-  subscriptionsCollected: [...queryKeyRoots.subscriptions, "collected"] as const,
   /** Prefix of both audit lists. Invalidating this refreshes platform and gym. */
   auditLog: queryKeyRoots.auditLog,
   securityAuditLogs: (category: string, gymId: string) => [...queryKeyRoots.securityAudit, "logs", category, gymId] as const,

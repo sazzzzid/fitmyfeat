@@ -1,9 +1,9 @@
-import { PlanDetails } from "@/components/owner/plan-details";
+import { PlanDetails } from "@/features/subscriptions/components/owner/plan-details";
 import { StatusText } from "@/components/layout/status-text";
-import { SubscriptionStatusText } from "@/components/layout/subscription-status-text";
+import { SubscriptionStatusText } from "@/features/subscriptions/components/subscription-status-text";
 import { SUBSCRIPTION_STATUS } from "@/constants/permissions";
 import { formatDate, formatPaise } from "@/lib/format";
-import type { MySubscriptionResponse, Subscription } from "@/types/subscription";
+import type { MySubscriptionResponse, Subscription } from "@/features/subscriptions/types/subscription";
 
 function periodText(subscription: Subscription): string | null {
   if (!subscription.currentPeriodEnd) {

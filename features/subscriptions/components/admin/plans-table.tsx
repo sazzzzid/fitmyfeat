@@ -1,9 +1,8 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { DeactivatePlanDialog } from "@/components/admin/deactivate-plan-dialog";
-import { billingIntervalLabel, PLAN_FEATURE_FIELDS } from "@/components/admin/plan-form-schema";
+import { DeactivatePlanDialog } from "@/features/subscriptions/components/admin/deactivate-plan-dialog";
+import { billingIntervalLabel, PLAN_FEATURE_FIELDS } from "@/features/subscriptions/schemas/plan-form-schema";
 import { EmptyBlock, QueryResult } from "@/components/layout/page-states";
 import { StatusText } from "@/components/layout/status-text";
 import {
@@ -19,10 +18,9 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { deletePlan, getAllPlans, updatePlan } from "@/lib/api/plans";
-import { queryKeys } from "@/lib/api/query-keys";
 import { formatLimit, formatPaise, formatStorage } from "@/lib/format";
-import type { Plan } from "@/types/plan";
+import type { Plan } from "@/features/subscriptions/types/plan";
+import { useActivatePlan, useAllPlans, useDeletePlan } from "@/features/subscriptions/api/subscriptions.hooks";
 
 function trialLabel(days: number): string {
   if (days === 0) {
@@ -32,14 +30,11 @@ function trialLabel(days: number): string {
 }
 
 export function PlansTable({ onEdit }: { onEdit: (plan: Plan) => void }) {
-  const queryClient = useQueryClient();
   const [deactivating, setDeactivating] = useState<Plan | null>(null);
   const [deleting, setDeleting] = useState<Plan | null>(null);
-  const plans = useQuery({ queryKey: queryKeys.plansAll, queryFn: getAllPlans });
-  const activate = useMutation({
-    mutationFn: (code: string) => updatePlan(code, { isActive: true }),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.plans });
+  const plans = useAllPlans();
+  const activate = useActivatePlan({
+    onSuccess: () => {
       toast.add({ title: "Plan activated.", type: "success" });
     },
     onError: (error) => {
@@ -158,11 +153,8 @@ function DeletePlanDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const queryClient = useQueryClient();
-  const remove = useMutation({
-    mutationFn: (code: string) => deletePlan(code),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.plans });
+  const remove = useDeletePlan({
+    onSuccess: () => {
       toast.add({ title: "Plan deleted.", type: "success" });
       onOpenChange(false);
     },

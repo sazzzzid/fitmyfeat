@@ -26,7 +26,8 @@ import { usePermissions } from "@/lib/session/use-permissions";
 import { getAuditLog } from "@/lib/api/audit-log";
 import { getDashboard, getDashboardActivity } from "@/lib/api/dashboard";
 import { queryKeys } from "@/lib/api/query-keys";
-import { collectSubscriptions } from "@/lib/api/subscriptions";
+import { useAllSubscriptions } from "@/features/subscriptions";
+import { queryKeyRoots } from "@/lib/api/query-key-roots";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
 import { formatCount, formatRelativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -474,11 +475,7 @@ export function AdminDashboard() {
     queryFn: () => getDashboardActivity(dates.from, dates.to),
     enabled: can(PERMISSIONS.VIEW_DASHBOARD),
   });
-  const subscriptions = useQuery({
-    queryKey: queryKeys.subscriptionsCollected,
-    queryFn: () => collectSubscriptions(),
-    enabled: canSubscriptions,
-  });
+  const subscriptions = useAllSubscriptions(canSubscriptions);
   const audit = useQuery({
     queryKey: queryKeys.auditLogList("platform", dates.from, dates.to),
     queryFn: () => getAuditLog("platform", dates),
@@ -490,7 +487,7 @@ export function AdminDashboard() {
     setRefreshing(true);
     void Promise.all([
       queryClient.refetchQueries({ queryKey: queryKeys.dashboard }),
-      queryClient.refetchQueries({ queryKey: queryKeys.subscriptions }),
+      queryClient.refetchQueries({ queryKey: queryKeyRoots.subscriptions }),
       queryClient.refetchQueries({ queryKey: queryKeys.auditLog }),
     ]).finally(() => setRefreshing(false));
   }, [queryClient]);

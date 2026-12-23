@@ -1,6 +1,5 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -13,9 +12,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
-import { requestPlan, startTrial } from "@/lib/api/subscriptions";
-import type { Plan } from "@/types/plan";
+import { useSelectPlan } from "@/features/subscriptions/api/subscriptions.hooks";
+import type { Plan } from "@/features/subscriptions/types/plan";
 
 export type PlanSelection = { kind: "trial" | "request" | "switch"; plan: Plan };
 
@@ -46,12 +44,8 @@ export function SelectPlanDialog({
   selection: PlanSelection | null;
   onOpenChange: (open: boolean) => void;
 }) {
-  const queryClient = useQueryClient();
-  const select = useMutation({
-    mutationFn: ({ kind, plan }: PlanSelection) => (kind === "trial" ? startTrial(plan.code) : requestPlan(plan.code)),
-    onSuccess: async (_subscription, { kind, plan }) => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.subscriptionsMe });
-      await queryClient.invalidateQueries({ queryKey: queryKeys.currentUser });
+  const select = useSelectPlan({
+    onSuccess: ({ kind, plan }) => {
       toast.add({ title: copy({ kind, plan }).success, type: "success" });
       onOpenChange(false);
     },

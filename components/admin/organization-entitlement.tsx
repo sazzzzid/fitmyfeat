@@ -1,12 +1,25 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { CHANGE_LABEL, currentEntitlement, resumableSubscription } from "@/components/admin/entitlement-actions";
-import { PLAN_FEATURE_FIELDS, billingIntervalLabel } from "@/components/admin/plan-form-schema";
+import {
+  PLAN_FEATURE_FIELDS,
+  billingIntervalLabel,
+  SubscriptionStatusText,
+  subscriptionKeys,
+  assignOrganizationPlan,
+  changeOrganizationPlan,
+  resumeOrganizationPlan,
+  suspendOrganizationPlan,
+  type PlanFeatures,
+  type OrganizationSubscription,
+  type PlanChange,
+  useAvailablePlans,
+  useOrganizationSubscriptions,
+} from "@/features/subscriptions";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { EmptyBlock, ErrorBlock } from "@/components/layout/page-states";
-import { SubscriptionStatusText } from "@/components/layout/subscription-status-text";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -16,18 +29,7 @@ import { toast } from "@/components/ui/toast";
 import { PERMISSIONS } from "@/constants/permissions";
 import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
-import { getAvailablePlans } from "@/lib/api/plans";
-import { queryKeys } from "@/lib/api/query-keys";
-import {
-  assignOrganizationPlan,
-  changeOrganizationPlan,
-  getOrganizationSubscriptions,
-  resumeOrganizationPlan,
-  suspendOrganizationPlan,
-} from "@/lib/api/subscriptions";
 import { formatDateTime, formatLimit, formatStorage } from "@/lib/format";
-import type { PlanFeatures } from "@/types/plan";
-import type { OrganizationSubscription, PlanChange } from "@/types/subscription";
 
 export function OrganizationEntitlement({ organizationId, archived }: { organizationId: string; archived: boolean }) {
   const { can } = usePermissions();
@@ -47,18 +49,15 @@ export function OrganizationEntitlement({ organizationId, archived }: { organiza
 
 function EntitlementPanel({ organizationId }: { organizationId: string }) {
   const queryClient = useQueryClient();
-  const history = useQuery({
-    queryKey: queryKeys.organizationSubscriptions(organizationId),
-    queryFn: () => getOrganizationSubscriptions(organizationId),
-  });
-  const plans = useQuery({ queryKey: queryKeys.plans, queryFn: getAvailablePlans });
+  const history = useOrganizationSubscriptions(organizationId);
+  const plans = useAvailablePlans();
   const [planCode, setPlanCode] = useState("");
   const [trial, setTrial] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [changeLabel, setChangeLabel] = useState<PlanChange | null>(null);
 
   function refresh() {
-    return queryClient.invalidateQueries({ queryKey: queryKeys.organizationSubscriptions(organizationId) });
+    return queryClient.invalidateQueries({ queryKey: subscriptionKeys.organizationSubscriptions(organizationId) });
   }
 
   const assign = useMutation({

@@ -6,9 +6,9 @@ import {
   toFormValues,
   toUpdateRequest,
   type PlanFormValues,
-} from "@/components/admin/plan-form-schema";
+} from "@/features/subscriptions/schemas/plan-form-schema";
 import { paiseToRupees, rupeesToPaise } from "@/lib/format";
-import type { Plan } from "@/types/plan";
+import type { Plan } from "@/features/subscriptions/types/plan";
 
 const valid: PlanFormValues = {
   code: "pro",
