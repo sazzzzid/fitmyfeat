@@ -10,8 +10,8 @@ import { ForbiddenBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { PERMISSIONS } from "@/constants/permissions";
 import { userPath } from "@/constants/routes";
-import { useCurrentUser } from "@/hooks/use-auth";
-import { usePermissions } from "@/hooks/use-permissions";
+import { useCurrentUser } from "@/lib/session/use-current-user";
+import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage } from "@/lib/api/client";
 import { createGymOwner } from "@/lib/api/users";
 

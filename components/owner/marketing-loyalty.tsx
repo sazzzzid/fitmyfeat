@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { challengeBody, memberId, pointsChange, progressValue, referralBody, rewardBody } from "@/components/owner/marketing-form";
 import { MarketingSelect, MemberSelect } from "@/components/owner/marketing-members";
-import { DashboardCard } from "@/components/owner/dashboard-card";
+import { DashboardCard } from "@/components/layout/dashboard-card";
 import { QueryResult } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

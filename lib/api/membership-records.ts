@@ -1,6 +1,5 @@
 import { apiClient } from "@/lib/api/client";
-import type { AssignMembershipRequest, Member, MembershipPayment } from "@/types/member";
-import type { AccountStatus } from "@/types/member";
+import type { AssignMembershipRequest, Member, MembershipPayment, AccountStatus } from "@/types/member";
 
 export interface ExpiredMembership {
   memberId: string;

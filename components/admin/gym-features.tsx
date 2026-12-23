@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PERMISSIONS, ROLES, type Permission } from "@/constants/permissions";
-import { useCurrentUser } from "@/hooks/use-auth";
+import { useCurrentUser } from "@/lib/session/use-current-user";
 import { ApiError, getErrorMessage } from "@/lib/api/client";
 import { getGymFeaturePermissionAudit, getGymFeaturePermissions, updateGymFeaturePermission } from "@/lib/api/gym-permissions";
 import { queryKeys } from "@/lib/api/query-keys";

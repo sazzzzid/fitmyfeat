@@ -27,8 +27,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { toast } from "@/components/ui/toast";
 import { PERMISSIONS } from "@/constants/permissions";
 import { ROUTES, organizationPath } from "@/constants/routes";
-import { useCurrentUser } from "@/hooks/use-auth";
-import { usePermissions } from "@/hooks/use-permissions";
+import { useCurrentUser } from "@/lib/session/use-current-user";
+import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
 import { changeOrganizationStatus, listOrganizations } from "@/lib/api/organizations";
 import { queryKeys } from "@/lib/api/query-keys";

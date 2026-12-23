@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { PERMISSIONS, ROLES, type Permission } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
-import { homePath, isStaffDisabled, shouldRefreshSession } from "@/lib/auth/session";
-import type { CurrentUser, StaffSession } from "@/types/auth";
+import { homePath, isStaffDisabled, shouldRefreshSession } from "@/lib/session/session";
+import type { CurrentUser, StaffSession } from "@/lib/session/types";
 
 function user(role: string, permissions: Permission[] = [], staff?: StaffSession): CurrentUser {
   return { id: "user-1", email: "user@example.com", role, permissions, ...(staff ? { staff } : {}) };

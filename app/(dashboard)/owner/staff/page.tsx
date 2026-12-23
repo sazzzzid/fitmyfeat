@@ -8,8 +8,8 @@ import { ForbiddenBlock } from "@/components/layout/page-states";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { PERMISSIONS } from "@/constants/permissions";
-import { useCurrentUser } from "@/hooks/use-auth";
-import { usePermissions } from "@/hooks/use-permissions";
+import { useCurrentUser } from "@/lib/session/use-current-user";
+import { usePermissions } from "@/lib/session/use-permissions";
 import type { StaffMember } from "@/types/staff";
 
 export default function OwnerStaffPage() {

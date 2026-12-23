@@ -1,8 +1,8 @@
 import axios, { type AxiosError, type AxiosResponseHeaders, type RawAxiosResponseHeaders } from "axios";
-import { isReadMethod, shouldHoldForSignIn, shouldLeaveDisabledStaff } from "@/lib/auth/flow";
+import { isReadMethod, shouldHoldForSignIn, shouldLeaveDisabledStaff } from "@/lib/session/flow";
 import { parseRetryAfter } from "@/lib/api/retry-after";
-import { leaveDisabledStaff } from "@/lib/auth/session";
-import { waitForSignIn } from "@/lib/auth/session-expiry";
+import { leaveDisabledStaff } from "@/lib/session/session";
+import { waitForSignIn } from "@/lib/session/session-expiry";
 
 declare module "axios" {
   interface AxiosRequestConfig {

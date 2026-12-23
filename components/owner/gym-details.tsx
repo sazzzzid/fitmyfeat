@@ -5,7 +5,7 @@ import { useState } from "react";
 import { StatusText, type StatusTone } from "@/components/layout/status-text";
 import { GymEditDialog } from "@/components/owner/gym-edit-dialog";
 import { isMapsUrl, missingGymFields, submitApprovalAction } from "@/components/owner/gym-form-schema";
-import { LogoTile } from "@/components/owner/gym-logo-tile";
+import { LogoTile } from "@/components/layout/gym-logo-tile";
 import { SubmitGymDialog } from "@/components/owner/submit-gym-dialog";
 import { Button } from "@/components/ui/button";
 import { GYM_STATUS, type GymStatus } from "@/constants/permissions";

@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { galleryFileError, testimonialBody } from "@/components/owner/website-content-form";
-import { DashboardCard } from "@/components/owner/dashboard-card";
+import { DashboardCard } from "@/components/layout/dashboard-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

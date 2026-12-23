@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { AttendanceDesk } from "@/components/owner/attendance-desk";
 import { AttendanceReports } from "@/components/owner/attendance-reports";
-import { hasAnyMemberCapability, memberCapabilities } from "@/components/owner/member-capabilities";
+import { hasAnyMemberCapability, memberCapabilities } from "@/lib/session/member-capabilities";
 import { ForbiddenBlock } from "@/components/layout/page-states";
 import { PERMISSIONS } from "@/constants/permissions";
-import { useCurrentUser } from "@/hooks/use-auth";
+import { useCurrentUser } from "@/lib/session/use-current-user";
 
 export function AttendanceView() {
   const user = useCurrentUser();

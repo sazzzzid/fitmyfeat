@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { rupeesToPaise } from "@/components/admin/plan-form-schema";
+import { rupeesToPaise } from "@/lib/format";
 import { textLengthError } from "@/components/marketplace/marketplace-form";
 import { priceRuleError, sameVariants, skuError, variantError } from "@/lib/marketplace/catalog";
 import { expiryFromLocal, fssaiLicenseError } from "@/lib/marketplace/compliance";

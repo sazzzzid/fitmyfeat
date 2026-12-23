@@ -12,7 +12,7 @@ import { ForbiddenBlock } from "@/components/layout/page-states";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { PERMISSIONS } from "@/constants/permissions";
-import { usePermissions } from "@/hooks/use-permissions";
+import { usePermissions } from "@/lib/session/use-permissions";
 import { getCommunicationAnalytics, getMessageTemplates } from "@/lib/api/communications";
 import { queryKeys } from "@/lib/api/query-keys";
 import { currentLocalMonthRange } from "@/lib/finance-range";

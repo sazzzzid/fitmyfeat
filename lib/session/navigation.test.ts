@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { PERMISSIONS, ROLES, type Permission } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
-import { activeNavHref, navigationFor, resolveGymNavStatus } from "@/lib/auth/navigation";
-import type { StaffSession } from "@/types/auth";
+import { activeNavHref, navigationFor, resolveGymNavStatus } from "@/lib/session/navigation";
+import type { StaffSession } from "@/lib/session/types";
 
 const ownerPermissions: Permission[] = [
   PERMISSIONS.MANAGE_GYM_SETUP,

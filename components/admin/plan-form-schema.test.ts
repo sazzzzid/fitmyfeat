@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   MAX_INT,
-  paiseToRupees,
   planFormSchema,
-  rupeesToPaise,
   toCreateRequest,
   toFormValues,
   toUpdateRequest,
   type PlanFormValues,
 } from "@/components/admin/plan-form-schema";
+import { paiseToRupees, rupeesToPaise } from "@/lib/format";
 import type { Plan } from "@/types/plan";
 
 const valid: PlanFormValues = {

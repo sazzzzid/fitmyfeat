@@ -1,9 +1,15 @@
 # Feature restructure: map
 
 Status:
-- Phase 0 is reviewed. Decisions are recorded in section 2.
-- Phase 1 (scaffolding) is in progress.
-- Three questions are still open (section 2.3). None of them blocks Phase 1.
+- Phases 0 and 1 are approved.
+- Phase 2 (infrastructure) is done and waiting for review.
+- Open questions are in section 2.3.
+
+| Phase | Branch | State | Test files / cases |
+| --- | --- | --- | --- |
+| 0 Map | `restructure/phase-0-map` | approved | 102 / 753 (baseline) |
+| 1 Scaffolding | `restructure/phase-1-scaffolding` | approved | 102 / 753 |
+| 2 Infrastructure | `restructure/phase-2-infrastructure` | for review | 103 / 753 |
 
 The tables in sections 4 to 9 are generated from the import graph of every tracked `.ts`/`.tsx` file, so they cover every file and every call site. Section 2 has the decisions, and section 3 lists where the original plan and the code disagree.
 
@@ -49,19 +55,49 @@ Scale of the work:
 | Q8 path parameters | Left as they are. The list is in section 10.1 for a follow-up. |
 | Q11 lint | Built-in `no-restricted-imports`, no new dependency. |
 | Q13 commits | One branch and one commit per phase, stacked: `restructure/phase-0-map`, `restructure/phase-1-scaffolding`, and so on. Commits never include the `docs/` or `.kiro/` deletions in the working tree. Nothing is pushed or merged without review. |
+| Q6 flow and session | `flow.ts` and `session.ts` move whole into `lib/session/`. Splitting the auth UI copy (`AUTH_COPY`, `signInPath`) out of `lib/session` is a follow-up (10.2). |
+| Q10 gates test | Split into one test file beside each gate. The case count stays at 753, and every phase reports both file and case counts. |
+| Q12 types | A `types/` folder per feature, one file per old type file, exported through `index.ts`. |
+| Phase 6 handlers | Reservations exports `useMarkReservationReady` and `useCancelReservation`, thin mutation hooks with no invalidation inside. The three handlers keep their own invalidation. |
+| Accepted additions | The 5 `PrivateBlobImage` queries (220 queries in total), `admin-dashboard-panel` in `components/layout/`, and the test-file exemption for `apiClient`. |
 | `lib/api/dashboard.ts` | Splits into admin-dashboard (`getDashboard`, `getDashboardActivity`) and operations (`getDashboardOperations`) only. `types/dashboard.ts` splits the same way. |
 
 One small follow-on of these decisions: `components/admin/admin-dashboard-panel.tsx` has no domain imports and is used by admin-dashboard and operations. Following the plan's "prefer moving the shared piece down", it goes to `components/layout/`.
 
 ### 2.3 Still open
 
-These are needed from Phase 2 on, not for Phase 1. Each has a recommendation.
+- **Phase 7 docs.** The answer arrived as the unfilled template "[restore and update them / skip them]". Should Phase 7 restore and update `docs/ARCHITECTURE.md` and `.kiro/steering/frontend-rules.md` (deleted in the working tree), or skip them?
+- **`lib/auth/session-bounce.ts` and `lib/auth/cookie-site.ts`.** `proxy.ts` imports `REQUEST_PATH_HEADER` from `session-bounce`, and `instrumentation.ts` imports `cookieSiteProblem` from `cookie-site`. Both files are on the do-not-touch list. Phase 2 left the two modules (and `cookie-site.test.ts`) in `lib/auth/` so those files stay byte-identical. Options:
+  - (a) change only the import line in `proxy.ts` and `instrumentation.ts`, and move the modules to `lib/session/`;
+  - (b) keep both modules in `lib/auth/` permanently.
+  
+  Recommendation: (a). It is an import path, not logic.
+- **When `features/auth` and `features/shell` move.** Neither is in the phase list. Recommendation:
+  - `features/auth` first in Phase 4, before leads. `useLogout` stays in `hooks/use-auth.ts` until then.
+  - `features/shell` last in Phase 4, after gym-setup (whose `index.ts` it needs) and owner-dashboard.
 
-- **Q6. `lib/auth/flow.ts` and `session.ts`.** Recommendation: move both whole to `lib/session/` rather than split them. They are pure, and `client.ts`, `unauthorized.ts`, `navigation.ts` and the server layout need most of their exports. Needed for Phase 2.
-- **Q10. `components/owner/gates.test.tsx`.** It tests four gates that go to four features: members, staff, gym-finance and communications. Recommendation: split it into one test file beside each gate, moving the cases unchanged. Needed in Phase 3, when `MembersGate` moves.
-- **Q12. Several type files in one feature.** Recommendation: a `types/` folder with one file per old file, so `git mv` keeps each file's history. A single `types.ts` would mean merging files. Needed in Phase 3.
-- **Phase 6. Three handler calls that cross a sub-feature line (section 7.2.1).** Recommendation: reservations exports two thin mutation hooks, `useMarkReservationReady` and `useCancelReservation`, with **no** invalidation inside. The three handlers call `mutateAsync` and keep their own invalidation, so requests and order stay the same.
-- **Phase 7. Docs.** Phase 7 updates `docs/ARCHITECTURE.md` and `.kiro/steering/frontend-rules.md`, which are deleted in your working tree. Should Phase 7 restore and update them, or skip them?
+### 2.4 Progress
+
+**Phase 2 (infrastructure)**
+- **Moved to `lib/session/`:**
+  - `flow`, `session`, `session-expiry`, `unauthorized`, `server-session`, `token` and `navigation`, with their tests;
+  - `types/auth.ts`, as `types.ts`;
+  - `use-permissions.ts`;
+  - `member-capabilities` (the `navigationFor` part);
+  - two new files with code cut from their old modules: `use-current-user.ts` (`useCurrentUser`) and `session.fetchers.ts` (`getCurrentUser`).
+- **`lib/`:**
+  - `password-rules` (with its test) → `lib/password-rules.ts`;
+  - `gym-identity` (with its test) → `lib/gym-identity.ts`;
+  - `rate-limit` → `lib/api/rate-limit.ts`;
+  - the rupee helpers → `lib/format.ts`. Their test cases stay in `plan-form-schema.test.ts`, because they use the schema's `MAX_INT`.
+- **`components/layout/`:** `gym-logo-tile`, `dashboard-card`, `admin-dashboard-panel`.
+- **`components/charts/`:** `date-range-fields`, `date-range-picker`, `figure-list`.
+- **Query keys.** `lib/api/query-key-roots.ts` holds the 38 roots, and `lib/api/query-keys.ts` builds every key on them. All 178 keys, factories included, evaluate to the same values as at the baseline. The check script compares against a JSON snapshot taken before the change.
+- **Mocks.** Four tests that stubbed `getCurrentUser` through `@/lib/api/auth` also mock `@/lib/session/session.fetchers` now, with the same stub.
+- **Left in place:**
+  - `lib/auth/session-bounce.ts` and `cookie-site.ts` (2.3);
+  - `components/layout/dashboard-shell.tsx`, which still imports auth and gym code until `features/shell`;
+  - the `MemberListFilter` type import in `lib/api/query-keys.ts`, which goes away when the member keys move in Phase 3.
 
 ## 3. Where the plan and the code disagree
 
@@ -82,574 +118,574 @@ These are needed from Phase 2 on, not for Phase 1. Each has a recommendation.
 
 ## 4. Per-file map
 
-Every tracked file in `components/`, `lib/`, `types/` and `hooks/`. Tests move with the file they test. A note with **SPLIT** means some exports go elsewhere (section 5). **Qn** points to the decision in section 2.2 that set the destination; the original plan's destination is in brackets.
+Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the baseline commit, by its baseline path. **Moved** says which phase has moved it. Tests move with the file they test. A note with **SPLIT** means some exports go elsewhere (section 5). **Qn** points to the decision in section 2.2 that set the destination; the original plan's destination is in brackets.
 
 ### 4.1 `components/owner` (153 files)
 
-| Source | Destination | Note |
-| --- | --- | --- |
-| `active-gym-setup-gate.tsx` | `features/gym-setup/components/active-gym-setup-gate.tsx` |  |
-| `assign-membership-dialog.test.tsx` | `features/members/components/memberships/assign-membership-dialog.test.tsx` | Q4 (plan: features/memberships) |
-| `assign-membership-dialog.tsx` | `features/members/components/memberships/assign-membership-dialog.tsx` | Q4 (plan: features/memberships) |
-| `attendance-desk.tsx` | `features/attendance/components/attendance-desk.tsx` |  |
-| `attendance-form.test.ts` | `features/attendance/components/attendance-form.test.ts` |  |
-| `attendance-form.ts` | `features/attendance/components/attendance-form.ts` |  |
-| `attendance-qr.tsx` | `features/attendance/components/attendance-qr.tsx` |  |
-| `attendance-reports.tsx` | `features/attendance/components/attendance-reports.tsx` |  |
-| `attendance-view.tsx` | `features/attendance/components/attendance-view.tsx` |  |
-| `automation-changes.test.ts` | `features/communications/components/owner/automation-changes.test.ts` |  |
-| `automation-changes.ts` | `features/communications/components/owner/automation-changes.ts` |  |
-| `automations-panel.tsx` | `features/communications/components/owner/automations-panel.tsx` |  |
-| `business-overview-copy.test.ts` | `features/owner-dashboard/components/business-overview-copy.test.ts` |  |
-| `business-overview-copy.ts` | `features/owner-dashboard/components/business-overview-copy.ts` |  |
-| `business-overview.tsx` | `features/owner-dashboard/components/business-overview.tsx` |  |
-| `communication-gate.tsx` | `features/communications/components/owner/communication-gate.tsx` |  |
-| `communications-view.tsx` | `features/communications/components/owner/communications-view.tsx` |  |
-| `current-plan-card.tsx` | `features/subscriptions/components/owner/current-plan-card.tsx` |  |
-| `dashboard-activity.tsx` | `features/owner-dashboard/components/dashboard-activity.tsx` |  |
-| `dashboard-card.tsx` | `components/layout/dashboard-card.tsx` | Q7 |
-| `dashboard-collection.tsx` | `features/owner-dashboard/components/dashboard-collection.tsx` |  |
-| `dashboard-expiring.tsx` | `features/owner-dashboard/components/dashboard-expiring.tsx` |  |
-| `dashboard-membership.tsx` | `features/owner-dashboard/components/dashboard-membership.tsx` |  |
-| `dashboard-queries.ts` | `features/owner-dashboard/components/dashboard-queries.ts` |  |
-| `dashboard-sections.tsx` | `features/owner-dashboard/components/dashboard-sections.tsx` |  |
-| `dashboard-summary.test.ts` | `features/owner-dashboard/components/dashboard-summary.test.ts` |  |
-| `dashboard-summary.ts` | `features/owner-dashboard/components/dashboard-summary.ts` |  |
-| `deactivate-product-dialog.tsx` | `features/members/components/membership-products/deactivate-product-dialog.tsx` | Q4: merged, two-way imports with members (plan: features/memberships) |
-| `expense-dialog.tsx` | `features/gym-finance/components/expense-dialog.tsx` |  |
-| `expense-form-schema.test.ts` | `features/gym-finance/schemas/expense-form-schema.test.ts` |  |
-| `expense-form-schema.ts` | `features/gym-finance/schemas/expense-form-schema.ts` |  |
-| `expense-form.tsx` | `features/gym-finance/components/expense-form.tsx` |  |
-| `finance-activity-table.tsx` | `features/gym-finance/components/finance-activity-table.tsx` |  |
-| `finance-dues-columns.test.tsx` | `features/gym-finance/components/finance-dues-columns.test.tsx` |  |
-| `finance-dues.tsx` | `features/gym-finance/components/finance-dues.tsx` |  |
-| `finance-expenses.test.tsx` | `features/gym-finance/components/finance-expenses.test.tsx` |  |
-| `finance-expenses.tsx` | `features/gym-finance/components/finance-expenses.tsx` |  |
-| `finance-overview-methods.test.tsx` | `features/gym-finance/components/finance-overview-methods.test.tsx` |  |
-| `finance-overview.tsx` | `features/gym-finance/components/finance-overview.tsx` |  |
-| `finance-queries.ts` | `features/gym-finance/components/finance-queries.ts` |  |
-| `finance-transaction-sheet.tsx` | `features/gym-finance/components/finance-transaction-sheet.tsx` |  |
-| `finance-transactions.tsx` | `features/gym-finance/components/finance-transactions.tsx` |  |
-| `gates.test.tsx` | `features/*/components/*-gate.test.tsx` | Q10: split into one test beside each gate |
-| `gym-configuration-form.test.ts` | `features/gym-setup/components/gym-configuration-form.test.ts` |  |
-| `gym-configuration-form.ts` | `features/gym-setup/components/gym-configuration-form.ts` |  |
-| `gym-configuration-records.tsx` | `features/gym-setup/components/gym-configuration-records.tsx` |  |
-| `gym-configuration-view.tsx` | `features/gym-setup/components/gym-configuration-view.tsx` |  |
-| `gym-create-form.tsx` | `features/gym-setup/components/gym-create-form.tsx` |  |
-| `gym-details.tsx` | `features/gym-setup/components/gym-details.tsx` |  |
-| `gym-edit-dialog.tsx` | `features/gym-setup/components/gym-edit-dialog.tsx` |  |
-| `gym-finance-gate.tsx` | `features/gym-finance/components/gym-finance-gate.tsx` |  |
-| `gym-finance-view.tsx` | `features/gym-finance/components/gym-finance-view.tsx` |  |
-| `gym-form-schema.test.ts` | `features/gym-setup/schemas/gym-form-schema.test.ts` |  |
-| `gym-form-schema.ts` | `features/gym-setup/schemas/gym-form-schema.ts` |  |
-| `gym-identity.test.ts` | `lib/gym-identity.test.ts` | Q7 |
-| `gym-identity.ts` | `lib/gym-identity.ts` | Q7 |
-| `gym-logo-field.tsx` | `features/gym-setup/components/gym-logo-field.tsx` |  |
-| `gym-logo-tile.tsx` | `components/layout/gym-logo-tile.tsx` | Q7 |
-| `gym-section.tsx` | `features/gym-setup/components/gym-section.tsx` |  |
-| `lead-detail.tsx` | `features/leads/components/lead-detail.tsx` |  |
-| `lead-form.test.ts` | `features/leads/components/lead-form.test.ts` |  |
-| `lead-form.ts` | `features/leads/components/lead-form.ts` |  |
-| `lead-list.tsx` | `features/leads/components/lead-list.tsx` |  |
-| `leads-view.tsx` | `features/leads/components/leads-view.tsx` |  |
-| `marketing-campaigns.tsx` | `features/marketing/components/marketing-campaigns.tsx` |  |
-| `marketing-form.test.ts` | `features/marketing/components/marketing-form.test.ts` |  |
-| `marketing-form.ts` | `features/marketing/components/marketing-form.ts` |  |
-| `marketing-loyalty.tsx` | `features/marketing/components/marketing-loyalty.tsx` |  |
-| `marketing-members.tsx` | `features/marketing/components/marketing-members.tsx` |  |
-| `marketing-offers.tsx` | `features/marketing/components/marketing-offers.tsx` |  |
-| `marketing-settings.tsx` | `features/marketing/components/marketing-settings.tsx` |  |
-| `marketing-view.tsx` | `features/marketing/components/marketing-view.tsx` |  |
-| `member-access.test.ts` | `features/members/components/members/member-access.test.ts` | Q4 |
-| `member-access.ts` | `features/members/components/members/member-access.ts` | Q4 |
-| `member-capabilities.test.ts` | `lib/session/member-capabilities.test.ts` | Q3/Q7: SPLIT, visibleMembershipActions and canEditMember stay in features/members/components/members/member-capabilities.ts |
-| `member-capabilities.ts` | `lib/session/member-capabilities.ts` | Q3/Q7: SPLIT, visibleMembershipActions and canEditMember stay in features/members/components/members/member-capabilities.ts |
-| `member-contact.test.ts` | `features/members/components/members/member-contact.test.ts` | Q4 |
-| `member-contact.ts` | `features/members/components/members/member-contact.ts` | Q4 |
-| `member-dialog.tsx` | `features/members/components/members/member-dialog.tsx` | Q4 |
-| `member-filter.test.ts` | `features/members/components/members/member-filter.test.ts` | Q4 |
-| `member-filter.ts` | `features/members/components/members/member-filter.ts` | Q4 |
-| `member-form-schema.test.ts` | `features/members/schemas/member-form-schema.test.ts` | Q4 |
-| `member-form-schema.ts` | `features/members/schemas/member-form-schema.ts` | Q4 |
-| `member-form.tsx` | `features/members/components/members/member-form.tsx` | Q4 |
-| `member-gender.ts` | `features/members/components/members/member-gender.ts` | Q4 |
-| `member-gym-blocked.tsx` | `features/members/components/members/member-gym-blocked.tsx` | Q4 |
-| `member-image.test.ts` | `features/members/components/members/member-image.test.ts` | Q4 |
-| `member-image.ts` | `features/members/components/members/member-image.ts` | Q4 |
-| `member-import-dialog.tsx` | `features/members/components/members/member-import-dialog.tsx` | Q4 |
-| `member-profile.tsx` | `features/members/components/members/member-profile.tsx` | Q4 |
-| `member-query.tsx` | `features/members/components/members/member-query.tsx` | Q4 |
-| `member-record-form.test.ts` | `features/members/components/members/member-record-form.test.ts` | Q4 |
-| `member-record-form.ts` | `features/members/components/members/member-record-form.ts` | Q4 |
-| `member-status-cards.tsx` | `features/members/components/members/member-status-cards.tsx` | Q4 |
-| `member-summary.test.ts` | `features/members/components/members/member-summary.test.ts` | Q4 |
-| `member-summary.ts` | `features/members/components/members/member-summary.ts` | Q4 |
-| `members-gate.tsx` | `features/members/components/members/members-gate.tsx` | Q4 |
-| `members-table.test.tsx` | `features/members/components/members/members-table.test.tsx` | Q4 |
-| `members-table.tsx` | `features/members/components/members/members-table.tsx` | Q4 |
-| `members-view.tsx` | `features/members/components/members/members-view.tsx` | Q4 |
-| `membership-action-dialog.tsx` | `features/members/components/memberships/membership-action-dialog.tsx` | Q4 (plan: features/memberships) |
-| `membership-actions.test.ts` | `features/members/components/memberships/membership-actions.test.ts` | Q4 (plan: features/memberships) |
-| `membership-actions.ts` | `features/members/components/memberships/membership-actions.ts` | Q4 (plan: features/memberships) |
-| `membership-change-dialog.tsx` | `features/members/components/memberships/membership-change-dialog.tsx` | Q4 (plan: features/memberships) |
-| `membership-freeze-rules.test.ts` | `features/members/components/memberships/membership-freeze-rules.test.ts` | Q4 (plan: features/memberships) |
-| `membership-management.tsx` | `features/members/components/memberships/membership-management.tsx` | Q4 (plan: features/memberships) |
-| `membership-payment-fields.tsx` | `features/members/components/memberships/membership-payment-fields.tsx` | Q4 (plan: features/memberships) |
-| `membership-payment-schema.test.ts` | `features/members/schemas/membership-payment-schema.test.ts` | Q4 (plan: features/memberships) |
-| `membership-payment-schema.ts` | `features/members/schemas/membership-payment-schema.ts` | Q4 (plan: features/memberships) |
-| `message-history.tsx` | `features/communications/components/owner/message-history.tsx` |  |
-| `owner-dashboard.tsx` | `features/owner-dashboard/components/owner-dashboard.tsx` |  |
-| `owner-profile-form.tsx` | `features/gym-setup/components/owner-profile-form.tsx` |  |
-| `owner-profile-lock.test.ts` | `features/gym-setup/components/owner-profile-lock.test.ts` |  |
-| `owner-profile-lock.ts` | `features/gym-setup/components/owner-profile-lock.ts` |  |
-| `owner-profile-view.tsx` | `features/gym-setup/components/owner-profile-view.tsx` |  |
-| `owner-website.tsx` | `features/gym-website/components/owner/owner-website.tsx` |  |
-| `payment-document.tsx` | `features/gym-finance/components/payment-document.tsx` |  |
-| `plan-actions.test.ts` | `features/subscriptions/components/owner/plan-actions.test.ts` |  |
-| `plan-actions.ts` | `features/subscriptions/components/owner/plan-actions.ts` |  |
-| `plan-details.tsx` | `features/subscriptions/components/owner/plan-details.tsx` |  |
-| `plan-list.tsx` | `features/subscriptions/components/owner/plan-list.tsx` |  |
-| `product-dialog.tsx` | `features/members/components/membership-products/product-dialog.tsx` | Q4: merged, two-way imports with members (plan: features/memberships) |
-| `product-form-schema.test.ts` | `features/members/schemas/product-form-schema.test.ts` | Q4: merged, two-way imports with members (plan: features/memberships) |
-| `product-form-schema.ts` | `features/members/schemas/product-form-schema.ts` | Q4: merged, two-way imports with members (plan: features/memberships) |
-| `product-form.tsx` | `features/members/components/membership-products/product-form.tsx` | Q4: merged, two-way imports with members (plan: features/memberships) |
-| `products-list.tsx` | `features/members/components/membership-products/products-list.tsx` | Q4: merged, two-way imports with members (plan: features/memberships) |
-| `profile-card.tsx` | `features/gym-setup/components/profile-card.tsx` |  |
-| `remind-member-dialog.tsx` | `features/members/components/memberships/remind-member-dialog.tsx` | Q4 (plan: features/memberships) |
-| `reports-view.tsx` | `features/reports/components/reports-view.tsx` |  |
-| `select-plan-dialog.tsx` | `features/subscriptions/components/owner/select-plan-dialog.tsx` |  |
-| `send-message-form.tsx` | `features/communications/components/owner/send-message-form.tsx` |  |
-| `staff-dialog.tsx` | `features/staff/components/owner/staff-dialog.tsx` |  |
-| `staff-form-schema.test.ts` | `features/staff/schemas/staff-form-schema.test.ts` |  |
-| `staff-form-schema.ts` | `features/staff/schemas/staff-form-schema.ts` |  |
-| `staff-form.tsx` | `features/staff/components/owner/staff-form.tsx` |  |
-| `staff-gate.tsx` | `features/staff/components/owner/staff-gate.tsx` |  |
-| `staff-management-form.test.ts` | `features/staff/components/owner/staff-management-form.test.ts` |  |
-| `staff-management-form.ts` | `features/staff/components/owner/staff-management-form.ts` |  |
-| `staff-table.tsx` | `features/staff/components/owner/staff-table.tsx` |  |
-| `submit-gym-dialog.tsx` | `features/gym-setup/components/submit-gym-dialog.tsx` |  |
-| `subscription-overview.tsx` | `features/subscriptions/components/owner/subscription-overview.tsx` |  |
-| `support-boards.tsx` | `features/member-support/components/support-boards.tsx` |  |
-| `support-form.test.ts` | `features/member-support/components/support-form.test.ts` |  |
-| `support-form.ts` | `features/member-support/components/support-form.ts` |  |
-| `support-members.tsx` | `features/member-support/components/support-members.tsx` |  |
-| `support-tickets.tsx` | `features/member-support/components/support-tickets.tsx` |  |
-| `support-view.tsx` | `features/member-support/components/support-view.tsx` |  |
-| `suspended-member.test.tsx` | `features/members/components/members/suspended-member.test.tsx` | Q4 |
-| `website-content-editor.tsx` | `features/gym-website/components/owner/website-content-editor.tsx` |  |
-| `website-content-form.test.ts` | `features/gym-website/components/owner/website-content-form.test.ts` |  |
-| `website-content-form.ts` | `features/gym-website/components/owner/website-content-form.ts` |  |
-| `website-domain-panel.tsx` | `features/gym-website/components/owner/website-domain-panel.tsx` |  |
-| `website-media.tsx` | `features/gym-website/components/owner/website-media.tsx` |  |
+| Source | Destination | Moved | Note |
+| --- | --- | --- | --- |
+| `active-gym-setup-gate.tsx` | `features/gym-setup/components/active-gym-setup-gate.tsx` |  |  |
+| `assign-membership-dialog.test.tsx` | `features/members/components/memberships/assign-membership-dialog.test.tsx` |  | Q4 (plan: features/memberships) |
+| `assign-membership-dialog.tsx` | `features/members/components/memberships/assign-membership-dialog.tsx` |  | Q4 (plan: features/memberships) |
+| `attendance-desk.tsx` | `features/attendance/components/attendance-desk.tsx` |  |  |
+| `attendance-form.test.ts` | `features/attendance/components/attendance-form.test.ts` |  |  |
+| `attendance-form.ts` | `features/attendance/components/attendance-form.ts` |  |  |
+| `attendance-qr.tsx` | `features/attendance/components/attendance-qr.tsx` |  |  |
+| `attendance-reports.tsx` | `features/attendance/components/attendance-reports.tsx` |  |  |
+| `attendance-view.tsx` | `features/attendance/components/attendance-view.tsx` |  |  |
+| `automation-changes.test.ts` | `features/communications/components/owner/automation-changes.test.ts` |  |  |
+| `automation-changes.ts` | `features/communications/components/owner/automation-changes.ts` |  |  |
+| `automations-panel.tsx` | `features/communications/components/owner/automations-panel.tsx` |  |  |
+| `business-overview-copy.test.ts` | `features/owner-dashboard/components/business-overview-copy.test.ts` |  |  |
+| `business-overview-copy.ts` | `features/owner-dashboard/components/business-overview-copy.ts` |  |  |
+| `business-overview.tsx` | `features/owner-dashboard/components/business-overview.tsx` |  |  |
+| `communication-gate.tsx` | `features/communications/components/owner/communication-gate.tsx` |  |  |
+| `communications-view.tsx` | `features/communications/components/owner/communications-view.tsx` |  |  |
+| `current-plan-card.tsx` | `features/subscriptions/components/owner/current-plan-card.tsx` |  |  |
+| `dashboard-activity.tsx` | `features/owner-dashboard/components/dashboard-activity.tsx` |  |  |
+| `dashboard-card.tsx` | `components/layout/dashboard-card.tsx` | Phase 2 | Q7 |
+| `dashboard-collection.tsx` | `features/owner-dashboard/components/dashboard-collection.tsx` |  |  |
+| `dashboard-expiring.tsx` | `features/owner-dashboard/components/dashboard-expiring.tsx` |  |  |
+| `dashboard-membership.tsx` | `features/owner-dashboard/components/dashboard-membership.tsx` |  |  |
+| `dashboard-queries.ts` | `features/owner-dashboard/components/dashboard-queries.ts` |  |  |
+| `dashboard-sections.tsx` | `features/owner-dashboard/components/dashboard-sections.tsx` |  |  |
+| `dashboard-summary.test.ts` | `features/owner-dashboard/components/dashboard-summary.test.ts` |  |  |
+| `dashboard-summary.ts` | `features/owner-dashboard/components/dashboard-summary.ts` |  |  |
+| `deactivate-product-dialog.tsx` | `features/members/components/membership-products/deactivate-product-dialog.tsx` |  | Q4: merged, two-way imports with members (plan: features/memberships) |
+| `expense-dialog.tsx` | `features/gym-finance/components/expense-dialog.tsx` |  |  |
+| `expense-form-schema.test.ts` | `features/gym-finance/schemas/expense-form-schema.test.ts` |  |  |
+| `expense-form-schema.ts` | `features/gym-finance/schemas/expense-form-schema.ts` |  |  |
+| `expense-form.tsx` | `features/gym-finance/components/expense-form.tsx` |  |  |
+| `finance-activity-table.tsx` | `features/gym-finance/components/finance-activity-table.tsx` |  |  |
+| `finance-dues-columns.test.tsx` | `features/gym-finance/components/finance-dues-columns.test.tsx` |  |  |
+| `finance-dues.tsx` | `features/gym-finance/components/finance-dues.tsx` |  |  |
+| `finance-expenses.test.tsx` | `features/gym-finance/components/finance-expenses.test.tsx` |  |  |
+| `finance-expenses.tsx` | `features/gym-finance/components/finance-expenses.tsx` |  |  |
+| `finance-overview-methods.test.tsx` | `features/gym-finance/components/finance-overview-methods.test.tsx` |  |  |
+| `finance-overview.tsx` | `features/gym-finance/components/finance-overview.tsx` |  |  |
+| `finance-queries.ts` | `features/gym-finance/components/finance-queries.ts` |  |  |
+| `finance-transaction-sheet.tsx` | `features/gym-finance/components/finance-transaction-sheet.tsx` |  |  |
+| `finance-transactions.tsx` | `features/gym-finance/components/finance-transactions.tsx` |  |  |
+| `gates.test.tsx` | `features/*/components/*-gate.test.tsx` |  | Q10: split into one test file beside each gate, same 753 cases |
+| `gym-configuration-form.test.ts` | `features/gym-setup/components/gym-configuration-form.test.ts` |  |  |
+| `gym-configuration-form.ts` | `features/gym-setup/components/gym-configuration-form.ts` |  |  |
+| `gym-configuration-records.tsx` | `features/gym-setup/components/gym-configuration-records.tsx` |  |  |
+| `gym-configuration-view.tsx` | `features/gym-setup/components/gym-configuration-view.tsx` |  |  |
+| `gym-create-form.tsx` | `features/gym-setup/components/gym-create-form.tsx` |  |  |
+| `gym-details.tsx` | `features/gym-setup/components/gym-details.tsx` |  |  |
+| `gym-edit-dialog.tsx` | `features/gym-setup/components/gym-edit-dialog.tsx` |  |  |
+| `gym-finance-gate.tsx` | `features/gym-finance/components/gym-finance-gate.tsx` |  |  |
+| `gym-finance-view.tsx` | `features/gym-finance/components/gym-finance-view.tsx` |  |  |
+| `gym-form-schema.test.ts` | `features/gym-setup/schemas/gym-form-schema.test.ts` |  |  |
+| `gym-form-schema.ts` | `features/gym-setup/schemas/gym-form-schema.ts` |  |  |
+| `gym-identity.test.ts` | `lib/gym-identity.test.ts` | Phase 2 | Q7 |
+| `gym-identity.ts` | `lib/gym-identity.ts` | Phase 2 | Q7 |
+| `gym-logo-field.tsx` | `features/gym-setup/components/gym-logo-field.tsx` |  |  |
+| `gym-logo-tile.tsx` | `components/layout/gym-logo-tile.tsx` | Phase 2 | Q7 |
+| `gym-section.tsx` | `features/gym-setup/components/gym-section.tsx` |  |  |
+| `lead-detail.tsx` | `features/leads/components/lead-detail.tsx` |  |  |
+| `lead-form.test.ts` | `features/leads/components/lead-form.test.ts` |  |  |
+| `lead-form.ts` | `features/leads/components/lead-form.ts` |  |  |
+| `lead-list.tsx` | `features/leads/components/lead-list.tsx` |  |  |
+| `leads-view.tsx` | `features/leads/components/leads-view.tsx` |  |  |
+| `marketing-campaigns.tsx` | `features/marketing/components/marketing-campaigns.tsx` |  |  |
+| `marketing-form.test.ts` | `features/marketing/components/marketing-form.test.ts` |  |  |
+| `marketing-form.ts` | `features/marketing/components/marketing-form.ts` |  |  |
+| `marketing-loyalty.tsx` | `features/marketing/components/marketing-loyalty.tsx` |  |  |
+| `marketing-members.tsx` | `features/marketing/components/marketing-members.tsx` |  |  |
+| `marketing-offers.tsx` | `features/marketing/components/marketing-offers.tsx` |  |  |
+| `marketing-settings.tsx` | `features/marketing/components/marketing-settings.tsx` |  |  |
+| `marketing-view.tsx` | `features/marketing/components/marketing-view.tsx` |  |  |
+| `member-access.test.ts` | `features/members/components/members/member-access.test.ts` |  | Q4 |
+| `member-access.ts` | `features/members/components/members/member-access.ts` |  | Q4 |
+| `member-capabilities.test.ts` | `features/members/components/members/member-capabilities.test.ts` | Phase 2 (split) | Q3/Q7: SPLIT, memberCapabilities, hasAnyMemberCapability and MemberCapabilities (and their tests) → lib/session/member-capabilities(.test).ts (done) |
+| `member-capabilities.ts` | `features/members/components/members/member-capabilities.ts` | Phase 2 (split) | Q3/Q7: SPLIT, memberCapabilities, hasAnyMemberCapability and MemberCapabilities (and their tests) → lib/session/member-capabilities(.test).ts (done) |
+| `member-contact.test.ts` | `features/members/components/members/member-contact.test.ts` |  | Q4 |
+| `member-contact.ts` | `features/members/components/members/member-contact.ts` |  | Q4 |
+| `member-dialog.tsx` | `features/members/components/members/member-dialog.tsx` |  | Q4 |
+| `member-filter.test.ts` | `features/members/components/members/member-filter.test.ts` |  | Q4 |
+| `member-filter.ts` | `features/members/components/members/member-filter.ts` |  | Q4 |
+| `member-form-schema.test.ts` | `features/members/schemas/member-form-schema.test.ts` |  | Q4 |
+| `member-form-schema.ts` | `features/members/schemas/member-form-schema.ts` |  | Q4 |
+| `member-form.tsx` | `features/members/components/members/member-form.tsx` |  | Q4 |
+| `member-gender.ts` | `features/members/components/members/member-gender.ts` |  | Q4 |
+| `member-gym-blocked.tsx` | `features/members/components/members/member-gym-blocked.tsx` |  | Q4 |
+| `member-image.test.ts` | `features/members/components/members/member-image.test.ts` |  | Q4 |
+| `member-image.ts` | `features/members/components/members/member-image.ts` |  | Q4 |
+| `member-import-dialog.tsx` | `features/members/components/members/member-import-dialog.tsx` |  | Q4 |
+| `member-profile.tsx` | `features/members/components/members/member-profile.tsx` |  | Q4 |
+| `member-query.tsx` | `features/members/components/members/member-query.tsx` |  | Q4 |
+| `member-record-form.test.ts` | `features/members/components/members/member-record-form.test.ts` |  | Q4 |
+| `member-record-form.ts` | `features/members/components/members/member-record-form.ts` |  | Q4 |
+| `member-status-cards.tsx` | `features/members/components/members/member-status-cards.tsx` |  | Q4 |
+| `member-summary.test.ts` | `features/members/components/members/member-summary.test.ts` |  | Q4 |
+| `member-summary.ts` | `features/members/components/members/member-summary.ts` |  | Q4 |
+| `members-gate.tsx` | `features/members/components/members/members-gate.tsx` |  | Q4 |
+| `members-table.test.tsx` | `features/members/components/members/members-table.test.tsx` |  | Q4 |
+| `members-table.tsx` | `features/members/components/members/members-table.tsx` |  | Q4 |
+| `members-view.tsx` | `features/members/components/members/members-view.tsx` |  | Q4 |
+| `membership-action-dialog.tsx` | `features/members/components/memberships/membership-action-dialog.tsx` |  | Q4 (plan: features/memberships) |
+| `membership-actions.test.ts` | `features/members/components/memberships/membership-actions.test.ts` |  | Q4 (plan: features/memberships) |
+| `membership-actions.ts` | `features/members/components/memberships/membership-actions.ts` |  | Q4 (plan: features/memberships) |
+| `membership-change-dialog.tsx` | `features/members/components/memberships/membership-change-dialog.tsx` |  | Q4 (plan: features/memberships) |
+| `membership-freeze-rules.test.ts` | `features/members/components/memberships/membership-freeze-rules.test.ts` |  | Q4 (plan: features/memberships) |
+| `membership-management.tsx` | `features/members/components/memberships/membership-management.tsx` |  | Q4 (plan: features/memberships) |
+| `membership-payment-fields.tsx` | `features/members/components/memberships/membership-payment-fields.tsx` |  | Q4 (plan: features/memberships) |
+| `membership-payment-schema.test.ts` | `features/members/schemas/membership-payment-schema.test.ts` |  | Q4 (plan: features/memberships) |
+| `membership-payment-schema.ts` | `features/members/schemas/membership-payment-schema.ts` |  | Q4 (plan: features/memberships) |
+| `message-history.tsx` | `features/communications/components/owner/message-history.tsx` |  |  |
+| `owner-dashboard.tsx` | `features/owner-dashboard/components/owner-dashboard.tsx` |  |  |
+| `owner-profile-form.tsx` | `features/gym-setup/components/owner-profile-form.tsx` |  |  |
+| `owner-profile-lock.test.ts` | `features/gym-setup/components/owner-profile-lock.test.ts` |  |  |
+| `owner-profile-lock.ts` | `features/gym-setup/components/owner-profile-lock.ts` |  |  |
+| `owner-profile-view.tsx` | `features/gym-setup/components/owner-profile-view.tsx` |  |  |
+| `owner-website.tsx` | `features/gym-website/components/owner/owner-website.tsx` |  |  |
+| `payment-document.tsx` | `features/gym-finance/components/payment-document.tsx` |  |  |
+| `plan-actions.test.ts` | `features/subscriptions/components/owner/plan-actions.test.ts` |  |  |
+| `plan-actions.ts` | `features/subscriptions/components/owner/plan-actions.ts` |  |  |
+| `plan-details.tsx` | `features/subscriptions/components/owner/plan-details.tsx` |  |  |
+| `plan-list.tsx` | `features/subscriptions/components/owner/plan-list.tsx` |  |  |
+| `product-dialog.tsx` | `features/members/components/membership-products/product-dialog.tsx` |  | Q4: merged, two-way imports with members (plan: features/memberships) |
+| `product-form-schema.test.ts` | `features/members/schemas/product-form-schema.test.ts` |  | Q4: merged, two-way imports with members (plan: features/memberships) |
+| `product-form-schema.ts` | `features/members/schemas/product-form-schema.ts` |  | Q4: merged, two-way imports with members (plan: features/memberships) |
+| `product-form.tsx` | `features/members/components/membership-products/product-form.tsx` |  | Q4: merged, two-way imports with members (plan: features/memberships) |
+| `products-list.tsx` | `features/members/components/membership-products/products-list.tsx` |  | Q4: merged, two-way imports with members (plan: features/memberships) |
+| `profile-card.tsx` | `features/gym-setup/components/profile-card.tsx` |  |  |
+| `remind-member-dialog.tsx` | `features/members/components/memberships/remind-member-dialog.tsx` |  | Q4 (plan: features/memberships) |
+| `reports-view.tsx` | `features/reports/components/reports-view.tsx` |  |  |
+| `select-plan-dialog.tsx` | `features/subscriptions/components/owner/select-plan-dialog.tsx` |  |  |
+| `send-message-form.tsx` | `features/communications/components/owner/send-message-form.tsx` |  |  |
+| `staff-dialog.tsx` | `features/staff/components/owner/staff-dialog.tsx` |  |  |
+| `staff-form-schema.test.ts` | `features/staff/schemas/staff-form-schema.test.ts` |  |  |
+| `staff-form-schema.ts` | `features/staff/schemas/staff-form-schema.ts` |  |  |
+| `staff-form.tsx` | `features/staff/components/owner/staff-form.tsx` |  |  |
+| `staff-gate.tsx` | `features/staff/components/owner/staff-gate.tsx` |  |  |
+| `staff-management-form.test.ts` | `features/staff/components/owner/staff-management-form.test.ts` |  |  |
+| `staff-management-form.ts` | `features/staff/components/owner/staff-management-form.ts` |  |  |
+| `staff-table.tsx` | `features/staff/components/owner/staff-table.tsx` |  |  |
+| `submit-gym-dialog.tsx` | `features/gym-setup/components/submit-gym-dialog.tsx` |  |  |
+| `subscription-overview.tsx` | `features/subscriptions/components/owner/subscription-overview.tsx` |  |  |
+| `support-boards.tsx` | `features/member-support/components/support-boards.tsx` |  |  |
+| `support-form.test.ts` | `features/member-support/components/support-form.test.ts` |  |  |
+| `support-form.ts` | `features/member-support/components/support-form.ts` |  |  |
+| `support-members.tsx` | `features/member-support/components/support-members.tsx` |  |  |
+| `support-tickets.tsx` | `features/member-support/components/support-tickets.tsx` |  |  |
+| `support-view.tsx` | `features/member-support/components/support-view.tsx` |  |  |
+| `suspended-member.test.tsx` | `features/members/components/members/suspended-member.test.tsx` |  | Q4 |
+| `website-content-editor.tsx` | `features/gym-website/components/owner/website-content-editor.tsx` |  |  |
+| `website-content-form.test.ts` | `features/gym-website/components/owner/website-content-form.test.ts` |  |  |
+| `website-content-form.ts` | `features/gym-website/components/owner/website-content-form.ts` |  |  |
+| `website-domain-panel.tsx` | `features/gym-website/components/owner/website-domain-panel.tsx` |  |  |
+| `website-media.tsx` | `features/gym-website/components/owner/website-media.tsx` |  |  |
 
 ### 4.2 `components/admin` (99 files)
 
-| Source | Destination | Note |
-| --- | --- | --- |
-| `admin-dashboard-panel.tsx` | `components/layout/admin-dashboard-panel.tsx` | domain-free panel used by admin-dashboard and operations: moved down |
-| `admin-dashboard.tsx` | `features/admin-dashboard/components/admin-dashboard.tsx` |  |
-| `assignable-roles.test.ts` | `features/users/components/assignable-roles.test.ts` |  |
-| `assignable-roles.ts` | `features/users/components/assignable-roles.ts` |  |
-| `audit-detail.test.ts` | `features/audit-log/components/audit-detail.test.ts` |  |
-| `audit-detail.ts` | `features/audit-log/components/audit-detail.ts` |  |
-| `audit-log-table.tsx` | `features/audit-log/components/audit-log-table.tsx` |  |
-| `communication-analytics.tsx` | `features/communications/components/admin/communication-analytics.tsx` |  |
-| `communication-overview.tsx` | `features/communications/components/admin/communication-overview.tsx` |  |
-| `communications-model.test.ts` | `features/communications/components/admin/communications-model.test.ts` |  |
-| `communications-model.ts` | `features/communications/components/admin/communications-model.ts` |  |
-| `communications-view.tsx` | `features/communications/components/admin/communications-view.tsx` |  |
-| `dashboard-links.test.ts` | `features/admin-dashboard/components/dashboard-links.test.ts` |  |
-| `dashboard-links.ts` | `features/admin-dashboard/components/dashboard-links.ts` |  |
-| `dashboard-summary.test.ts` | `features/admin-dashboard/components/dashboard-summary.test.ts` |  |
-| `dashboard-summary.ts` | `features/admin-dashboard/components/dashboard-summary.ts` |  |
-| `deactivate-plan-dialog.tsx` | `features/subscriptions/components/admin/deactivate-plan-dialog.tsx` |  |
-| `entitlement-actions.test.ts` | `features/organizations/components/entitlement-actions.test.ts` |  |
-| `entitlement-actions.ts` | `features/organizations/components/entitlement-actions.ts` |  |
-| `fail-subscription-dialog.tsx` | `features/subscriptions/components/admin/fail-subscription-dialog.tsx` |  |
-| `finance-kpis.tsx` | `features/platform-finance/components/finance-kpis.tsx` |  |
-| `finance-model.test.ts` | `features/platform-finance/components/finance-model.test.ts` |  |
-| `finance-model.ts` | `features/platform-finance/components/finance-model.ts` |  |
-| `finance-panel.tsx` | `features/platform-finance/components/finance-panel.tsx` |  |
-| `finance-toolbar.tsx` | `features/platform-finance/components/finance-toolbar.tsx` |  |
-| `gym-features.tsx` | `features/organizations/components/gym-features.tsx` |  |
-| `mark-paid-dialog.tsx` | `features/subscriptions/components/admin/mark-paid-dialog.tsx` |  |
-| `message-template-dialog.tsx` | `features/communications/components/admin/message-template-dialog.tsx` |  |
-| `message-template-form-schema.test.ts` | `features/communications/schemas/message-template-form-schema.test.ts` |  |
-| `message-template-form-schema.ts` | `features/communications/schemas/message-template-form-schema.ts` |  |
-| `message-template-form.tsx` | `features/communications/components/admin/message-template-form.tsx` |  |
-| `message-templates-table.tsx` | `features/communications/components/admin/message-templates-table.tsx` |  |
-| `operations-dashboard.tsx` | `features/operations/components/operations-dashboard.tsx` |  |
-| `operations-model.test.ts` | `features/operations/components/operations-model.test.ts` |  |
-| `operations-model.ts` | `features/operations/components/operations-model.ts` |  |
-| `organization-actions.test.ts` | `features/organizations/components/organization-actions.test.ts` |  |
-| `organization-actions.ts` | `features/organizations/components/organization-actions.ts` |  |
-| `organization-create-form.tsx` | `features/organizations/components/organization-create-form.tsx` |  |
-| `organization-dialogs.tsx` | `features/organizations/components/organization-dialogs.tsx` |  |
-| `organization-entitlement.tsx` | `features/organizations/components/organization-entitlement.tsx` |  |
-| `organization-list.tsx` | `features/organizations/components/organization-list.tsx` |  |
-| `organization-profile.tsx` | `features/organizations/components/organization-profile.tsx` |  |
-| `organization-website.tsx` | `features/platform-website/components/organization-website.tsx` |  |
-| `owner-admin.test.ts` | `features/users/components/owner-admin.test.ts` |  |
-| `owner-admin.ts` | `features/users/components/owner-admin.ts` |  |
-| `owner-create-form.tsx` | `features/users/components/owner-create-form.tsx` |  |
-| `owner-list.tsx` | `features/users/components/owner-list.tsx` |  |
-| `permission-groups.tsx` | `features/access-control/components/permission-groups.tsx` |  |
-| `plan-dialog.tsx` | `features/subscriptions/components/admin/plan-dialog.tsx` |  |
-| `plan-form-schema.test.ts` | `features/subscriptions/schemas/plan-form-schema.test.ts` |  |
-| `plan-form-schema.ts` | `features/subscriptions/schemas/plan-form-schema.ts` | Q7: SPLIT, rupeesToPaise and paiseToRupees → lib/format.ts |
-| `plan-form.tsx` | `features/subscriptions/components/admin/plan-form.tsx` |  |
-| `plans-table.tsx` | `features/subscriptions/components/admin/plans-table.tsx` |  |
-| `platform-finance-view.tsx` | `features/platform-finance/components/platform-finance-view.tsx` |  |
-| `platform-payments.tsx` | `features/platform-finance/components/platform-payments.tsx` |  |
-| `platform-report.tsx` | `features/platform-finance/components/platform-report.tsx` |  |
-| `platform-role-audit.tsx` | `features/access-control/components/platform-role-audit.tsx` |  |
-| `platform-role-form.test.ts` | `features/access-control/components/platform-role-form.test.ts` |  |
-| `platform-role-form.ts` | `features/access-control/components/platform-role-form.ts` |  |
-| `platform-roles-view.tsx` | `features/access-control/components/platform-roles-view.tsx` |  |
-| `platform-settings-form.test.ts` | `features/platform-settings/components/platform-settings-form.test.ts` |  |
-| `platform-settings-form.ts` | `features/platform-settings/components/platform-settings-form.ts` |  |
-| `platform-settings-view.tsx` | `features/platform-settings/components/platform-settings-view.tsx` |  |
-| `platform-settlements.tsx` | `features/platform-finance/components/platform-settlements.tsx` |  |
-| `role-templates-table.tsx` | `features/staff/components/admin/role-templates-table.tsx` |  |
-| `saas-onboarding-form.test.ts` | `features/saas-onboarding/components/saas-onboarding-form.test.ts` |  |
-| `saas-onboarding-form.ts` | `features/saas-onboarding/components/saas-onboarding-form.ts` |  |
-| `saas-onboarding-view.tsx` | `features/saas-onboarding/components/saas-onboarding-view.tsx` |  |
-| `security-audit-access.tsx` | `features/security-audit/components/security-audit-access.tsx` |  |
-| `security-audit-form.test.ts` | `features/security-audit/components/security-audit-form.test.ts` |  |
-| `security-audit-form.ts` | `features/security-audit/components/security-audit-form.ts` |  |
-| `security-audit-log.tsx` | `features/security-audit/components/security-audit-log.tsx` |  |
-| `subscription-actions.test.ts` | `features/subscriptions/components/admin/subscription-actions.test.ts` |  |
-| `subscription-actions.ts` | `features/subscriptions/components/admin/subscription-actions.ts` |  |
-| `subscriptions-table.tsx` | `features/subscriptions/components/admin/subscriptions-table.tsx` |  |
-| `subscriptions-view.tsx` | `features/subscriptions/components/admin/subscriptions-view.tsx` |  |
-| `support-form.test.ts` | `features/platform-support/components/support-form.test.ts` |  |
-| `support-form.ts` | `features/platform-support/components/support-form.ts` |  |
-| `support-gym-select.tsx` | `features/platform-support/components/support-gym-select.tsx` |  |
-| `support-knowledge.tsx` | `features/platform-support/components/support-knowledge.tsx` |  |
-| `support-organization.tsx` | `features/platform-support/components/support-organization.tsx` |  |
-| `support-publishing.tsx` | `features/platform-support/components/support-publishing.tsx` |  |
-| `support-tickets.tsx` | `features/platform-support/components/support-tickets.tsx` |  |
-| `technical-monitoring.tsx` | `features/technical-operations/components/technical-monitoring.tsx` |  |
-| `technical-operations-form.test.ts` | `features/technical-operations/components/technical-operations-form.test.ts` |  |
-| `technical-operations-form.ts` | `features/technical-operations/components/technical-operations-form.ts` |  |
-| `technical-records.tsx` | `features/technical-operations/components/technical-records.tsx` |  |
-| `template-changes.test.ts` | `features/staff/components/admin/template-changes.test.ts` |  |
-| `template-changes.ts` | `features/staff/components/admin/template-changes.ts` |  |
-| `user-profile-panels.tsx` | `features/users/components/user-profile-panels.tsx` |  |
-| `user-profile.tsx` | `features/users/components/user-profile.tsx` |  |
-| `user-role-dialog.test.tsx` | `features/users/components/user-role-dialog.test.tsx` |  |
-| `user-role-dialog.tsx` | `features/users/components/user-role-dialog.tsx` |  |
-| `users-table.tsx` | `features/users/components/users-table.tsx` |  |
-| `users-view.tsx` | `features/users/components/users-view.tsx` |  |
-| `website-form.test.ts` | `features/platform-website/components/website-form.test.ts` |  |
-| `website-form.ts` | `features/platform-website/components/website-form.ts` |  |
-| `website-settings.tsx` | `features/platform-website/components/website-settings.tsx` |  |
-| `website-templates.tsx` | `features/platform-website/components/website-templates.tsx` |  |
+| Source | Destination | Moved | Note |
+| --- | --- | --- | --- |
+| `admin-dashboard-panel.tsx` | `components/layout/admin-dashboard-panel.tsx` | Phase 2 | domain-free panel used by admin-dashboard and operations: moved down |
+| `admin-dashboard.tsx` | `features/admin-dashboard/components/admin-dashboard.tsx` |  |  |
+| `assignable-roles.test.ts` | `features/users/components/assignable-roles.test.ts` |  |  |
+| `assignable-roles.ts` | `features/users/components/assignable-roles.ts` |  |  |
+| `audit-detail.test.ts` | `features/audit-log/components/audit-detail.test.ts` |  |  |
+| `audit-detail.ts` | `features/audit-log/components/audit-detail.ts` |  |  |
+| `audit-log-table.tsx` | `features/audit-log/components/audit-log-table.tsx` |  |  |
+| `communication-analytics.tsx` | `features/communications/components/admin/communication-analytics.tsx` |  |  |
+| `communication-overview.tsx` | `features/communications/components/admin/communication-overview.tsx` |  |  |
+| `communications-model.test.ts` | `features/communications/components/admin/communications-model.test.ts` |  |  |
+| `communications-model.ts` | `features/communications/components/admin/communications-model.ts` |  |  |
+| `communications-view.tsx` | `features/communications/components/admin/communications-view.tsx` |  |  |
+| `dashboard-links.test.ts` | `features/admin-dashboard/components/dashboard-links.test.ts` |  |  |
+| `dashboard-links.ts` | `features/admin-dashboard/components/dashboard-links.ts` |  |  |
+| `dashboard-summary.test.ts` | `features/admin-dashboard/components/dashboard-summary.test.ts` |  |  |
+| `dashboard-summary.ts` | `features/admin-dashboard/components/dashboard-summary.ts` |  |  |
+| `deactivate-plan-dialog.tsx` | `features/subscriptions/components/admin/deactivate-plan-dialog.tsx` |  |  |
+| `entitlement-actions.test.ts` | `features/organizations/components/entitlement-actions.test.ts` |  |  |
+| `entitlement-actions.ts` | `features/organizations/components/entitlement-actions.ts` |  |  |
+| `fail-subscription-dialog.tsx` | `features/subscriptions/components/admin/fail-subscription-dialog.tsx` |  |  |
+| `finance-kpis.tsx` | `features/platform-finance/components/finance-kpis.tsx` |  |  |
+| `finance-model.test.ts` | `features/platform-finance/components/finance-model.test.ts` |  |  |
+| `finance-model.ts` | `features/platform-finance/components/finance-model.ts` |  |  |
+| `finance-panel.tsx` | `features/platform-finance/components/finance-panel.tsx` |  |  |
+| `finance-toolbar.tsx` | `features/platform-finance/components/finance-toolbar.tsx` |  |  |
+| `gym-features.tsx` | `features/organizations/components/gym-features.tsx` |  |  |
+| `mark-paid-dialog.tsx` | `features/subscriptions/components/admin/mark-paid-dialog.tsx` |  |  |
+| `message-template-dialog.tsx` | `features/communications/components/admin/message-template-dialog.tsx` |  |  |
+| `message-template-form-schema.test.ts` | `features/communications/schemas/message-template-form-schema.test.ts` |  |  |
+| `message-template-form-schema.ts` | `features/communications/schemas/message-template-form-schema.ts` |  |  |
+| `message-template-form.tsx` | `features/communications/components/admin/message-template-form.tsx` |  |  |
+| `message-templates-table.tsx` | `features/communications/components/admin/message-templates-table.tsx` |  |  |
+| `operations-dashboard.tsx` | `features/operations/components/operations-dashboard.tsx` |  |  |
+| `operations-model.test.ts` | `features/operations/components/operations-model.test.ts` |  |  |
+| `operations-model.ts` | `features/operations/components/operations-model.ts` |  |  |
+| `organization-actions.test.ts` | `features/organizations/components/organization-actions.test.ts` |  |  |
+| `organization-actions.ts` | `features/organizations/components/organization-actions.ts` |  |  |
+| `organization-create-form.tsx` | `features/organizations/components/organization-create-form.tsx` |  |  |
+| `organization-dialogs.tsx` | `features/organizations/components/organization-dialogs.tsx` |  |  |
+| `organization-entitlement.tsx` | `features/organizations/components/organization-entitlement.tsx` |  |  |
+| `organization-list.tsx` | `features/organizations/components/organization-list.tsx` |  |  |
+| `organization-profile.tsx` | `features/organizations/components/organization-profile.tsx` |  |  |
+| `organization-website.tsx` | `features/platform-website/components/organization-website.tsx` |  |  |
+| `owner-admin.test.ts` | `features/users/components/owner-admin.test.ts` |  |  |
+| `owner-admin.ts` | `features/users/components/owner-admin.ts` |  |  |
+| `owner-create-form.tsx` | `features/users/components/owner-create-form.tsx` |  |  |
+| `owner-list.tsx` | `features/users/components/owner-list.tsx` |  |  |
+| `permission-groups.tsx` | `features/access-control/components/permission-groups.tsx` |  |  |
+| `plan-dialog.tsx` | `features/subscriptions/components/admin/plan-dialog.tsx` |  |  |
+| `plan-form-schema.test.ts` | `features/subscriptions/schemas/plan-form-schema.test.ts` |  |  |
+| `plan-form-schema.ts` | `features/subscriptions/schemas/plan-form-schema.ts` | Phase 2 (split: rupee helpers) | Q7: SPLIT, rupeesToPaise and paiseToRupees → lib/format.ts |
+| `plan-form.tsx` | `features/subscriptions/components/admin/plan-form.tsx` |  |  |
+| `plans-table.tsx` | `features/subscriptions/components/admin/plans-table.tsx` |  |  |
+| `platform-finance-view.tsx` | `features/platform-finance/components/platform-finance-view.tsx` |  |  |
+| `platform-payments.tsx` | `features/platform-finance/components/platform-payments.tsx` |  |  |
+| `platform-report.tsx` | `features/platform-finance/components/platform-report.tsx` |  |  |
+| `platform-role-audit.tsx` | `features/access-control/components/platform-role-audit.tsx` |  |  |
+| `platform-role-form.test.ts` | `features/access-control/components/platform-role-form.test.ts` |  |  |
+| `platform-role-form.ts` | `features/access-control/components/platform-role-form.ts` |  |  |
+| `platform-roles-view.tsx` | `features/access-control/components/platform-roles-view.tsx` |  |  |
+| `platform-settings-form.test.ts` | `features/platform-settings/components/platform-settings-form.test.ts` |  |  |
+| `platform-settings-form.ts` | `features/platform-settings/components/platform-settings-form.ts` |  |  |
+| `platform-settings-view.tsx` | `features/platform-settings/components/platform-settings-view.tsx` |  |  |
+| `platform-settlements.tsx` | `features/platform-finance/components/platform-settlements.tsx` |  |  |
+| `role-templates-table.tsx` | `features/staff/components/admin/role-templates-table.tsx` |  |  |
+| `saas-onboarding-form.test.ts` | `features/saas-onboarding/components/saas-onboarding-form.test.ts` |  |  |
+| `saas-onboarding-form.ts` | `features/saas-onboarding/components/saas-onboarding-form.ts` |  |  |
+| `saas-onboarding-view.tsx` | `features/saas-onboarding/components/saas-onboarding-view.tsx` |  |  |
+| `security-audit-access.tsx` | `features/security-audit/components/security-audit-access.tsx` |  |  |
+| `security-audit-form.test.ts` | `features/security-audit/components/security-audit-form.test.ts` |  |  |
+| `security-audit-form.ts` | `features/security-audit/components/security-audit-form.ts` |  |  |
+| `security-audit-log.tsx` | `features/security-audit/components/security-audit-log.tsx` |  |  |
+| `subscription-actions.test.ts` | `features/subscriptions/components/admin/subscription-actions.test.ts` |  |  |
+| `subscription-actions.ts` | `features/subscriptions/components/admin/subscription-actions.ts` |  |  |
+| `subscriptions-table.tsx` | `features/subscriptions/components/admin/subscriptions-table.tsx` |  |  |
+| `subscriptions-view.tsx` | `features/subscriptions/components/admin/subscriptions-view.tsx` |  |  |
+| `support-form.test.ts` | `features/platform-support/components/support-form.test.ts` |  |  |
+| `support-form.ts` | `features/platform-support/components/support-form.ts` |  |  |
+| `support-gym-select.tsx` | `features/platform-support/components/support-gym-select.tsx` |  |  |
+| `support-knowledge.tsx` | `features/platform-support/components/support-knowledge.tsx` |  |  |
+| `support-organization.tsx` | `features/platform-support/components/support-organization.tsx` |  |  |
+| `support-publishing.tsx` | `features/platform-support/components/support-publishing.tsx` |  |  |
+| `support-tickets.tsx` | `features/platform-support/components/support-tickets.tsx` |  |  |
+| `technical-monitoring.tsx` | `features/technical-operations/components/technical-monitoring.tsx` |  |  |
+| `technical-operations-form.test.ts` | `features/technical-operations/components/technical-operations-form.test.ts` |  |  |
+| `technical-operations-form.ts` | `features/technical-operations/components/technical-operations-form.ts` |  |  |
+| `technical-records.tsx` | `features/technical-operations/components/technical-records.tsx` |  |  |
+| `template-changes.test.ts` | `features/staff/components/admin/template-changes.test.ts` |  |  |
+| `template-changes.ts` | `features/staff/components/admin/template-changes.ts` |  |  |
+| `user-profile-panels.tsx` | `features/users/components/user-profile-panels.tsx` |  |  |
+| `user-profile.tsx` | `features/users/components/user-profile.tsx` |  |  |
+| `user-role-dialog.test.tsx` | `features/users/components/user-role-dialog.test.tsx` |  |  |
+| `user-role-dialog.tsx` | `features/users/components/user-role-dialog.tsx` |  |  |
+| `users-table.tsx` | `features/users/components/users-table.tsx` |  |  |
+| `users-view.tsx` | `features/users/components/users-view.tsx` |  |  |
+| `website-form.test.ts` | `features/platform-website/components/website-form.test.ts` |  |  |
+| `website-form.ts` | `features/platform-website/components/website-form.ts` |  |  |
+| `website-settings.tsx` | `features/platform-website/components/website-settings.tsx` |  |  |
+| `website-templates.tsx` | `features/platform-website/components/website-templates.tsx` |  |  |
 
 ### 4.3 `components/marketplace` (47 files)
 
-| Source | Destination | Note |
-| --- | --- | --- |
-| `addon-form.test.ts` | `features/marketplace/addon/components/addon-form.test.ts` |  |
-| `addon-form.ts` | `features/marketplace/addon/components/addon-form.ts` |  |
-| `addon-summary.tsx` | `features/marketplace/addon/components/addon-summary.tsx` |  |
-| `admin-addon-catalog.tsx` | `features/marketplace/addon/components/admin-addon-catalog.tsx` |  |
-| `admin-categories.tsx` | `features/marketplace/catalog/components/admin-categories.tsx` |  |
-| `admin-complaints.tsx` | `features/marketplace/support/components/admin-complaints.tsx` |  |
-| `admin-gym-addon.tsx` | `features/marketplace/addon/components/admin-gym-addon.tsx` |  |
-| `admin-gyms.tsx` | `features/marketplace/admin/components/admin-gyms.tsx` |  |
-| `admin-history.tsx` | `features/marketplace/admin/components/admin-history.tsx` |  |
-| `admin-payment-reviews.tsx` | `features/marketplace/payments/components/admin-payment-reviews.tsx` |  |
-| `admin-policies.tsx` | `features/marketplace/catalog/components/admin-policies.tsx` |  |
-| `admin-products.tsx` | `features/marketplace/catalog/components/admin-products.tsx` |  |
-| `admin-settings.tsx` | `features/marketplace/admin/components/admin-settings.tsx` |  |
-| `cancellation-detail.tsx` | `features/marketplace/support/components/cancellation-detail.tsx` |  |
-| `cancellations.tsx` | `features/marketplace/support/components/cancellations.tsx` |  |
-| `catalog-editor.tsx` | `features/marketplace/catalog/components/catalog-editor.tsx` |  |
-| `catalog-form.test.ts` | `features/marketplace/catalog/components/catalog-form.test.ts` |  |
-| `catalog-form.ts` | `features/marketplace/catalog/components/catalog-form.ts` |  |
-| `complaint-clocks.tsx` | `features/marketplace/support/components/complaint-clocks.tsx` |  |
-| `complaints.tsx` | `features/marketplace/support/components/complaints.tsx` |  |
-| `counter-desk.tsx` | `features/marketplace/pickups/components/counter-desk.tsx` |  |
-| `counter-queue.tsx` | `features/marketplace/pickups/components/counter-queue.tsx` |  |
-| `counter-receipt.tsx` | `features/marketplace/pickups/components/counter-receipt.tsx` |  |
-| `inventory-view.tsx` | `features/marketplace/inventory/components/inventory-view.tsx` |  |
-| `marketplace-audit.tsx` | `features/marketplace/activity/components/marketplace-audit.tsx` |  |
-| `marketplace-form.test.ts` | `features/marketplace/shared/components/marketplace-form.test.ts` |  |
-| `marketplace-form.ts` | `features/marketplace/shared/components/marketplace-form.ts` |  |
-| `marketplace-notifications.tsx` | `features/marketplace/activity/components/marketplace-notifications.tsx` |  |
-| `marketplace-report.tsx` | `features/marketplace/activity/components/marketplace-report.tsx` |  |
-| `marketplace-screen.tsx` | `features/marketplace/shared/components/marketplace-screen.tsx` |  |
-| `owner-addon.tsx` | `features/marketplace/addon/components/owner-addon.tsx` |  |
-| `owner-products.tsx` | `features/marketplace/catalog/components/owner-products.tsx` |  |
-| `owner-status.tsx` | `features/marketplace/shared/components/owner-status.tsx` |  |
-| `owner-upi-screen.tsx` | `features/marketplace/payments/components/owner-upi-screen.tsx` |  |
-| `payment-detail.tsx` | `features/marketplace/payments/components/payment-detail.tsx` |  |
-| `payment-instructions.tsx` | `features/marketplace/payments/components/payment-instructions.tsx` |  |
-| `payment-queue.tsx` | `features/marketplace/payments/components/payment-queue.tsx` |  |
-| `private-image.tsx` | `features/marketplace/shared/components/private-image.tsx` |  |
-| `product-request-detail.tsx` | `features/marketplace/support/components/product-request-detail.tsx` |  |
-| `product-requests.tsx` | `features/marketplace/support/components/product-requests.tsx` |  |
-| `product-reservations.tsx` | `features/marketplace/reservations/components/product-reservations.tsx` |  |
-| `reason-dialog.tsx` | `features/marketplace/support/components/reason-dialog.tsx` |  |
-| `restrictions.tsx` | `features/marketplace/shared/components/restrictions.tsx` |  |
-| `seller-form.test.ts` | `features/marketplace/seller/components/seller-form.test.ts` |  |
-| `seller-form.ts` | `features/marketplace/seller/components/seller-form.ts` |  |
-| `seller-profile.tsx` | `features/marketplace/seller/components/seller-profile.tsx` |  |
-| `upi-payment-form.tsx` | `features/marketplace/payments/components/upi-payment-form.tsx` |  |
+| Source | Destination | Moved | Note |
+| --- | --- | --- | --- |
+| `addon-form.test.ts` | `features/marketplace/addon/components/addon-form.test.ts` |  |  |
+| `addon-form.ts` | `features/marketplace/addon/components/addon-form.ts` |  |  |
+| `addon-summary.tsx` | `features/marketplace/addon/components/addon-summary.tsx` |  |  |
+| `admin-addon-catalog.tsx` | `features/marketplace/addon/components/admin-addon-catalog.tsx` |  |  |
+| `admin-categories.tsx` | `features/marketplace/catalog/components/admin-categories.tsx` |  |  |
+| `admin-complaints.tsx` | `features/marketplace/support/components/admin-complaints.tsx` |  |  |
+| `admin-gym-addon.tsx` | `features/marketplace/addon/components/admin-gym-addon.tsx` |  |  |
+| `admin-gyms.tsx` | `features/marketplace/admin/components/admin-gyms.tsx` |  |  |
+| `admin-history.tsx` | `features/marketplace/admin/components/admin-history.tsx` |  |  |
+| `admin-payment-reviews.tsx` | `features/marketplace/payments/components/admin-payment-reviews.tsx` |  |  |
+| `admin-policies.tsx` | `features/marketplace/catalog/components/admin-policies.tsx` |  |  |
+| `admin-products.tsx` | `features/marketplace/catalog/components/admin-products.tsx` |  |  |
+| `admin-settings.tsx` | `features/marketplace/admin/components/admin-settings.tsx` |  |  |
+| `cancellation-detail.tsx` | `features/marketplace/support/components/cancellation-detail.tsx` |  |  |
+| `cancellations.tsx` | `features/marketplace/support/components/cancellations.tsx` |  |  |
+| `catalog-editor.tsx` | `features/marketplace/catalog/components/catalog-editor.tsx` |  |  |
+| `catalog-form.test.ts` | `features/marketplace/catalog/components/catalog-form.test.ts` |  |  |
+| `catalog-form.ts` | `features/marketplace/catalog/components/catalog-form.ts` |  |  |
+| `complaint-clocks.tsx` | `features/marketplace/support/components/complaint-clocks.tsx` |  |  |
+| `complaints.tsx` | `features/marketplace/support/components/complaints.tsx` |  |  |
+| `counter-desk.tsx` | `features/marketplace/pickups/components/counter-desk.tsx` |  |  |
+| `counter-queue.tsx` | `features/marketplace/pickups/components/counter-queue.tsx` |  |  |
+| `counter-receipt.tsx` | `features/marketplace/pickups/components/counter-receipt.tsx` |  |  |
+| `inventory-view.tsx` | `features/marketplace/inventory/components/inventory-view.tsx` |  |  |
+| `marketplace-audit.tsx` | `features/marketplace/activity/components/marketplace-audit.tsx` |  |  |
+| `marketplace-form.test.ts` | `features/marketplace/shared/components/marketplace-form.test.ts` |  |  |
+| `marketplace-form.ts` | `features/marketplace/shared/components/marketplace-form.ts` |  |  |
+| `marketplace-notifications.tsx` | `features/marketplace/activity/components/marketplace-notifications.tsx` |  |  |
+| `marketplace-report.tsx` | `features/marketplace/activity/components/marketplace-report.tsx` |  |  |
+| `marketplace-screen.tsx` | `features/marketplace/shared/components/marketplace-screen.tsx` |  |  |
+| `owner-addon.tsx` | `features/marketplace/addon/components/owner-addon.tsx` |  |  |
+| `owner-products.tsx` | `features/marketplace/catalog/components/owner-products.tsx` |  |  |
+| `owner-status.tsx` | `features/marketplace/shared/components/owner-status.tsx` |  |  |
+| `owner-upi-screen.tsx` | `features/marketplace/payments/components/owner-upi-screen.tsx` |  |  |
+| `payment-detail.tsx` | `features/marketplace/payments/components/payment-detail.tsx` |  |  |
+| `payment-instructions.tsx` | `features/marketplace/payments/components/payment-instructions.tsx` |  |  |
+| `payment-queue.tsx` | `features/marketplace/payments/components/payment-queue.tsx` |  |  |
+| `private-image.tsx` | `features/marketplace/shared/components/private-image.tsx` |  |  |
+| `product-request-detail.tsx` | `features/marketplace/support/components/product-request-detail.tsx` |  |  |
+| `product-requests.tsx` | `features/marketplace/support/components/product-requests.tsx` |  |  |
+| `product-reservations.tsx` | `features/marketplace/reservations/components/product-reservations.tsx` |  |  |
+| `reason-dialog.tsx` | `features/marketplace/support/components/reason-dialog.tsx` |  |  |
+| `restrictions.tsx` | `features/marketplace/shared/components/restrictions.tsx` |  |  |
+| `seller-form.test.ts` | `features/marketplace/seller/components/seller-form.test.ts` |  |  |
+| `seller-form.ts` | `features/marketplace/seller/components/seller-form.ts` |  |  |
+| `seller-profile.tsx` | `features/marketplace/seller/components/seller-profile.tsx` |  |  |
+| `upi-payment-form.tsx` | `features/marketplace/payments/components/upi-payment-form.tsx` |  |  |
 
 ### 4.4 `components/auth` (10 files)
 
-| Source | Destination | Note |
-| --- | --- | --- |
-| `auth-card.tsx` | `features/auth/components/auth-card.tsx` |  |
-| `auth-forms.test.tsx` | `features/auth/components/auth-forms.test.tsx` |  |
-| `forgot-password-form.tsx` | `features/auth/components/forgot-password-form.tsx` |  |
-| `password-field.tsx` | `features/auth/components/password-field.tsx` |  |
-| `redirect-if-signed-in.tsx` | `features/auth/components/redirect-if-signed-in.tsx` |  |
-| `register-form.tsx` | `features/auth/components/register-form.tsx` |  |
-| `reset-password-form.tsx` | `features/auth/components/reset-password-form.tsx` |  |
-| `session-expired-dialog.test.tsx` | `features/auth/components/session-expired-dialog.test.tsx` |  |
-| `session-expired-dialog.tsx` | `features/auth/components/session-expired-dialog.tsx` |  |
-| `sign-in-form.tsx` | `features/auth/components/sign-in-form.tsx` |  |
+| Source | Destination | Moved | Note |
+| --- | --- | --- | --- |
+| `auth-card.tsx` | `features/auth/components/auth-card.tsx` |  |  |
+| `auth-forms.test.tsx` | `features/auth/components/auth-forms.test.tsx` |  |  |
+| `forgot-password-form.tsx` | `features/auth/components/forgot-password-form.tsx` |  |  |
+| `password-field.tsx` | `features/auth/components/password-field.tsx` |  |  |
+| `redirect-if-signed-in.tsx` | `features/auth/components/redirect-if-signed-in.tsx` |  |  |
+| `register-form.tsx` | `features/auth/components/register-form.tsx` |  |  |
+| `reset-password-form.tsx` | `features/auth/components/reset-password-form.tsx` |  |  |
+| `session-expired-dialog.test.tsx` | `features/auth/components/session-expired-dialog.test.tsx` |  |  |
+| `session-expired-dialog.tsx` | `features/auth/components/session-expired-dialog.tsx` |  |  |
+| `sign-in-form.tsx` | `features/auth/components/sign-in-form.tsx` |  |  |
 
 ### 4.5 `components/public` (6 files)
 
-| Source | Destination | Note |
-| --- | --- | --- |
-| `gym-site.test.tsx` | `features/gym-website/components/public/gym-site.test.tsx` |  |
-| `gym-site.tsx` | `features/gym-website/components/public/gym-site.tsx` |  |
-| `public-content.test.ts` | `features/gym-website/components/public/public-content.test.ts` |  |
-| `public-content.ts` | `features/gym-website/components/public/public-content.ts` |  |
-| `website-enquiry-form.tsx` | `features/gym-website/components/public/website-enquiry-form.tsx` |  |
-| `website-trial-form.tsx` | `features/gym-website/components/public/website-trial-form.tsx` |  |
+| Source | Destination | Moved | Note |
+| --- | --- | --- | --- |
+| `gym-site.test.tsx` | `features/gym-website/components/public/gym-site.test.tsx` |  |  |
+| `gym-site.tsx` | `features/gym-website/components/public/gym-site.tsx` |  |  |
+| `public-content.test.ts` | `features/gym-website/components/public/public-content.test.ts` |  |  |
+| `public-content.ts` | `features/gym-website/components/public/public-content.ts` |  |  |
+| `website-enquiry-form.tsx` | `features/gym-website/components/public/website-enquiry-form.tsx` |  |  |
+| `website-trial-form.tsx` | `features/gym-website/components/public/website-trial-form.tsx` |  |  |
 
 ### 4.6 `components/finance` (11 files)
 
-| Source | Destination | Note |
-| --- | --- | --- |
-| `cashflow-chart.tsx` | `features/gym-finance/components/cashflow-chart.tsx` | Q5 (plan: components/charts) |
-| `dashboard-model.test.ts` | `features/gym-finance/components/dashboard-model.test.ts` | domain part of components/finance |
-| `dashboard-model.ts` | `features/gym-finance/components/dashboard-model.ts` | domain part of components/finance |
-| `date-range-fields.tsx` | `components/charts/date-range-fields.tsx` |  |
-| `date-range-picker.tsx` | `components/charts/date-range-picker.tsx` |  |
-| `figure-list.tsx` | `components/charts/figure-list.tsx` |  |
-| `finance-section.tsx` | `features/gym-finance/components/finance-section.tsx` | domain part of components/finance |
-| `labels.ts` | `features/gym-finance/constants.ts` | SPLIT: chargeStatusLabel → features/platform-finance/constants.ts |
-| `ledger-view.test.ts` | `features/gym-finance/components/ledger-view.test.ts` | domain part of components/finance |
-| `ledger-view.ts` | `features/gym-finance/components/ledger-view.ts` | domain part of components/finance |
-| `method-breakdown.tsx` | `features/gym-finance/components/method-breakdown.tsx` | Q5 (plan: components/charts) |
+| Source | Destination | Moved | Note |
+| --- | --- | --- | --- |
+| `cashflow-chart.tsx` | `features/gym-finance/components/cashflow-chart.tsx` |  | Q5 (plan: components/charts) |
+| `dashboard-model.test.ts` | `features/gym-finance/components/dashboard-model.test.ts` |  | domain part of components/finance |
+| `dashboard-model.ts` | `features/gym-finance/components/dashboard-model.ts` |  | domain part of components/finance |
+| `date-range-fields.tsx` | `components/charts/date-range-fields.tsx` | Phase 2 |  |
+| `date-range-picker.tsx` | `components/charts/date-range-picker.tsx` | Phase 2 |  |
+| `figure-list.tsx` | `components/charts/figure-list.tsx` | Phase 2 |  |
+| `finance-section.tsx` | `features/gym-finance/components/finance-section.tsx` |  | domain part of components/finance |
+| `labels.ts` | `features/gym-finance/constants.ts` |  | SPLIT: chargeStatusLabel → features/platform-finance/constants.ts |
+| `ledger-view.test.ts` | `features/gym-finance/components/ledger-view.test.ts` |  | domain part of components/finance |
+| `ledger-view.ts` | `features/gym-finance/components/ledger-view.ts` |  | domain part of components/finance |
+| `method-breakdown.tsx` | `features/gym-finance/components/method-breakdown.tsx` |  | Q5 (plan: components/charts) |
 
 ### 4.7 `components/communications` (1 files)
 
-| Source | Destination | Note |
-| --- | --- | --- |
-| `labels.ts` | `features/communications/constants.ts` |  |
+| Source | Destination | Moved | Note |
+| --- | --- | --- | --- |
+| `labels.ts` | `features/communications/constants.ts` |  |  |
 
 ### 4.8 `components/layout` (20 files)
 
-| Source | Destination | Note |
-| --- | --- | --- |
-| `app-sidebar.tsx` | `features/shell/components/app-sidebar.tsx` | Q3 (plan: stays in components/layout) |
-| `choice-select.tsx` | unchanged |  |
-| `dashboard-shell.tsx` | `features/shell/components/dashboard-shell.tsx` | Q3 (plan: stays in components/layout) |
-| `form-field.tsx` | unchanged |  |
-| `gym-site-link.tsx` | `features/gym-website/components/owner/gym-site-link.tsx` | domain link; also used by platform-website via index.ts |
-| `header.tsx` | `features/shell/components/header.tsx` | Q3 (plan: stays in components/layout) |
-| `list-cursor.ts` | unchanged |  |
-| `load-more-button.tsx` | unchanged |  |
-| `mobile-sidebar.tsx` | `features/shell/components/mobile-sidebar.tsx` | Q3 (plan: stays in components/layout) |
-| `page-controls.tsx` | unchanged |  |
-| `page-header.tsx` | unchanged |  |
-| `page-states.test.tsx` | unchanged |  |
-| `page-states.tsx` | unchanged |  |
-| `status-pill.tsx` | unchanged |  |
-| `status-text.tsx` | unchanged |  |
-| `subscription-status-text.tsx` | `features/subscriptions/components/subscription-status-text.tsx` | subscription domain; used by owner and admin subscription screens |
-| `tab-brand.test.ts` | `features/shell/components/tab-brand.test.ts` | Q3 (plan: stays in components/layout) |
-| `tab-brand.ts` | `features/shell/components/tab-brand.ts` | Q3 (plan: stays in components/layout) |
-| `theme-sync.tsx` | unchanged |  |
-| `theme-toggle.tsx` | unchanged |  |
+| Source | Destination | Moved | Note |
+| --- | --- | --- | --- |
+| `app-sidebar.tsx` | `features/shell/components/app-sidebar.tsx` |  | Q3 (plan: stays in components/layout) |
+| `choice-select.tsx` | unchanged |  |  |
+| `dashboard-shell.tsx` | `features/shell/components/dashboard-shell.tsx` |  | Q3 (plan: stays in components/layout) |
+| `form-field.tsx` | unchanged |  |  |
+| `gym-site-link.tsx` | `features/gym-website/components/owner/gym-site-link.tsx` |  | domain link; also used by platform-website via index.ts |
+| `header.tsx` | `features/shell/components/header.tsx` |  | Q3 (plan: stays in components/layout) |
+| `list-cursor.ts` | unchanged |  |  |
+| `load-more-button.tsx` | unchanged |  |  |
+| `mobile-sidebar.tsx` | `features/shell/components/mobile-sidebar.tsx` |  | Q3 (plan: stays in components/layout) |
+| `page-controls.tsx` | unchanged |  |  |
+| `page-header.tsx` | unchanged |  |  |
+| `page-states.test.tsx` | unchanged |  |  |
+| `page-states.tsx` | unchanged |  |  |
+| `status-pill.tsx` | unchanged |  |  |
+| `status-text.tsx` | unchanged |  |  |
+| `subscription-status-text.tsx` | `features/subscriptions/components/subscription-status-text.tsx` |  | subscription domain; used by owner and admin subscription screens |
+| `tab-brand.test.ts` | `features/shell/components/tab-brand.test.ts` |  | Q3 (plan: stays in components/layout) |
+| `tab-brand.ts` | `features/shell/components/tab-brand.ts` |  | Q3 (plan: stays in components/layout) |
+| `theme-sync.tsx` | unchanged |  |  |
+| `theme-toggle.tsx` | unchanged |  |  |
 
 ### 4.9 `lib/api` (51 files)
 
-| Source | Destination | Note |
-| --- | --- | --- |
-| `attendance.ts` | `features/attendance/api/attendance.fetchers.ts` |  |
-| `audit-log.ts` | `features/audit-log/api/audit-log.fetchers.ts` |  |
-| `auth.ts` | `features/auth/api/auth.fetchers.ts` | SPLIT (Q2): getCurrentUser → lib/session/session.fetchers.ts; signIn, register, signOut and the rest stay |
-| `client.test.ts` | unchanged |  |
-| `client.ts` | unchanged |  |
-| `communications.ts` | `features/communications/api/communications.fetchers.ts` |  |
-| `dashboard.ts` | `features/admin-dashboard/api/admin-dashboard.fetchers.ts` | SPLIT: getDashboard, getDashboardActivity stay; getDashboardOperations → features/operations/api/operations.fetchers.ts |
-| `finance.ts` | `features/gym-finance/api/gym-finance.fetchers.ts` | SPLIT: platform payments/refund/failed/settlements/report → features/platform-finance/api/platform-finance.fetchers.ts |
-| `gym-configuration.ts` | `features/gym-setup/api/gym-configuration.fetchers.ts` |  |
-| `gym-overview.ts` | `features/owner-dashboard/api/gym-overview.fetchers.ts` |  |
-| `gym-permissions.ts` | `features/organizations/api/gym-permissions.fetchers.ts` |  |
-| `gym-website.ts` | `features/gym-website/api/gym-website.fetchers.ts` |  |
-| `gyms.ts` | `features/gym-setup/api/gyms.fetchers.ts` |  |
-| `leads.ts` | `features/leads/api/leads.fetchers.ts` | SPLIT: submitWebsiteEnquiry, submitWebsiteTrial → features/gym-website/api/public-website.fetchers.ts |
-| `marketing.ts` | `features/marketing/api/marketing.fetchers.ts` |  |
-| `marketplace-activity.ts` | `features/marketplace/activity/api/activity.fetchers.ts` |  |
-| `marketplace-addon.ts` | `features/marketplace/addon/api/addon.fetchers.ts` |  |
-| `marketplace-catalog.ts` | `features/marketplace/catalog/api/catalog.fetchers.ts` |  |
-| `marketplace-inventory.ts` | `features/marketplace/inventory/api/inventory.fetchers.ts` |  |
-| `marketplace-payments.ts` | `features/marketplace/payments/api/payments.fetchers.ts` |  |
-| `marketplace-pickups.ts` | `features/marketplace/pickups/api/pickups.fetchers.ts` |  |
-| `marketplace-reservations.ts` | `features/marketplace/reservations/api/reservations.fetchers.ts` |  |
-| `marketplace-seller.ts` | `features/marketplace/seller/api/seller.fetchers.ts` |  |
-| `marketplace-support.ts` | `features/marketplace/support/api/support.fetchers.ts` |  |
-| `marketplace.ts` | `features/marketplace/admin/api/admin.fetchers.ts` | SPLIT across catalog, shared and reservations; 3 unused product wrappers deleted (5.3) |
-| `member-support.ts` | `features/member-support/api/member-support.fetchers.ts` |  |
-| `members.ts` | `features/members/api/members.fetchers.ts` | SPLIT: assign/renew/switch/freeze/unfreeze/leave/restore → features/members/api/memberships.fetchers.ts (Q4; plan: features/memberships) |
-| `membership-products.ts` | `features/members/api/membership-products.fetchers.ts` | Q4 (plan: features/memberships) |
-| `membership-records.ts` | `features/members/api/membership-records.fetchers.ts` | Q4 (plan: features/memberships) |
-| `organizations.ts` | `features/organizations/api/organizations.fetchers.ts` |  |
-| `owner-profile.ts` | `features/gym-setup/api/owner-profile.fetchers.ts` |  |
-| `pages.test.ts` | unchanged |  |
-| `pages.ts` | unchanged |  |
-| `plans.ts` | `features/subscriptions/api/plans.fetchers.ts` |  |
-| `platform-roles.ts` | `features/access-control/api/platform-roles.fetchers.ts` |  |
-| `platform-settings.ts` | `features/platform-settings/api/platform-settings.fetchers.ts` |  |
-| `query-keys.ts` | `lib/api/query-key-roots.ts` | SPLIT: roots stay here, sub-keys to each feature's keys.ts |
-| `query-retry.test.ts` | unchanged |  |
-| `query-retry.ts` | unchanged |  |
-| `reports.ts` | `features/reports/api/reports.fetchers.ts` |  |
-| `retry-after.test.ts` | unchanged |  |
-| `retry-after.ts` | unchanged |  |
-| `roles.ts` | `features/access-control/api/roles.fetchers.ts` |  |
-| `saas-onboarding.ts` | `features/saas-onboarding/api/saas-onboarding.fetchers.ts` |  |
-| `security-audit.ts` | `features/security-audit/api/security-audit.fetchers.ts` |  |
-| `staff.ts` | `features/staff/api/staff.fetchers.ts` |  |
-| `subscriptions.ts` | `features/subscriptions/api/subscriptions.fetchers.ts` |  |
-| `support.ts` | `features/platform-support/api/support.fetchers.ts` |  |
-| `technical-operations.ts` | `features/technical-operations/api/technical-operations.fetchers.ts` |  |
-| `users.ts` | `features/users/api/users.fetchers.ts` |  |
-| `websites.ts` | `features/platform-website/api/websites.fetchers.ts` |  |
+| Source | Destination | Moved | Note |
+| --- | --- | --- | --- |
+| `attendance.ts` | `features/attendance/api/attendance.fetchers.ts` |  |  |
+| `audit-log.ts` | `features/audit-log/api/audit-log.fetchers.ts` |  |  |
+| `auth.ts` | `features/auth/api/auth.fetchers.ts` | Phase 2 (split: getCurrentUser) | SPLIT (Q2): getCurrentUser → lib/session/session.fetchers.ts; signIn, register, signOut and the rest stay |
+| `client.test.ts` | unchanged |  |  |
+| `client.ts` | unchanged |  |  |
+| `communications.ts` | `features/communications/api/communications.fetchers.ts` |  |  |
+| `dashboard.ts` | `features/admin-dashboard/api/admin-dashboard.fetchers.ts` |  | SPLIT: getDashboard, getDashboardActivity stay; getDashboardOperations → features/operations/api/operations.fetchers.ts |
+| `finance.ts` | `features/gym-finance/api/gym-finance.fetchers.ts` |  | SPLIT: platform payments/refund/failed/settlements/report → features/platform-finance/api/platform-finance.fetchers.ts |
+| `gym-configuration.ts` | `features/gym-setup/api/gym-configuration.fetchers.ts` |  |  |
+| `gym-overview.ts` | `features/owner-dashboard/api/gym-overview.fetchers.ts` |  |  |
+| `gym-permissions.ts` | `features/organizations/api/gym-permissions.fetchers.ts` |  |  |
+| `gym-website.ts` | `features/gym-website/api/gym-website.fetchers.ts` |  |  |
+| `gyms.ts` | `features/gym-setup/api/gyms.fetchers.ts` |  |  |
+| `leads.ts` | `features/leads/api/leads.fetchers.ts` |  | SPLIT: submitWebsiteEnquiry, submitWebsiteTrial → features/gym-website/api/public-website.fetchers.ts |
+| `marketing.ts` | `features/marketing/api/marketing.fetchers.ts` |  |  |
+| `marketplace-activity.ts` | `features/marketplace/activity/api/activity.fetchers.ts` |  |  |
+| `marketplace-addon.ts` | `features/marketplace/addon/api/addon.fetchers.ts` |  |  |
+| `marketplace-catalog.ts` | `features/marketplace/catalog/api/catalog.fetchers.ts` |  |  |
+| `marketplace-inventory.ts` | `features/marketplace/inventory/api/inventory.fetchers.ts` |  |  |
+| `marketplace-payments.ts` | `features/marketplace/payments/api/payments.fetchers.ts` |  |  |
+| `marketplace-pickups.ts` | `features/marketplace/pickups/api/pickups.fetchers.ts` |  |  |
+| `marketplace-reservations.ts` | `features/marketplace/reservations/api/reservations.fetchers.ts` |  |  |
+| `marketplace-seller.ts` | `features/marketplace/seller/api/seller.fetchers.ts` |  |  |
+| `marketplace-support.ts` | `features/marketplace/support/api/support.fetchers.ts` |  |  |
+| `marketplace.ts` | `features/marketplace/admin/api/admin.fetchers.ts` |  | SPLIT across catalog, shared and reservations; 3 unused product wrappers deleted (5.3) |
+| `member-support.ts` | `features/member-support/api/member-support.fetchers.ts` |  |  |
+| `members.ts` | `features/members/api/members.fetchers.ts` |  | SPLIT: assign/renew/switch/freeze/unfreeze/leave/restore → features/members/api/memberships.fetchers.ts (Q4; plan: features/memberships) |
+| `membership-products.ts` | `features/members/api/membership-products.fetchers.ts` |  | Q4 (plan: features/memberships) |
+| `membership-records.ts` | `features/members/api/membership-records.fetchers.ts` |  | Q4 (plan: features/memberships) |
+| `organizations.ts` | `features/organizations/api/organizations.fetchers.ts` |  |  |
+| `owner-profile.ts` | `features/gym-setup/api/owner-profile.fetchers.ts` |  |  |
+| `pages.test.ts` | unchanged |  |  |
+| `pages.ts` | unchanged |  |  |
+| `plans.ts` | `features/subscriptions/api/plans.fetchers.ts` |  |  |
+| `platform-roles.ts` | `features/access-control/api/platform-roles.fetchers.ts` |  |  |
+| `platform-settings.ts` | `features/platform-settings/api/platform-settings.fetchers.ts` |  |  |
+| `query-keys.ts` | `lib/api/query-key-roots.ts` | Phase 2 (roots created) | SPLIT: roots stay here, sub-keys to each feature's keys.ts |
+| `query-retry.test.ts` | unchanged |  |  |
+| `query-retry.ts` | unchanged |  |  |
+| `reports.ts` | `features/reports/api/reports.fetchers.ts` |  |  |
+| `retry-after.test.ts` | unchanged |  |  |
+| `retry-after.ts` | unchanged |  |  |
+| `roles.ts` | `features/access-control/api/roles.fetchers.ts` |  |  |
+| `saas-onboarding.ts` | `features/saas-onboarding/api/saas-onboarding.fetchers.ts` |  |  |
+| `security-audit.ts` | `features/security-audit/api/security-audit.fetchers.ts` |  |  |
+| `staff.ts` | `features/staff/api/staff.fetchers.ts` |  |  |
+| `subscriptions.ts` | `features/subscriptions/api/subscriptions.fetchers.ts` |  |  |
+| `support.ts` | `features/platform-support/api/support.fetchers.ts` |  |  |
+| `technical-operations.ts` | `features/technical-operations/api/technical-operations.fetchers.ts` |  |  |
+| `users.ts` | `features/users/api/users.fetchers.ts` |  |  |
+| `websites.ts` | `features/platform-website/api/websites.fetchers.ts` |  |  |
 
 ### 4.10 `lib/auth` (20 files)
 
-| Source | Destination | Note |
-| --- | --- | --- |
-| `cookie-site.test.ts` | `lib/session/cookie-site.test.ts` |  |
-| `cookie-site.ts` | `lib/session/cookie-site.ts` |  |
-| `flow.test.ts` | `lib/session/flow.test.ts` | Q6: moved whole (plan: split with features/auth) |
-| `flow.ts` | `lib/session/flow.ts` | Q6: moved whole (plan: split with features/auth) |
-| `navigation-roles.test.ts` | `lib/session/navigation-roles.test.ts` |  |
-| `navigation.test.ts` | `lib/session/navigation.test.ts` |  |
-| `navigation.ts` | `lib/session/navigation.ts` |  |
-| `password-rules.test.ts` | `lib/password-rules.test.ts` | Q7 (plan: features/auth) |
-| `password-rules.ts` | `lib/password-rules.ts` | Q7 (plan: features/auth) |
-| `rate-limit.ts` | `lib/api/rate-limit.ts` | Q7 (plan: features/auth) |
-| `server-session.test.ts` | `lib/session/server-session.test.ts` |  |
-| `server-session.ts` | `lib/session/server-session.ts` |  |
-| `session-bounce.ts` | `lib/session/session-bounce.ts` |  |
-| `session-expiry.test.ts` | `lib/session/session-expiry.test.ts` |  |
-| `session-expiry.ts` | `lib/session/session-expiry.ts` |  |
-| `session.test.ts` | `lib/session/session.test.ts` | Q6: moved whole (plan: split with features/auth) |
-| `session.ts` | `lib/session/session.ts` | Q6: moved whole (plan: split with features/auth) |
-| `token.test.ts` | `lib/session/token.test.ts` |  |
-| `token.ts` | `lib/session/token.ts` |  |
-| `unauthorized.ts` | `lib/session/unauthorized.ts` |  |
+| Source | Destination | Moved | Note |
+| --- | --- | --- | --- |
+| `cookie-site.test.ts` | `lib/session/cookie-site.test.ts` |  | **held**: imported by proxy.ts / instrumentation.ts (2.3) |
+| `cookie-site.ts` | `lib/session/cookie-site.ts` |  | **held**: imported by proxy.ts / instrumentation.ts (2.3) |
+| `flow.test.ts` | `lib/session/flow.test.ts` | Phase 2 | Q6: moved whole; splitting the auth UI copy out is a follow-up (10.2) |
+| `flow.ts` | `lib/session/flow.ts` | Phase 2 | Q6: moved whole; splitting the auth UI copy out is a follow-up (10.2) |
+| `navigation-roles.test.ts` | `lib/session/navigation-roles.test.ts` | Phase 2 |  |
+| `navigation.test.ts` | `lib/session/navigation.test.ts` | Phase 2 |  |
+| `navigation.ts` | `lib/session/navigation.ts` | Phase 2 |  |
+| `password-rules.test.ts` | `lib/password-rules.test.ts` | Phase 2 | Q7 (plan: features/auth) |
+| `password-rules.ts` | `lib/password-rules.ts` | Phase 2 | Q7 (plan: features/auth) |
+| `rate-limit.ts` | `lib/api/rate-limit.ts` | Phase 2 | Q7 (plan: features/auth) |
+| `server-session.test.ts` | `lib/session/server-session.test.ts` | Phase 2 |  |
+| `server-session.ts` | `lib/session/server-session.ts` | Phase 2 |  |
+| `session-bounce.ts` | `lib/session/session-bounce.ts` |  | **held**: imported by proxy.ts / instrumentation.ts (2.3) |
+| `session-expiry.test.ts` | `lib/session/session-expiry.test.ts` | Phase 2 |  |
+| `session-expiry.ts` | `lib/session/session-expiry.ts` | Phase 2 |  |
+| `session.test.ts` | `lib/session/session.test.ts` | Phase 2 | Q6: moved whole; splitting the auth UI copy out is a follow-up (10.2) |
+| `session.ts` | `lib/session/session.ts` | Phase 2 | Q6: moved whole; splitting the auth UI copy out is a follow-up (10.2) |
+| `token.test.ts` | `lib/session/token.test.ts` | Phase 2 |  |
+| `token.ts` | `lib/session/token.ts` | Phase 2 |  |
+| `unauthorized.ts` | `lib/session/unauthorized.ts` | Phase 2 |  |
 
 ### 4.11 `lib/marketplace` (22 files)
 
-| Source | Destination | Note |
-| --- | --- | --- |
-| `activity.test.ts` | `features/marketplace/activity/lib/activity.test.ts` |  |
-| `activity.ts` | `features/marketplace/activity/lib/activity.ts` |  |
-| `addon.test.ts` | `features/marketplace/addon/lib/addon.test.ts` |  |
-| `addon.ts` | `features/marketplace/addon/lib/addon.ts` |  |
-| `catalog.test.ts` | `features/marketplace/catalog/lib/catalog.test.ts` |  |
-| `catalog.ts` | `features/marketplace/catalog/lib/catalog.ts` |  |
-| `compliance.test.ts` | `features/marketplace/shared/lib/compliance.test.ts` |  |
-| `compliance.ts` | `features/marketplace/shared/lib/compliance.ts` |  |
-| `counter.test.ts` | `features/marketplace/pickups/lib/counter.test.ts` |  |
-| `counter.ts` | `features/marketplace/pickups/lib/counter.ts` |  |
-| `inventory.test.ts` | `features/marketplace/inventory/lib/inventory.test.ts` |  |
-| `inventory.ts` | `features/marketplace/inventory/lib/inventory.ts` |  |
-| `manual-upi.test.ts` | `features/marketplace/payments/lib/manual-upi.test.ts` |  |
-| `manual-upi.ts` | `features/marketplace/payments/lib/manual-upi.ts` |  |
-| `reservation-flow.test.ts` | `features/marketplace/reservations/lib/reservation-flow.test.ts` |  |
-| `reservation-flow.ts` | `features/marketplace/reservations/lib/reservation-flow.ts` |  |
-| `rules.test.ts` | `features/marketplace/shared/lib/rules.test.ts` |  |
-| `rules.ts` | `features/marketplace/shared/lib/rules.ts` |  |
-| `seller.test.ts` | `features/marketplace/seller/lib/seller.test.ts` |  |
-| `seller.ts` | `features/marketplace/seller/lib/seller.ts` |  |
-| `support.test.ts` | `features/marketplace/support/lib/support.test.ts` |  |
-| `support.ts` | `features/marketplace/support/lib/support.ts` |  |
+| Source | Destination | Moved | Note |
+| --- | --- | --- | --- |
+| `activity.test.ts` | `features/marketplace/activity/lib/activity.test.ts` |  |  |
+| `activity.ts` | `features/marketplace/activity/lib/activity.ts` |  |  |
+| `addon.test.ts` | `features/marketplace/addon/lib/addon.test.ts` |  |  |
+| `addon.ts` | `features/marketplace/addon/lib/addon.ts` |  |  |
+| `catalog.test.ts` | `features/marketplace/catalog/lib/catalog.test.ts` |  |  |
+| `catalog.ts` | `features/marketplace/catalog/lib/catalog.ts` |  |  |
+| `compliance.test.ts` | `features/marketplace/shared/lib/compliance.test.ts` |  |  |
+| `compliance.ts` | `features/marketplace/shared/lib/compliance.ts` |  |  |
+| `counter.test.ts` | `features/marketplace/pickups/lib/counter.test.ts` |  |  |
+| `counter.ts` | `features/marketplace/pickups/lib/counter.ts` |  |  |
+| `inventory.test.ts` | `features/marketplace/inventory/lib/inventory.test.ts` |  |  |
+| `inventory.ts` | `features/marketplace/inventory/lib/inventory.ts` |  |  |
+| `manual-upi.test.ts` | `features/marketplace/payments/lib/manual-upi.test.ts` |  |  |
+| `manual-upi.ts` | `features/marketplace/payments/lib/manual-upi.ts` |  |  |
+| `reservation-flow.test.ts` | `features/marketplace/reservations/lib/reservation-flow.test.ts` |  |  |
+| `reservation-flow.ts` | `features/marketplace/reservations/lib/reservation-flow.ts` |  |  |
+| `rules.test.ts` | `features/marketplace/shared/lib/rules.test.ts` |  |  |
+| `rules.ts` | `features/marketplace/shared/lib/rules.ts` |  |  |
+| `seller.test.ts` | `features/marketplace/seller/lib/seller.test.ts` |  |  |
+| `seller.ts` | `features/marketplace/seller/lib/seller.ts` |  |  |
+| `support.test.ts` | `features/marketplace/support/lib/support.test.ts` |  |  |
+| `support.ts` | `features/marketplace/support/lib/support.ts` |  |  |
 
 ### 4.12 `lib (other)` (15 files)
 
-| Source | Destination | Note |
-| --- | --- | --- |
-| `csv.ts` | unchanged |  |
-| `finance-range.test.ts` | unchanged |  |
-| `finance-range.ts` | unchanged |  |
-| `format.test.ts` | unchanged |  |
-| `format.ts` | unchanged |  |
-| `gym-host.test.ts` | unchanged |  |
-| `gym-host.ts` | unchanged |  |
-| `health.test.ts` | unchanged |  |
-| `health.ts` | unchanged |  |
-| `images/optimize.test.ts` | unchanged |  |
-| `images/optimize.ts` | unchanged |  |
-| `security-headers.test.ts` | unchanged |  |
-| `security-headers.ts` | unchanged |  |
-| `theme.ts` | unchanged |  |
-| `utils.ts` | unchanged |  |
+| Source | Destination | Moved | Note |
+| --- | --- | --- | --- |
+| `csv.ts` | unchanged |  |  |
+| `finance-range.test.ts` | unchanged |  |  |
+| `finance-range.ts` | unchanged |  |  |
+| `format.test.ts` | unchanged |  |  |
+| `format.ts` | unchanged |  |  |
+| `gym-host.test.ts` | unchanged |  |  |
+| `gym-host.ts` | unchanged |  |  |
+| `health.test.ts` | unchanged |  |  |
+| `health.ts` | unchanged |  |  |
+| `images/optimize.test.ts` | unchanged |  |  |
+| `images/optimize.ts` | unchanged |  |  |
+| `security-headers.test.ts` | unchanged |  |  |
+| `security-headers.ts` | unchanged |  |  |
+| `theme.ts` | unchanged |  |  |
+| `utils.ts` | unchanged |  |  |
 
 ### 4.13 `types` (39 files)
 
-| Source | Destination | Note |
-| --- | --- | --- |
-| `attendance.ts` | `features/attendance/types/attendance.ts` |  |
-| `audit-log.ts` | `features/audit-log/types/audit-log.ts` |  |
-| `auth.ts` | `lib/session/types.ts` | Q2 (plan: features/auth) |
-| `communication.ts` | `features/communications/types/communication.ts` |  |
-| `dashboard.ts` | `features/admin-dashboard/types/dashboard.ts` | SPLIT: PlatformStats, DashboardActivity stay; OperationsDashboard, OperationsPlanCount, OperationsActivity, OperationsError → features/operations/types.ts |
-| `finance.ts` | `features/gym-finance/types/finance.ts` | SPLIT: ChargeStatus, CHARGE_STATUSES, PlatformCharge, Settlement*, PlatformReport, PlatformPaymentsResponse → features/platform-finance/types/finance.ts |
-| `gym-configuration.ts` | `features/gym-setup/types/gym-configuration.ts` |  |
-| `gym-overview.ts` | `features/owner-dashboard/types/gym-overview.ts` |  |
-| `gym-permission.ts` | `features/organizations/types/gym-permission.ts` |  |
-| `gym-website.ts` | `features/gym-website/types/gym-website.ts` |  |
-| `gym.ts` | `features/gym-setup/types/gym.ts` |  |
-| `lead.ts` | `features/leads/types/lead.ts` |  |
-| `marketing.ts` | `features/marketing/types/marketing.ts` |  |
-| `marketplace-activity.ts` | `features/marketplace/activity/types.ts` |  |
-| `marketplace-addon.ts` | `features/marketplace/addon/types.ts` |  |
-| `marketplace-inventory.ts` | `features/marketplace/inventory/types.ts` |  |
-| `marketplace-payment.ts` | `features/marketplace/payments/types.ts` |  |
-| `marketplace-pickup.ts` | `features/marketplace/pickups/types.ts` |  |
-| `marketplace-seller.ts` | `features/marketplace/seller/types.ts` |  |
-| `marketplace-support.ts` | `features/marketplace/support/types.ts` |  |
-| `marketplace.ts` | `features/marketplace/shared/types.ts` |  |
-| `member-support.ts` | `features/member-support/types/member-support.ts` |  |
-| `member.ts` | `features/members/types/member.ts` | Q7: SPLIT, PaymentMethod and PAYMENT_METHODS stay in types/payment.ts |
-| `membership-product.ts` | `features/members/types/membership-product.ts` |  |
-| `organization.ts` | `features/organizations/types/organization.ts` |  |
-| `owner.ts` | `features/users/types/owner.ts` |  |
-| `plan.ts` | `features/subscriptions/types/plan.ts` | Q7: SPLIT, PlanLimit stays in types/plan-limit.ts |
-| `platform-role.ts` | `features/access-control/types/platform-role.ts` |  |
-| `platform-settings.ts` | `features/platform-settings/types/platform-settings.ts` |  |
-| `reports.ts` | `features/reports/types/reports.ts` |  |
-| `role.ts` | `features/access-control/types/role.ts` |  |
-| `saas-onboarding.ts` | `features/saas-onboarding/types/saas-onboarding.ts` |  |
-| `security-audit.ts` | `features/security-audit/types/security-audit.ts` |  |
-| `staff.ts` | `features/staff/types/staff.ts` |  |
-| `subscription.ts` | `features/subscriptions/types/subscription.ts` |  |
-| `support.ts` | `features/platform-support/types/support.ts` |  |
-| `technical-operations.ts` | `features/technical-operations/types/technical-operations.ts` |  |
-| `user.ts` | `features/users/types/user.ts` |  |
-| `website.ts` | `features/platform-website/types/website.ts` | Q7: SPLIT, GymWebsite stays in types/gym-website-host.ts |
+| Source | Destination | Moved | Note |
+| --- | --- | --- | --- |
+| `attendance.ts` | `features/attendance/types/attendance.ts` |  |  |
+| `audit-log.ts` | `features/audit-log/types/audit-log.ts` |  |  |
+| `auth.ts` | `lib/session/types.ts` | Phase 2 | Q2 (plan: features/auth) |
+| `communication.ts` | `features/communications/types/communication.ts` |  |  |
+| `dashboard.ts` | `features/admin-dashboard/types/dashboard.ts` |  | SPLIT: PlatformStats, DashboardActivity stay; OperationsDashboard, OperationsPlanCount, OperationsActivity, OperationsError → features/operations/types.ts |
+| `finance.ts` | `features/gym-finance/types/finance.ts` |  | SPLIT: ChargeStatus, CHARGE_STATUSES, PlatformCharge, Settlement*, PlatformReport, PlatformPaymentsResponse → features/platform-finance/types/finance.ts |
+| `gym-configuration.ts` | `features/gym-setup/types/gym-configuration.ts` |  |  |
+| `gym-overview.ts` | `features/owner-dashboard/types/gym-overview.ts` |  |  |
+| `gym-permission.ts` | `features/organizations/types/gym-permission.ts` |  |  |
+| `gym-website.ts` | `features/gym-website/types/gym-website.ts` |  |  |
+| `gym.ts` | `features/gym-setup/types/gym.ts` |  |  |
+| `lead.ts` | `features/leads/types/lead.ts` |  |  |
+| `marketing.ts` | `features/marketing/types/marketing.ts` |  |  |
+| `marketplace-activity.ts` | `features/marketplace/activity/types.ts` |  |  |
+| `marketplace-addon.ts` | `features/marketplace/addon/types.ts` |  |  |
+| `marketplace-inventory.ts` | `features/marketplace/inventory/types.ts` |  |  |
+| `marketplace-payment.ts` | `features/marketplace/payments/types.ts` |  |  |
+| `marketplace-pickup.ts` | `features/marketplace/pickups/types.ts` |  |  |
+| `marketplace-seller.ts` | `features/marketplace/seller/types.ts` |  |  |
+| `marketplace-support.ts` | `features/marketplace/support/types.ts` |  |  |
+| `marketplace.ts` | `features/marketplace/shared/types.ts` |  |  |
+| `member-support.ts` | `features/member-support/types/member-support.ts` |  |  |
+| `member.ts` | `features/members/types/member.ts` |  | Q7: SPLIT, PaymentMethod and PAYMENT_METHODS stay in types/payment.ts |
+| `membership-product.ts` | `features/members/types/membership-product.ts` |  |  |
+| `organization.ts` | `features/organizations/types/organization.ts` |  |  |
+| `owner.ts` | `features/users/types/owner.ts` |  |  |
+| `plan.ts` | `features/subscriptions/types/plan.ts` |  | Q7: SPLIT, PlanLimit stays in types/plan-limit.ts |
+| `platform-role.ts` | `features/access-control/types/platform-role.ts` |  |  |
+| `platform-settings.ts` | `features/platform-settings/types/platform-settings.ts` |  |  |
+| `reports.ts` | `features/reports/types/reports.ts` |  |  |
+| `role.ts` | `features/access-control/types/role.ts` |  |  |
+| `saas-onboarding.ts` | `features/saas-onboarding/types/saas-onboarding.ts` |  |  |
+| `security-audit.ts` | `features/security-audit/types/security-audit.ts` |  |  |
+| `staff.ts` | `features/staff/types/staff.ts` |  |  |
+| `subscription.ts` | `features/subscriptions/types/subscription.ts` |  |  |
+| `support.ts` | `features/platform-support/types/support.ts` |  |  |
+| `technical-operations.ts` | `features/technical-operations/types/technical-operations.ts` |  |  |
+| `user.ts` | `features/users/types/user.ts` |  |  |
+| `website.ts` | `features/platform-website/types/website.ts` |  | Q7: SPLIT, GymWebsite stays in types/gym-website-host.ts |
 
 ### 4.14 `hooks` (3 files)
 
-| Source | Destination | Note |
-| --- | --- | --- |
-| `use-auth.ts` | `lib/session/use-current-user.ts` | Q2: SPLIT, useLogout → features/auth/api/auth.hooks.ts |
-| `use-permissions.ts` | `lib/session/use-permissions.ts` | Q2 (plan: features/auth) |
-| `use-retry-cooldown.ts` | unchanged | generic hook, unchanged |
+| Source | Destination | Moved | Note |
+| --- | --- | --- | --- |
+| `use-auth.ts` | `features/auth/api/auth.hooks.ts` | Phase 2 (split: useCurrentUser) | Q2: SPLIT, useCurrentUser → lib/session/use-current-user.ts (done); useLogout stays here until features/auth moves |
+| `use-permissions.ts` | `lib/session/use-permissions.ts` | Phase 2 | Q2 (plan: features/auth) |
+| `use-retry-cooldown.ts` | unchanged |  | generic hook, unchanged |
 
 ### 4.15 `components/ui` (20 files)
 
@@ -2056,7 +2092,7 @@ Every entry of `lib/api/query-keys.ts` with its value, where it is read (`query`
 #### components/public/gym-site.tsx → `features/gym-website/components/public/gym-site.tsx`
 - L26 `useQuery` key `queryKeys.publicWebsite(subdomain)` → getPublicWebsite
 
-#### hooks/use-auth.ts → `lib/session/use-current-user.ts`
+#### hooks/use-auth.ts → `features/auth/api/auth.hooks.ts`
 - L12 `useQuery` key `queryKeys.currentUser` → getCurrentUser
 
 ### 7.2 Hand-written handlers: mutation-hook follow-up (not converted in this restructure)
@@ -2140,7 +2176,7 @@ These call a `lib/api` function from an event handler, outside any hook, and man
 - `components/public/gym-site.tsx` → `features/gym-website/components/public/gym-site.tsx`: **mutation-hook follow-up**: getPublicGalleryImage
 - `components/public/website-enquiry-form.tsx` → `features/gym-website/components/public/website-enquiry-form.tsx`: **mutation-hook follow-up**: submitWebsiteEnquiry
 - `components/public/website-trial-form.tsx` → `features/gym-website/components/public/website-trial-form.tsx`: **mutation-hook follow-up**: submitWebsiteTrial
-- `hooks/use-auth.ts` → `lib/session/use-current-user.ts`: **mutation-hook follow-up**: signOut
+- `hooks/use-auth.ts` → `features/auth/api/auth.hooks.ts`: **mutation-hook follow-up**: signOut
 
 #### 7.2.1 Handler calls that cross a feature line
 
@@ -2825,6 +2861,12 @@ Left unchanged in this restructure. These are 83 template paths in `lib/api/`. T
 | `marketplace.ts` (6) | ``/marketplace/gyms/${gymId}`` (L37); ``/marketplace/gyms/${gymId}/${action}`` (L46); ``/marketplace/categories/${categoryId}`` (L71); ``/gym-marketplace/products/${productId}`` (L99); ``/gym-marketplace/products/${productId}/publish`` (L104); ``/gym-marketplace/reservations/${reservationId}/cancel`` (L114) |
 | `organizations.ts` (8) | ``/organizations/${id}`` (L35); ``/organizations/${id}`` (L40); ``/organizations/${id}/owner`` (L45); ``/organizations/${id}/${action}`` (L50); ``/organizations/${id}/verify`` (L55); ``/organizations/${id}/unverify`` (L60); ``/organizations/${id}/history`` (L65); ``/organizations/${id}/branches`` (L72) |
 | `users.ts` (12) | ``/users/${id}`` (L43); ``/users/${id}`` (L48); ``/users/${id}/${action}`` (L53); ``/users/${id}/verify`` (L58); ``/users/${id}/unverify`` (L63); ``/users/${id}/reset-access`` (L68); ``/users/${id}/logins`` (L73); ``/users/${id}/history`` (L80); ``/users/${id}/sessions`` (L87); ``/users/${id}/sessions/${sessionId}/revoke`` (L92); ``/users/${id}/sessions/revoke-all`` (L97); ``/users/${id}/organization`` (L102) |
+
+### 10.2 Follow-ups after Phase 7
+
+1. **Mutation hooks.** Convert the hand-written write handlers (7.2), one feature per PR, with the Q1 pattern. Toast order and request count stay exactly as today.
+2. **Path parameters.** Encode the 81 parameters left in 10.1.
+3. **Auth UI copy.** Split `AUTH_COPY` and `signInPath` out of `lib/session/flow.ts` into `features/auth`.
 
 ## 11. How this map was made
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { newPasswordMessage, newPasswordSchema, PASSWORD_MAX_LENGTH, PASSWORD_RULE_MESSAGE } from "@/lib/auth/password-rules";
+import { newPasswordMessage, newPasswordSchema, PASSWORD_MAX_LENGTH, PASSWORD_RULE_MESSAGE } from "@/lib/password-rules";
 import type {
   CreateStaffRequest,
   RoleTemplateName,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapMeResponse, serverSessionAction } from "@/lib/auth/server-session";
+import { mapMeResponse, serverSessionAction } from "@/lib/session/server-session";
 
 const user = {
   id: "user-1",

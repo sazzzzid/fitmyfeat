@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { paiseToRupees, rupeesToPaise } from "@/components/admin/plan-form-schema";
+import { paiseToRupees, rupeesToPaise } from "@/lib/format";
 import { API_MESSAGES } from "@/constants/api-messages";
 import { imageKind } from "@/lib/marketplace/seller";
 import type { ManualUpiSubmission } from "@/types/marketplace-payment";

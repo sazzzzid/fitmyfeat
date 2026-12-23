@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { EmptyBlock, QueryResult } from "@/components/layout/page-states";
-import { DashboardCard } from "@/components/owner/dashboard-card";
+import { DashboardCard } from "@/components/layout/dashboard-card";
 import { useMemberList, useMembershipPayments, useMemberSummary } from "@/components/owner/dashboard-queries";
 import { membershipDistribution, monthlyMembershipActivity } from "@/components/owner/dashboard-summary";
 import { PERMISSIONS } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
-import { usePermissions } from "@/hooks/use-permissions";
+import { usePermissions } from "@/lib/session/use-permissions";
 import { formatCount } from "@/lib/format";
 
 export function MembershipOverview() {

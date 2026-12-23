@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SessionExpiredDialog } from "@/components/auth/session-expired-dialog";
 import { MemberDialog } from "@/components/owner/member-dialog";
 import { apiClient } from "@/lib/api/client";
-import { sessionAbandoned } from "@/lib/auth/session-expiry";
-import type { CurrentUser } from "@/types/auth";
+import { sessionAbandoned } from "@/lib/session/session-expiry";
+import type { CurrentUser } from "@/lib/session/types";
 import type { Member } from "@/types/member";
 
 vi.mock("next/navigation", () => ({

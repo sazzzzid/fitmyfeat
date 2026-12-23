@@ -1,9 +1,9 @@
-import { hasAnyMemberCapability, memberCapabilities } from "@/components/owner/member-capabilities";
+import { hasAnyMemberCapability, memberCapabilities } from "@/lib/session/member-capabilities";
 import { ADMIN_NAVIGATION, OWNER_NAVIGATION, type NavItem } from "@/constants/navigation";
 import { PERMISSIONS, ROLES, type GymStatus, type Permission } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
-import { canAny } from "@/lib/auth/session";
-import type { StaffSession } from "@/types/auth";
+import { canAny } from "@/lib/session/session";
+import type { StaffSession } from "@/lib/session/types";
 
 export type GymNavStatus = GymStatus | "unknown" | "loading" | "error";
 

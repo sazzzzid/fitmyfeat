@@ -13,7 +13,8 @@ const { getRoles, updateUserRole, getCurrentUser } = vi.hoisted(() => ({
 
 vi.mock("@/lib/api/roles", () => ({ getRoles: () => getRoles() }));
 vi.mock("@/lib/api/users", () => ({ updateUserRole: (body: unknown) => updateUserRole(body) }));
-vi.mock("@/lib/api/auth", () => ({ getCurrentUser: () => getCurrentUser(), signOut: vi.fn() }));
+vi.mock("@/lib/api/auth", () => ({ signOut: vi.fn() }));
+vi.mock("@/lib/session/session.fetchers", () => ({ getCurrentUser: () => getCurrentUser() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }));
 
 const ROLE_NAMES = ["Super_Admin", "Support_Admin", "Gym_Owner", "Gym_Staff"];

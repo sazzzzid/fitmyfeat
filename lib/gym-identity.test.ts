@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gymInitials, logoFileError, logoImageUrl } from "@/components/owner/gym-identity";
+import { gymInitials, logoFileError, logoImageUrl } from "@/lib/gym-identity";
 
 const origin = "http://localhost:3000";
 

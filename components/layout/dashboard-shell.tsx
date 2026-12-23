@@ -9,16 +9,17 @@ import { MobileSidebar } from "@/components/layout/mobile-sidebar";
 import { documentBrand, PLATFORM_ICON, PLATFORM_NAME } from "@/components/layout/tab-brand";
 import { ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { PERMISSIONS, ROLES } from "@/constants/permissions";
-import { useCurrentUser, useLogout } from "@/hooks/use-auth";
+import { useLogout } from "@/hooks/use-auth";
+import { useCurrentUser } from "@/lib/session/use-current-user";
 import { isStatus } from "@/lib/api/client";
-import { logoImageUrl } from "@/components/owner/gym-identity";
+import { logoImageUrl } from "@/lib/gym-identity";
 import { getMyGym } from "@/lib/api/gyms";
 import { getOwnerProfile } from "@/lib/api/owner-profile";
 import { queryKeys } from "@/lib/api/query-keys";
-import { canReadGymForNav, navigationFor, resolveGymNavStatus } from "@/lib/auth/navigation";
-import { isStaffDisabled, leaveDisabledStaff } from "@/lib/auth/session";
+import { canReadGymForNav, navigationFor, resolveGymNavStatus } from "@/lib/session/navigation";
+import { isStaffDisabled, leaveDisabledStaff } from "@/lib/session/session";
 import { appVersion, shortVersion } from "@/lib/health";
-import type { CurrentUser } from "@/types/auth";
+import type { CurrentUser } from "@/lib/session/types";
 
 function headerOwnerName(displayName: string | undefined): string | null {
   const name = displayName?.trim() ?? "";

@@ -15,8 +15,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { PERMISSIONS } from "@/constants/permissions";
 import { organizationPath } from "@/constants/routes";
-import { useCurrentUser } from "@/hooks/use-auth";
-import { usePermissions } from "@/hooks/use-permissions";
+import { useCurrentUser } from "@/lib/session/use-current-user";
+import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage } from "@/lib/api/client";
 import { createOrganization } from "@/lib/api/organizations";
 

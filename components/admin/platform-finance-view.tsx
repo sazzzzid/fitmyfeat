@@ -10,7 +10,7 @@ import { PlatformReportSection } from "@/components/admin/platform-report";
 import { PlatformSettlements } from "@/components/admin/platform-settlements";
 import { ForbiddenBlock } from "@/components/layout/page-states";
 import { PERMISSIONS } from "@/constants/permissions";
-import { usePermissions } from "@/hooks/use-permissions";
+import { usePermissions } from "@/lib/session/use-permissions";
 import { collectPlatformPayments } from "@/lib/api/finance";
 import { queryKeys } from "@/lib/api/query-keys";
 import { currentLocalMonthRange, financeRangeError } from "@/lib/finance-range";

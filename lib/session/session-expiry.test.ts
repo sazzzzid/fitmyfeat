@@ -6,7 +6,7 @@ import {
   sessionRestored,
   subscribeSessionDialog,
   waitForSignIn,
-} from "@/lib/auth/session-expiry";
+} from "@/lib/session/session-expiry";
 
 afterEach(() => {
   sessionAbandoned(new Error("cleanup"));

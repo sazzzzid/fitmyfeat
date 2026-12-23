@@ -1,8 +1,8 @@
 import { PERMISSIONS, ROLES, type Permission } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
 import { SESSION_BOUNCE_COOKIE, SESSION_BOUNCE_SECONDS } from "@/lib/auth/session-bounce";
-import { dropLegacyTokens } from "@/lib/auth/token";
-import type { CurrentUser } from "@/types/auth";
+import { dropLegacyTokens } from "@/lib/session/token";
+import type { CurrentUser } from "@/lib/session/types";
 
 /**
  * The live session is the HttpOnly cookie, which only the API can clear (POST /auth/sign-out).

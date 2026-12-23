@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PERMISSIONS, ROLES, type Permission } from "@/constants/permissions";
-import { navigationFor, type GymNavStatus } from "@/lib/auth/navigation";
-import type { StaffSession } from "@/types/auth";
+import { navigationFor, type GymNavStatus } from "@/lib/session/navigation";
+import type { StaffSession } from "@/lib/session/types";
 
 /**
  * Sidebar labels per role. Platform role permissions are the backend seeds in

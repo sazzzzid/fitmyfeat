@@ -34,7 +34,7 @@ export function isMapsUrl(value: string): boolean {
 const optional = (valid: (value: string) => boolean, message: string) =>
   z.string().refine((value) => value.length === 0 || valid(value), message);
 
-import { hasUploadedLogo } from "@/components/owner/gym-identity";
+import { hasUploadedLogo } from "@/lib/gym-identity";
 
 /** Mirrors the backend rule that a submitted gym value has at least one character. */
 export const gymFormSchema = z.object({

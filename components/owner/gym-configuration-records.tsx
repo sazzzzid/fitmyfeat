@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { DashboardCard } from "@/components/owner/dashboard-card";
+import { DashboardCard } from "@/components/layout/dashboard-card";
 import { FormField } from "@/components/layout/form-field";
 import { branchBody, branchesIncluded, holidayBody } from "@/components/owner/gym-configuration-form";
 import { Button } from "@/components/ui/button";

@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { customDomainValue, sslLabel } from "@/components/admin/website-form";
 import { GymSiteLink } from "@/components/layout/gym-site-link";
-import { DashboardCard } from "@/components/owner/dashboard-card";
+import { DashboardCard } from "@/components/layout/dashboard-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

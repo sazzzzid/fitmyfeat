@@ -1,7 +1,7 @@
 import { ApiError } from "@/lib/api/client";
-import { signInPath, unauthorizedQueryAction } from "@/lib/auth/flow";
-import { clearSession, isLeavingDisabledStaff } from "@/lib/auth/session";
-import { isSessionDialogOpen, openSessionDialog } from "@/lib/auth/session-expiry";
+import { signInPath, unauthorizedQueryAction } from "@/lib/session/flow";
+import { clearSession, isLeavingDisabledStaff } from "@/lib/session/session";
+import { isSessionDialogOpen, openSessionDialog } from "@/lib/session/session-expiry";
 
 /** Called by the query cache when a query fails. Only a 401 does anything. */
 export function handleQueryError(error: unknown, hadData: boolean): void {

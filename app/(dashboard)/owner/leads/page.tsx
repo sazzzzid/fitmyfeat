@@ -1,13 +1,13 @@
 "use client";
 
 import { LeadsView } from "@/components/owner/leads-view";
-import { memberCapabilities } from "@/components/owner/member-capabilities";
+import { memberCapabilities } from "@/lib/session/member-capabilities";
 import { MembersGate } from "@/components/owner/members-gate";
 import { ForbiddenBlock } from "@/components/layout/page-states";
 import { PageHeader } from "@/components/layout/page-header";
 import { PERMISSIONS } from "@/constants/permissions";
-import { useCurrentUser } from "@/hooks/use-auth";
-import { usePermissions } from "@/hooks/use-permissions";
+import { useCurrentUser } from "@/lib/session/use-current-user";
+import { usePermissions } from "@/lib/session/use-permissions";
 
 export default function OwnerLeadsPage() {
   const { can } = usePermissions();

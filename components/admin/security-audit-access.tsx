@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { PERMISSIONS } from "@/constants/permissions";
 import { organizationPath, userPath } from "@/constants/routes";
-import { usePermissions } from "@/hooks/use-permissions";
+import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage } from "@/lib/api/client";
 import {
   getApiAccess,

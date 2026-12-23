@@ -12,7 +12,7 @@ import {
   signInFormMessage,
   signInPath,
   unauthorizedQueryAction,
-} from "@/lib/auth/flow";
+} from "@/lib/session/flow";
 
 describe("signInFormMessage", () => {
   it("keeps the API message on one line", () => {

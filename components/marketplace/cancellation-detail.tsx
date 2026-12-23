@@ -17,11 +17,10 @@ import { getErrorMessage, isStatus } from "@/lib/api/client";
 import { getGymReservation } from "@/lib/api/marketplace-reservations";
 import { getCancellations, updateCancellationStatus, updateRefund, uploadRefundScreenshot } from "@/lib/api/marketplace-support";
 import { queryKeys } from "@/lib/api/query-keys";
-import { formatPaise } from "@/lib/format";
+import { formatPaise, paiseToRupees } from "@/lib/format";
 import { datetimeLocalValue } from "@/lib/marketplace/manual-upi";
 import { formatMarketplaceTime } from "@/lib/marketplace/rules";
 import { reservationStatusLabel } from "@/lib/marketplace/reservation-flow";
-import { paiseToRupees } from "@/components/admin/plan-form-schema";
 import {
   NO_REFUND_NEEDED,
   canAttachRefundScreenshot,

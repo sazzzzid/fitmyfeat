@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseRetryAfter } from "@/lib/api/retry-after";
 import { ApiError } from "@/lib/api/client";
-import { cooldownSeconds, DEFAULT_COOLDOWN_SECONDS } from "@/lib/auth/rate-limit";
+import { cooldownSeconds, DEFAULT_COOLDOWN_SECONDS } from "@/lib/api/rate-limit";
 
 describe("parseRetryAfter", () => {
   it("reads delta-seconds", () => {

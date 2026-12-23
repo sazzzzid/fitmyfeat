@@ -4,9 +4,10 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
-import { useCurrentUser, useLogout } from "@/hooks/use-auth";
+import { useLogout } from "@/hooks/use-auth";
+import { useCurrentUser } from "@/lib/session/use-current-user";
 import { isStatus } from "@/lib/api/client";
-import { homePath, isLeavingDisabledStaff, isStaffDisabled, leaveDisabledStaff } from "@/lib/auth/session";
+import { homePath, isLeavingDisabledStaff, isStaffDisabled, leaveDisabledStaff } from "@/lib/session/session";
 
 export default function HomePage() {
   const router = useRouter();

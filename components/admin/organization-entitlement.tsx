@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import { PERMISSIONS } from "@/constants/permissions";
-import { usePermissions } from "@/hooks/use-permissions";
+import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
 import { getAvailablePlans } from "@/lib/api/plans";
 import { queryKeys } from "@/lib/api/query-keys";

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { rupeesToPaise } from "@/components/admin/plan-form-schema";
+import { rupeesToPaise } from "@/lib/format";
 import type {
   BalancePaymentRequest,
   CounterMethod,

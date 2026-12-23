@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { EmptyBlock, QueryResult } from "@/components/layout/page-states";
-import { DashboardCard } from "@/components/owner/dashboard-card";
+import { DashboardCard } from "@/components/layout/dashboard-card";
 import { useMemberList } from "@/components/owner/dashboard-queries";
 import { expiringRows, expiryLabel } from "@/components/owner/dashboard-summary";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PERMISSIONS } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
-import { usePermissions } from "@/hooks/use-permissions";
+import { usePermissions } from "@/lib/session/use-permissions";
 
 const ROW_LIMIT = 5;
 const EXPIRING_HREF = `${ROUTES.ownerMembers}?status=expiring`;

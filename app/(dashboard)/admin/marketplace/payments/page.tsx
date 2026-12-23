@@ -5,7 +5,7 @@ import { MarketplaceScreen } from "@/components/marketplace/marketplace-screen";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyBlock } from "@/components/layout/page-states";
 import { PERMISSIONS } from "@/constants/permissions";
-import { useCurrentUser } from "@/hooks/use-auth";
+import { useCurrentUser } from "@/lib/session/use-current-user";
 
 const title = "Payment Reviews";
 const description = "Read only. Super Admin can see a gym payment and its screenshot, and cannot approve, reject, or refund it.";

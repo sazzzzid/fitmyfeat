@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { dropLegacyTokens, LEGACY_TOKEN_KEYS } from "@/lib/auth/token";
+import { dropLegacyTokens, LEGACY_TOKEN_KEYS } from "@/lib/session/token";
 
 function memoryStorage(seed: Record<string, string>): Storage {
   const values = new Map(Object.entries(seed));

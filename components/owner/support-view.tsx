@@ -2,9 +2,9 @@
 
 import { SupportAnnouncements, SupportFeedbackList, TrainerNotes } from "@/components/owner/support-boards";
 import { SupportTickets } from "@/components/owner/support-tickets";
-import { memberCapabilities } from "@/components/owner/member-capabilities";
+import { memberCapabilities } from "@/lib/session/member-capabilities";
 import { PERMISSIONS } from "@/constants/permissions";
-import { useCurrentUser } from "@/hooks/use-auth";
+import { useCurrentUser } from "@/lib/session/use-current-user";
 
 export function SupportView() {
   const user = useCurrentUser();

@@ -19,13 +19,13 @@ import {
 } from "@/components/admin/organization-actions";
 import { EmptyBlock, ErrorBlock, ForbiddenBlock, LoadingBlock } from "@/components/layout/page-states";
 import { StatusText, type StatusTone } from "@/components/layout/status-text";
-import { DashboardCard } from "@/components/owner/dashboard-card";
-import { LogoTile } from "@/components/owner/gym-logo-tile";
+import { DashboardCard } from "@/components/layout/dashboard-card";
+import { LogoTile } from "@/components/layout/gym-logo-tile";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { PERMISSIONS } from "@/constants/permissions";
-import { useCurrentUser } from "@/hooks/use-auth";
-import { usePermissions } from "@/hooks/use-permissions";
+import { useCurrentUser } from "@/lib/session/use-current-user";
+import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
 import {
   getOrganization,

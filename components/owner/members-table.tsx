@@ -6,7 +6,8 @@ import { EllipsisVerticalIcon, ExternalLinkIcon, EyeIcon, PencilIcon, UserRoundI
 import { useEffect, useState } from "react";
 import { AssignMembershipDialog, type MembershipSaleMode } from "@/components/owner/assign-membership-dialog";
 import { isMemberGymBlocked } from "@/components/owner/member-access";
-import { canEditMember, visibleMembershipActions, type MemberCapabilities } from "@/components/owner/member-capabilities";
+import { canEditMember, visibleMembershipActions } from "@/components/owner/member-capabilities";
+import { type MemberCapabilities } from "@/lib/session/member-capabilities";
 import { membersQueryStatus, type AccountListFilter, type MemberListFilter } from "@/components/owner/member-filter";
 import { memberContactText } from "@/components/owner/member-contact";
 import { memberImageUrl } from "@/components/owner/member-image";

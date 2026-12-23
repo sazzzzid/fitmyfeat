@@ -6,7 +6,7 @@ import { GymCreateForm } from "@/components/owner/gym-create-form";
 import { GymDetails } from "@/components/owner/gym-details";
 import { ProfileCard } from "@/components/owner/profile-card";
 import { PERMISSIONS } from "@/constants/permissions";
-import { usePermissions } from "@/hooks/use-permissions";
+import { usePermissions } from "@/lib/session/use-permissions";
 import { getMyGym } from "@/lib/api/gyms";
 import { queryKeys } from "@/lib/api/query-keys";
 

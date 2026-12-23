@@ -9,7 +9,7 @@ import {
   profileValueMessage,
   userHistoryDetail,
 } from "@/components/admin/owner-admin";
-import { PASSWORD_RULE_MESSAGE } from "@/lib/auth/password-rules";
+import { PASSWORD_RULE_MESSAGE } from "@/lib/password-rules";
 
 const owner = {
   id: "owner-1",

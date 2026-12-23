@@ -20,8 +20,12 @@ import { collectMemberPages } from "@/lib/api/members";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatMarketplaceTime } from "@/lib/marketplace/rules";
 import { reservingMembers } from "@/lib/marketplace/reservation-flow";
-import { productRequestSchema, REQUEST_STATUSES, requestStatusLabel } from "@/lib/marketplace/support";
-import { toProductRequest } from "@/lib/marketplace/support";
+import {
+  productRequestSchema,
+  REQUEST_STATUSES,
+  requestStatusLabel,
+  toProductRequest,
+} from "@/lib/marketplace/support";
 import type { ProductRequestSummary } from "@/types/marketplace-support";
 
 export function ProductRequests() {

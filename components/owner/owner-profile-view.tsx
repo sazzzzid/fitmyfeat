@@ -5,8 +5,8 @@ import { GymSection } from "@/components/owner/gym-section";
 import { OwnerProfileForm } from "@/components/owner/owner-profile-form";
 import { ProfileCard } from "@/components/owner/profile-card";
 import { PERMISSIONS, ROLES } from "@/constants/permissions";
-import { useCurrentUser } from "@/hooks/use-auth";
-import { usePermissions } from "@/hooks/use-permissions";
+import { useCurrentUser } from "@/lib/session/use-current-user";
+import { usePermissions } from "@/lib/session/use-permissions";
 
 /** Account, then gym, in one limited-width column. Each card shows only with its own permission. */
 export function OwnerProfileView() {

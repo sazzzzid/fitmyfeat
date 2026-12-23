@@ -2,15 +2,15 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { AdminDashboardPanel, AdminKpiCard } from "@/components/admin/admin-dashboard-panel";
+import { AdminDashboardPanel, AdminKpiCard } from "@/components/layout/admin-dashboard-panel";
 import { FEATURE_USAGE, barWidth, formatBytes, subscriptionRows } from "@/components/admin/operations-model";
 import { ErrorBlock, ForbiddenBlock, LoadingBlock } from "@/components/layout/page-states";
 import { StatusPill } from "@/components/layout/status-pill";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PERMISSIONS } from "@/constants/permissions";
-import { useCurrentUser } from "@/hooks/use-auth";
-import { usePermissions } from "@/hooks/use-permissions";
+import { useCurrentUser } from "@/lib/session/use-current-user";
+import { usePermissions } from "@/lib/session/use-permissions";
 import { getDashboardOperations } from "@/lib/api/dashboard";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";

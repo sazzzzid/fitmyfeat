@@ -2,13 +2,13 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { memberCapabilities } from "@/components/owner/member-capabilities";
-import { DashboardCard, Kpi } from "@/components/owner/dashboard-card";
+import { memberCapabilities } from "@/lib/session/member-capabilities";
+import { DashboardCard, Kpi } from "@/components/layout/dashboard-card";
 import { MemberQueryResult } from "@/components/owner/member-query";
 import { buttonVariants } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
 import { PERMISSIONS } from "@/constants/permissions";
-import { useCurrentUser } from "@/hooks/use-auth";
+import { useCurrentUser } from "@/lib/session/use-current-user";
 import { getReports } from "@/lib/api/reports";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatCount, formatDateTime, formatDay } from "@/lib/format";

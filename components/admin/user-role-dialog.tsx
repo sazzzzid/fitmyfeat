@@ -20,10 +20,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
-import { useCurrentUser } from "@/hooks/use-auth";
+import { useCurrentUser } from "@/lib/session/use-current-user";
 import { getErrorMessage } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
-import { shouldRefreshSession } from "@/lib/auth/session";
+import { shouldRefreshSession } from "@/lib/session/session";
 import { getRoles } from "@/lib/api/roles";
 import { updateUserRole } from "@/lib/api/users";
 import type { UserAccount } from "@/types/user";

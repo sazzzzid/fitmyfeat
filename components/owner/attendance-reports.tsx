@@ -8,7 +8,7 @@ import { ATTENDANCE_INVALID, isUtcDay, isUtcMonth, utcMonth, utcToday } from "@/
 import { useRefreshAttendance } from "@/components/owner/attendance-desk";
 import { isGymFeatureDisabled, isMemberGymBlocked } from "@/components/owner/member-access";
 import { MemberGymBlocked } from "@/components/owner/member-gym-blocked";
-import { DashboardCard } from "@/components/owner/dashboard-card";
+import { DashboardCard } from "@/components/layout/dashboard-card";
 import { MemberQueryResult } from "@/components/owner/member-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

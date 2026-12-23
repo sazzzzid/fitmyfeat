@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { logoImageUrl } from "@/components/owner/gym-identity";
+import { logoImageUrl } from "@/lib/gym-identity";
 import { MEMBER_IMAGE_INVALID, keepMemberImage, memberCreateForm, memberImageProblem, memberImageUrl, memberUpdateForm } from "@/components/owner/member-image";
 
 function file(type: string, size = 4): File {

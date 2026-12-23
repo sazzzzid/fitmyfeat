@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { hasAnyMemberCapability, memberCapabilities } from "@/components/owner/member-capabilities";
+import { hasAnyMemberCapability, memberCapabilities } from "@/lib/session/member-capabilities";
 import {
   activityDetail,
   activityTitle,
@@ -10,9 +10,9 @@ import {
   memberScreenHref,
   notificationLabel,
 } from "@/components/owner/business-overview-copy";
-import { DashboardCard, Kpi } from "@/components/owner/dashboard-card";
+import { DashboardCard, Kpi } from "@/components/layout/dashboard-card";
 import { ForbiddenBlock, QueryResult } from "@/components/layout/page-states";
-import { useCurrentUser } from "@/hooks/use-auth";
+import { useCurrentUser } from "@/lib/session/use-current-user";
 import { getGymOverview } from "@/lib/api/gym-overview";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatCount, formatDate, formatDateTime, formatDay, formatPlanEnd } from "@/lib/format";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paiseToRupees, rupeesToPaise } from "@/components/admin/plan-form-schema";
+import { paiseToRupees, rupeesToPaise } from "@/lib/format";
 import {
   productFormSchema,
   toCreateRequest,

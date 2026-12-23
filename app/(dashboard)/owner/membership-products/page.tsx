@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { hasAnyMemberCapability, memberCapabilities } from "@/components/owner/member-capabilities";
+import { hasAnyMemberCapability, memberCapabilities } from "@/lib/session/member-capabilities";
 import { MembersGate } from "@/components/owner/members-gate";
 import { ProductDialog } from "@/components/owner/product-dialog";
 import { ProductsList } from "@/components/owner/products-list";
@@ -9,8 +9,8 @@ import { EmptyBlock, ForbiddenBlock } from "@/components/layout/page-states";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { PERMISSIONS } from "@/constants/permissions";
-import { useCurrentUser } from "@/hooks/use-auth";
-import { usePermissions } from "@/hooks/use-permissions";
+import { useCurrentUser } from "@/lib/session/use-current-user";
+import { usePermissions } from "@/lib/session/use-permissions";
 import type { MembershipProduct } from "@/types/membership-product";
 
 export default function OwnerMembershipProductsPage() {

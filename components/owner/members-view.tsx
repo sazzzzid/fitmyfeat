@@ -3,7 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { MemberDialog } from "@/components/owner/member-dialog";
-import { hasAnyMemberCapability, memberCapabilities } from "@/components/owner/member-capabilities";
+import { hasAnyMemberCapability, memberCapabilities } from "@/lib/session/member-capabilities";
 import { MemberImportDialog } from "@/components/owner/member-import-dialog";
 import {
   ACCOUNT_LIST_FILTERS,
@@ -25,8 +25,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { PERMISSIONS } from "@/constants/permissions";
 import { exportMembers } from "@/lib/api/members";
 import { getErrorMessage } from "@/lib/api/client";
-import { useCurrentUser } from "@/hooks/use-auth";
-import { usePermissions } from "@/hooks/use-permissions";
+import { useCurrentUser } from "@/lib/session/use-current-user";
+import { usePermissions } from "@/lib/session/use-permissions";
 import type { Member } from "@/types/member";
 
 /** Reads `?status=`, so it must render inside a Suspense boundary. */

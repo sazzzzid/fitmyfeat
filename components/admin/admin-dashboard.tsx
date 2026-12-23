@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
-import { AdminDashboardPanel, AdminKpiCard } from "@/components/admin/admin-dashboard-panel";
+import { AdminDashboardPanel, AdminKpiCard } from "@/components/layout/admin-dashboard-panel";
 import { dashboardHref } from "@/components/admin/dashboard-links";
 import {
   DASHBOARD_RANGES,
@@ -21,8 +21,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PERMISSIONS, type Permission } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
-import { useCurrentUser } from "@/hooks/use-auth";
-import { usePermissions } from "@/hooks/use-permissions";
+import { useCurrentUser } from "@/lib/session/use-current-user";
+import { usePermissions } from "@/lib/session/use-permissions";
 import { getAuditLog } from "@/lib/api/audit-log";
 import { getDashboard, getDashboardActivity } from "@/lib/api/dashboard";
 import { queryKeys } from "@/lib/api/query-keys";

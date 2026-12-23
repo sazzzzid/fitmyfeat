@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { LeadDetailPanel } from "@/components/owner/lead-detail";
 import { CreateLead, LeadList } from "@/components/owner/lead-list";
-import { memberCapabilities } from "@/components/owner/member-capabilities";
+import { memberCapabilities } from "@/lib/session/member-capabilities";
 import { ForbiddenBlock } from "@/components/layout/page-states";
 import { PERMISSIONS } from "@/constants/permissions";
-import { useCurrentUser } from "@/hooks/use-auth";
+import { useCurrentUser } from "@/lib/session/use-current-user";
 
 export function LeadsView() {
   const user = useCurrentUser();

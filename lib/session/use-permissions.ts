@@ -1,8 +1,8 @@
 "use client";
 
-import { canAny } from "@/lib/auth/session";
+import { canAny } from "@/lib/session/session";
 import type { Permission } from "@/constants/permissions";
-import { useCurrentUser } from "@/hooks/use-auth";
+import { useCurrentUser } from "@/lib/session/use-current-user";
 
 export function usePermissions() {
   const query = useCurrentUser();

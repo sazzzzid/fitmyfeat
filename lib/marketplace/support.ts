@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { rupeesToPaise } from "@/components/admin/plan-form-schema";
+import { rupeesToPaise } from "@/lib/format";
 import { imageKind } from "@/lib/marketplace/seller";
 import { isoFromDatetimeLocal } from "@/lib/marketplace/manual-upi";
 import type {

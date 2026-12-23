@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { channelLabel, messageStatusLabel, triggerLabel } from "@/components/communications/labels";
-import { DateRangeFields } from "@/components/finance/date-range-fields";
+import { DateRangeFields } from "@/components/charts/date-range-fields";
 import { FinanceSection } from "@/components/finance/finance-section";
 import { EmptyBlock, QueryResult } from "@/components/layout/page-states";
 import { StatusText, type StatusTone } from "@/components/layout/status-text";

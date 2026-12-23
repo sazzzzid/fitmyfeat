@@ -43,9 +43,9 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { LogoTile } from "@/components/owner/gym-logo-tile";
+import { LogoTile } from "@/components/layout/gym-logo-tile";
 import { ROUTES } from "@/constants/routes";
-import { activeNavHref, type NavGroups } from "@/lib/auth/navigation";
+import { activeNavHref, type NavGroups } from "@/lib/session/navigation";
 import type { NavItem } from "@/constants/navigation";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";

@@ -2,9 +2,9 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { DashboardCard } from "@/components/owner/dashboard-card";
+import { DashboardCard } from "@/components/layout/dashboard-card";
 import { FormField } from "@/components/layout/form-field";
-import { logoFileError, logoImageUrl } from "@/components/owner/gym-identity";
+import { logoFileError, logoImageUrl } from "@/lib/gym-identity";
 import {
   CONFIG_INVALID,
   configurationPatch,
@@ -18,8 +18,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { PERMISSIONS } from "@/constants/permissions";
-import { useCurrentUser } from "@/hooks/use-auth";
-import { usePermissions } from "@/hooks/use-permissions";
+import { useCurrentUser } from "@/lib/session/use-current-user";
+import { usePermissions } from "@/lib/session/use-permissions";
 import { optimizeImage } from "@/lib/images/optimize";
 import { getErrorMessage } from "@/lib/api/client";
 import { getGymConfiguration, updateGymConfiguration, uploadConfigurationLogo } from "@/lib/api/gym-configuration";

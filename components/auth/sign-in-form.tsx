@@ -10,12 +10,13 @@ import { PasswordField } from "@/components/auth/password-field";
 import { FormField } from "@/components/layout/form-field";
 import { ROUTES } from "@/constants/routes";
 import { useRetryCooldown } from "@/hooks/use-retry-cooldown";
-import { getCurrentUser, signIn } from "@/lib/api/auth";
+import { signIn } from "@/lib/api/auth";
+import { getCurrentUser } from "@/lib/session/session.fetchers";
 import { getErrorMessage } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
-import { AUTH_COPY, safeNextPath, signInFormMessage } from "@/lib/auth/flow";
-import { cooldownSeconds } from "@/lib/auth/rate-limit";
-import { homePath, markSessionBounce } from "@/lib/auth/session";
+import { AUTH_COPY, safeNextPath, signInFormMessage } from "@/lib/session/flow";
+import { cooldownSeconds } from "@/lib/api/rate-limit";
+import { homePath, markSessionBounce } from "@/lib/session/session";
 
 interface SignInValues {
   email: string;

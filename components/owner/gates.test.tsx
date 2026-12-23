@@ -9,12 +9,13 @@ import { MembersGate } from "@/components/owner/members-gate";
 import { StaffGate } from "@/components/owner/staff-gate";
 import { PERMISSIONS, type GymStatus, type Permission } from "@/constants/permissions";
 import { ApiError } from "@/lib/api/client";
-import type { CurrentUser, StaffSession } from "@/types/auth";
+import type { CurrentUser, StaffSession } from "@/lib/session/types";
 
 const { getMyGym, getCurrentUser } = vi.hoisted(() => ({ getMyGym: vi.fn(), getCurrentUser: vi.fn() }));
 
 vi.mock("@/lib/api/gyms", () => ({ getMyGym: () => getMyGym() }));
-vi.mock("@/lib/api/auth", () => ({ getCurrentUser: () => getCurrentUser(), signOut: vi.fn() }));
+vi.mock("@/lib/api/auth", () => ({ signOut: vi.fn() }));
+vi.mock("@/lib/session/session.fetchers", () => ({ getCurrentUser: () => getCurrentUser() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }));
 
 const OWNER: Permission[] = [

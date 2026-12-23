@@ -11,19 +11,20 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { ROUTES } from "@/constants/routes";
 import { useLogout } from "@/hooks/use-auth";
 import { useRetryCooldown } from "@/hooks/use-retry-cooldown";
-import { getCurrentUser, signIn } from "@/lib/api/auth";
+import { signIn } from "@/lib/api/auth";
+import { getCurrentUser } from "@/lib/session/session.fetchers";
 import { ApiError, getErrorMessage } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
-import { AUTH_COPY, signInFormMessage } from "@/lib/auth/flow";
-import { cooldownSeconds } from "@/lib/auth/rate-limit";
-import { homePath } from "@/lib/auth/session";
+import { AUTH_COPY, signInFormMessage } from "@/lib/session/flow";
+import { cooldownSeconds } from "@/lib/api/rate-limit";
+import { homePath } from "@/lib/session/session";
 import {
   isSessionDialogOpen,
   sessionAbandoned,
   sessionRestored,
   subscribeSessionDialog,
-} from "@/lib/auth/session-expiry";
-import type { CurrentUser } from "@/types/auth";
+} from "@/lib/session/session-expiry";
+import type { CurrentUser } from "@/lib/session/types";
 
 interface SessionValues {
   email: string;

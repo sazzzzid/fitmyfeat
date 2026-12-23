@@ -1,4 +1,4 @@
-import { newPasswordMessage } from "@/lib/auth/password-rules";
+import { newPasswordMessage } from "@/lib/password-rules";
 import { isGymEmail } from "@/components/owner/gym-form-schema";
 import type { UserAccessAction, UserProfile } from "@/types/user";
 

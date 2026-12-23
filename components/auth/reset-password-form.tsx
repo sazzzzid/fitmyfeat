@@ -10,9 +10,9 @@ import { ROUTES } from "@/constants/routes";
 import { useRetryCooldown } from "@/hooks/use-retry-cooldown";
 import { resetPassword } from "@/lib/api/auth";
 import { getErrorMessage } from "@/lib/api/client";
-import { AUTH_COPY, offersNewResetLink, resetToken } from "@/lib/auth/flow";
-import { newPasswordMessage } from "@/lib/auth/password-rules";
-import { cooldownSeconds } from "@/lib/auth/rate-limit";
+import { AUTH_COPY, offersNewResetLink, resetToken } from "@/lib/session/flow";
+import { newPasswordMessage } from "@/lib/password-rules";
+import { cooldownSeconds } from "@/lib/api/rate-limit";
 
 interface ResetValues {
   password: string;

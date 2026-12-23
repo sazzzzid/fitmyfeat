@@ -28,9 +28,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { PERMISSION_LIST } from "@/constants/permissions";
-import { useCurrentUser } from "@/hooks/use-auth";
+import { useCurrentUser } from "@/lib/session/use-current-user";
 import { getErrorMessage } from "@/lib/api/client";
-import { shouldRefreshSession } from "@/lib/auth/session";
+import { shouldRefreshSession } from "@/lib/session/session";
 import { queryKeys } from "@/lib/api/query-keys";
 import {
   applyPermissionGroup,

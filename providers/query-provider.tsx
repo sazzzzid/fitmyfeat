@@ -3,8 +3,8 @@
 import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { shouldRetryQuery } from "@/lib/api/query-retry";
-import { dropLegacyTokens } from "@/lib/auth/token";
-import { handleQueryError } from "@/lib/auth/unauthorized";
+import { dropLegacyTokens } from "@/lib/session/token";
+import { handleQueryError } from "@/lib/session/unauthorized";
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {
   const [client] = useState(

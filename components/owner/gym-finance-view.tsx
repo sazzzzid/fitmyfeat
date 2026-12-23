@@ -11,7 +11,7 @@ import {
   transactionActivity,
   type FinanceActivity,
 } from "@/components/finance/dashboard-model";
-import { DateRangePicker } from "@/components/finance/date-range-picker";
+import { DateRangePicker } from "@/components/charts/date-range-picker";
 import { loadedMembersLabel } from "@/components/finance/ledger-view";
 import { FinanceDues } from "@/components/owner/finance-dues";
 import { FinanceExpenses } from "@/components/owner/finance-expenses";

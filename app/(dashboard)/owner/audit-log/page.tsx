@@ -5,7 +5,7 @@ import { StaffGate } from "@/components/owner/staff-gate";
 import { ForbiddenBlock } from "@/components/layout/page-states";
 import { PageHeader } from "@/components/layout/page-header";
 import { PERMISSIONS } from "@/constants/permissions";
-import { usePermissions } from "@/hooks/use-permissions";
+import { usePermissions } from "@/lib/session/use-permissions";
 
 export default function OwnerAuditLogPage() {
   const { can } = usePermissions();

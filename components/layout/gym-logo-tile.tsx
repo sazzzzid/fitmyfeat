@@ -1,4 +1,4 @@
-import { gymInitials, logoImageUrl } from "@/components/owner/gym-identity";
+import { gymInitials, logoImageUrl } from "@/lib/gym-identity";
 import { cn } from "@/lib/utils";
 
 /** An image when `logoValue` is an uploaded path. Otherwise the gym's initials. */

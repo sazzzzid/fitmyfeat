@@ -5,8 +5,8 @@ import Link from "next/link";
 import { ForbiddenBlock, LoadingBlock, QueryResult } from "@/components/layout/page-states";
 import { GYM_STATUS, PERMISSIONS } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
-import { useCurrentUser } from "@/hooks/use-auth";
-import { canReadGymForNav } from "@/lib/auth/navigation";
+import { useCurrentUser } from "@/lib/session/use-current-user";
+import { canReadGymForNav } from "@/lib/session/navigation";
 import { getMyGym } from "@/lib/api/gyms";
 import { queryKeys } from "@/lib/api/query-keys";
 

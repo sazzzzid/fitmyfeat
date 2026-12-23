@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { QueryResult } from "@/components/layout/page-states";
-import { DashboardCard } from "@/components/owner/dashboard-card";
+import { DashboardCard } from "@/components/layout/dashboard-card";
 import { percentChange } from "@/components/owner/dashboard-summary";
 import { ROUTES } from "@/constants/routes";
 import { getGymReport } from "@/lib/api/finance";

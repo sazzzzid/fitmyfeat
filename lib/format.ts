@@ -148,3 +148,15 @@ export function formatRelativeTime(iso: string, now = new Date()): string {
   }
   return formatDate(iso);
 }
+
+/** Exact decimal conversion with no floating-point rounding. Expects a value that matches `RUPEES`. */
+export function rupeesToPaise(rupees: string): number {
+  const [whole = "0", fraction = ""] = rupees.trim().split(".");
+  return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+}
+
+export function paiseToRupees(paise: number): string {
+  const whole = Math.floor(paise / 100);
+  const fraction = paise % 100;
+  return fraction === 0 ? String(whole) : `${whole}.${String(fraction).padStart(2, "0")}`;
+}

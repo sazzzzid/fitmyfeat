@@ -14,7 +14,7 @@ import {
 } from "@/components/admin/owner-admin";
 import { FormField } from "@/components/layout/form-field";
 import { EmptyBlock, ErrorBlock } from "@/components/layout/page-states";
-import { DashboardCard } from "@/components/owner/dashboard-card";
+import { DashboardCard } from "@/components/layout/dashboard-card";
 import {
   AlertDialog,
   AlertDialogCancel,

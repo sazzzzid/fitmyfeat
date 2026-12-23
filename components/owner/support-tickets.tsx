@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { noteBody, resolutionBody, ticketClosed, ticketCreate, ticketPatch } from "@/components/owner/support-form";
 import { MemberChoice, SupportSelect } from "@/components/owner/support-members";
-import { DashboardCard } from "@/components/owner/dashboard-card";
+import { DashboardCard } from "@/components/layout/dashboard-card";
 import { MemberQueryResult } from "@/components/owner/member-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

@@ -1,7 +1,7 @@
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, apiClient, CSRF_HEADER, CSRF_HEADER_VALUE, publicApiClient } from "@/lib/api/client";
-import { isSessionDialogOpen, sessionAbandoned, sessionRestored } from "@/lib/auth/session-expiry";
+import { isSessionDialogOpen, sessionAbandoned, sessionRestored } from "@/lib/session/session-expiry";
 
 type Sent = InternalAxiosRequestConfig;
 

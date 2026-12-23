@@ -1,5 +1,5 @@
 import { ROLES } from "@/constants/permissions";
-import { gymInitials } from "@/components/owner/gym-identity";
+import { gymInitials } from "@/lib/gym-identity";
 
 export const PLATFORM_NAME = "FitMyFeat";
 export const PLATFORM_ICON = "/fitmyfeat-logo.png";

@@ -1,6 +1,6 @@
 import { apiClient } from "@/lib/api/client";
-import type { AddonBillingInterval } from "@/types/marketplace-addon";
 import type {
+  AddonBillingInterval,
   CreateMarketplaceAddonBody,
   MarketplaceAddonCatalog,
   MarketplaceAddonHistory,

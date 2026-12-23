@@ -12,9 +12,9 @@ import { ROUTES } from "@/constants/routes";
 import { useRetryCooldown } from "@/hooks/use-retry-cooldown";
 import { register } from "@/lib/api/auth";
 import { getErrorMessage } from "@/lib/api/client";
-import { AUTH_COPY } from "@/lib/auth/flow";
-import { newPasswordMessage } from "@/lib/auth/password-rules";
-import { cooldownSeconds } from "@/lib/auth/rate-limit";
+import { AUTH_COPY } from "@/lib/session/flow";
+import { newPasswordMessage } from "@/lib/password-rules";
+import { cooldownSeconds } from "@/lib/api/rate-limit";
 
 interface RegisterValues {
   email: string;

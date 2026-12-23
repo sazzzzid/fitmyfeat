@@ -5,7 +5,7 @@ import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   PASSWORD_RULE_MESSAGE,
-} from "@/lib/auth/password-rules";
+} from "@/lib/password-rules";
 
 describe("newPasswordMessage", () => {
   it("rejects 9 characters and accepts 10", () => {

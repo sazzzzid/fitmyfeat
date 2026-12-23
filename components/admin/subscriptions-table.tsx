@@ -16,7 +16,7 @@ import { SubscriptionStatusText } from "@/components/layout/subscription-status-
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PERMISSIONS } from "@/constants/permissions";
-import { usePermissions } from "@/hooks/use-permissions";
+import { usePermissions } from "@/lib/session/use-permissions";
 import { queryKeys } from "@/lib/api/query-keys";
 import { getSubscriptions } from "@/lib/api/subscriptions";
 import { formatDate, formatPaise } from "@/lib/format";

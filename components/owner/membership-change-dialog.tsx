@@ -25,8 +25,7 @@ import {
   requestMembershipCancellation,
   upgradeMembership,
 } from "@/lib/api/membership-records";
-import { renewMembership } from "@/lib/api/members";
-import { getMemberProfile } from "@/lib/api/members";
+import { renewMembership, getMemberProfile } from "@/lib/api/members";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatPlanEnd, formatRupees } from "@/lib/format";
 

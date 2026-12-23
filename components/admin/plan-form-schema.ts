@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { paiseToRupees, rupeesToPaise } from "@/lib/format";
 import type { BillingInterval, CreatePlanRequest, Plan, PlanFeatures, PlanLimit, UpdatePlanRequest } from "@/types/plan";
 
 /** Mirrors the backend Plan rules. The backend stays authoritative. */
@@ -94,18 +95,6 @@ export const EMPTY_PLAN_FORM: PlanFormValues = {
   crm: false,
   analytics: false,
 };
-
-/** Exact decimal conversion with no floating-point rounding. Expects a value that matches `RUPEES`. */
-export function rupeesToPaise(rupees: string): number {
-  const [whole = "0", fraction = ""] = rupees.trim().split(".");
-  return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
-}
-
-export function paiseToRupees(paise: number): string {
-  const whole = Math.floor(paise / 100);
-  const fraction = paise % 100;
-  return fraction === 0 ? String(whole) : `${whole}.${String(fraction).padStart(2, "0")}`;
-}
 
 function toLimit(limit: PlanFormValues["maxMembers"]): PlanLimit {
   return limit.unlimited ? null : Number(limit.value.trim());

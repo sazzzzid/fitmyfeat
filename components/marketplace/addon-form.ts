@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { paiseToRupees, rupeesToPaise } from "@/components/admin/plan-form-schema";
+import { paiseToRupees, rupeesToPaise } from "@/lib/format";
 import { textLengthError } from "@/components/marketplace/marketplace-form";
 import type { MarketplaceAddonCatalog, UpdateMarketplaceAddonBody } from "@/types/marketplace-addon";
 

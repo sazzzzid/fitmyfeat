@@ -6,8 +6,8 @@ import { RegisterForm } from "@/components/auth/register-form";
 import { ResetPasswordForm } from "@/components/auth/reset-password-form";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { ApiError } from "@/lib/api/client";
-import { AUTH_COPY } from "@/lib/auth/flow";
-import { PASSWORD_RULE_MESSAGE } from "@/lib/auth/password-rules";
+import { AUTH_COPY } from "@/lib/session/flow";
+import { PASSWORD_RULE_MESSAGE } from "@/lib/password-rules";
 import { SESSION_BOUNCE_COOKIE } from "@/lib/auth/session-bounce";
 
 const { auth, router, search } = vi.hoisted(() => ({
@@ -24,6 +24,7 @@ const { auth, router, search } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/api/auth", () => auth);
+vi.mock("@/lib/session/session.fetchers", () => ({ getCurrentUser: auth.getCurrentUser }));
 vi.mock("next/navigation", () => ({
   useRouter: () => router,
   useSearchParams: () => new URLSearchParams(search.value),

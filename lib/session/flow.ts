@@ -1,6 +1,6 @@
 import { API_MESSAGES } from "@/constants/api-messages";
 import { ROUTES } from "@/constants/routes";
-import { isPublicAuthPath } from "@/lib/auth/session";
+import { isPublicAuthPath } from "@/lib/session/session";
 
 export const AUTH_COPY = {
   staffDisabled: API_MESSAGES.staffDisabled,

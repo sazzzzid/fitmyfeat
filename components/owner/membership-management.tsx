@@ -4,11 +4,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { isMemberGymBlocked } from "@/components/owner/member-access";
-import { memberCapabilities } from "@/components/owner/member-capabilities";
+import { memberCapabilities } from "@/lib/session/member-capabilities";
 import { MemberGymBlocked } from "@/components/owner/member-gym-blocked";
 import { isPlanActionBlocked, SUSPENDED_PLAN_HINT } from "@/components/owner/membership-actions";
 import { MembershipChangeDialog, type MembershipChangeMode } from "@/components/owner/membership-change-dialog";
-import { DashboardCard } from "@/components/owner/dashboard-card";
+import { DashboardCard } from "@/components/layout/dashboard-card";
 import { ForbiddenBlock } from "@/components/layout/page-states";
 import { MemberQueryResult } from "@/components/owner/member-query";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
 import { ROUTES } from "@/constants/routes";
 import { PERMISSIONS } from "@/constants/permissions";
-import { useCurrentUser } from "@/hooks/use-auth";
+import { useCurrentUser } from "@/lib/session/use-current-user";
 import { getErrorMessage } from "@/lib/api/client";
 import {
   approveMembershipCancellation,

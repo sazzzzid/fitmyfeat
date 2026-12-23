@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api/client";
-import type { CurrentUser, RegisterResponse } from "@/types/auth";
+import type { RegisterResponse } from "@/lib/session/types";
 
 export async function register(email: string, password: string): Promise<RegisterResponse> {
   const response = await apiClient.post<RegisterResponse>("/auth/register", {
@@ -27,11 +27,6 @@ export async function forgotPassword(email: string): Promise<string> {
 
 export async function resetPassword(token: string, password: string): Promise<void> {
   await apiClient.post("/auth/reset-password", { token, password });
-}
-
-export async function getCurrentUser(): Promise<CurrentUser> {
-  const response = await apiClient.get<CurrentUser>("/auth/me");
-  return response.data;
 }
 
 /** Clears the HttpOnly session cookie. A 204 response has an empty body. */

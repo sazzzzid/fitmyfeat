@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { LoadingBlock } from "@/components/layout/page-states";
 import { ROUTES } from "@/constants/routes";
-import { useCurrentUser } from "@/hooks/use-auth";
-import { safeNextPath } from "@/lib/auth/flow";
-import { homePath, isStaffDisabled, leaveDisabledStaff, markSessionBounce } from "@/lib/auth/session";
+import { useCurrentUser } from "@/lib/session/use-current-user";
+import { safeNextPath } from "@/lib/session/flow";
+import { homePath, isStaffDisabled, leaveDisabledStaff, markSessionBounce } from "@/lib/session/session";
 
 /**
  * Uses only the browser's GET /auth/me. The server check never runs on these pages, so the

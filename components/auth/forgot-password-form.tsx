@@ -8,8 +8,8 @@ import { ROUTES } from "@/constants/routes";
 import { useRetryCooldown } from "@/hooks/use-retry-cooldown";
 import { forgotPassword } from "@/lib/api/auth";
 import { getErrorMessage } from "@/lib/api/client";
-import { AUTH_COPY } from "@/lib/auth/flow";
-import { cooldownSeconds } from "@/lib/auth/rate-limit";
+import { AUTH_COPY } from "@/lib/session/flow";
+import { cooldownSeconds } from "@/lib/api/rate-limit";
 
 interface ForgotValues {
   email: string;

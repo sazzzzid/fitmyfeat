@@ -2,8 +2,8 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { logoFileError, logoImageUrl } from "@/components/owner/gym-identity";
-import { LogoTile } from "@/components/owner/gym-logo-tile";
+import { logoFileError, logoImageUrl } from "@/lib/gym-identity";
+import { LogoTile } from "@/components/layout/gym-logo-tile";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
 import { optimizeImage } from "@/lib/images/optimize";

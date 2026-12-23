@@ -11,7 +11,7 @@ import {
   staffEditPlan,
   type CreateStaffValues,
 } from "@/components/owner/staff-form-schema";
-import { PASSWORD_RULE_MESSAGE } from "@/lib/auth/password-rules";
+import { PASSWORD_RULE_MESSAGE } from "@/lib/password-rules";
 
 const valid: CreateStaffValues = {
   email: "ria@gym.test",

@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { WebsiteEnquiryForm } from "@/components/public/website-enquiry-form";
 import { WebsiteTrialForm } from "@/components/public/website-trial-form";
-import { LogoTile } from "@/components/owner/gym-logo-tile";
+import { LogoTile } from "@/components/layout/gym-logo-tile";
 import { EXTERNAL_LINK_REL, safeExternalUrl, safeHexColor } from "@/components/public/public-content";
 import { WEBSITE_NOT_FOUND } from "@/components/owner/lead-form";
 import { getPublicGalleryImage, getPublicWebsite } from "@/lib/api/gym-website";

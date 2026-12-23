@@ -2,10 +2,10 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDownIcon } from "lucide-react";
-import { memberCapabilities } from "@/components/owner/member-capabilities";
+import { memberCapabilities } from "@/lib/session/member-capabilities";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { useCurrentUser } from "@/hooks/use-auth";
+import { useCurrentUser } from "@/lib/session/use-current-user";
 import { collectMemberPages } from "@/lib/api/members";
 import { queryKeys } from "@/lib/api/query-keys";
 

@@ -10,7 +10,7 @@ import { QueryResult } from "@/components/layout/page-states";
 import { ownerProfileIsCreated } from "@/components/owner/owner-profile-lock";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import { useCurrentUser } from "@/hooks/use-auth";
+import { useCurrentUser } from "@/lib/session/use-current-user";
 import { getErrorMessage } from "@/lib/api/client";
 import { getOwnerProfile, updateOwnerProfile } from "@/lib/api/owner-profile";
 import { queryKeys } from "@/lib/api/query-keys";

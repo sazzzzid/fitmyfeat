@@ -1,4 +1,4 @@
-import type { CurrentUser } from "@/types/auth";
+import type { CurrentUser } from "@/lib/session/types";
 
 export type ServerUser = CurrentUser | "signed-out" | null;
 

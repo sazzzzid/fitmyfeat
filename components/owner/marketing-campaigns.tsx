@@ -5,7 +5,7 @@ import { useState } from "react";
 import { birthdayDate, campaignBody, memberId } from "@/components/owner/marketing-form";
 import { Channel } from "@/components/owner/marketing-settings";
 import { MarketingSelect, MemberSelect } from "@/components/owner/marketing-members";
-import { DashboardCard } from "@/components/owner/dashboard-card";
+import { DashboardCard } from "@/components/layout/dashboard-card";
 import { QueryResult } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

@@ -3,9 +3,9 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { LoadingBlock } from "@/components/layout/page-states";
-import { signInPath } from "@/lib/auth/flow";
+import { signInPath } from "@/lib/session/flow";
 import { REQUEST_PATH_HEADER, SESSION_BOUNCE_COOKIE } from "@/lib/auth/session-bounce";
-import { getServerUser, serverSessionAction } from "@/lib/auth/server-session";
+import { getServerUser, serverSessionAction } from "@/lib/session/server-session";
 
 async function DashboardSession({ children }: { children: React.ReactNode }) {
   const user = await getServerUser();
