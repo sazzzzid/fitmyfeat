@@ -46,7 +46,10 @@ export function MemberForm({
   const [gender, setGender] = useState(defaultValues.gender);
   const [image, setImage] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
-  const currentPhoto = memberImageUrl(imageValue);
+  const storedPhoto = memberImageUrl(imageValue);
+  // The stored photo can fail with 401, 403, or 404. Then the placeholder shows instead.
+  const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
+  const currentPhoto = storedPhoto !== failedPhoto ? storedPhoto : null;
   useEffect(() => {
     return () => {
       if (preview) {
@@ -157,9 +160,20 @@ export function MemberForm({
       <div className="flex items-center gap-4 rounded-xl border border-dashed border-border bg-muted/30 p-4">
         <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-background">
           {shownPhoto ? (
-            // The photo is a user-uploaded file served by the API, not a bundled image.
+            // A local preview, or the private stored photo, which the API serves with the session cookie.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={shownPhoto} alt="" width={64} height={64} className="size-full object-cover" />
+            <img
+              src={shownPhoto}
+              alt=""
+              width={64}
+              height={64}
+              className="size-full object-cover"
+              onError={() => {
+                if (shownPhoto === storedPhoto) {
+                  setFailedPhoto(storedPhoto);
+                }
+              }}
+            />
           ) : (
             <UserRoundIcon className="size-7 text-muted-foreground" aria-hidden />
           )}

@@ -285,20 +285,30 @@ export function MembersTable({
   );
 }
 
+/**
+ * The photo request can fail with 401, 403, or 404, so a failed URL falls back to the placeholder.
+ * A replaced photo has a new `?v=`, so its URL is tried again.
+ */
+function useMemberPhoto(imageValue: string | null | undefined) {
+  const url = memberImageUrl(imageValue);
+  const [failed, setFailed] = useState<string | null>(null);
+  return { src: url !== null && url !== failed ? url : null, onError: () => setFailed(url) };
+}
+
 function MemberPhoto({ member }: { member: Member }) {
-  const src = memberImageUrl(member.imageValue);
+  const { src, onError } = useMemberPhoto(member.imageValue);
   if (!src) {
     return <UserRoundIcon className="size-4 text-muted-foreground" aria-hidden />;
   }
   return (
-    // The photo is a user-uploaded file served by the API, not a bundled image.
+    // A private file served by the API with the session cookie. A plain img sends that cookie.
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" width={36} height={36} className="size-full object-cover" />
+    <img src={src} alt="" width={36} height={36} className="size-full object-cover" onError={onError} />
   );
 }
 
 function MemberPhotoDialog({ member, onOpenChange }: { member: Member | null; onOpenChange: (open: boolean) => void }) {
-  const src = member ? memberImageUrl(member.imageValue) : null;
+  const { src, onError } = useMemberPhoto(member?.imageValue);
   return (
     <Dialog open={member !== null} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
@@ -308,9 +318,9 @@ function MemberPhotoDialog({ member, onOpenChange }: { member: Member | null; on
         </DialogHeader>
         <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/40">
           {src ? (
-            // The photo is a user-uploaded file served by the API, not a bundled image.
+            // A private file served by the API with the session cookie. A plain img sends that cookie.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={src} alt={`Photo of ${member?.fullName ?? "member"}`} width={448} height={448} className="size-full object-contain" />
+            <img src={src} alt={`Photo of ${member?.fullName ?? "member"}`} width={448} height={448} className="size-full object-contain" onError={onError} />
           ) : (
             <div className="flex flex-col items-center gap-2 px-6 text-center">
               <span className="flex size-14 items-center justify-center rounded-full border border-border bg-background">

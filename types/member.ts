@@ -64,7 +64,10 @@ export interface Member {
   accountStatus: AccountStatus;
   tags: string[];
   branchId: string | null;
-  /** Public path such as `/uploads/member-images/{id}.png`, or null when the member was imported. */
+  /**
+   * Private, versioned API path such as `/members/{id}/image?v=0123456789ab`, served only with the session
+   * cookie. Null when the member was imported without a photo.
+   */
   imageValue: string | null;
   membership: Membership | null;
 }

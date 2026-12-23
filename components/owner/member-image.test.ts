@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { logoImageUrl } from "@/components/owner/gym-identity";
 import { MEMBER_IMAGE_INVALID, keepMemberImage, memberCreateForm, memberImageProblem, memberImageUrl, memberUpdateForm } from "@/components/owner/member-image";
 
 function file(type: string, size = 4): File {
@@ -22,14 +23,43 @@ describe("memberImageProblem", () => {
 });
 
 describe("memberImageUrl", () => {
-  it("joins the API origin to the public path", () => {
-    expect(memberImageUrl("/uploads/member-images/member.png", "http://localhost:3000/")).toBe(
-      "http://localhost:3000/uploads/member-images/member.png",
-    );
+  const id = "3f2b8c1e-5d4a-4e7b-9c0d-1a2b3c4d5e6f";
+  const path = `/members/${id}/image?v=0123456789ab`;
+
+  it("joins the API origin, without its trailing slash, to the private versioned path", () => {
+    expect(memberImageUrl(path, "http://localhost:3000/")).toBe(`http://localhost:3000${path}`);
+    expect(memberImageUrl(path, "https://api.example.test")).toBe(`https://api.example.test${path}`);
   });
 
-  it("returns null when the member has no photo", () => {
-    expect(memberImageUrl(null)).toBeNull();
+  it("returns null for the old public uploads path", () => {
+    expect(memberImageUrl("/uploads/member-images/member.png", "http://localhost:3000")).toBeNull();
+  });
+
+  it("returns null for a wrong id shape or version", () => {
+    expect(memberImageUrl("/members/42/image?v=0123456789ab", "http://localhost:3000")).toBeNull();
+    expect(memberImageUrl(`/members/${id.toUpperCase()}/image?v=0123456789ab`, "http://localhost:3000")).toBeNull();
+    expect(memberImageUrl(`/members/${id}/image?v=0123456789a`, "http://localhost:3000")).toBeNull();
+    expect(memberImageUrl(`/members/${id}/image`, "http://localhost:3000")).toBeNull();
+  });
+
+  it("returns null for an extra query string or a path trick", () => {
+    expect(memberImageUrl(`${path}&x=1`, "http://localhost:3000")).toBeNull();
+    expect(memberImageUrl(`/members/../${id}/image?v=0123456789ab`, "http://localhost:3000")).toBeNull();
+    expect(memberImageUrl(`/members/${id}/../image?v=0123456789ab`, "http://localhost:3000")).toBeNull();
+    expect(memberImageUrl(`https://evil.test${path}`, "http://localhost:3000")).toBeNull();
+  });
+
+  it("leaves gym logos on the public uploads path", () => {
+    expect(logoImageUrl("/uploads/gym-logos/gym-1.png", "http://localhost:3000/")).toBe(
+      "http://localhost:3000/uploads/gym-logos/gym-1.png",
+    );
+    expect(logoImageUrl(path, "http://localhost:3000")).toBeNull();
+  });
+
+  it("returns null without an API origin, and when the member has no photo", () => {
+    expect(memberImageUrl(path, "")).toBeNull();
+    expect(memberImageUrl(null, "http://localhost:3000")).toBeNull();
+    expect(memberImageUrl(undefined, "http://localhost:3000")).toBeNull();
   });
 });
 
