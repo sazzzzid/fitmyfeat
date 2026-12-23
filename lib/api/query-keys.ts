@@ -13,7 +13,6 @@ export const queryKeys = {
   technicalDeployments: [...queryKeyRoots.operations, "deployments"] as const,
   technicalIncidents: [...queryKeyRoots.operations, "incidents"] as const,
   dashboardActivity: (from: string, to: string) => [...queryKeyRoots.dashboard, "activity", from, to] as const,
-  platformSettings: queryKeyRoots.platformSettings,
   securityAuditLogs: (category: string, gymId: string) => [...queryKeyRoots.securityAudit, "logs", category, gymId] as const,
   securityAuditActivity: (gymId: string) => [...queryKeyRoots.securityAudit, "activity", gymId] as const,
   securityLogins: (result: string) => [...queryKeyRoots.securityAudit, "logins", result] as const,

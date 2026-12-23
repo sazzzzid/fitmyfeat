@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api/client";
-import type { PlatformSettings, PlatformSettingsUpdate } from "@/types/platform-settings";
+import type { PlatformSettings, PlatformSettingsUpdate } from "@/features/platform-settings/types/platform-settings";
 
 export async function getPlatformSettings(): Promise<PlatformSettings> {
   const response = await apiClient.get<PlatformSettings>("/platform-settings");

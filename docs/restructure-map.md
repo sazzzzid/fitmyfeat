@@ -152,6 +152,7 @@ Nothing.
 | platform-finance | 10 | 5 (into 4 hooks) | 3 (1 in the subscriptions fail dialog) | 107 / 753 | Clears the four deferred finance items (2.5). The platform fetchers came out of `gym-finance.fetchers.ts` into `api/platform-finance.fetchers.ts`, and `chargeStatusLabel` out of `gym-finance/constants.ts` into `constants.ts`. The gym-finance index no longer exports them. `types/platform-finance.ts` moved into `types/`, and the 5 platform keys into `platform-finance.keys.ts`, so `query-keys.ts` no longer imports a type. `finance-model` went to `lib/` (the query options use `ALL_GYMS` and `ChargeFilter`). `useMarkSubscriptionFailed` refreshes `["subscriptions"]` through the root constant, then platform finance, then toasts, as before. |
 | platform-website | 7 | 5 (into 4 hooks) | 0 | 107 / 753 | `types/website.ts` split as planned (Q7), with one difference. `GymWebsite` and `DnsRecord` went down to `types/gym-website-host.ts`, and so did `WebsiteTemplate` and `WebsiteTemplateList`, because the owner website screens read templates from their own `/gyms/me/website/templates` endpoint. The `git mv` target keeps only `WebsiteSettings` and `WebsiteSettingsUpdate`. The 5 website keys moved, `organizationWebsite` included. `lib/api/websites.ts` is off the transitional lint list. Its writes are hand-written handlers (follow-up). gym-website uses `customDomainValue` and `sslLabel` through this index (the planned edge in section 8). |
 | platform-support | 9 | 9 (into 9 hooks) | 0 | 107 / 753 | The hooks are named `useSupport…` so they don't read like the member-support or saas-onboarding hooks. The tickets hook takes the filter object the screen already computes, so the request params are unchanged. The ticket and publishing writes are hand-written handlers (follow-up). They still invalidate literal `["support", "tickets"]` prefixes. |
+| platform-settings | 5 | 1 | 0 | 107 / 753 | The save is a hand-written handler (follow-up). |
 <!-- phase5-rows -->
 ### 2.5 Deferred items
 
@@ -428,9 +429,9 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `platform-role-form.test.ts` | `features/access-control/components/platform-role-form.test.ts` | Phase 5 |  |
 | `platform-role-form.ts` | `features/access-control/components/platform-role-form.ts` | Phase 5 |  |
 | `platform-roles-view.tsx` | `features/access-control/components/platform-roles-view.tsx` | Phase 5 |  |
-| `platform-settings-form.test.ts` | `features/platform-settings/components/platform-settings-form.test.ts` |  |  |
-| `platform-settings-form.ts` | `features/platform-settings/components/platform-settings-form.ts` |  |  |
-| `platform-settings-view.tsx` | `features/platform-settings/components/platform-settings-view.tsx` |  |  |
+| `platform-settings-form.test.ts` | `features/platform-settings/components/platform-settings-form.test.ts` | Phase 5 |  |
+| `platform-settings-form.ts` | `features/platform-settings/components/platform-settings-form.ts` | Phase 5 |  |
+| `platform-settings-view.tsx` | `features/platform-settings/components/platform-settings-view.tsx` | Phase 5 |  |
 | `platform-settlements.tsx` | `features/platform-finance/components/platform-settlements.tsx` | Phase 5 |  |
 | `role-templates-table.tsx` | `features/staff/components/admin/role-templates-table.tsx` | Phase 4 |  |
 | `saas-onboarding-form.test.ts` | `features/saas-onboarding/components/saas-onboarding-form.test.ts` | Phase 5 |  |
@@ -632,7 +633,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `pages.ts` | unchanged |  |  |
 | `plans.ts` | `features/subscriptions/api/plans.fetchers.ts` | Phase 4 |  |
 | `platform-roles.ts` | `features/access-control/api/platform-roles.fetchers.ts` | Phase 5 |  |
-| `platform-settings.ts` | `features/platform-settings/api/platform-settings.fetchers.ts` |  |  |
+| `platform-settings.ts` | `features/platform-settings/api/platform-settings.fetchers.ts` | Phase 5 |  |
 | `query-keys.ts` | `lib/api/query-key-roots.ts` | Phase 2 (roots created) | SPLIT: roots stay here, sub-keys to each feature's keys.ts |
 | `query-retry.test.ts` | unchanged |  |  |
 | `query-retry.ts` | unchanged |  |  |
@@ -753,7 +754,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `owner.ts` | `features/users/types/owner.ts` | Phase 5 |  |
 | `plan.ts` | `features/subscriptions/types/plan.ts` | Phase 4 | Q7: SPLIT, PlanLimit stays in types/plan-limit.ts |
 | `platform-role.ts` | `features/access-control/types/platform-role.ts` | Phase 5 |  |
-| `platform-settings.ts` | `features/platform-settings/types/platform-settings.ts` |  |  |
+| `platform-settings.ts` | `features/platform-settings/types/platform-settings.ts` | Phase 5 |  |
 | `reports.ts` | `features/reports/types/reports.ts` | Phase 4 |  |
 | `role.ts` | `features/access-control/types/role.ts` | Phase 5 |  |
 | `saas-onboarding.ts` | `features/saas-onboarding/types/saas-onboarding.ts` | Phase 5 |  |

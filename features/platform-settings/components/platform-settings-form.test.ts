@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { draftFromSettings, settingsPatch } from "@/components/admin/platform-settings-form";
-import type { PlatformSettings } from "@/types/platform-settings";
+import { draftFromSettings, settingsPatch } from "@/features/platform-settings/components/platform-settings-form";
+import type { PlatformSettings } from "@/features/platform-settings/types/platform-settings";
 
 function settings(change: Partial<PlatformSettings> = {}): PlatformSettings {
   return {

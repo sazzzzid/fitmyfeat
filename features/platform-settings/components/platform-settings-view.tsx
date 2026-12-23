@@ -1,8 +1,8 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
-import { draftFromSettings, isColor, settingsPatch, type SettingsDraft } from "@/components/admin/platform-settings-form";
+import { draftFromSettings, isColor, settingsPatch, type SettingsDraft } from "@/features/platform-settings/components/platform-settings-form";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";
 import { ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
@@ -20,12 +20,13 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { getPlatformSettings, updatePlatformSettings } from "@/lib/api/platform-settings";
-import { queryKeys } from "@/lib/api/query-keys";
-import type { PlatformSettings, PlatformSettingsUpdate } from "@/types/platform-settings";
+import { updatePlatformSettings } from "@/features/platform-settings/api/platform-settings.fetchers";
+import { platformSettingsKeys } from "@/features/platform-settings/api/platform-settings.keys";
+import type { PlatformSettings, PlatformSettingsUpdate } from "@/features/platform-settings/types/platform-settings";
+import { usePlatformSettings } from "@/features/platform-settings/api/platform-settings.hooks";
 
 export function PlatformSettingsView() {
-  const settings = useQuery({ queryKey: queryKeys.platformSettings, queryFn: getPlatformSettings });
+  const settings = usePlatformSettings();
 
   return (
     <>
@@ -50,7 +51,7 @@ function SettingsForm({ settings }: { settings: PlatformSettings }) {
     void updatePlatformSettings(patch)
       .then(async () => {
         toast.add({ title: "Platform settings saved", type: "success" });
-        await queryClient.invalidateQueries({ queryKey: queryKeys.platformSettings });
+        await queryClient.invalidateQueries({ queryKey: platformSettingsKeys.platformSettings });
       })
       .catch((error: unknown) => setMessage(getErrorMessage(error)))
       .finally(() => setPending(false));

@@ -1,4 +1,4 @@
-import type { PlatformSettings, PlatformSettingsUpdate } from "@/types/platform-settings";
+import type { PlatformSettings, PlatformSettingsUpdate } from "@/features/platform-settings/types/platform-settings";
 
 export const SETTINGS_INVALID = "Platform settings are not valid";
 const MIB = 1024 * 1024;

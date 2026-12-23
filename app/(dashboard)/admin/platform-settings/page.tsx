@@ -1,6 +1,6 @@
 "use client";
 
-import { PlatformSettingsView } from "@/components/admin/platform-settings-view";
+import { PlatformSettingsView } from "@/features/platform-settings";
 import { PageHeader } from "@/components/layout/page-header";
 import { ForbiddenBlock, LoadingBlock } from "@/components/layout/page-states";
 import { PERMISSIONS } from "@/constants/permissions";
