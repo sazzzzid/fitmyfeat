@@ -1,8 +1,6 @@
 "use client";
 
-import { PermissionGroups } from "@/components/admin/permission-groups";
-import { PlatformRoleAudit } from "@/components/admin/platform-role-audit";
-import { PlatformRolesView } from "@/components/admin/platform-roles-view";
+import { PermissionGroups, PlatformRoleAudit, PlatformRolesView } from "@/features/access-control";
 import { PageHeader } from "@/components/layout/page-header";
 import { ForbiddenBlock, LoadingBlock } from "@/components/layout/page-states";
 import { PERMISSIONS } from "@/constants/permissions";

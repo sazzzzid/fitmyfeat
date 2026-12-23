@@ -12,7 +12,7 @@ const { getRoles, updateUserRole, getCurrentUser } = vi.hoisted(() => ({
   getCurrentUser: vi.fn(),
 }));
 
-vi.mock("@/lib/api/roles", () => ({ getRoles: () => getRoles() }));
+vi.mock("@/features/access-control/api/roles.fetchers", () => ({ getRoles: () => getRoles() }));
 vi.mock("@/features/users/api/users.fetchers", () => ({ updateUserRole: (body: unknown) => updateUserRole(body) }));
 vi.mock("@/features/auth/api/auth.fetchers", () => ({ signOut: vi.fn() }));
 vi.mock("@/lib/session/session.fetchers", () => ({ getCurrentUser: () => getCurrentUser() }));

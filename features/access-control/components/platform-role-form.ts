@@ -1,5 +1,5 @@
 import { LOCKED_SUPER_ADMIN_PERMISSIONS, PERMISSION_LIST } from "@/constants/permissions";
-import type { PlatformRole, UpdatePlatformRoleRequest } from "@/types/platform-role";
+import type { PlatformRole, UpdatePlatformRoleRequest } from "@/features/access-control/types/platform-role";
 
 export const PRIVILEGED_PERMISSIONS = ["manage_roles", "manage_platform_finance"] as const;
 export const PRIVILEGED_GROUP = "privileged_access";

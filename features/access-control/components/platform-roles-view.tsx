@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import {
   groupsForRole,
@@ -10,7 +10,7 @@ import {
   permissionLocked,
   roleDepth,
   rolePatch,
-} from "@/components/admin/platform-role-form";
+} from "@/features/access-control/components/platform-role-form";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
@@ -32,31 +32,31 @@ import { useCurrentUser } from "@/lib/session/use-current-user";
 import { getErrorMessage } from "@/lib/api/client";
 import { shouldRefreshSession } from "@/lib/session/session";
 import { queryKeys } from "@/lib/api/query-keys";
+import { accessControlKeys } from "@/features/access-control/api/access-control.keys";
 import {
   applyPermissionGroup,
   createPlatformRole,
   deletePlatformRole,
-  getPermissionGroups,
-  getPlatformRoles,
   setPlatformRolePermission,
   updatePlatformRole,
-} from "@/lib/api/platform-roles";
-import type { PlatformRole, UpdatePlatformRoleRequest } from "@/types/platform-role";
+} from "@/features/access-control/api/platform-roles.fetchers";
+import type { PlatformRole, UpdatePlatformRoleRequest } from "@/features/access-control/types/platform-role";
+import { usePermissionGroups, usePlatformRoles } from "@/features/access-control/api/access-control.hooks";
 
 export function PlatformRolesView() {
   const queryClient = useQueryClient();
   const currentUser = useCurrentUser();
-  const roles = useQuery({ queryKey: queryKeys.platformRoles, queryFn: getPlatformRoles });
-  const groups = useQuery({ queryKey: queryKeys.permissionGroups, queryFn: getPermissionGroups });
+  const roles = usePlatformRoles();
+  const groups = usePermissionGroups();
   const [selectedName, setSelectedName] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<PlatformRole | null>(null);
 
   async function refresh(roleName?: string) {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.platformRoles });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.platformRoleAudit });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.roles });
+    await queryClient.invalidateQueries({ queryKey: accessControlKeys.platformRoles });
+    await queryClient.invalidateQueries({ queryKey: accessControlKeys.platformRoleAudit });
+    await queryClient.invalidateQueries({ queryKey: accessControlKeys.roles });
     if (roleName && currentUser.data && shouldRefreshSession(currentUser.data, { roleName })) {
       await queryClient.invalidateQueries({ queryKey: queryKeys.currentUser });
     }

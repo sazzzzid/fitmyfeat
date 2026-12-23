@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
-import { auditDetailText } from "@/components/admin/platform-role-form";
+import { auditDetailText } from "@/features/access-control";
 import { chosenGym, SupportGymSelect, useSupportGyms } from "@/components/admin/support-gym-select";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";

@@ -1,13 +1,11 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { auditDetailText } from "@/components/admin/platform-role-form";
+import { auditDetailText } from "@/features/access-control/components/platform-role-form";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { getErrorMessage } from "@/lib/api/client";
-import { getPlatformRoleAudit } from "@/lib/api/platform-roles";
-import { queryKeys } from "@/lib/api/query-keys";
 import { formatDateTime } from "@/lib/format";
-import type { PlatformRoleAuditEntry } from "@/types/platform-role";
+import type { PlatformRoleAuditEntry } from "@/features/access-control/types/platform-role";
+import { usePlatformRoleAudit } from "@/features/access-control/api/access-control.hooks";
 
 const ACTION_LABELS: Record<PlatformRoleAuditEntry["action"], string> = {
   role_created: "Role created",
@@ -19,7 +17,7 @@ const ACTION_LABELS: Record<PlatformRoleAuditEntry["action"], string> = {
 };
 
 export function PlatformRoleAudit() {
-  const audit = useQuery({ queryKey: queryKeys.platformRoleAudit, queryFn: getPlatformRoleAudit });
+  const audit = usePlatformRoleAudit();
 
   return (
     <section className="space-y-4 rounded-xl border border-border bg-card px-6 py-5">

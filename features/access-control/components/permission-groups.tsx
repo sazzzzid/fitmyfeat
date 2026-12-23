@@ -1,8 +1,8 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { knownPermissions } from "@/components/admin/platform-role-form";
+import { knownPermissions } from "@/features/access-control/components/platform-role-form";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
@@ -10,12 +10,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { PERMISSION_LIST } from "@/constants/permissions";
 import { getErrorMessage } from "@/lib/api/client";
-import { getPermissionGroups, updatePermissionGroup } from "@/lib/api/platform-roles";
-import { queryKeys } from "@/lib/api/query-keys";
+import { updatePermissionGroup } from "@/features/access-control/api/platform-roles.fetchers";
+import { accessControlKeys } from "@/features/access-control/api/access-control.keys";
+import { usePermissionGroups } from "@/features/access-control/api/access-control.hooks";
 
 export function PermissionGroups() {
   const queryClient = useQueryClient();
-  const groups = useQuery({ queryKey: queryKeys.permissionGroups, queryFn: getPermissionGroups });
+  const groups = usePermissionGroups();
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const list = groups.data?.groups ?? [];
@@ -42,8 +43,8 @@ export function PermissionGroups() {
             setMessage(null);
             try {
               await updatePermissionGroup(selected.code, permissions);
-              await queryClient.invalidateQueries({ queryKey: queryKeys.permissionGroups });
-              await queryClient.invalidateQueries({ queryKey: queryKeys.platformRoleAudit });
+              await queryClient.invalidateQueries({ queryKey: accessControlKeys.permissionGroups });
+              await queryClient.invalidateQueries({ queryKey: accessControlKeys.platformRoleAudit });
             } catch (error) {
               setMessage(getErrorMessage(error));
             }

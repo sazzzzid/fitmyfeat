@@ -7,7 +7,7 @@ import type {
   PlatformRoleAudit,
   PlatformRoleList,
   UpdatePlatformRoleRequest,
-} from "@/types/platform-role";
+} from "@/features/access-control/types/platform-role";
 
 export async function getPlatformRoles(): Promise<PlatformRoleList> {
   const response = await apiClient.get<PlatformRoleList>("/platform-roles");

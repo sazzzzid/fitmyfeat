@@ -5,8 +5,8 @@ import {
   permissionLocked,
   roleDepth,
   rolePatch,
-} from "@/components/admin/platform-role-form";
-import type { PlatformRole } from "@/types/platform-role";
+} from "@/features/access-control/components/platform-role-form";
+import type { PlatformRole } from "@/features/access-control/types/platform-role";
 
 function role(change: Partial<PlatformRole> & Pick<PlatformRole, "name" | "rank">): PlatformRole {
   return {

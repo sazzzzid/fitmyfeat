@@ -148,6 +148,7 @@ Nothing.
 | organizations | 14 | 7 (into 7 hooks; 1 in the support gym picker) | 6 (2 here, 4 in subscriptions) | 107 / 753 | `organization-actions` went to `lib/` (the list query options use `ALL_ORGANIZATIONS`). The entitlement panel uses 4 new subscriptions hooks (`useAssignOrganizationPlan`, `useChangeOrganizationPlan`, `useSuspendOrganizationPlan`, `useResumeOrganizationPlan`). Each calls the screen callback first and then awaits the refresh, as before. So the subscriptions index no longer exports those fetchers or `subscriptionKeys`. The gym-feature switch keeps its optimistic update and rollback in `useUpdateGymFeaturePermission`. Verification writes the profile and refreshes the lists without waiting, then toasts, as before. The `organizationWebsite` key stays in `query-keys.ts` for platform-website. `lib/api/websites.ts` uses `listOrganizations` through the index and is on the transitional lint list until platform-website moves. |
 | saas-onboarding | 5 | 2 (into 2 hooks) | 0 | 107 / 753 | The Reload button still invalidates the literal `["saas-onboarding"]` prefix (a handler, left for the follow-up). |
 | users | 15 (14 here, 1 to gym-setup) | 6 (into 6 hooks) | 2 | 107 / 753 | `types/owner.ts` (`OwnerProfile`) went to `features/gym-setup/types/`, not users as planned: only gym-setup's owner-profile fetcher and hook use it, so gym-setup does not import users. `useUpdateUserRole` keeps the role dialog's order: await the user lists, the parent's `onSaved`, await the signed-in user when the change affects them, then toast and close. Verification writes the profile and refreshes the lists without waiting, then toasts. The role dialog's roles query waits for access-control. |
+| access-control | 9 | 5 (into 4 hooks; 1 in the users role dialog) | 0 | 107 / 753 | Role and permission-group writes are hand-written handlers (follow-up). `auditDetailText` is exported through the index for the security audit log and support screens. |
 <!-- phase5-rows -->
 ### 2.5 Deferred items
 
@@ -411,7 +412,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `owner-admin.ts` | `features/users/components/owner-admin.ts` | Phase 5 |  |
 | `owner-create-form.tsx` | `features/users/components/owner-create-form.tsx` | Phase 5 |  |
 | `owner-list.tsx` | `features/users/components/owner-list.tsx` | Phase 5 |  |
-| `permission-groups.tsx` | `features/access-control/components/permission-groups.tsx` |  |  |
+| `permission-groups.tsx` | `features/access-control/components/permission-groups.tsx` | Phase 5 |  |
 | `plan-dialog.tsx` | `features/subscriptions/components/admin/plan-dialog.tsx` | Phase 4 |  |
 | `plan-form-schema.test.ts` | `features/subscriptions/schemas/plan-form-schema.test.ts` | Phase 4 |  |
 | `plan-form-schema.ts` | `features/subscriptions/schemas/plan-form-schema.ts` | Phase 4 | Q7: SPLIT, rupeesToPaise and paiseToRupees → lib/format.ts |
@@ -420,10 +421,10 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `platform-finance-view.tsx` | `features/platform-finance/components/platform-finance-view.tsx` |  |  |
 | `platform-payments.tsx` | `features/platform-finance/components/platform-payments.tsx` |  |  |
 | `platform-report.tsx` | `features/platform-finance/components/platform-report.tsx` |  |  |
-| `platform-role-audit.tsx` | `features/access-control/components/platform-role-audit.tsx` |  |  |
-| `platform-role-form.test.ts` | `features/access-control/components/platform-role-form.test.ts` |  |  |
-| `platform-role-form.ts` | `features/access-control/components/platform-role-form.ts` |  |  |
-| `platform-roles-view.tsx` | `features/access-control/components/platform-roles-view.tsx` |  |  |
+| `platform-role-audit.tsx` | `features/access-control/components/platform-role-audit.tsx` | Phase 5 |  |
+| `platform-role-form.test.ts` | `features/access-control/components/platform-role-form.test.ts` | Phase 5 |  |
+| `platform-role-form.ts` | `features/access-control/components/platform-role-form.ts` | Phase 5 |  |
+| `platform-roles-view.tsx` | `features/access-control/components/platform-roles-view.tsx` | Phase 5 |  |
 | `platform-settings-form.test.ts` | `features/platform-settings/components/platform-settings-form.test.ts` |  |  |
 | `platform-settings-form.ts` | `features/platform-settings/components/platform-settings-form.ts` |  |  |
 | `platform-settings-view.tsx` | `features/platform-settings/components/platform-settings-view.tsx` |  |  |
@@ -627,7 +628,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `pages.test.ts` | unchanged |  |  |
 | `pages.ts` | unchanged |  |  |
 | `plans.ts` | `features/subscriptions/api/plans.fetchers.ts` | Phase 4 |  |
-| `platform-roles.ts` | `features/access-control/api/platform-roles.fetchers.ts` |  |  |
+| `platform-roles.ts` | `features/access-control/api/platform-roles.fetchers.ts` | Phase 5 |  |
 | `platform-settings.ts` | `features/platform-settings/api/platform-settings.fetchers.ts` |  |  |
 | `query-keys.ts` | `lib/api/query-key-roots.ts` | Phase 2 (roots created) | SPLIT: roots stay here, sub-keys to each feature's keys.ts |
 | `query-retry.test.ts` | unchanged |  |  |
@@ -635,7 +636,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `reports.ts` | `features/reports/api/reports.fetchers.ts` | Phase 4 |  |
 | `retry-after.test.ts` | unchanged |  |  |
 | `retry-after.ts` | unchanged |  |  |
-| `roles.ts` | `features/access-control/api/roles.fetchers.ts` |  |  |
+| `roles.ts` | `features/access-control/api/roles.fetchers.ts` | Phase 5 |  |
 | `saas-onboarding.ts` | `features/saas-onboarding/api/saas-onboarding.fetchers.ts` | Phase 5 |  |
 | `security-audit.ts` | `features/security-audit/api/security-audit.fetchers.ts` |  |  |
 | `staff.ts` | `features/staff/api/staff.fetchers.ts` | Phase 4 |  |
@@ -748,10 +749,10 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `organization.ts` | `features/organizations/types/organization.ts` | Phase 5 |  |
 | `owner.ts` | `features/users/types/owner.ts` | Phase 5 |  |
 | `plan.ts` | `features/subscriptions/types/plan.ts` | Phase 4 | Q7: SPLIT, PlanLimit stays in types/plan-limit.ts |
-| `platform-role.ts` | `features/access-control/types/platform-role.ts` |  |  |
+| `platform-role.ts` | `features/access-control/types/platform-role.ts` | Phase 5 |  |
 | `platform-settings.ts` | `features/platform-settings/types/platform-settings.ts` |  |  |
 | `reports.ts` | `features/reports/types/reports.ts` | Phase 4 |  |
-| `role.ts` | `features/access-control/types/role.ts` |  |  |
+| `role.ts` | `features/access-control/types/role.ts` | Phase 5 |  |
 | `saas-onboarding.ts` | `features/saas-onboarding/types/saas-onboarding.ts` | Phase 5 |  |
 | `security-audit.ts` | `features/security-audit/types/security-audit.ts` |  |  |
 | `staff.ts` | `features/staff/types/staff.ts` | Phase 4 |  |

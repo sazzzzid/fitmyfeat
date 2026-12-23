@@ -1,6 +1,5 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { assignableRoleNames } from "@/features/users/components/assignable-roles";
 import { Button } from "@/components/ui/button";
@@ -21,10 +20,9 @@ import {
 } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
-import { getRoles } from "@/lib/api/roles";
 import type { UserAccount } from "@/features/users/types/user";
 import { useUpdateUserRole } from "@/features/users/api/users.hooks";
+import { useRoles } from "@/features/access-control";
 
 export function UserRoleDialog({
   user,
@@ -38,11 +36,7 @@ export function UserRoleDialog({
   onSaved?: () => void;
 }) {
   const [roleName, setRoleName] = useState<string | null>(user?.role ?? null);
-  const roles = useQuery({
-    queryKey: queryKeys.roles,
-    queryFn: getRoles,
-    enabled: open,
-  });
+  const roles = useRoles(open);
   const save = useUpdateUserRole({
     onSaved: () => onSaved?.(),
     onSuccess: () => {

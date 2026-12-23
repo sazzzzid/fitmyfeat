@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
-import { auditDetailText } from "@/components/admin/platform-role-form";
+import { auditDetailText } from "@/features/access-control";
 import { AUDIT_CATEGORIES, auditLogQuery, isResourceId } from "@/components/admin/security-audit-form";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";
