@@ -1,9 +1,9 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ATTENDANCE_INVALID, correctionRequest } from "@/components/owner/attendance-form";
-import { AttendanceQrImage } from "@/components/owner/attendance-qr";
+import { ATTENDANCE_INVALID, correctionRequest } from "@/features/attendance/components/attendance-form";
+import { AttendanceQrImage } from "@/features/attendance/components/attendance-qr";
 import type { MemberCapabilities } from "@/lib/session/member-capabilities";
 import { DashboardCard } from "@/components/layout/dashboard-card";
 import { Button } from "@/components/ui/button";
@@ -12,14 +12,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
-import { checkInMember, checkInQr, checkOutMember, correctAttendance, getAttendanceCode } from "@/lib/api/attendance";
+import {
+  checkInMember,
+  checkInQr,
+  checkOutMember,
+  correctAttendance,
+} from "@/features/attendance/api/attendance.fetchers";
 import { getErrorMessage } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
+import { attendanceKeys } from "@/features/attendance/api/attendance.keys";
+import { useAttendanceCode } from "@/features/attendance/api/attendance.hooks";
 
 export function useRefreshAttendance(): () => void {
   const client = useQueryClient();
   return () => {
-    void client.invalidateQueries({ queryKey: queryKeys.attendance });
+    void client.invalidateQueries({ queryKey: attendanceKeys.attendance });
     void client.invalidateQueries({ queryKey: queryKeys.gymOverview });
   };
 }
@@ -127,12 +134,7 @@ function QrCheckIn() {
 function CodeLookup() {
   const [memberId, setMemberId] = useState("");
   const [requested, setRequested] = useState("");
-  const code = useQuery({
-    queryKey: queryKeys.attendanceCode(requested),
-    queryFn: () => getAttendanceCode(requested),
-    enabled: requested.length > 0,
-   
-  });
+  const code = useAttendanceCode(requested, requested.length > 0);
 
   return (
     <DashboardCard title="Attendance code">

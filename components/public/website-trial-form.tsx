@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { publicEnquiryMessage, websiteTrial, submitWebsiteTrial } from "@/features/leads";
-import { utcToday } from "@/components/owner/attendance-form";
+import { utcToday } from "@/features/attendance";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { AttendanceDesk } from "@/components/owner/attendance-desk";
-import { AttendanceReports } from "@/components/owner/attendance-reports";
+import { AttendanceDesk } from "@/features/attendance/components/attendance-desk";
+import { AttendanceReports } from "@/features/attendance/components/attendance-reports";
 import { hasAnyMemberCapability, memberCapabilities } from "@/lib/session/member-capabilities";
 import { ForbiddenBlock } from "@/components/layout/page-states";
 import { PERMISSIONS } from "@/constants/permissions";

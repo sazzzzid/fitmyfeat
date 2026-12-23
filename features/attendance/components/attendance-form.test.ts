@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ATTENDANCE_INVALID, correctionRequest, isUtcDay, isUtcMonth, utcMonth, utcToday } from "@/components/owner/attendance-form";
+import { ATTENDANCE_INVALID, correctionRequest, isUtcDay, isUtcMonth, utcMonth, utcToday } from "@/features/attendance/components/attendance-form";
 
 describe("attendance form", () => {
   it("uses UTC for the default day and month", () => {

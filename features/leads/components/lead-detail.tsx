@@ -40,7 +40,7 @@ import { leadKeys } from "@/features/leads/api/leads.keys";
 import { getStaff } from "@/lib/api/staff";
 import { formatDateTime, formatDay } from "@/lib/format";
 import { LEAD_STAGES, TRIAL_STATUSES, type LeadDetail, type LeadStage, type TrialStatus } from "@/features/leads/types/lead";
-import { utcToday } from "@/components/owner/attendance-form";
+import { utcToday } from "@/features/attendance";
 import { useLead, useLeadHistory } from "@/features/leads/api/leads.hooks";
 
 export function LeadDetailPanel({ leadId, canManage }: { leadId: string; canManage: boolean }) {

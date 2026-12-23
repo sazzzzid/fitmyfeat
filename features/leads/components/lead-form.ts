@@ -1,4 +1,4 @@
-import { isUtcDay } from "@/components/owner/attendance-form";
+import { isUtcDay } from "@/features/attendance";
 import { API_MESSAGES } from "@/constants/api-messages";
 import { ApiError, isStatus } from "@/lib/api/client";
 import type { LeadDetail, LeadSource, LeadStage, TrialStatus } from "@/features/leads/types/lead";

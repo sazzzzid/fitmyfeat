@@ -85,13 +85,6 @@ export const queryKeys = {
     [...queryKeyRoots.subscriptions, "list", status, query.trim(), cursor] as const,
   /** Every subscription row. Not a table page. */
   subscriptionsCollected: [...queryKeyRoots.subscriptions, "collected"] as const,
-  /** Prefix of every attendance query. */
-  attendance: queryKeyRoots.attendance,
-  attendanceHistory: (memberId: string, day: string) => [...queryKeyRoots.attendance, "history", memberId, day] as const,
-  attendanceDaily: (day: string) => [...queryKeyRoots.attendance, "daily", day] as const,
-  attendanceMonthly: (month: string) => [...queryKeyRoots.attendance, "monthly", month] as const,
-  attendanceAlerts: [...queryKeyRoots.attendance, "alerts"] as const,
-  attendanceCode: (memberId: string) => [...queryKeyRoots.attendance, "code", memberId] as const,
   roleTemplates: queryKeyRoots.roleTemplates,
   staff: queryKeyRoots.staff,
   staffTrainers: [...queryKeyRoots.staff, "trainers"] as const,

@@ -6,7 +6,7 @@ import type {
   AttendanceDailyReport,
   AttendanceMonthlyReport,
   AttendanceVisit,
-} from "@/types/attendance";
+} from "@/features/attendance/types/attendance";
 
 function definedParams(params: Record<string, string | undefined>): Record<string, string> {
   return Object.fromEntries(

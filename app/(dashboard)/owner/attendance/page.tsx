@@ -1,6 +1,6 @@
 "use client";
 
-import { AttendanceView } from "@/components/owner/attendance-view";
+import { AttendanceView } from "@/features/attendance";
 import { memberCapabilities } from "@/lib/session/member-capabilities";
 import { MembersGate } from "@/features/members";
 import { ForbiddenBlock } from "@/components/layout/page-states";

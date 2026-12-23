@@ -123,6 +123,7 @@ Nothing.
 | --- | --- | --- | --- | --- | --- |
 | auth | 12 | 0 | 0 | 107 / 753 | `useLogout` → `api/auth.hooks.ts`. The write handlers stay for the follow-up. The four shell files in `components/layout/` join the transitional lint list because `dashboard-shell` uses `useLogout`. |
 | leads | 7 | 4 | 0 | 107 / 753 | `submitWebsiteEnquiry` and `submitWebsiteTrial` stay in `leads.fetchers.ts` (exported through the index for `components/public`) until gym-website moves and takes them. |
+| attendance | 8 | 5 | 0 | 107 / 753 | `utcToday` and `isUtcDay` are exported for leads and other screens. |
 <!-- phase4-rows -->
 
 ### 2.5 Deferred items
@@ -181,12 +182,12 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `active-gym-setup-gate.tsx` | `features/gym-setup/components/active-gym-setup-gate.tsx` |  |  |
 | `assign-membership-dialog.test.tsx` | `features/members/components/memberships/assign-membership-dialog.test.tsx` | Phase 3 | Q4 (plan: features/memberships) |
 | `assign-membership-dialog.tsx` | `features/members/components/memberships/assign-membership-dialog.tsx` | Phase 3 | Q4 (plan: features/memberships) |
-| `attendance-desk.tsx` | `features/attendance/components/attendance-desk.tsx` |  |  |
-| `attendance-form.test.ts` | `features/attendance/components/attendance-form.test.ts` |  |  |
-| `attendance-form.ts` | `features/attendance/components/attendance-form.ts` |  |  |
-| `attendance-qr.tsx` | `features/attendance/components/attendance-qr.tsx` |  |  |
-| `attendance-reports.tsx` | `features/attendance/components/attendance-reports.tsx` |  |  |
-| `attendance-view.tsx` | `features/attendance/components/attendance-view.tsx` |  |  |
+| `attendance-desk.tsx` | `features/attendance/components/attendance-desk.tsx` | Phase 4 |  |
+| `attendance-form.test.ts` | `features/attendance/components/attendance-form.test.ts` | Phase 4 |  |
+| `attendance-form.ts` | `features/attendance/components/attendance-form.ts` | Phase 4 |  |
+| `attendance-qr.tsx` | `features/attendance/components/attendance-qr.tsx` | Phase 4 |  |
+| `attendance-reports.tsx` | `features/attendance/components/attendance-reports.tsx` | Phase 4 |  |
+| `attendance-view.tsx` | `features/attendance/components/attendance-view.tsx` | Phase 4 |  |
 | `automation-changes.test.ts` | `features/communications/components/owner/automation-changes.test.ts` |  |  |
 | `automation-changes.ts` | `features/communications/components/owner/automation-changes.ts` |  |  |
 | `automations-panel.tsx` | `features/communications/components/owner/automations-panel.tsx` |  |  |
@@ -565,7 +566,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 
 | Source | Destination | Moved | Note |
 | --- | --- | --- | --- |
-| `attendance.ts` | `features/attendance/api/attendance.fetchers.ts` |  |  |
+| `attendance.ts` | `features/attendance/api/attendance.fetchers.ts` | Phase 4 |  |
 | `audit-log.ts` | `features/audit-log/api/audit-log.fetchers.ts` |  |  |
 | `auth.ts` | `features/auth/api/auth.fetchers.ts` | Phase 4 | SPLIT (Q2): getCurrentUser → lib/session/session.fetchers.ts; signIn, register, signOut and the rest stay |
 | `client.test.ts` | unchanged |  |  |
@@ -693,7 +694,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 
 | Source | Destination | Moved | Note |
 | --- | --- | --- | --- |
-| `attendance.ts` | `features/attendance/types/attendance.ts` |  |  |
+| `attendance.ts` | `features/attendance/types/attendance.ts` | Phase 4 |  |
 | `audit-log.ts` | `features/audit-log/types/audit-log.ts` |  |  |
 | `auth.ts` | `lib/session/types.ts` | Phase 2 | Q2 (plan: features/auth) |
 | `communication.ts` | `features/communications/types/communication.ts` |  |  |

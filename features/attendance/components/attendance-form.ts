@@ -1,4 +1,4 @@
-import type { AttendanceCorrection } from "@/types/attendance";
+import type { AttendanceCorrection } from "@/features/attendance/types/attendance";
 
 export const ATTENDANCE_INVALID = "Attendance values are not valid";
 

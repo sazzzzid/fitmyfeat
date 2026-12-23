@@ -1,11 +1,10 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { EmptyBlock } from "@/components/layout/page-states";
-import { ATTENDANCE_INVALID, isUtcDay, isUtcMonth, utcMonth, utcToday } from "@/components/owner/attendance-form";
-import { useRefreshAttendance } from "@/components/owner/attendance-desk";
+import { ATTENDANCE_INVALID, isUtcDay, isUtcMonth, utcMonth, utcToday } from "@/features/attendance/components/attendance-form";
+import { useRefreshAttendance } from "@/features/attendance/components/attendance-desk";
 import { isGymFeatureDisabled, isMemberGymBlocked, MemberGymBlocked, MemberQueryResult } from "@/features/members";
 import { DashboardCard } from "@/components/layout/dashboard-card";
 import { Button } from "@/components/ui/button";
@@ -13,11 +12,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
 import { memberPath } from "@/constants/routes";
-import { checkOutMember, getAttendance, getAttendanceAlerts, getDailyAttendance, getMonthlyAttendance } from "@/lib/api/attendance";
+import { checkOutMember } from "@/features/attendance/api/attendance.fetchers";
 import { getErrorMessage } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
 import { formatCount, formatDateTime, formatDay } from "@/lib/format";
-import type { AttendanceVisit } from "@/types/attendance";
+import type { AttendanceVisit } from "@/features/attendance/types/attendance";
+import { useAttendanceHistory, useAttendanceAlerts, useDailyAttendance, useMonthlyAttendance } from "@/features/attendance/api/attendance.hooks";
 
 export function AttendanceReports({
   canManage,
@@ -32,26 +31,9 @@ export function AttendanceReports({
   const [filterError, setFilterError] = useState<string | null>(null);
   const [day, setDay] = useState(utcToday);
   const [month, setMonth] = useState(utcMonth);
-  const history = useQuery({
-    queryKey: queryKeys.attendanceHistory(applied.memberId, applied.day),
-    queryFn: () => getAttendance({
-      memberId: applied.memberId || undefined,
-      day: applied.day || undefined,
-    }),
-   
-  });
-  const daily = useQuery({
-    queryKey: queryKeys.attendanceDaily(day),
-    queryFn: () => getDailyAttendance(day),
-    enabled: isUtcDay(day),
-   
-  });
-  const monthly = useQuery({
-    queryKey: queryKeys.attendanceMonthly(month),
-    queryFn: () => getMonthlyAttendance(month),
-    enabled: isUtcMonth(month),
-   
-  });
+  const history = useAttendanceHistory(applied.memberId, applied.day);
+  const daily = useDailyAttendance(day, isUtcDay(day));
+  const monthly = useMonthlyAttendance(month, isUtcMonth(month));
 
   if ([history.error, daily.error, monthly.error].some(isMemberGymBlocked)) {
     return <MemberGymBlocked />;
@@ -192,11 +174,7 @@ function Alerts({ canManage }: { canManage: boolean }) {
   const refresh = useRefreshAttendance();
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const alerts = useQuery({
-    queryKey: queryKeys.attendanceAlerts,
-    queryFn: getAttendanceAlerts,
-   
-  });
+  const alerts = useAttendanceAlerts();
 
   if (isMemberGymBlocked(alerts.error)) {
     return <MemberGymBlocked />;
