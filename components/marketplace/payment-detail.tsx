@@ -38,7 +38,12 @@ import {
   rejectManualUpiPayment,
   verifyManualUpiPayment,
 } from "@/lib/api/marketplace-payments";
-import { getGymReservation, markReservationReady } from "@/lib/api/marketplace-reservations";
+import {
+  useMarkReservationReady,
+  reservationKeys,
+  reservationStatusLabel,
+  useGymReservation,
+} from "@/features/marketplace/reservations";
 import { getPaymentProof } from "@/features/marketplace/seller";
 import { queryKeys } from "@/lib/api/query-keys";
 import { inventoryKeys } from "@/features/marketplace/inventory";
@@ -57,17 +62,13 @@ import {
   reviewStateLabel,
   showsInternalNotes,
 } from "@/lib/marketplace/manual-upi";
-import { reservationStatusLabel } from "@/lib/marketplace/reservation-flow";
 import { counterLinkLabel } from "@/lib/marketplace/counter";
 import type { BankStatus, PaymentAttempt, PaymentVerification } from "@/types/marketplace-payment";
 
 export function PaymentDetail({ reservationId }: { reservationId: string }) {
   const queryClient = useQueryClient();
-  const reservation = useQuery({
-    queryKey: queryKeys.gymReservation(reservationId),
-    queryFn: () => getGymReservation(reservationId),
-    enabled: reservationId.length > 0,
-  });
+  const reservation = useGymReservation(reservationId, reservationId.length > 0);
+  const markReady = useMarkReservationReady();
   const verification = useQuery({
     queryKey: queryKeys.paymentVerification(reservationId),
     queryFn: () => getPaymentVerification(reservationId),
@@ -83,8 +84,8 @@ export function PaymentDetail({ reservationId }: { reservationId: string }) {
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: queryKeys.paymentVerification(reservationId) });
     await queryClient.invalidateQueries({ queryKey: queryKeys.paymentVerifications });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.gymMarketplaceReservations });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.gymReservation(reservationId) });
+    await queryClient.invalidateQueries({ queryKey: reservationKeys.gymMarketplaceReservations });
+    await queryClient.invalidateQueries({ queryKey: reservationKeys.gymReservation(reservationId) });
     await queryClient.invalidateQueries({ queryKey: inventoryKeys.inventory });
   }
 
@@ -297,7 +298,7 @@ export function PaymentDetail({ reservationId }: { reservationId: string }) {
           </Button>
         ) : null}
         {actions.ready ? (
-          <Button type="button" disabled={pending} onClick={() => void runFulfilment(() => markReservationReady(reservationId), "Marked ready for pickup.")}>
+          <Button type="button" disabled={pending} onClick={() => void runFulfilment(() => markReady.mutateAsync(reservationId), "Marked ready for pickup.")}>
             Mark ready
           </Button>
         ) : null}

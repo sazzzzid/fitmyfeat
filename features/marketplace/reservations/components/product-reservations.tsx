@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PaymentInstructions, SellerQrImage } from "@/components/marketplace/payment-instructions";
@@ -18,14 +18,14 @@ import { ROUTES, marketplacePaymentPath, marketplacePickupPath } from "@/constan
 import { usePermissions } from "@/lib/session/use-permissions";
 import { formatPaise } from "@/lib/format";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
-import { cancelGymMarketplaceReservation, getGymMarketplaceReservations } from "@/lib/api/marketplace";
 import {
+  cancelGymMarketplaceReservation,
   createMemberReservation,
   getGymReservation,
   markReservationReady,
   quoteReservation,
   type ReservationQuote,
-} from "@/lib/api/marketplace-reservations";
+} from "@/features/marketplace/reservations/api/reservations.fetchers";
 import {
   branchFreeUnits,
   branchReservationProblem,
@@ -34,7 +34,7 @@ import {
   type InventoryProduct,
   useInventory,
 } from "@/features/marketplace/inventory";
-import { queryKeys } from "@/lib/api/query-keys";
+import { reservationKeys } from "@/features/marketplace/reservations/api/reservations.keys";
 import { useReservationMembers } from "@/features/members";
 import { paymentLinkLabel } from "@/lib/marketplace/manual-upi";
 import { counterLinkLabel } from "@/lib/marketplace/counter";
@@ -45,7 +45,7 @@ import {
   reservationKey,
   reservationStatusLabel,
   reservingMembers,
-} from "@/lib/marketplace/reservation-flow";
+} from "@/features/marketplace/reservations/lib/reservation-flow";
 import {
   formatMarketplaceTime,
   foodListingIssue,
@@ -57,6 +57,7 @@ import {
 import { useOptionalGymConfiguration } from "@/features/gym-setup";
 import { useSellerProfile } from "@/features/marketplace/seller";
 import { useGymMarketplaceProducts } from "@/features/marketplace/catalog";
+import { useGymMarketplaceReservations } from "@/features/marketplace/reservations/api/reservations.hooks";
 
 export function ProductReservations() {
   const { can } = usePermissions();
@@ -65,13 +66,13 @@ export function ProductReservations() {
   const products = useGymMarketplaceProducts();
   const inventory = useInventory();
   const members = useReservationMembers();
-  const reservations = useQuery({ queryKey: queryKeys.gymMarketplaceReservations, queryFn: getGymMarketplaceReservations });
+  const reservations = useGymMarketplaceReservations();
   const seller = useSellerProfile();
   const configuration = useOptionalGymConfiguration(can(PERMISSIONS.MANAGE_GYM_SETUP));
   const [detail, setDetail] = useState<MarketplaceReservation | null>(null);
 
   async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.gymMarketplaceReservations });
+    await queryClient.invalidateQueries({ queryKey: reservationKeys.gymMarketplaceReservations });
     await queryClient.invalidateQueries({ queryKey: inventoryKeys.inventory });
   }
 

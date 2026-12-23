@@ -5,7 +5,7 @@ import {
   reservingMembers,
   showsInOpenList,
   stockCovers,
-} from "@/lib/marketplace/reservation-flow";
+} from "@/features/marketplace/reservations/lib/reservation-flow";
 import type { Member } from "@/features/members";
 
 function member(overrides: Partial<Member> = {}): Member {

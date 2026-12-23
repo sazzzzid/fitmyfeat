@@ -19,7 +19,7 @@ import { createProductRequest, getProductRequests } from "@/lib/api/marketplace-
 import { queryKeys } from "@/lib/api/query-keys";
 import { useReservationMembers } from "@/features/members";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
-import { reservingMembers } from "@/lib/marketplace/reservation-flow";
+import { reservingMembers } from "@/features/marketplace/reservations";
 import {
   productRequestSchema,
   REQUEST_STATUSES,

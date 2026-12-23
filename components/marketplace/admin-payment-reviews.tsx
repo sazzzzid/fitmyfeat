@@ -10,7 +10,7 @@ import { getAdminPaymentProof, getAdminPaymentVerification, getAdminPaymentVerif
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatPaise } from "@/lib/format";
 import { paymentWarnings, reviewStateLabel } from "@/lib/marketplace/manual-upi";
-import { reservationStatusLabel } from "@/lib/marketplace/reservation-flow";
+import { reservationStatusLabel } from "@/features/marketplace/reservations";
 import type { AdminPaymentQueueItem, PaymentAttempt, PaymentVerification } from "@/types/marketplace-payment";
 
 export function AdminPaymentReviews() {

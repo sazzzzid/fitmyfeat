@@ -1,7 +1,7 @@
 "use client";
 
 import { MarketplaceScreen } from "@/features/marketplace/shared";
-import { ProductReservations } from "@/components/marketplace/product-reservations";
+import { ProductReservations } from "@/features/marketplace/reservations";
 import { PERMISSIONS } from "@/constants/permissions";
 
 export default function OwnerMarketplaceReservationsPage() {

@@ -14,7 +14,7 @@ import { getPickups, searchPickups } from "@/lib/api/marketplace-pickups";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatPaise } from "@/lib/format";
 import { emptyPickupCopy, PICKUP_VIEWS, pickupViewFromQuery, searchParams } from "@/lib/marketplace/counter";
-import { reservationStatusLabel } from "@/lib/marketplace/reservation-flow";
+import { reservationStatusLabel } from "@/features/marketplace/reservations";
 import type { PickupSummary, PickupView } from "@/types/marketplace-pickup";
 
 export function CounterQueue() {

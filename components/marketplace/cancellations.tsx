@@ -12,7 +12,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { marketplaceCancellationPath } from "@/constants/routes";
 import { getErrorMessage } from "@/lib/api/client";
-import { getGymMarketplaceReservations } from "@/lib/api/marketplace";
 import { createCancellation, getCancellations } from "@/lib/api/marketplace-support";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
@@ -24,6 +23,7 @@ import {
   noRefundNeeded,
 } from "@/lib/marketplace/support";
 import type { CancellationStatus, MarketplaceCancellation } from "@/types/marketplace-support";
+import { useGymMarketplaceReservations } from "@/features/marketplace/reservations";
 
 const STATUSES: CancellationStatus[] = ["requested", "in_review", "approved", "rejected"];
 
@@ -67,11 +67,7 @@ function NewCancellation() {
   const [note, setNote] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const reservations = useQuery({
-    queryKey: queryKeys.gymMarketplaceReservations,
-    queryFn: getGymMarketplaceReservations,
-    enabled: open,
-  });
+  const reservations = useGymMarketplaceReservations(open);
 
   return (
     <>

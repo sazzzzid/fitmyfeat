@@ -170,6 +170,7 @@ Nothing.
 | marketplace/inventory | 5 | 4 (into 2 hooks; 2 in catalog and reservations screens) | 0 | 108 / 756 | Five handlers in other sub-features refresh the inventory key, so the index exports `inventoryKeys` (handler follow-up). UPI flow: in `payment-detail` and `counter-desk` one invalidation each now reads `inventoryKeys.inventory`. The value and its position in the sequence are unchanged. |
 | marketplace/activity | 7 | 4 (into 4 hooks) | 0 | 108 / 756 | The audit and notification hooks take the owner/admin `scope` and pick key and fetcher as the screens did. The notification read is a hand-written handler (follow-up). |
 | marketplace/catalog | 11 (with the request test) | 9 (into 6 hooks; 3 in support and reservations screens) | 0 | 108 / 756 | **Duplicate merge.** `createGymMarketplaceProduct`, `updateGymMarketplaceProduct` and `publishGymMarketplaceProduct` (no callers) were deleted from `lib/api/marketplace.ts`. The category and gym product/category fetchers moved from there into `catalog.fetchers.ts`. The request test moved with the fetchers. Its first two cases are unchanged and pass. The third now compares the kept wrappers with the requests the duplicates sent at `3eb7e72`, recorded as a literal: identical, with the CSRF header off and on. Endpoint check (5.3): 409 calls with 3 repeated method+path pairs before, 406 calls with 0 repeated after (111 distinct marketplace endpoints, each wrapped once). The catalog writes are hand-written handlers (follow-up). |
+| marketplace/reservations | 4 | 6 (into 2 hooks; 5 in support, payments and pickups screens) | 2 thin hooks (Phase 0 decision) | 108 / 756 | `getGymMarketplaceReservations` and `cancelGymMarketplaceReservation` came out of `lib/api/marketplace.ts`. `useMarkReservationReady` and `useCancelReservation` have no invalidation inside. `payment-detail` and `counter-desk` call `.mutateAsync(reservationId)` in their existing handlers, keeping their own pending state, toast and refresh order. There are no mutation defaults or mutation-cache handlers, so it is one request with no retry, as before. `product-reservations` (this feature) keeps calling the fetchers from its handler (follow-up). UPI flow: see the notes (2.6). |
 <!-- phase6-rows -->
 
 ### 2.5 Deferred items
@@ -533,7 +534,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `private-image.tsx` | `features/marketplace/shared/components/private-image.tsx` | Phase 6 |  |
 | `product-request-detail.tsx` | `features/marketplace/support/components/product-request-detail.tsx` |  |  |
 | `product-requests.tsx` | `features/marketplace/support/components/product-requests.tsx` |  |  |
-| `product-reservations.tsx` | `features/marketplace/reservations/components/product-reservations.tsx` |  |  |
+| `product-reservations.tsx` | `features/marketplace/reservations/components/product-reservations.tsx` | Phase 6 |  |
 | `reason-dialog.tsx` | `features/marketplace/support/components/reason-dialog.tsx` |  |  |
 | `restrictions.tsx` | `features/marketplace/shared/components/restrictions.tsx` | Phase 6 |  |
 | `seller-form.test.ts` | `features/marketplace/seller/components/seller-form.test.ts` | Phase 6 |  |
@@ -639,7 +640,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `marketplace-inventory.ts` | `features/marketplace/inventory/api/inventory.fetchers.ts` | Phase 6 |  |
 | `marketplace-payments.ts` | `features/marketplace/payments/api/payments.fetchers.ts` |  |  |
 | `marketplace-pickups.ts` | `features/marketplace/pickups/api/pickups.fetchers.ts` |  |  |
-| `marketplace-reservations.ts` | `features/marketplace/reservations/api/reservations.fetchers.ts` |  |  |
+| `marketplace-reservations.ts` | `features/marketplace/reservations/api/reservations.fetchers.ts` | Phase 6 |  |
 | `marketplace-seller.ts` | `features/marketplace/seller/api/seller.fetchers.ts` | Phase 6 |  |
 | `marketplace-support.ts` | `features/marketplace/support/api/support.fetchers.ts` |  |  |
 | `marketplace.ts` | `features/marketplace/admin/api/admin.fetchers.ts` |  | SPLIT across catalog, shared and reservations; 3 unused product wrappers deleted (5.3) |
@@ -713,8 +714,8 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `inventory.ts` | `features/marketplace/inventory/lib/inventory.ts` | Phase 6 |  |
 | `manual-upi.test.ts` | `features/marketplace/payments/lib/manual-upi.test.ts` |  |  |
 | `manual-upi.ts` | `features/marketplace/payments/lib/manual-upi.ts` |  |  |
-| `reservation-flow.test.ts` | `features/marketplace/reservations/lib/reservation-flow.test.ts` |  |  |
-| `reservation-flow.ts` | `features/marketplace/reservations/lib/reservation-flow.ts` |  |  |
+| `reservation-flow.test.ts` | `features/marketplace/reservations/lib/reservation-flow.test.ts` | Phase 6 |  |
+| `reservation-flow.ts` | `features/marketplace/reservations/lib/reservation-flow.ts` | Phase 6 |  |
 | `rules.test.ts` | `features/marketplace/shared/lib/rules.test.ts` | Phase 6 |  |
 | `rules.ts` | `features/marketplace/shared/lib/rules.ts` | Phase 6 |  |
 | `seller.test.ts` | `features/marketplace/seller/lib/seller.test.ts` | Phase 6 |  |

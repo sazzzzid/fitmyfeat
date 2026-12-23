@@ -12,12 +12,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { optimizeImage } from "@/lib/images/optimize";
 import { getErrorMessage } from "@/lib/api/client";
-import { getGymMarketplaceReservations } from "@/lib/api/marketplace";
 import { addComplaintNote, createComplaint, getComplaints, uploadComplaintImage } from "@/lib/api/marketplace-support";
 import { queryKeys } from "@/lib/api/query-keys";
 import { useReservationMembers } from "@/features/members";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
-import { reservingMembers } from "@/lib/marketplace/reservation-flow";
+import { reservingMembers, useGymMarketplaceReservations } from "@/features/marketplace/reservations";
 import {
   COMPLAINT_CATEGORIES,
   complaintCategoryLabel,
@@ -66,7 +65,7 @@ function NewComplaint() {
 function ComplaintForm({ onCreated }: { onCreated: () => void }) {
   const queryClient = useQueryClient();
   const members = useReservationMembers();
-  const reservations = useQuery({ queryKey: queryKeys.gymMarketplaceReservations, queryFn: getGymMarketplaceReservations });
+  const reservations = useGymMarketplaceReservations();
   const [memberId, setMemberId] = useState("");
   const [reservationId, setReservationId] = useState("");
   const [category, setCategory] = useState("refund_not_received");

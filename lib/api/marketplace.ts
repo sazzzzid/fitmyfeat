@@ -4,8 +4,6 @@ import type {
   GymEligibilityDetail,
   GymEligibilityList,
   MarketplaceHistory,
-  MarketplaceReservation,
-  MarketplaceReservationList,
   MarketplaceSettings,
 } from "@/features/marketplace/shared";
 
@@ -46,15 +44,5 @@ export async function getMarketplaceHistory(gymId: string): Promise<MarketplaceH
   const response = await apiClient.get<MarketplaceHistory>("/marketplace/history", {
     params: gymId.length > 0 ? { gymId } : {},
   });
-  return response.data;
-}
-
-export async function getGymMarketplaceReservations(): Promise<MarketplaceReservationList> {
-  const response = await apiClient.get<MarketplaceReservationList>("/gym-marketplace/reservations");
-  return response.data;
-}
-
-export async function cancelGymMarketplaceReservation(reservationId: string): Promise<MarketplaceReservation> {
-  const response = await apiClient.post<MarketplaceReservation>(`/gym-marketplace/reservations/${reservationId}/cancel`);
   return response.data;
 }

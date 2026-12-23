@@ -10,7 +10,7 @@ import { queryKeys } from "@/lib/api/query-keys";
 import { formatPaise } from "@/lib/format";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import { paymentWarnings } from "@/lib/marketplace/manual-upi";
-import { reservationStatusLabel } from "@/lib/marketplace/reservation-flow";
+import { reservationStatusLabel } from "@/features/marketplace/reservations";
 import type { PaymentQueueItem } from "@/types/marketplace-payment";
 
 export function PaymentQueue() {

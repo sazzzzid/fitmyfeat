@@ -14,14 +14,13 @@ import { toast } from "@/components/ui/toast";
 import { ROUTES } from "@/constants/routes";
 import { optimizeImage } from "@/lib/images/optimize";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
-import { getGymReservation } from "@/lib/api/marketplace-reservations";
 import { getCancellations, updateCancellationStatus, updateRefund, uploadRefundScreenshot } from "@/lib/api/marketplace-support";
 import { queryKeys } from "@/lib/api/query-keys";
+import { reservationKeys, reservationStatusLabel, useGymReservation } from "@/features/marketplace/reservations";
 import { inventoryKeys } from "@/features/marketplace/inventory";
 import { formatPaise, paiseToRupees } from "@/lib/format";
 import { datetimeLocalValue } from "@/lib/marketplace/manual-upi";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
-import { reservationStatusLabel } from "@/lib/marketplace/reservation-flow";
 import {
   NO_REFUND_NEEDED,
   canAttachRefundScreenshot,
@@ -45,11 +44,7 @@ export function CancellationDetail({ cancellationId }: { cancellationId: string 
     enabled: cancellationId.length > 0,
   });
   const reservationId = list.data?.cancellations.find((row) => row.id === cancellationId)?.reservationId ?? "";
-  const reservation = useQuery({
-    queryKey: queryKeys.gymReservation(reservationId),
-    queryFn: () => getGymReservation(reservationId),
-    enabled: reservationId.length > 0,
-  });
+  const reservation = useGymReservation(reservationId, reservationId.length > 0);
   const [status, setStatus] = useState("");
   const [reason, setReason] = useState("");
   const [message, setMessage] = useState<string | null>(null);
@@ -57,7 +52,7 @@ export function CancellationDetail({ cancellationId }: { cancellationId: string 
 
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: ["gym-marketplace", "cancellations"] });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.gymMarketplaceReservations });
+    await queryClient.invalidateQueries({ queryKey: reservationKeys.gymMarketplaceReservations });
     await queryClient.invalidateQueries({ queryKey: inventoryKeys.inventory });
     await queryClient.invalidateQueries({ queryKey: ["gym-marketplace", "reservation"] });
   }

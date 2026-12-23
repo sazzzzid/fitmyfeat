@@ -12,6 +12,7 @@ import { toast } from "@/components/ui/toast";
 import { optimizeImage } from "@/lib/images/optimize";
 import { submitManualUpiPayment } from "@/lib/api/marketplace-payments";
 import { queryKeys } from "@/lib/api/query-keys";
+import { reservationKeys } from "@/features/marketplace/reservations";
 import { formatPaise } from "@/lib/format";
 import { PAYMENT_PROOF_PURPOSE } from "@/features/marketplace/shared";
 import {
@@ -106,8 +107,8 @@ export function UpiPaymentForm({
           toast.add({ title: paymentRecordedNotice({ status: saved.status, reviewState: latest?.reviewState ?? saved.reviewState }), type: "success" });
           await queryClient.invalidateQueries({ queryKey: queryKeys.paymentVerification(reservationId) });
           await queryClient.invalidateQueries({ queryKey: queryKeys.paymentVerifications });
-          await queryClient.invalidateQueries({ queryKey: queryKeys.gymMarketplaceReservations });
-          await queryClient.invalidateQueries({ queryKey: queryKeys.gymReservation(reservationId) });
+          await queryClient.invalidateQueries({ queryKey: reservationKeys.gymMarketplaceReservations });
+          await queryClient.invalidateQueries({ queryKey: reservationKeys.gymReservation(reservationId) });
         } catch (error) {
           const message = error instanceof Error && error.message ? error.message : "Something went wrong.";
           form.setError("root", { message: expiredProofNotice(message) ?? message });

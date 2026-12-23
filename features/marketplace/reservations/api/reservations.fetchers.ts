@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api/client";
-import type { MarketplaceReservation, ProductVariant } from "@/features/marketplace/shared";
+import type { MarketplaceReservation, MarketplaceReservationList, ProductVariant } from "@/features/marketplace/shared";
 
 export interface ReservationQuote {
   productId: string;
@@ -60,5 +60,15 @@ export async function getGymReservation(reservationId: string): Promise<Marketpl
 
 export async function markReservationReady(reservationId: string): Promise<MarketplaceReservation> {
   const response = await apiClient.post<MarketplaceReservation>(`/gym-marketplace/reservations/${reservationId}/ready`);
+  return response.data;
+}
+
+export async function getGymMarketplaceReservations(): Promise<MarketplaceReservationList> {
+  const response = await apiClient.get<MarketplaceReservationList>("/gym-marketplace/reservations");
+  return response.data;
+}
+
+export async function cancelGymMarketplaceReservation(reservationId: string): Promise<MarketplaceReservation> {
+  const response = await apiClient.post<MarketplaceReservation>(`/gym-marketplace/reservations/${reservationId}/cancel`);
   return response.data;
 }

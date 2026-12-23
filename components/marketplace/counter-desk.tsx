@@ -20,7 +20,13 @@ import { toast } from "@/components/ui/toast";
 import { API_MESSAGES } from "@/constants/api-messages";
 import { ROUTES, marketplaceBranchStockPath } from "@/constants/routes";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
-import { cancelGymMarketplaceReservation } from "@/lib/api/marketplace";
+import {
+  useCancelReservation,
+  useMarkReservationReady,
+  reservationKeys,
+  reservationStatusLabel,
+  useGymReservation,
+} from "@/features/marketplace/reservations";
 import {
   getCounter,
   getPickupReceipt,
@@ -29,7 +35,6 @@ import {
   recordBalancePayment,
   unreadyPickup,
 } from "@/lib/api/marketplace-pickups";
-import { getGymReservation, markReservationReady } from "@/lib/api/marketplace-reservations";
 import { queryKeys } from "@/lib/api/query-keys";
 import { inventoryKeys } from "@/features/marketplace/inventory";
 import { formatPaise } from "@/lib/format";
@@ -51,7 +56,6 @@ import {
   toBalancePayment,
   toHandoverRequest,
 } from "@/lib/marketplace/counter";
-import { reservationStatusLabel } from "@/lib/marketplace/reservation-flow";
 import type { CounterCard, CounterMethod } from "@/types/marketplace-pickup";
 
 const listeners = new Set<() => void>();
@@ -125,18 +129,16 @@ export function CounterDesk({ reservationId }: { reservationId: string }) {
   const [deskForm, setDeskForm] = useState<"adjustment" | "balance" | "handover" | null>(null);
   const [unreadying, setUnreadying] = useState(false);
   const [stockBlocked, setStockBlocked] = useState(false);
-  const reservation = useQuery({
-    queryKey: queryKeys.gymReservation(reservationId),
-    queryFn: () => getGymReservation(reservationId),
-    enabled: stockBlocked && reservationId.length > 0,
-  });
+  const reservation = useGymReservation(reservationId, stockBlocked && reservationId.length > 0);
+  const markReady = useMarkReservationReady();
+  const cancelReservation = useCancelReservation();
 
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: ["gym-marketplace", "pickups"] });
     await queryClient.invalidateQueries({ queryKey: queryKeys.counter(reservationId) });
     await queryClient.invalidateQueries({ queryKey: queryKeys.pickupReceipt(reservationId) });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.gymMarketplaceReservations });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.gymReservation(reservationId) });
+    await queryClient.invalidateQueries({ queryKey: reservationKeys.gymMarketplaceReservations });
+    await queryClient.invalidateQueries({ queryKey: reservationKeys.gymReservation(reservationId) });
     await queryClient.invalidateQueries({ queryKey: inventoryKeys.inventory });
   }
 
@@ -229,7 +231,7 @@ export function CounterDesk({ reservationId }: { reservationId: string }) {
             onClick={() => {
               setPending(true);
               setMessage(null);
-              void markReservationReady(reservationId)
+              void markReady.mutateAsync(reservationId)
                 .then(async () => {
                   toast.add({ title: "Marked ready for pickup. Stock has not changed.", type: "success" });
                   await refresh();
@@ -252,7 +254,7 @@ export function CounterDesk({ reservationId }: { reservationId: string }) {
             onClick={() => {
               setPending(true);
               setMessage(null);
-              void cancelGymMarketplaceReservation(reservationId)
+              void cancelReservation.mutateAsync(reservationId)
                 .then(async () => {
                   toast.add({ title: "Reservation cancelled. Recorded payments stay.", type: "success" });
                   await refresh();
