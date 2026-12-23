@@ -1,5 +1,5 @@
 import { ROUTES, organizationPath } from "@/constants/routes";
-import type { OnboardingStage } from "@/types/saas-onboarding";
+import type { OnboardingStage } from "@/features/saas-onboarding/types/saas-onboarding";
 
 export const ONBOARDING_INVALID = "Onboarding values are not valid";
 

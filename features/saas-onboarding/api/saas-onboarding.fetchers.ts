@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api/client";
-import type { OnboardingGym, OnboardingPipeline } from "@/types/saas-onboarding";
+import type { OnboardingGym, OnboardingPipeline } from "@/features/saas-onboarding/types/saas-onboarding";
 
 export async function getOnboarding(complete?: "true" | "false"): Promise<OnboardingPipeline> {
   const response = await apiClient.get<OnboardingPipeline>("/onboarding", {

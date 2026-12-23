@@ -42,8 +42,6 @@ export const queryKeys = {
   supportReleases: [...queryKeyRoots.support, "release-notes"] as const,
   supportArticles: [...queryKeyRoots.support, "articles"] as const,
   supportFeedback: [...queryKeyRoots.support, "feedback"] as const,
-  saasOnboarding: (filter: string) => [...queryKeyRoots.saasOnboarding, filter] as const,
-  saasOnboardingGym: (gymId: string) => [...queryKeyRoots.saasOnboarding, "gym", gymId] as const,
   securityAuditLogs: (category: string, gymId: string) => [...queryKeyRoots.securityAudit, "logs", category, gymId] as const,
   securityAuditActivity: (gymId: string) => [...queryKeyRoots.securityAudit, "activity", gymId] as const,
   securityLogins: (result: string) => [...queryKeyRoots.securityAudit, "logins", result] as const,

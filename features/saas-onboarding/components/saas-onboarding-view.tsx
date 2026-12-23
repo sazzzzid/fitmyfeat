@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -9,16 +9,15 @@ import {
   onboardingParams,
   pipelineFinished,
   stageLinks,
-} from "@/components/admin/saas-onboarding-form";
+} from "@/features/saas-onboarding/components/saas-onboarding-form";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { organizationPath, userPath } from "@/constants/routes";
 import { getErrorMessage } from "@/lib/api/client";
-import { getOnboarding, getOnboardingGym } from "@/lib/api/saas-onboarding";
-import { queryKeys } from "@/lib/api/query-keys";
 import { formatCount, formatDateTime } from "@/lib/format";
-import type { OnboardingGym, OnboardingPipeline, OnboardingStage } from "@/types/saas-onboarding";
+import type { OnboardingGym, OnboardingPipeline, OnboardingStage } from "@/features/saas-onboarding/types/saas-onboarding";
+import { useOnboarding, useOnboardingGym } from "@/features/saas-onboarding/api/saas-onboarding.hooks";
 
 const FILTERS = [
   { value: "all", label: "Every gym" },
@@ -31,11 +30,7 @@ export function SaasOnboardingView() {
   const [filter, setFilter] = useState("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const params = onboardingParams(filter);
-  const pipeline = useQuery({
-    queryKey: queryKeys.saasOnboarding(filter),
-    queryFn: () => getOnboarding("error" in params ? undefined : params.complete),
-    enabled: !("error" in params),
-  });
+  const pipeline = useOnboarding(filter, params, !("error" in params));
 
   return (
     <div className="space-y-8">
@@ -119,7 +114,7 @@ function GymList({
 }
 
 function GymDetail({ gymId, stages }: { gymId: string; stages: OnboardingStage[] }) {
-  const gym = useQuery({ queryKey: queryKeys.saasOnboardingGym(gymId), queryFn: () => getOnboardingGym(gymId) });
+  const gym = useOnboardingGym(gymId);
   return (
     <section className="space-y-4 rounded-lg border border-border p-4">
       <h2 className="text-sm font-medium">Gym onboarding</h2>

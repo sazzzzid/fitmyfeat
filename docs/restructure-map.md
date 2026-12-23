@@ -146,6 +146,7 @@ Nothing.
 | Feature | Files moved | Queries converted | Mutations moved | Test files / cases | Notes |
 | --- | --- | --- | --- | --- | --- |
 | organizations | 14 | 7 (into 7 hooks; 1 in the support gym picker) | 6 (2 here, 4 in subscriptions) | 107 / 753 | `organization-actions` went to `lib/` (the list query options use `ALL_ORGANIZATIONS`). The entitlement panel uses 4 new subscriptions hooks (`useAssignOrganizationPlan`, `useChangeOrganizationPlan`, `useSuspendOrganizationPlan`, `useResumeOrganizationPlan`). Each calls the screen callback first and then awaits the refresh, as before. So the subscriptions index no longer exports those fetchers or `subscriptionKeys`. The gym-feature switch keeps its optimistic update and rollback in `useUpdateGymFeaturePermission`. Verification writes the profile and refreshes the lists without waiting, then toasts, as before. The `organizationWebsite` key stays in `query-keys.ts` for platform-website. `lib/api/websites.ts` uses `listOrganizations` through the index and is on the transitional lint list until platform-website moves. |
+| saas-onboarding | 5 | 2 (into 2 hooks) | 0 | 107 / 753 | The Reload button still invalidates the literal `["saas-onboarding"]` prefix (a handler, left for the follow-up). |
 <!-- phase5-rows -->
 ### 2.5 Deferred items
 
@@ -427,9 +428,9 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `platform-settings-view.tsx` | `features/platform-settings/components/platform-settings-view.tsx` |  |  |
 | `platform-settlements.tsx` | `features/platform-finance/components/platform-settlements.tsx` |  |  |
 | `role-templates-table.tsx` | `features/staff/components/admin/role-templates-table.tsx` | Phase 4 |  |
-| `saas-onboarding-form.test.ts` | `features/saas-onboarding/components/saas-onboarding-form.test.ts` |  |  |
-| `saas-onboarding-form.ts` | `features/saas-onboarding/components/saas-onboarding-form.ts` |  |  |
-| `saas-onboarding-view.tsx` | `features/saas-onboarding/components/saas-onboarding-view.tsx` |  |  |
+| `saas-onboarding-form.test.ts` | `features/saas-onboarding/components/saas-onboarding-form.test.ts` | Phase 5 |  |
+| `saas-onboarding-form.ts` | `features/saas-onboarding/components/saas-onboarding-form.ts` | Phase 5 |  |
+| `saas-onboarding-view.tsx` | `features/saas-onboarding/components/saas-onboarding-view.tsx` | Phase 5 |  |
 | `security-audit-access.tsx` | `features/security-audit/components/security-audit-access.tsx` |  |  |
 | `security-audit-form.test.ts` | `features/security-audit/components/security-audit-form.test.ts` |  |  |
 | `security-audit-form.ts` | `features/security-audit/components/security-audit-form.ts` |  |  |
@@ -634,7 +635,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `retry-after.test.ts` | unchanged |  |  |
 | `retry-after.ts` | unchanged |  |  |
 | `roles.ts` | `features/access-control/api/roles.fetchers.ts` |  |  |
-| `saas-onboarding.ts` | `features/saas-onboarding/api/saas-onboarding.fetchers.ts` |  |  |
+| `saas-onboarding.ts` | `features/saas-onboarding/api/saas-onboarding.fetchers.ts` | Phase 5 |  |
 | `security-audit.ts` | `features/security-audit/api/security-audit.fetchers.ts` |  |  |
 | `staff.ts` | `features/staff/api/staff.fetchers.ts` | Phase 4 |  |
 | `subscriptions.ts` | `features/subscriptions/api/subscriptions.fetchers.ts` | Phase 4 |  |
@@ -750,7 +751,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `platform-settings.ts` | `features/platform-settings/types/platform-settings.ts` |  |  |
 | `reports.ts` | `features/reports/types/reports.ts` | Phase 4 |  |
 | `role.ts` | `features/access-control/types/role.ts` |  |  |
-| `saas-onboarding.ts` | `features/saas-onboarding/types/saas-onboarding.ts` |  |  |
+| `saas-onboarding.ts` | `features/saas-onboarding/types/saas-onboarding.ts` | Phase 5 |  |
 | `security-audit.ts` | `features/security-audit/types/security-audit.ts` |  |  |
 | `staff.ts` | `features/staff/types/staff.ts` | Phase 4 |  |
 | `subscription.ts` | `features/subscriptions/types/subscription.ts` | Phase 4 |  |

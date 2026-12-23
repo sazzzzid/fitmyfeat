@@ -1,6 +1,6 @@
 "use client";
 
-import { SaasOnboardingView } from "@/components/admin/saas-onboarding-view";
+import { SaasOnboardingView } from "@/features/saas-onboarding";
 import { PageHeader } from "@/components/layout/page-header";
 import { ForbiddenBlock, LoadingBlock } from "@/components/layout/page-states";
 import { PERMISSIONS } from "@/constants/permissions";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { onboardingParams, pipelineFinished, stageLinks } from "@/components/admin/saas-onboarding-form";
+import { onboardingParams, pipelineFinished, stageLinks } from "@/features/saas-onboarding/components/saas-onboarding-form";
 
 describe("saas onboarding", () => {
   it("omits the complete filter unless incomplete or complete is selected", () => {
