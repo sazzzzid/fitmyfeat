@@ -13,7 +13,7 @@ import { useRetryCooldown } from "@/hooks/use-retry-cooldown";
 import { signIn } from "@/features/auth/api/auth.fetchers";
 import { getCurrentUser } from "@/lib/session/session.fetchers";
 import { getErrorMessage } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
+import { sessionKeys } from "@/lib/session/session.keys";
 import { AUTH_COPY, safeNextPath, signInFormMessage } from "@/lib/session/flow";
 import { cooldownSeconds } from "@/lib/api/rate-limit";
 import { homePath, markSessionBounce } from "@/lib/session/session";
@@ -42,7 +42,7 @@ export function SignInForm() {
     try {
       await signIn(values.email, values.password);
       const user = await getCurrentUser();
-      queryClient.setQueryData(queryKeys.currentUser, user);
+      queryClient.setQueryData(sessionKeys.currentUser, user);
       markSessionBounce();
       router.replace(next ?? homePath(user) ?? ROUTES.home);
     } catch (caught) {

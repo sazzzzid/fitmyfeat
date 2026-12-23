@@ -1,5 +1,5 @@
 import { queryKeyRoots } from "@/lib/api/query-key-roots";
 
-export const queryKeys = {
+export const sessionKeys = {
   currentUser: queryKeyRoots.currentUser,
 };

@@ -12,7 +12,7 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { createMembershipProduct, updateMembershipProduct } from "@/features/members/api/membership-products.fetchers";
-import { queryKeys } from "@/lib/api/query-keys";
+import { sessionKeys } from "@/lib/session/session.keys";
 import { memberKeys } from "@/features/members/api/members.keys";
 import type { MembershipProduct } from "@/features/members/types/membership-product";
 
@@ -36,7 +36,7 @@ export function ProductDialog({
       }
     } else {
       await createMembershipProduct(toCreateRequest(values));
-      await queryClient.invalidateQueries({ queryKey: queryKeys.currentUser });
+      await queryClient.invalidateQueries({ queryKey: sessionKeys.currentUser });
     }
     await queryClient.invalidateQueries({ queryKey: memberKeys.membershipProducts });
     toast.add({ title: product ? "Product updated." : "Product created.", type: "success" });

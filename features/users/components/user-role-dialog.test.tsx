@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { UserRoleDialog } from "@/features/users/components/user-role-dialog";
 import { ApiError } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
+import { sessionKeys } from "@/lib/session/session.keys";
 import { userKeys } from "@/features/users/api/users.keys";
 
 const { getRoles, updateUserRole, getCurrentUser } = vi.hoisted(() => ({
@@ -22,7 +22,7 @@ const ROLE_NAMES = ["Super_Admin", "Support_Admin", "Gym_Owner", "Gym_Staff"];
 
 function renderDialog(user: { email: string; role: string }, signedInAs = "support@fitmyfeat.test") {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  client.setQueryData(queryKeys.currentUser, { id: "me", email: signedInAs, role: "Support_Admin", permissions: [] });
+  client.setQueryData(sessionKeys.currentUser, { id: "me", email: signedInAs, role: "Support_Admin", permissions: [] });
   const invalidate = vi.spyOn(client, "invalidateQueries");
   const onOpenChange = vi.fn();
   render(
@@ -77,7 +77,7 @@ describe("UserRoleDialog", () => {
 
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
     expect(invalidate).toHaveBeenCalledWith({ queryKey: userKeys.users });
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.currentUser });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: sessionKeys.currentUser });
   });
 
   it("keeps Save disabled until a different role is chosen", async () => {

@@ -31,7 +31,7 @@ import { PERMISSION_LIST } from "@/constants/permissions";
 import { useCurrentUser } from "@/lib/session/use-current-user";
 import { getErrorMessage } from "@/lib/api/client";
 import { shouldRefreshSession } from "@/lib/session/session";
-import { queryKeys } from "@/lib/api/query-keys";
+import { sessionKeys } from "@/lib/session/session.keys";
 import { accessControlKeys } from "@/features/access-control/api/access-control.keys";
 import {
   applyPermissionGroup,
@@ -58,7 +58,7 @@ export function PlatformRolesView() {
     await queryClient.invalidateQueries({ queryKey: accessControlKeys.platformRoleAudit });
     await queryClient.invalidateQueries({ queryKey: accessControlKeys.roles });
     if (roleName && currentUser.data && shouldRefreshSession(currentUser.data, { roleName })) {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.currentUser });
+      await queryClient.invalidateQueries({ queryKey: sessionKeys.currentUser });
     }
   }
 

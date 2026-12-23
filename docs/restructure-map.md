@@ -177,6 +177,13 @@ Nothing.
 | marketplace/addon | 10 | 4 (into 4 hooks) | 0 | 108 / 756 | The admin and owner catalog reads keep `retry: (failureCount, error) => failureCount < 2 && !isStatus(error, 404)` in their query options. The `setQueryData` writes after create, update, request and trial use `addonKeys` (same values). `admin-gym-addon` also reads the gym list, whose fetcher is still in `lib/api/marketplace.ts`; it moves to the admin hook in the next commit. |
 | marketplace/admin | 4 (`lib/api/marketplace.ts` is what is left of it) | 5 (into 3 hooks; 1 in the add-on screen) | 0 | 108 / 756 | `admin.fetchers.ts` is the rest of `lib/api/marketplace.ts` (settings, gyms, history), unchanged. The keys are `marketplaceAdminKeys`, with the `marketplace` prefix entry; `admin-categories` (catalog) refreshes that prefix through `queryKeyRoots.marketplace` (same value). The admin index exports `marketplaceAdminKeys` only because the `admin-gym-addon` handler refreshes the gym list. **End of Phase 6:** `components/marketplace/`, `lib/marketplace/`, `lib/api/marketplace*.ts` and `types/marketplace-*.ts` are gone, and both transitional lint lists are empty. ESLint refuses a block with no files, so an empty list now adds no block. `lib/api/query-keys.ts` holds only `currentUser` (Phase 7, 2.5). |
 
+**Phase 7 (cleanup)**, one commit per checklist item:
+
+| Step | Files moved | Queries converted | Mutations moved | Test files / cases | Notes |
+| --- | --- | --- | --- | --- | --- |
+| currentUser key | 1 (`lib/api/query-keys.ts` → `lib/session/session.keys.ts`) | 0 | 0 | 108 / 756 | The last entry, `currentUser` (`queryKeyRoots.currentUser`), moved with git mv to `lib/session`, next to its reader `useCurrentUser`, as `sessionKeys`. Same value. The 5 features that write or refresh it (auth, users, members, access-control) import it from there. `lib/api/query-keys.ts` is gone. |
+<!-- phase7-rows -->
+
 ### 2.5 Deferred items
 
 - [x] `useLogout` moved to `features/auth/api/auth.hooks.ts` (Phase 4, auth).

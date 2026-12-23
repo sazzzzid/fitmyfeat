@@ -14,7 +14,7 @@ import { useRetryCooldown } from "@/hooks/use-retry-cooldown";
 import { signIn } from "@/features/auth/api/auth.fetchers";
 import { getCurrentUser } from "@/lib/session/session.fetchers";
 import { ApiError, getErrorMessage } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
+import { sessionKeys } from "@/lib/session/session.keys";
 import { AUTH_COPY, signInFormMessage } from "@/lib/session/flow";
 import { cooldownSeconds } from "@/lib/api/rate-limit";
 import { homePath } from "@/lib/session/session";
@@ -65,7 +65,7 @@ function SessionSignIn({ user }: { user: CurrentUser | undefined }) {
         window.location.assign(homePath(next) ?? ROUTES.home);
         return;
       }
-      queryClient.setQueryData(queryKeys.currentUser, next);
+      queryClient.setQueryData(sessionKeys.currentUser, next);
       sessionRestored();
       void queryClient.invalidateQueries({ predicate: (query) => query.state.status === "error" });
     } catch (caught) {
