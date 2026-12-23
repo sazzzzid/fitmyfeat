@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { birthdayDate, couponCreate, MARKETING_INVALID, pointsChange } from "@/components/owner/marketing-form";
+import { birthdayDate, couponCreate, MARKETING_INVALID, pointsChange } from "@/features/marketing/components/marketing-form";
 
 describe("marketing forms", () => {
   it("stores a coupon code in uppercase and rejects a zero point change", () => {

@@ -1,9 +1,9 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { challengeBody, memberId, pointsChange, progressValue, referralBody, rewardBody } from "@/components/owner/marketing-form";
-import { MarketingSelect, MemberSelect } from "@/components/owner/marketing-members";
+import { challengeBody, memberId, pointsChange, progressValue, referralBody, rewardBody } from "@/features/marketing/components/marketing-form";
+import { MarketingSelect, MemberSelect } from "@/features/marketing/components/marketing-members";
 import { DashboardCard } from "@/components/layout/dashboard-card";
 import { QueryResult } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
@@ -11,12 +11,22 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { adjustPoints, convertReferral, createChallenge, createReferral, createReward, getLoyalty, grantReward, joinChallenge, saveChallengeProgress } from "@/lib/api/marketing";
-import { queryKeys } from "@/lib/api/query-keys";
+import {
+  adjustPoints,
+  convertReferral,
+  createChallenge,
+  createReferral,
+  createReward,
+  grantReward,
+  joinChallenge,
+  saveChallengeProgress,
+} from "@/features/marketing/api/marketing.fetchers";
+import { marketingKeys } from "@/features/marketing/api/marketing.keys";
+import { useLoyalty } from "@/features/marketing/api/marketing.hooks";
 
 export function MarketingLoyalty() {
   const client = useQueryClient();
-  const accounts = useQuery({ queryKey: queryKeys.marketingLoyalty, queryFn: getLoyalty });
+  const accounts = useLoyalty();
   const [member, setMember] = useState("");
   const [points, setPoints] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +43,7 @@ export function MarketingLoyalty() {
         setError(null);
         void adjustPoints(id, change).then(() => {
           setPoints("");
-          void client.invalidateQueries({ queryKey: queryKeys.marketingLoyalty });
+          void client.invalidateQueries({ queryKey: marketingKeys.marketingLoyalty });
         }).catch((caught: unknown) => setError(getErrorMessage(caught)));
       }}>
         <MemberSelect value={member} onChange={setMember} />
@@ -173,7 +183,7 @@ export function MarketingRewards() {
         const id = memberId(member);
         if (typeof id !== "string" || !rewardId) return setError("Marketing values are not valid");
         setError(null);
-        void grantReward(rewardId, id).then(() => void client.invalidateQueries({ queryKey: queryKeys.marketingLoyalty })).catch((caught: unknown) => setError(getErrorMessage(caught)));
+        void grantReward(rewardId, id).then(() => void client.invalidateQueries({ queryKey: marketingKeys.marketingLoyalty })).catch((caught: unknown) => setError(getErrorMessage(caught)));
       }}>
         <div className="space-y-2">
           <Label>Reward</Label>

@@ -128,6 +128,7 @@ Nothing.
 | gym-setup | 24 | 16 (into 4 hooks; 11 outside the feature) | 3 | 107 / 753 | The cache-writing mutations (`setQueryData`) keep their `async`/sync `onSuccess` as before. The two marketplace configuration queries keep their own `retry`, so they use a separate hook, `useOptionalGymConfiguration`. `OwnerProfile` still comes from `types/owner.ts` (users, Phase 5). |
 | gym-finance | 28 | 12 (into 10 hooks, plus the old `useOutstanding` hook moved in) | 0 | 107 / 753 | `components/finance/` is gone. `dashboard-model` went to `features/gym-finance/lib/` (pure logic the query options need, as in members). `FINANCE_STALE_TIME` and `RECENT_LIMIT` went to `constants.ts`. The platform types moved down to `types/platform-finance.ts` (query keys use `ChargeStatus`). The platform fetchers and `chargeStatusLabel` stay here for the admin screens, and their 5 queries stay inline, until platform-finance (Phase 5). A members handler invalidates `["gym-finance"]` through the root constant. |
 | communications | 21 | 7 (into 4 hooks; 1 in members) | 4 | 107 / 753 | Owner and admin screens, plus `components/communications/labels.ts` as `constants.ts`. `components/communications/` is gone. The automations save calls the screen callback before it awaits the refresh, as before. The send-message hook is shared by the send form and the members reminder dialog. |
+| marketing | 10 | 6 (into 5 hooks) | 0 | 107 / 753 | Its writes are hand-written handlers (follow-up). |
 <!-- phase4-rows -->
 
 ### 2.5 Deferred items
@@ -247,14 +248,14 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `lead-form.ts` | `features/leads/components/lead-form.ts` | Phase 4 |  |
 | `lead-list.tsx` | `features/leads/components/lead-list.tsx` | Phase 4 |  |
 | `leads-view.tsx` | `features/leads/components/leads-view.tsx` | Phase 4 |  |
-| `marketing-campaigns.tsx` | `features/marketing/components/marketing-campaigns.tsx` |  |  |
-| `marketing-form.test.ts` | `features/marketing/components/marketing-form.test.ts` |  |  |
-| `marketing-form.ts` | `features/marketing/components/marketing-form.ts` |  |  |
-| `marketing-loyalty.tsx` | `features/marketing/components/marketing-loyalty.tsx` |  |  |
-| `marketing-members.tsx` | `features/marketing/components/marketing-members.tsx` |  |  |
-| `marketing-offers.tsx` | `features/marketing/components/marketing-offers.tsx` |  |  |
-| `marketing-settings.tsx` | `features/marketing/components/marketing-settings.tsx` |  |  |
-| `marketing-view.tsx` | `features/marketing/components/marketing-view.tsx` |  |  |
+| `marketing-campaigns.tsx` | `features/marketing/components/marketing-campaigns.tsx` | Phase 4 |  |
+| `marketing-form.test.ts` | `features/marketing/components/marketing-form.test.ts` | Phase 4 |  |
+| `marketing-form.ts` | `features/marketing/components/marketing-form.ts` | Phase 4 |  |
+| `marketing-loyalty.tsx` | `features/marketing/components/marketing-loyalty.tsx` | Phase 4 |  |
+| `marketing-members.tsx` | `features/marketing/components/marketing-members.tsx` | Phase 4 |  |
+| `marketing-offers.tsx` | `features/marketing/components/marketing-offers.tsx` | Phase 4 |  |
+| `marketing-settings.tsx` | `features/marketing/components/marketing-settings.tsx` | Phase 4 |  |
+| `marketing-view.tsx` | `features/marketing/components/marketing-view.tsx` | Phase 4 |  |
 | `member-access.test.ts` | `features/members/components/members/member-access.test.ts` | Phase 3 | Q4 |
 | `member-access.ts` | `features/members/components/members/member-access.ts` | Phase 3 | Q4 |
 | `member-capabilities.test.ts` | `features/members/components/members/member-capabilities.test.ts` | Phase 3 | Q3/Q7: SPLIT, memberCapabilities, hasAnyMemberCapability and MemberCapabilities (and their tests) → lib/session/member-capabilities(.test).ts (done) |
@@ -584,7 +585,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `gym-website.ts` | `features/gym-website/api/gym-website.fetchers.ts` |  |  |
 | `gyms.ts` | `features/gym-setup/api/gyms.fetchers.ts` | Phase 4 |  |
 | `leads.ts` | `features/leads/api/leads.fetchers.ts` | Phase 4 | SPLIT: submitWebsiteEnquiry, submitWebsiteTrial → features/gym-website/api/public-website.fetchers.ts |
-| `marketing.ts` | `features/marketing/api/marketing.fetchers.ts` |  |  |
+| `marketing.ts` | `features/marketing/api/marketing.fetchers.ts` | Phase 4 |  |
 | `marketplace-activity.ts` | `features/marketplace/activity/api/activity.fetchers.ts` |  |  |
 | `marketplace-addon.ts` | `features/marketplace/addon/api/addon.fetchers.ts` |  |  |
 | `marketplace-catalog.ts` | `features/marketplace/catalog/api/catalog.fetchers.ts` |  |  |
@@ -710,7 +711,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `gym-website.ts` | `features/gym-website/types/gym-website.ts` |  |  |
 | `gym.ts` | `features/gym-setup/types/gym.ts` | Phase 4 |  |
 | `lead.ts` | `features/leads/types/lead.ts` | Phase 4 |  |
-| `marketing.ts` | `features/marketing/types/marketing.ts` |  |  |
+| `marketing.ts` | `features/marketing/types/marketing.ts` | Phase 4 |  |
 | `marketplace-activity.ts` | `features/marketplace/activity/types.ts` |  |  |
 | `marketplace-addon.ts` | `features/marketplace/addon/types.ts` |  |  |
 | `marketplace-inventory.ts` | `features/marketplace/inventory/types.ts` |  |  |

@@ -1,4 +1,4 @@
-import { OwnerMarketing } from "@/components/owner/marketing-view";
+import { OwnerMarketing } from "@/features/marketing";
 import { PageHeader } from "@/components/layout/page-header";
 
 export default function OwnerMarketingPage() {

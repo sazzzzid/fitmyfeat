@@ -1,13 +1,11 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { ChevronDownIcon } from "lucide-react";
 import { Label } from "@/components/ui/label";
-import { getLoyalty } from "@/lib/api/marketing";
-import { queryKeys } from "@/lib/api/query-keys";
+import { useLoyalty } from "@/features/marketing/api/marketing.hooks";
 
 export function MemberSelect({ value, onChange, label = "Member" }: { value: string; onChange: (value: string) => void; label?: string }) {
-  const accounts = useQuery({ queryKey: queryKeys.marketingLoyalty, queryFn: getLoyalty });
+  const accounts = useLoyalty();
   return (
     <div className="space-y-2">
       <Label>{label}</Label>

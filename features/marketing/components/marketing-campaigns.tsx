@@ -1,10 +1,10 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { birthdayDate, campaignBody, memberId } from "@/components/owner/marketing-form";
-import { Channel } from "@/components/owner/marketing-settings";
-import { MarketingSelect, MemberSelect } from "@/components/owner/marketing-members";
+import { birthdayDate, campaignBody, memberId } from "@/features/marketing/components/marketing-form";
+import { Channel } from "@/features/marketing/components/marketing-settings";
+import { MarketingSelect, MemberSelect } from "@/features/marketing/components/marketing-members";
 import { DashboardCard } from "@/components/layout/dashboard-card";
 import { QueryResult } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
@@ -12,9 +12,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { getErrorMessage } from "@/lib/api/client";
-import { createLeadCampaign, createMemberCampaign, getCampaigns, runBirthdays, runRenewals, saveBirthday } from "@/lib/api/marketing";
-import { queryKeys } from "@/lib/api/query-keys";
+import {
+  createLeadCampaign,
+  createMemberCampaign,
+  runBirthdays,
+  runRenewals,
+  saveBirthday,
+} from "@/features/marketing/api/marketing.fetchers";
+import { marketingKeys } from "@/features/marketing/api/marketing.keys";
 import { formatDateTime } from "@/lib/format";
+import { useCampaigns } from "@/features/marketing/api/marketing.hooks";
 
 const LEAD_AUDIENCES = [
   { value: "all_open", label: "Open leads" },
@@ -29,10 +36,10 @@ const MEMBER_AUDIENCES = [
 
 export function MarketingCampaigns() {
   const client = useQueryClient();
-  const campaigns = useQuery({ queryKey: queryKeys.marketingCampaigns, queryFn: getCampaigns });
+  const campaigns = useCampaigns();
   const [runError, setRunError] = useState<string | null>(null);
   function refresh() {
-    void client.invalidateQueries({ queryKey: queryKeys.marketingCampaigns });
+    void client.invalidateQueries({ queryKey: marketingKeys.marketingCampaigns });
   }
   function run(action: () => Promise<unknown>) {
     setRunError(null);

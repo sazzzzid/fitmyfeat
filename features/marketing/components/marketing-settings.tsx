@@ -2,8 +2,8 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { birthdayPatch, flagPatch, referralPatch, renewalPatch } from "@/components/owner/marketing-form";
-import { MarketingSelect } from "@/components/owner/marketing-members";
+import { birthdayPatch, flagPatch, referralPatch, renewalPatch } from "@/features/marketing/components/marketing-form";
+import { MarketingSelect } from "@/features/marketing/components/marketing-members";
 import { DashboardCard } from "@/components/layout/dashboard-card";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -12,9 +12,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { saveMarketingBirthdays, saveMarketingChannels, saveMarketingReferral, saveMarketingRenewals } from "@/lib/api/marketing";
-import { queryKeys } from "@/lib/api/query-keys";
-import type { MarketingChannel, MarketingSettings } from "@/types/marketing";
+import { saveMarketingBirthdays, saveMarketingChannels, saveMarketingReferral, saveMarketingRenewals } from "@/features/marketing/api/marketing.fetchers";
+import { marketingKeys } from "@/features/marketing/api/marketing.keys";
+import type { MarketingChannel, MarketingSettings } from "@/features/marketing/types/marketing";
 
 const CHANNELS: { value: MarketingChannel; label: string }[] = [
   { value: "whatsapp", label: "WhatsApp" },
@@ -176,5 +176,5 @@ function Alert({ message }: { message: string }) {
 
 function useRefresh(): () => void {
   const client = useQueryClient();
-  return () => { void client.invalidateQueries({ queryKey: queryKeys.marketing }); };
+  return () => { void client.invalidateQueries({ queryKey: marketingKeys.marketing }); };
 }

@@ -7,7 +7,7 @@ import type {
   MarketingOffer,
   MarketingReward,
   MarketingSettings,
-} from "@/types/marketing";
+} from "@/features/marketing/types/marketing";
 
 export async function getMarketing(): Promise<MarketingSettings> {
   const response = await apiClient.get<MarketingSettings>("/marketing");

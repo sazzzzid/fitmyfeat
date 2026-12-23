@@ -1,5 +1,5 @@
 import { isUtcDay } from "@/features/attendance";
-import type { MarketingChannel, MarketingOffer, MarketingSettings } from "@/types/marketing";
+import type { MarketingChannel, MarketingOffer, MarketingSettings } from "@/features/marketing/types/marketing";
 
 export const MARKETING_INVALID = "Marketing values are not valid";
 

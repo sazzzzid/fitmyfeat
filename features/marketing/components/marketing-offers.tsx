@@ -1,9 +1,9 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { couponCreate, memberId, offerCreate, offerPatch } from "@/components/owner/marketing-form";
-import { MemberSelect } from "@/components/owner/marketing-members";
+import { couponCreate, memberId, offerCreate, offerPatch } from "@/features/marketing/components/marketing-form";
+import { MemberSelect } from "@/features/marketing/components/marketing-members";
 import { DashboardCard } from "@/components/layout/dashboard-card";
 import { QueryResult } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
@@ -12,13 +12,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { createCoupon, createOffer, getCoupons, getOffers, redeemCoupon, updateOffer } from "@/lib/api/marketing";
-import { queryKeys } from "@/lib/api/query-keys";
-import type { MarketingOffer } from "@/types/marketing";
+import { createCoupon, createOffer, redeemCoupon, updateOffer } from "@/features/marketing/api/marketing.fetchers";
+import { marketingKeys } from "@/features/marketing/api/marketing.keys";
+import type { MarketingOffer } from "@/features/marketing/types/marketing";
+import { useCoupons, useOffers } from "@/features/marketing/api/marketing.hooks";
 
 export function MarketingOffers() {
   const client = useQueryClient();
-  const offers = useQuery({ queryKey: queryKeys.marketingOffers, queryFn: getOffers });
+  const offers = useOffers();
   const [draft, setDraft] = useState({ name: "", description: "", percentOff: "", startsOn: "", endsOn: "", active: true });
   const [error, setError] = useState<string | null>(null);
   return (
@@ -31,7 +32,7 @@ export function MarketingOffers() {
         setError(null);
         void createOffer(body).then(() => {
           setDraft({ name: "", description: "", percentOff: "", startsOn: "", endsOn: "", active: true });
-          void client.invalidateQueries({ queryKey: queryKeys.marketingOffers });
+          void client.invalidateQueries({ queryKey: marketingKeys.marketingOffers });
         }).catch((caught: unknown) => setError(getErrorMessage(caught)));
       }}>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -71,7 +72,7 @@ function OfferRow({ offer }: { offer: MarketingOffer }) {
         const body = offerPatch(offer, draft);
         if ("error" in body) return setError(body.error ?? "Marketing values are not valid");
         setError(null);
-        void updateOffer(offer.id, body).then(() => void client.invalidateQueries({ queryKey: queryKeys.marketingOffers })).catch((caught: unknown) => setError(getErrorMessage(caught)));
+        void updateOffer(offer.id, body).then(() => void client.invalidateQueries({ queryKey: marketingKeys.marketingOffers })).catch((caught: unknown) => setError(getErrorMessage(caught)));
       }}>Save</Button>
     </li>
   );
@@ -79,7 +80,7 @@ function OfferRow({ offer }: { offer: MarketingOffer }) {
 
 export function MarketingCoupons() {
   const client = useQueryClient();
-  const coupons = useQuery({ queryKey: queryKeys.marketingCoupons, queryFn: getCoupons });
+  const coupons = useCoupons();
   const [draft, setDraft] = useState({ code: "", percentOff: "", maxUses: "" });
   const [error, setError] = useState<string | null>(null);
   return (
@@ -92,7 +93,7 @@ export function MarketingCoupons() {
         setError(null);
         void createCoupon(body).then(() => {
           setDraft({ code: "", percentOff: "", maxUses: "" });
-          void client.invalidateQueries({ queryKey: queryKeys.marketingCoupons });
+          void client.invalidateQueries({ queryKey: marketingKeys.marketingCoupons });
           toast.add({ title: "Coupon saved", type: "success" });
         }).catch((caught: unknown) => setError(getErrorMessage(caught)));
       }}>
@@ -126,7 +127,7 @@ function CouponRow({ coupon }: { coupon: { id: string; code: string; percentOff:
         const id = memberId(member);
         if (typeof id !== "string") return setError(id.error);
         setError(null);
-        void redeemCoupon(coupon.id, id).then(() => void client.invalidateQueries({ queryKey: queryKeys.marketingCoupons })).catch((caught: unknown) => setError(getErrorMessage(caught)));
+        void redeemCoupon(coupon.id, id).then(() => void client.invalidateQueries({ queryKey: marketingKeys.marketingCoupons })).catch((caught: unknown) => setError(getErrorMessage(caught)));
       }}>Redeem</Button>
     </li>
   );
