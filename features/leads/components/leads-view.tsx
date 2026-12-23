@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { LeadDetailPanel } from "@/components/owner/lead-detail";
-import { CreateLead, LeadList } from "@/components/owner/lead-list";
+import { LeadDetailPanel } from "@/features/leads/components/lead-detail";
+import { CreateLead, LeadList } from "@/features/leads/components/lead-list";
 import { memberCapabilities } from "@/lib/session/member-capabilities";
 import { ForbiddenBlock } from "@/components/layout/page-states";
 import { PERMISSIONS } from "@/constants/permissions";

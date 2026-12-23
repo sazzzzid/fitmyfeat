@@ -1,6 +1,6 @@
 "use client";
 
-import { LeadsView } from "@/components/owner/leads-view";
+import { LeadsView } from "@/features/leads";
 import { memberCapabilities } from "@/lib/session/member-capabilities";
 import { MembersGate } from "@/features/members";
 import { ForbiddenBlock } from "@/components/layout/page-states";

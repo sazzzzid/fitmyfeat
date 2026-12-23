@@ -1,8 +1,8 @@
 import { isUtcDay } from "@/components/owner/attendance-form";
 import { API_MESSAGES } from "@/constants/api-messages";
 import { ApiError, isStatus } from "@/lib/api/client";
-import type { LeadDetail, LeadSource, LeadStage, TrialStatus } from "@/types/lead";
-import { LEAD_SOURCES, LEAD_STAGES, TRIAL_STATUSES } from "@/types/lead";
+import type { LeadDetail, LeadSource, LeadStage, TrialStatus } from "@/features/leads/types/lead";
+import { LEAD_SOURCES, LEAD_STAGES, TRIAL_STATUSES } from "@/features/leads/types/lead";
 
 export const LEAD_INVALID = "Lead values are not valid";
 export const WEBSITE_NOT_FOUND = "Website was not found";

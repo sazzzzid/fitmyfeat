@@ -8,7 +8,7 @@ import type {
   LeadSummary,
   LeadTrial,
   TrialStatus,
-} from "@/types/lead";
+} from "@/features/leads/types/lead";
 
 export async function getLeads(filters: { stage?: LeadStage; source?: LeadSource }): Promise<{ leads: LeadSummary[] }> {
   const params: { stage?: LeadStage; source?: LeadSource } = {};

@@ -1,11 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { publicEnquiryMessage, websiteEnquiry } from "@/components/owner/lead-form";
+import { publicEnquiryMessage, websiteEnquiry, submitWebsiteEnquiry } from "@/features/leads";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { submitWebsiteEnquiry } from "@/lib/api/leads";
 
 export function WebsiteEnquiryForm({ subdomain: fixedSubdomain }: { subdomain?: string }) {
   const [subdomain, setSubdomain] = useState(fixedSubdomain ?? "");

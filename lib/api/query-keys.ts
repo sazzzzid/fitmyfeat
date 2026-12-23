@@ -92,12 +92,6 @@ export const queryKeys = {
   attendanceMonthly: (month: string) => [...queryKeyRoots.attendance, "monthly", month] as const,
   attendanceAlerts: [...queryKeyRoots.attendance, "alerts"] as const,
   attendanceCode: (memberId: string) => [...queryKeyRoots.attendance, "code", memberId] as const,
-  /** Prefix of every lead query. */
-  leads: queryKeyRoots.leads,
-  leadsList: (stage: string, source: string) => [...queryKeyRoots.leads, "list", stage, source] as const,
-  lead: (id: string) => [...queryKeyRoots.leads, "detail", id] as const,
-  leadHistory: (id: string) => [...queryKeyRoots.leads, "history", id] as const,
-  leadReport: [...queryKeyRoots.leads, "report"] as const,
   roleTemplates: queryKeyRoots.roleTemplates,
   staff: queryKeyRoots.staff,
   staffTrainers: [...queryKeyRoots.staff, "trainers"] as const,

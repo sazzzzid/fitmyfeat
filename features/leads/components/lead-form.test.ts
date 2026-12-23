@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leadCreate, leadPatch, LEAD_INVALID, publicEnquiryMessage, websiteEnquiry } from "@/components/owner/lead-form";
+import { leadCreate, leadPatch, LEAD_INVALID, publicEnquiryMessage, websiteEnquiry } from "@/features/leads/components/lead-form";
 import { ApiError } from "@/lib/api/client";
 
 describe("lead form", () => {

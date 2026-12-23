@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { publicEnquiryMessage, websiteTrial } from "@/components/owner/lead-form";
+import { publicEnquiryMessage, websiteTrial, submitWebsiteTrial } from "@/features/leads";
 import { utcToday } from "@/components/owner/attendance-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { submitWebsiteTrial } from "@/lib/api/leads";
 
 export function WebsiteTrialForm({ subdomain }: { subdomain: string }) {
   const [fullName, setFullName] = useState("");

@@ -1,9 +1,9 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
-import { leadCreate, SOURCE_LABEL, STAGE_LABEL } from "@/components/owner/lead-form";
+import { leadCreate, SOURCE_LABEL, STAGE_LABEL } from "@/features/leads/components/lead-form";
 import { DashboardCard } from "@/components/layout/dashboard-card";
 import { MemberQueryResult } from "@/features/members";
 import { Button } from "@/components/ui/button";
@@ -11,10 +11,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { createLead, getLeadConversion, getLeads } from "@/lib/api/leads";
+import { createLead } from "@/features/leads/api/leads.fetchers";
 import { queryKeys } from "@/lib/api/query-keys";
+import { leadKeys } from "@/features/leads/api/leads.keys";
 import { formatCount, formatDay } from "@/lib/format";
-import { LEAD_SOURCES, LEAD_STAGES, type LeadSource, type LeadStage } from "@/types/lead";
+import { LEAD_SOURCES, LEAD_STAGES, type LeadSource, type LeadStage } from "@/features/leads/types/lead";
+import { useLeadConversion, useLeads } from "@/features/leads/api/leads.hooks";
 
 export function LeadList({
   canCreate,
@@ -25,11 +27,7 @@ export function LeadList({
 }) {
   const [stage, setStage] = useState<"" | LeadStage>("");
   const [source, setSource] = useState<"" | LeadSource>("");
-  const leads = useQuery({
-    queryKey: queryKeys.leadsList(stage, source),
-    queryFn: () => getLeads({ stage: stage || undefined, source: source || undefined }),
-   
-  });
+  const leads = useLeads(stage, source);
 
   const count = leads.data?.leads.length ?? 0;
 
@@ -92,7 +90,7 @@ export function CreateLead() {
     setError(null);
     try {
       await createLead(body);
-      void client.invalidateQueries({ queryKey: queryKeys.leads });
+      void client.invalidateQueries({ queryKey: leadKeys.leads });
       void client.invalidateQueries({ queryKey: queryKeys.gymOverview });
       setFullName("");
       setContact("");
@@ -125,7 +123,7 @@ export function CreateLead() {
 }
 
 export function ConversionReport() {
-  const report = useQuery({ queryKey: queryKeys.leadReport, queryFn: getLeadConversion });
+  const report = useLeadConversion();
   return (
     <DashboardCard title="Conversion">
       <MemberQueryResult isLoading={report.isLoading} isError={report.isError} error={report.error} onRetry={() => void report.refetch()}>

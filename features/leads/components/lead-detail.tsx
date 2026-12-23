@@ -13,9 +13,9 @@ import {
   trialBody,
   trialPatch,
   TRIAL_LABEL,
-} from "@/components/owner/lead-form";
+} from "@/features/leads/components/lead-form";
 import { DashboardCard } from "@/components/layout/dashboard-card";
-import { LeadSelect } from "@/components/owner/lead-list";
+import { LeadSelect } from "@/features/leads/components/lead-list";
 import { MemberQueryResult } from "@/features/members";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -32,20 +32,20 @@ import {
   addLeadTrial,
   assignLead,
   completeLeadFollowUp,
-  getLead,
-  getLeadHistory,
   updateLead,
   updateLeadTrial,
-} from "@/lib/api/leads";
+} from "@/features/leads/api/leads.fetchers";
 import { queryKeys } from "@/lib/api/query-keys";
+import { leadKeys } from "@/features/leads/api/leads.keys";
 import { getStaff } from "@/lib/api/staff";
 import { formatDateTime, formatDay } from "@/lib/format";
-import { LEAD_STAGES, TRIAL_STATUSES, type LeadDetail, type LeadStage, type TrialStatus } from "@/types/lead";
+import { LEAD_STAGES, TRIAL_STATUSES, type LeadDetail, type LeadStage, type TrialStatus } from "@/features/leads/types/lead";
 import { utcToday } from "@/components/owner/attendance-form";
+import { useLead, useLeadHistory } from "@/features/leads/api/leads.hooks";
 
 export function LeadDetailPanel({ leadId, canManage }: { leadId: string; canManage: boolean }) {
-  const lead = useQuery({ queryKey: queryKeys.lead(leadId), queryFn: () => getLead(leadId) });
-  const history = useQuery({ queryKey: queryKeys.leadHistory(leadId), queryFn: () => getLeadHistory(leadId) });
+  const lead = useLead(leadId);
+  const history = useLeadHistory(leadId);
 
   return (
     <div className="space-y-6">
@@ -422,9 +422,9 @@ function Field({
 function useRefreshLead(leadId: string): () => void {
   const client = useQueryClient();
   return () => {
-    void client.invalidateQueries({ queryKey: queryKeys.leads });
-    void client.invalidateQueries({ queryKey: queryKeys.lead(leadId) });
-    void client.invalidateQueries({ queryKey: queryKeys.leadHistory(leadId) });
+    void client.invalidateQueries({ queryKey: leadKeys.leads });
+    void client.invalidateQueries({ queryKey: leadKeys.lead(leadId) });
+    void client.invalidateQueries({ queryKey: leadKeys.leadHistory(leadId) });
     void client.invalidateQueries({ queryKey: queryKeys.gymOverview });
   };
 }

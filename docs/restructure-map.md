@@ -122,6 +122,7 @@ Nothing.
 | Feature | Files moved | Queries converted | Mutations moved | Test files / cases | Notes |
 | --- | --- | --- | --- | --- | --- |
 | auth | 12 | 0 | 0 | 107 / 753 | `useLogout` → `api/auth.hooks.ts`. The write handlers stay for the follow-up. The four shell files in `components/layout/` join the transitional lint list because `dashboard-shell` uses `useLogout`. |
+| leads | 7 | 4 | 0 | 107 / 753 | `submitWebsiteEnquiry` and `submitWebsiteTrial` stay in `leads.fetchers.ts` (exported through the index for `components/public`) until gym-website moves and takes them. |
 <!-- phase4-rows -->
 
 ### 2.5 Deferred items
@@ -137,6 +138,9 @@ Nothing.
   - `remind-member-dialog`: `getMessageTemplates` (communications).
 - [ ] One `useMutation` inside members, `remind-member-dialog`'s `sendGymMessage`, moves to a communications hook in Phase 4.
 - [ ] The transitional lint block (2.6) lists the domain folders not moved yet, plus the four shell files in `components/layout/` until `features/shell` moves. Each feature removes what it empties.
+
+- [ ] `lead-detail`: the `getStaff` query (staff) converts when staff moves.
+- [ ] gym-website: cut `submitWebsiteEnquiry` and `submitWebsiteTrial` out of `leads.fetchers.ts` into `features/gym-website/api/public-website.fetchers.ts`.
 
 **Phase 7 checklist**
 - [ ] Remove the transitional import block from `eslint.config.mjs`.
@@ -233,11 +237,11 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `gym-logo-field.tsx` | `features/gym-setup/components/gym-logo-field.tsx` |  |  |
 | `gym-logo-tile.tsx` | `components/layout/gym-logo-tile.tsx` | Phase 2 | Q7 |
 | `gym-section.tsx` | `features/gym-setup/components/gym-section.tsx` |  |  |
-| `lead-detail.tsx` | `features/leads/components/lead-detail.tsx` |  |  |
-| `lead-form.test.ts` | `features/leads/components/lead-form.test.ts` |  |  |
-| `lead-form.ts` | `features/leads/components/lead-form.ts` |  |  |
-| `lead-list.tsx` | `features/leads/components/lead-list.tsx` |  |  |
-| `leads-view.tsx` | `features/leads/components/leads-view.tsx` |  |  |
+| `lead-detail.tsx` | `features/leads/components/lead-detail.tsx` | Phase 4 |  |
+| `lead-form.test.ts` | `features/leads/components/lead-form.test.ts` | Phase 4 |  |
+| `lead-form.ts` | `features/leads/components/lead-form.ts` | Phase 4 |  |
+| `lead-list.tsx` | `features/leads/components/lead-list.tsx` | Phase 4 |  |
+| `leads-view.tsx` | `features/leads/components/leads-view.tsx` | Phase 4 |  |
 | `marketing-campaigns.tsx` | `features/marketing/components/marketing-campaigns.tsx` |  |  |
 | `marketing-form.test.ts` | `features/marketing/components/marketing-form.test.ts` |  |  |
 | `marketing-form.ts` | `features/marketing/components/marketing-form.ts` |  |  |
@@ -574,7 +578,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `gym-permissions.ts` | `features/organizations/api/gym-permissions.fetchers.ts` |  |  |
 | `gym-website.ts` | `features/gym-website/api/gym-website.fetchers.ts` |  |  |
 | `gyms.ts` | `features/gym-setup/api/gyms.fetchers.ts` |  |  |
-| `leads.ts` | `features/leads/api/leads.fetchers.ts` |  | SPLIT: submitWebsiteEnquiry, submitWebsiteTrial → features/gym-website/api/public-website.fetchers.ts |
+| `leads.ts` | `features/leads/api/leads.fetchers.ts` | Phase 4 | SPLIT: submitWebsiteEnquiry, submitWebsiteTrial → features/gym-website/api/public-website.fetchers.ts |
 | `marketing.ts` | `features/marketing/api/marketing.fetchers.ts` |  |  |
 | `marketplace-activity.ts` | `features/marketplace/activity/api/activity.fetchers.ts` |  |  |
 | `marketplace-addon.ts` | `features/marketplace/addon/api/addon.fetchers.ts` |  |  |
@@ -700,7 +704,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `gym-permission.ts` | `features/organizations/types/gym-permission.ts` |  |  |
 | `gym-website.ts` | `features/gym-website/types/gym-website.ts` |  |  |
 | `gym.ts` | `features/gym-setup/types/gym.ts` |  |  |
-| `lead.ts` | `features/leads/types/lead.ts` |  |  |
+| `lead.ts` | `features/leads/types/lead.ts` | Phase 4 |  |
 | `marketing.ts` | `features/marketing/types/marketing.ts` |  |  |
 | `marketplace-activity.ts` | `features/marketplace/activity/types.ts` |  |  |
 | `marketplace-addon.ts` | `features/marketplace/addon/types.ts` |  |  |
