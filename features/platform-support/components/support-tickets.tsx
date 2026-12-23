@@ -1,10 +1,10 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
-import { chosenGym, SupportGymSelect, useSupportGyms } from "@/components/admin/support-gym-select";
-import { assigneeId, noteBody, ticketCreate, ticketFilters, ticketPatch } from "@/components/admin/support-form";
+import { chosenGym, SupportGymSelect, useSupportGyms } from "@/features/platform-support/components/support-gym-select";
+import { assigneeId, noteBody, ticketCreate, ticketFilters, ticketPatch } from "@/features/platform-support/components/support-form";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
@@ -14,10 +14,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { organizationPath } from "@/constants/routes";
 import { getErrorMessage } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
-import { addTicketNote, assignTicket, createTicket, getTicket, getTickets, updateTicket } from "@/lib/api/support";
+import { platformSupportKeys } from "@/features/platform-support/api/platform-support.keys";
+import {
+  addTicketNote,
+  assignTicket,
+  createTicket,
+  updateTicket,
+} from "@/features/platform-support/api/support.fetchers";
 import { formatDateTime } from "@/lib/format";
-import type { SupportTicket } from "@/types/support";
+import type { SupportTicket } from "@/features/platform-support/types/support";
+import { useSupportTicket, useSupportTickets } from "@/features/platform-support/api/platform-support.hooks";
 
 const PRIORITY_ITEMS = [
   { value: "low", label: "Low" },
@@ -41,10 +47,7 @@ export function SupportTickets() {
   const selectedGym = chosenGym(gyms, gymId);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const filters = ticketFilters({ status, priority, gymId: selectedGym });
-  const tickets = useQuery({
-    queryKey: queryKeys.supportTickets(status, priority, selectedGym),
-    queryFn: () => getTickets(filters),
-  });
+  const tickets = useSupportTickets(status, priority, selectedGym, filters);
 
   return (
     <section className="grid items-start gap-6 xl:grid-cols-2">
@@ -80,7 +83,7 @@ export function SupportTickets() {
 }
 
 function TicketDetail({ id, onChanged }: { id: string; onChanged: () => void }) {
-  const ticket = useQuery({ queryKey: queryKeys.supportTicket(id), queryFn: () => getTicket(id) });
+  const ticket = useSupportTicket(id);
   return (
     <div className="space-y-4 rounded-xl border border-border bg-card px-6 py-5">
       {ticket.isPending ? <LoadingBlock /> : null}
@@ -104,7 +107,7 @@ function TicketEditor({ ticket, onChanged }: { ticket: SupportTicket; onChanged:
     setMessage(null);
     try {
       await action();
-      await queryClient.invalidateQueries({ queryKey: queryKeys.supportTicket(ticket.id) });
+      await queryClient.invalidateQueries({ queryKey: platformSupportKeys.supportTicket(ticket.id) });
       onChanged();
     } catch (error) {
       setMessage(getErrorMessage(error));

@@ -6,8 +6,8 @@ import {
   ticketCreate,
   ticketFilters,
   ticketPatch,
-} from "@/components/admin/support-form";
-import type { SupportTicket } from "@/types/support";
+} from "@/features/platform-support/components/support-form";
+import type { SupportTicket } from "@/features/platform-support/types/support";
 
 const GYM = "11111111-1111-4111-8111-111111111111";
 

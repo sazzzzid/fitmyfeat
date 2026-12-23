@@ -1,17 +1,18 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { auditDetailText } from "@/features/access-control";
-import { chosenGym, SupportGymSelect, useSupportGyms } from "@/components/admin/support-gym-select";
+import { chosenGym, SupportGymSelect, useSupportGyms } from "@/features/platform-support/components/support-gym-select";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
 import { organizationPath } from "@/constants/routes";
 import { getErrorMessage } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
-import { getOnboarding, getSupportHistory, saveOnboarding } from "@/lib/api/support";
+import { platformSupportKeys } from "@/features/platform-support/api/platform-support.keys";
+import { saveOnboarding } from "@/features/platform-support/api/support.fetchers";
 import { formatDateTime } from "@/lib/format";
+import { useSupportHistory, useSupportOnboarding } from "@/features/platform-support/api/platform-support.hooks";
 
 export function SupportOrganization() {
   const gyms = useSupportGyms();
@@ -34,7 +35,7 @@ export function SupportOrganization() {
 }
 
 function History({ gymId }: { gymId: string }) {
-  const history = useQuery({ queryKey: queryKeys.supportHistory(gymId), queryFn: () => getSupportHistory(gymId) });
+  const history = useSupportHistory(gymId);
   return (
     <div className="space-y-3">
       <Link href={organizationPath(gymId)} className="text-sm underline-offset-4 hover:underline">Open organization</Link>
@@ -58,11 +59,7 @@ function History({ gymId }: { gymId: string }) {
 
 function Onboarding({ gymId }: { gymId: string }) {
   const queryClient = useQueryClient();
-  const steps = useQuery({
-    queryKey: queryKeys.supportOnboarding(gymId),
-    queryFn: () => getOnboarding(gymId),
-    enabled: gymId !== "none",
-  });
+  const steps = useSupportOnboarding(gymId, gymId !== "none");
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
 
@@ -88,7 +85,7 @@ function Onboarding({ gymId }: { gymId: string }) {
                 setPending(step.step);
                 setMessage(null);
                 void saveOnboarding(gymId, { step: step.step, status: next })
-                  .then(() => queryClient.invalidateQueries({ queryKey: queryKeys.supportOnboarding(gymId) }))
+                  .then(() => queryClient.invalidateQueries({ queryKey: platformSupportKeys.supportOnboarding(gymId) }))
                   .catch((error: unknown) => setMessage(getErrorMessage(error)))
                   .finally(() => setPending(null));
               }}

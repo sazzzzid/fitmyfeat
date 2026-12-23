@@ -150,7 +150,8 @@ Nothing.
 | users | 15 (14 here, 1 to gym-setup) | 6 (into 6 hooks) | 2 | 107 / 753 | `types/owner.ts` (`OwnerProfile`) went to `features/gym-setup/types/`, not users as planned: only gym-setup's owner-profile fetcher and hook use it, so gym-setup does not import users. `useUpdateUserRole` keeps the role dialog's order: await the user lists, the parent's `onSaved`, await the signed-in user when the change affects them, then toast and close. Verification writes the profile and refreshes the lists without waiting, then toasts. The role dialog's roles query waits for access-control. |
 | access-control | 9 | 5 (into 4 hooks; 1 in the users role dialog) | 0 | 107 / 753 | Role and permission-group writes are hand-written handlers (follow-up). `auditDetailText` is exported through the index for the security audit log and support screens. |
 | platform-finance | 10 | 5 (into 4 hooks) | 3 (1 in the subscriptions fail dialog) | 107 / 753 | Clears the four deferred finance items (2.5). The platform fetchers came out of `gym-finance.fetchers.ts` into `api/platform-finance.fetchers.ts`, and `chargeStatusLabel` out of `gym-finance/constants.ts` into `constants.ts`. The gym-finance index no longer exports them. `types/platform-finance.ts` moved into `types/`, and the 5 platform keys into `platform-finance.keys.ts`, so `query-keys.ts` no longer imports a type. `finance-model` went to `lib/` (the query options use `ALL_GYMS` and `ChargeFilter`). `useMarkSubscriptionFailed` refreshes `["subscriptions"]` through the root constant, then platform finance, then toasts, as before. |
-| platform-website | 7 | 5 (into 4 hooks) | 0 | 107 / 753 | `types/website.ts` split as planned (Q7), with one difference. `GymWebsite` and `DnsRecord` went down to `types/gym-website-host.ts`, and so did `WebsiteTemplate` and `WebsiteTemplateList`, because the owner website screens read templates from their own `/gyms/me/website/templates` endpoint. The `git mv` target keeps only `WebsiteSettings` and `WebsiteSettingsUpdate`. The 5 website keys moved, `organizationWebsite` included. `lib/api/websites.ts` is off the transitional lint list. Its writes are hand-written handlers (follow-up). gym-website uses `customDomainValue` and `sslLabel` through this index (the planned edge in section 9). |
+| platform-website | 7 | 5 (into 4 hooks) | 0 | 107 / 753 | `types/website.ts` split as planned (Q7), with one difference. `GymWebsite` and `DnsRecord` went down to `types/gym-website-host.ts`, and so did `WebsiteTemplate` and `WebsiteTemplateList`, because the owner website screens read templates from their own `/gyms/me/website/templates` endpoint. The `git mv` target keeps only `WebsiteSettings` and `WebsiteSettingsUpdate`. The 5 website keys moved, `organizationWebsite` included. `lib/api/websites.ts` is off the transitional lint list. Its writes are hand-written handlers (follow-up). gym-website uses `customDomainValue` and `sslLabel` through this index (the planned edge in section 8). |
+| platform-support | 9 | 9 (into 9 hooks) | 0 | 107 / 753 | The hooks are named `useSupport…` so they don't read like the member-support or saas-onboarding hooks. The tickets hook takes the filter object the screen already computes, so the request params are unchanged. The ticket and publishing writes are hand-written handlers (follow-up). They still invalidate literal `["support", "tickets"]` prefixes. |
 <!-- phase5-rows -->
 ### 2.5 Deferred items
 
@@ -443,13 +444,13 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `subscription-actions.ts` | `features/subscriptions/components/admin/subscription-actions.ts` | Phase 4 |  |
 | `subscriptions-table.tsx` | `features/subscriptions/components/admin/subscriptions-table.tsx` | Phase 4 |  |
 | `subscriptions-view.tsx` | `features/subscriptions/components/admin/subscriptions-view.tsx` | Phase 4 |  |
-| `support-form.test.ts` | `features/platform-support/components/support-form.test.ts` |  |  |
-| `support-form.ts` | `features/platform-support/components/support-form.ts` |  |  |
-| `support-gym-select.tsx` | `features/platform-support/components/support-gym-select.tsx` |  |  |
-| `support-knowledge.tsx` | `features/platform-support/components/support-knowledge.tsx` |  |  |
-| `support-organization.tsx` | `features/platform-support/components/support-organization.tsx` |  |  |
-| `support-publishing.tsx` | `features/platform-support/components/support-publishing.tsx` |  |  |
-| `support-tickets.tsx` | `features/platform-support/components/support-tickets.tsx` |  |  |
+| `support-form.test.ts` | `features/platform-support/components/support-form.test.ts` | Phase 5 |  |
+| `support-form.ts` | `features/platform-support/components/support-form.ts` | Phase 5 |  |
+| `support-gym-select.tsx` | `features/platform-support/components/support-gym-select.tsx` | Phase 5 |  |
+| `support-knowledge.tsx` | `features/platform-support/components/support-knowledge.tsx` | Phase 5 |  |
+| `support-organization.tsx` | `features/platform-support/components/support-organization.tsx` | Phase 5 |  |
+| `support-publishing.tsx` | `features/platform-support/components/support-publishing.tsx` | Phase 5 |  |
+| `support-tickets.tsx` | `features/platform-support/components/support-tickets.tsx` | Phase 5 |  |
 | `technical-monitoring.tsx` | `features/technical-operations/components/technical-monitoring.tsx` |  |  |
 | `technical-operations-form.test.ts` | `features/technical-operations/components/technical-operations-form.test.ts` |  |  |
 | `technical-operations-form.ts` | `features/technical-operations/components/technical-operations-form.ts` |  |  |
@@ -643,7 +644,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `security-audit.ts` | `features/security-audit/api/security-audit.fetchers.ts` |  |  |
 | `staff.ts` | `features/staff/api/staff.fetchers.ts` | Phase 4 |  |
 | `subscriptions.ts` | `features/subscriptions/api/subscriptions.fetchers.ts` | Phase 4 |  |
-| `support.ts` | `features/platform-support/api/support.fetchers.ts` |  |  |
+| `support.ts` | `features/platform-support/api/support.fetchers.ts` | Phase 5 |  |
 | `technical-operations.ts` | `features/technical-operations/api/technical-operations.fetchers.ts` |  |  |
 | `users.ts` | `features/users/api/users.fetchers.ts` | Phase 5 |  |
 | `websites.ts` | `features/platform-website/api/websites.fetchers.ts` | Phase 5 |  |
@@ -759,7 +760,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `security-audit.ts` | `features/security-audit/types/security-audit.ts` |  |  |
 | `staff.ts` | `features/staff/types/staff.ts` | Phase 4 |  |
 | `subscription.ts` | `features/subscriptions/types/subscription.ts` | Phase 4 |  |
-| `support.ts` | `features/platform-support/types/support.ts` |  |  |
+| `support.ts` | `features/platform-support/types/support.ts` | Phase 5 |  |
 | `technical-operations.ts` | `features/technical-operations/types/technical-operations.ts` |  |  |
 | `user.ts` | `features/users/types/user.ts` | Phase 5 |  |
 | `website.ts` | `features/platform-website/types/website.ts` | Phase 5 | Q7: SPLIT, GymWebsite stays in types/gym-website-host.ts |

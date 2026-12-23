@@ -10,7 +10,7 @@ import type {
   SupportTicket,
   TicketPatchStatus,
   TicketPriority,
-} from "@/types/support";
+} from "@/features/platform-support/types/support";
 
 export async function getTickets(filters: { status?: string; priority?: string; gymId?: string }): Promise<{ tickets: SupportTicket[] }> {
   const response = await apiClient.get<{ tickets: SupportTicket[] }>("/support/tickets", { params: filters });

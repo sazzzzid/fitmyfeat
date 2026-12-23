@@ -1,8 +1,8 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { contentBody, releaseBody } from "@/components/admin/support-form";
+import { contentBody, releaseBody } from "@/features/platform-support/components/support-form";
 import { FormField } from "@/components/layout/form-field";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
@@ -10,18 +10,16 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
+import { platformSupportKeys } from "@/features/platform-support/api/platform-support.keys";
 import {
   createAnnouncement,
   createNotification,
   createReleaseNote,
-  getAnnouncements,
-  getNotifications,
-  getReleaseNotes,
   publishAnnouncement,
   publishReleaseNote,
-} from "@/lib/api/support";
+} from "@/features/platform-support/api/support.fetchers";
 import { formatDateTime } from "@/lib/format";
+import { useSupportAnnouncements, useSupportNotifications, useSupportReleaseNotes } from "@/features/platform-support/api/platform-support.hooks";
 
 export function SupportPublishing() {
   return (
@@ -35,7 +33,7 @@ export function SupportPublishing() {
 
 function Announcements() {
   const queryClient = useQueryClient();
-  const list = useQuery({ queryKey: queryKeys.supportAnnouncements, queryFn: getAnnouncements });
+  const list = useSupportAnnouncements();
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
 
@@ -65,7 +63,7 @@ function Announcements() {
                   setPending(row.id);
                   setMessage(null);
                   void publishAnnouncement(row.id)
-                    .then(() => queryClient.invalidateQueries({ queryKey: queryKeys.supportAnnouncements }))
+                    .then(() => queryClient.invalidateQueries({ queryKey: platformSupportKeys.supportAnnouncements }))
                     .catch((error: unknown) => setMessage(getErrorMessage(error)))
                     .finally(() => setPending(null));
                 }}
@@ -90,7 +88,7 @@ function Announcements() {
           try {
             await createAnnouncement(body);
             toast.add({ title: "Announcement saved as a draft", type: "success" });
-            await queryClient.invalidateQueries({ queryKey: queryKeys.supportAnnouncements });
+            await queryClient.invalidateQueries({ queryKey: platformSupportKeys.supportAnnouncements });
             return true;
           } catch (error) {
             setMessage(getErrorMessage(error));
@@ -106,7 +104,7 @@ function Announcements() {
 
 function Notifications() {
   const queryClient = useQueryClient();
-  const list = useQuery({ queryKey: queryKeys.supportNotifications, queryFn: getNotifications });
+  const list = useSupportNotifications();
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -144,7 +142,7 @@ function Notifications() {
           try {
             await createNotification(body);
             toast.add({ title: "Notification recorded", type: "success" });
-            await queryClient.invalidateQueries({ queryKey: queryKeys.supportNotifications });
+            await queryClient.invalidateQueries({ queryKey: platformSupportKeys.supportNotifications });
             return true;
           } catch (error) {
             setMessage(getErrorMessage(error));
@@ -160,7 +158,7 @@ function Notifications() {
 
 function ReleaseNotes() {
   const queryClient = useQueryClient();
-  const list = useQuery({ queryKey: queryKeys.supportReleases, queryFn: getReleaseNotes });
+  const list = useSupportReleaseNotes();
   const [version, setVersion] = useState("");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -188,7 +186,7 @@ function ReleaseNotes() {
                 setPending(row.id);
                 setMessage(null);
                 void publishReleaseNote(row.id)
-                  .then(() => queryClient.invalidateQueries({ queryKey: queryKeys.supportReleases }))
+                  .then(() => queryClient.invalidateQueries({ queryKey: platformSupportKeys.supportReleases }))
                   .catch((error: unknown) => setMessage(getErrorMessage(error)))
                   .finally(() => setPending(null));
               }}>
@@ -216,7 +214,7 @@ function ReleaseNotes() {
               setTitle("");
               setBody("");
               toast.add({ title: "Release note saved as a draft", type: "success" });
-              await queryClient.invalidateQueries({ queryKey: queryKeys.supportReleases });
+              await queryClient.invalidateQueries({ queryKey: platformSupportKeys.supportReleases });
             })
             .catch((error: unknown) => setMessage(getErrorMessage(error)))
             .finally(() => setPending(null));

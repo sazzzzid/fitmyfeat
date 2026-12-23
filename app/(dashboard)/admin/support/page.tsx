@@ -1,9 +1,6 @@
 "use client";
 
-import { SupportKnowledge } from "@/components/admin/support-knowledge";
-import { SupportOrganization } from "@/components/admin/support-organization";
-import { SupportPublishing } from "@/components/admin/support-publishing";
-import { SupportTickets } from "@/components/admin/support-tickets";
+import { SupportKnowledge, SupportOrganization, SupportPublishing, SupportTickets } from "@/features/platform-support";
 import { PageHeader } from "@/components/layout/page-header";
 import { ForbiddenBlock, LoadingBlock } from "@/components/layout/page-states";
 import { PERMISSIONS } from "@/constants/permissions";

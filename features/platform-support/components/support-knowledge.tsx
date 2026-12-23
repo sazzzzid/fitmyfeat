@@ -1,9 +1,9 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { articleCreate, articlePatch, feedbackActions, feedbackCreate } from "@/components/admin/support-form";
-import { chosenGym, SupportGymSelect, useSupportGyms } from "@/components/admin/support-gym-select";
+import { articleCreate, articlePatch, feedbackActions, feedbackCreate } from "@/features/platform-support/components/support-form";
+import { chosenGym, SupportGymSelect, useSupportGyms } from "@/features/platform-support/components/support-gym-select";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
@@ -12,10 +12,16 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/query-keys";
-import { createArticle, createFeedback, getArticles, getFeedback, updateArticle, updateFeedback } from "@/lib/api/support";
+import { platformSupportKeys } from "@/features/platform-support/api/platform-support.keys";
+import {
+  createArticle,
+  createFeedback,
+  updateArticle,
+  updateFeedback,
+} from "@/features/platform-support/api/support.fetchers";
 import { formatDateTime } from "@/lib/format";
-import type { SupportArticle } from "@/types/support";
+import type { SupportArticle } from "@/features/platform-support/types/support";
+import { useSupportArticles, useSupportFeedback } from "@/features/platform-support/api/platform-support.hooks";
 
 export function SupportKnowledge() {
   return (
@@ -28,7 +34,7 @@ export function SupportKnowledge() {
 
 function Articles() {
   const queryClient = useQueryClient();
-  const list = useQuery({ queryKey: queryKeys.supportArticles, queryFn: getArticles });
+  const list = useSupportArticles();
   const [selected, setSelected] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [title, setTitle] = useState("");
@@ -58,7 +64,7 @@ function Articles() {
         <ArticleEditor
           key={`${article.code}:${article.updatedAt}`}
           article={article}
-          onSaved={() => queryClient.invalidateQueries({ queryKey: queryKeys.supportArticles })}
+          onSaved={() => queryClient.invalidateQueries({ queryKey: platformSupportKeys.supportArticles })}
         />
       ) : null}
       <form
@@ -80,7 +86,7 @@ function Articles() {
               setBody("");
               setSelected(created.code);
               toast.add({ title: "Article saved as a draft", type: "success" });
-              await queryClient.invalidateQueries({ queryKey: queryKeys.supportArticles });
+              await queryClient.invalidateQueries({ queryKey: platformSupportKeys.supportArticles });
             })
             .catch((error: unknown) => setMessage(getErrorMessage(error)))
             .finally(() => setPending(false));
@@ -143,7 +149,7 @@ function ArticleEditor({ article, onSaved }: { article: SupportArticle; onSaved:
 
 function Feedback() {
   const queryClient = useQueryClient();
-  const list = useQuery({ queryKey: queryKeys.supportFeedback, queryFn: getFeedback });
+  const list = useSupportFeedback();
   const gyms = useSupportGyms();
   const [gymId, setGymId] = useState("");
   const selectedGym = chosenGym(gyms, gymId);
@@ -176,7 +182,7 @@ function Feedback() {
                     setPending(row.id);
                     setMessage(null);
                     void updateFeedback(row.id, status)
-                      .then(() => queryClient.invalidateQueries({ queryKey: queryKeys.supportFeedback }))
+                      .then(() => queryClient.invalidateQueries({ queryKey: platformSupportKeys.supportFeedback }))
                       .catch((error: unknown) => setMessage(getErrorMessage(error)))
                       .finally(() => setPending(null));
                   }}
@@ -204,7 +210,7 @@ function Feedback() {
             .then(async () => {
               setComment("");
               toast.add({ title: "Feedback recorded", type: "success" });
-              await queryClient.invalidateQueries({ queryKey: queryKeys.supportFeedback });
+              await queryClient.invalidateQueries({ queryKey: platformSupportKeys.supportFeedback });
             })
             .catch((error: unknown) => setMessage(getErrorMessage(error)))
             .finally(() => setPending(null));
