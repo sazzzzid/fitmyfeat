@@ -89,7 +89,8 @@ export function FinanceDues() {
             <TableRow>
               <TableHead>Member</TableHead>
               <TableHead>Product</TableHead>
-              <TableHead>Due</TableHead>
+              <TableHead>Due since</TableHead>
+              <TableHead>Plan ends</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Due amount</TableHead>
               <TableHead className="text-right">Actions</TableHead>
@@ -101,6 +102,7 @@ export function FinanceDues() {
                 <TableCell className="font-medium">{member.fullName}</TableCell>
                 <TableCell>{member.productName ?? "—"}</TableCell>
                 <TableCell className="tabular-nums">{member.dueOn ? formatDay(member.dueOn) : "—"}</TableCell>
+                <TableCell className="tabular-nums">{member.membershipEndsOn ? formatDay(member.membershipEndsOn) : "—"}</TableCell>
                 <TableCell>{STATUS_LABEL[member.membershipStatus]}</TableCell>
                 <TableCell className="text-right tabular-nums">{formatRupees(member.unpaidAmount)}</TableCell>
                 <TableCell className="text-right">

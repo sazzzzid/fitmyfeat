@@ -118,8 +118,13 @@ export interface OutstandingMember {
   fullName: string;
   unpaidAmount: number;
   productName: string | null;
-  /** YYYY-MM-DD. Null when the member has no membership. */
+  /**
+   * YYYY-MM-DD of the member's oldest part-paid payment, so a renewal does not move it. Always set for a
+   * listed member; null only in data cached before this field changed meaning.
+   */
   dueOn: string | null;
+  /** YYYY-MM-DD the membership ends, which `dueOn` used to mean. Null without a membership. Missing in old cached data. */
+  membershipEndsOn?: string | null;
   membershipStatus: "active" | "expiringSoon" | "frozen" | "expired" | "none";
 }
 
