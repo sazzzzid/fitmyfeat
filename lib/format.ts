@@ -57,6 +57,27 @@ export function formatDate(iso: string): string {
   return date.format(new Date(iso));
 }
 
+const indiaDate = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });
+const indiaDayParts = new Intl.DateTimeFormat("en-CA", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  timeZone: "Asia/Kolkata",
+});
+
+/**
+ * A membership end date. `currentPeriodEnd` is 23:59:59.999 India time (`...T18:29:59.999Z`), so it is shown in
+ * Asia/Kolkata whatever the browser's time zone, or it would read as the next day west of India.
+ */
+export function formatPlanEnd(iso: string): string {
+  return indiaDate.format(new Date(iso));
+}
+
+/** The India calendar day of an instant as `YYYY-MM-DD`. */
+export function indiaDay(at: Date): string {
+  return indiaDayParts.format(at);
+}
+
 const dateTime = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" });
 
 /** Date and time for the audit log, so two events on the same day stay distinct. */

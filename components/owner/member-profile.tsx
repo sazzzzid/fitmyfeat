@@ -35,7 +35,7 @@ import {
   uploadMemberDocument,
 } from "@/lib/api/members";
 import { queryKeys } from "@/lib/api/query-keys";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime, formatPlanEnd } from "@/lib/format";
 import { genderLabel } from "@/components/owner/member-gender";
 import { memberContactText } from "@/components/owner/member-contact";
 import type { AccountStatus, MemberProfile } from "@/types/member";
@@ -153,7 +153,7 @@ function ProfileHeader({ member, canManage }: { member: MemberProfile; canManage
               </div>
               <div>
                 <dt className="text-muted-foreground">Ends</dt>
-                <dd className="mt-1 font-medium">{formatDate(member.membership.currentPeriodEnd)}</dd>
+                <dd className="mt-1 font-medium">{formatPlanEnd(member.membership.currentPeriodEnd)}</dd>
               </div>
             </>
           ) : null}

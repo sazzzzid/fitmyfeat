@@ -15,7 +15,7 @@ import { ForbiddenBlock, QueryResult } from "@/components/layout/page-states";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { getGymOverview } from "@/lib/api/gym-overview";
 import { queryKeys } from "@/lib/api/query-keys";
-import { formatCount, formatDate, formatDateTime, formatDay } from "@/lib/format";
+import { formatCount, formatDate, formatDateTime, formatDay, formatPlanEnd } from "@/lib/format";
 import type { GymOverview } from "@/types/gym-overview";
 
 export function BusinessOverview() {
@@ -155,7 +155,7 @@ function Expiring({ overview }: { overview: GymOverview }) {
               </Link>
               <p className="text-muted-foreground">
                 {distributionLabel(membership.productName)}
-                {membership.currentPeriodEnd ? ` · ends ${formatDate(membership.currentPeriodEnd)}` : ""}
+                {membership.currentPeriodEnd ? ` · ends ${formatPlanEnd(membership.currentPeriodEnd)}` : ""}
               </p>
             </li>
           ))}

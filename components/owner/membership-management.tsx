@@ -28,7 +28,7 @@ import {
   type ExpiredMembership,
 } from "@/lib/api/membership-records";
 import { queryKeys } from "@/lib/api/query-keys";
-import { formatDate, formatDateTime, formatRupees } from "@/lib/format";
+import { formatDateTime, formatPlanEnd, formatRupees } from "@/lib/format";
 
 export function MembershipManagement() {
   const user = useCurrentUser();
@@ -103,7 +103,7 @@ function Expired({
             <li key={membership.memberId} className="space-y-2 border-t border-border py-3 first:border-t-0 first:pt-0">
               <p className="font-medium">{membership.fullName}</p>
               <p className="text-muted-foreground">
-                {membership.productName} · Ended {formatDate(membership.currentPeriodEnd)} · {membership.accountStatus}
+                {membership.productName} · Ended {formatPlanEnd(membership.currentPeriodEnd)} · {membership.accountStatus}
               </p>
               {canManage ? (
                 <div className="space-y-1.5">

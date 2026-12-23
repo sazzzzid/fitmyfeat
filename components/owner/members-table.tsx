@@ -36,7 +36,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { memberPath } from "@/constants/routes";
 import { getMembers } from "@/lib/api/members";
 import { queryKeys } from "@/lib/api/query-keys";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatPlanEnd } from "@/lib/format";
 import type { Member, MembershipStatus } from "@/types/member";
 
 const STATUS_LABEL: Record<MembershipStatus, string> = {
@@ -200,7 +200,7 @@ export function MembersTable({
                       )}
                     </TableCell>
                     <TableCell className="tabular-nums">
-                      {membership ? formatDate(membership.currentPeriodEnd) : <span className="text-muted-foreground">—</span>}
+                      {membership ? formatPlanEnd(membership.currentPeriodEnd) : <span className="text-muted-foreground">—</span>}
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-right">
                       <div className="flex justify-end gap-2">

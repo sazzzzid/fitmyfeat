@@ -28,7 +28,7 @@ import {
 import { renewMembership } from "@/lib/api/members";
 import { getMemberProfile } from "@/lib/api/members";
 import { queryKeys } from "@/lib/api/query-keys";
-import { formatDate, formatRupees } from "@/lib/format";
+import { formatPlanEnd, formatRupees } from "@/lib/format";
 
 export type MembershipChangeMode = "renew" | "upgrade" | "downgrade" | "extend" | "cancel";
 
@@ -117,7 +117,7 @@ export function MembershipChangeDialog({
       }
       const result = await extendMembership(memberId, count);
       await refresh();
-      toast.add({ title: `Extended to ${formatDate(result.currentPeriodEnd)}.`, type: "success" });
+      toast.add({ title: `Extended to ${formatPlanEnd(result.currentPeriodEnd)}.`, type: "success" });
       onOpenChange(false);
       return;
     }

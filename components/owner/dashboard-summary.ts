@@ -1,4 +1,4 @@
-import { formatDate } from "@/lib/format";
+import { formatPlanEnd, indiaDay } from "@/lib/format";
 import type { GymIncome } from "@/types/finance";
 import type { Member } from "@/types/member";
 
@@ -92,16 +92,13 @@ export function expiringRows(members: readonly Member[], limit: number): Expirin
   return rows.sort((a, b) => new Date(a.endsAt).getTime() - new Date(b.endsAt).getTime()).slice(0, limit);
 }
 
-function startOfDay(date: Date): number {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-}
-
+/** Whole India calendar days from `now` to the end, so a plan ending tonight at 23:59:59.999 IST is "Today". */
 export function expiryLabel(iso: string, now: Date): string {
-  const days = Math.round((startOfDay(new Date(iso)) - startOfDay(now)) / DAY_MS);
+  const days = Math.round((Date.parse(indiaDay(new Date(iso))) - Date.parse(indiaDay(now))) / DAY_MS);
   if (days === 0) {
     return "Today";
   }
-  return days === 1 ? "Tomorrow" : formatDate(iso);
+  return days === 1 ? "Tomorrow" : formatPlanEnd(iso);
 }
 
 export interface ActivityEvent {

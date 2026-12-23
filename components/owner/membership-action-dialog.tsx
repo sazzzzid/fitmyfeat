@@ -51,28 +51,31 @@ const COPY: Record<
   },
   freeze: {
     title: "Freeze this membership?",
-    description: "The membership pauses until you unfreeze it. The end date stays where it is until then.",
+    description:
+      "The membership pauses until you unfreeze it. The end date stays where it is until then, and each freeze adds back at most 60 days.",
     confirm: "Freeze membership",
     pending: "Freezing",
     toast: "Membership frozen.",
   },
   unfreeze: {
     title: "Unfreeze this membership?",
-    description: "The days paused are added back to the end date.",
+    description:
+      "Each whole day it was frozen, counted in India time, is added to the end date, up to 60 days. Unfreezing on the day it was frozen adds nothing.",
     confirm: "Unfreeze membership",
     pending: "Unfreezing",
     toast: "Membership unfrozen.",
   },
   leave: {
     title: "Mark this member as left?",
-    description: "This frees their seat and removes them from the current list. Their membership is not changed.",
+    description:
+      "This frees their seat and removes them from the current list. A frozen membership stops being frozen; nothing else about it changes.",
     confirm: "Mark left",
     pending: "Marking left",
     toast: "Member marked as left.",
   },
   restore: {
     title: "Restore this member?",
-    description: "They show on the current list again. Their membership is unchanged.",
+    description: "They show on the current list again. Their membership is unchanged, and a freeze that ended when they left stays ended.",
     confirm: "Restore",
     pending: "Restoring",
     toast: "Member restored.",

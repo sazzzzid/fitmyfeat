@@ -8,8 +8,10 @@ import {
   formatLimit,
   formatMonth,
   formatPaise,
+  formatPlanEnd,
   formatRelativeTime,
   humanizeFlag,
+  indiaDay,
 } from "@/lib/format";
 
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
@@ -83,6 +85,15 @@ describe("formatDate", () => {
   it("formats an ISO timestamp with the en-IN medium date style", () => {
     const iso = "2026-12-22T10:30:00.000Z";
     expect(formatDate(iso)).toBe(new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date(iso)));
+  });
+});
+
+describe("formatPlanEnd and indiaDay", () => {
+  it("shows a 23:59:59.999 IST end on its India date, whatever the browser time zone", () => {
+    const end = "2026-12-22T18:29:59.999Z";
+    expect(formatPlanEnd(end)).toBe(new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date(2026, 11, 22)));
+    expect(indiaDay(new Date(end))).toBe("2026-12-22");
+    expect(indiaDay(new Date("2026-12-22T18:30:00.000Z"))).toBe("2026-12-23");
   });
 });
 

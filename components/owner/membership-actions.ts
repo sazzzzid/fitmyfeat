@@ -10,7 +10,8 @@ export interface MembershipActionMember {
 /**
  * Which buttons a member row shows. This is UX only. The backend rejects a second assign, a renew
  * while frozen, a freeze of anything not in effect, an unfreeze of anything not frozen, membership
- * changes after the member has left, and a second leave or restore.
+ * changes after the member has left, and a second leave or restore. Leaving ends a freeze, so a member who
+ * left, or was restored after that, is never offered Unfreeze.
  */
 export function membershipActions(member: MembershipActionMember): MembershipActionName[] {
   if (member.leftAt) {

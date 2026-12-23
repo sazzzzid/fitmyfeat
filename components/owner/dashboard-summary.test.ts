@@ -11,7 +11,7 @@ import {
   percentChange,
   recentActivity,
 } from "@/components/owner/dashboard-summary";
-import { formatDate } from "@/lib/format";
+import { formatPlanEnd } from "@/lib/format";
 import type { GymIncome } from "@/types/finance";
 import type { Member } from "@/types/member";
 
@@ -131,11 +131,17 @@ describe("expiringRows and expiryLabel", () => {
     expect(expiringRows(list, 2).map((row) => row.id)).toEqual(["2", "3"]);
   });
 
-  it("labels today and tomorrow, then shows the date", () => {
-    expect(expiryLabel(new Date(2026, 10, 22, 23, 0).toISOString(), now)).toBe("Today");
-    expect(expiryLabel(new Date(2026, 10, 23, 1, 0).toISOString(), now)).toBe("Tomorrow");
-    const later = new Date(2026, 10, 27, 12, 0).toISOString();
-    expect(expiryLabel(later, now)).toBe(formatDate(later));
+  it("counts India calendar days to the 23:59:59.999 IST end, then shows the India date", () => {
+    // 10:00 IST on 22 Nov.
+    const morning = new Date("2026-11-22T04:30:00.000Z");
+    expect(expiryLabel("2026-11-22T18:29:59.999Z", morning)).toBe("Today");
+    expect(expiryLabel("2026-11-23T18:29:59.999Z", morning)).toBe("Tomorrow");
+    expect(expiryLabel("2026-11-27T18:29:59.999Z", morning)).toBe(formatPlanEnd("2026-11-27T18:29:59.999Z"));
+    expect(formatPlanEnd("2026-11-27T18:29:59.999Z")).toMatch(/27/);
+    // 23:59 IST on 22 Nov is still the same India day, even though it is 18:29 UTC.
+    expect(expiryLabel("2026-11-22T18:29:59.999Z", new Date("2026-11-22T18:29:00.000Z"))).toBe("Today");
+    // 00:30 IST on 23 Nov, which is still 22 Nov in UTC: a plan ending on 23 Nov is "Today".
+    expect(expiryLabel("2026-11-23T18:29:59.999Z", new Date("2026-11-22T19:00:00.000Z"))).toBe("Today");
   });
 });
 
