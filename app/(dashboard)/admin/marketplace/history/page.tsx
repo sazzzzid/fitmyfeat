@@ -1,6 +1,6 @@
 "use client";
 
-import { AdminMarketplaceHistory } from "@/components/marketplace/admin-history";
+import { AdminMarketplaceHistory } from "@/features/marketplace/admin";
 import { MarketplaceScreen } from "@/features/marketplace/shared";
 import { PERMISSIONS } from "@/constants/permissions";
 

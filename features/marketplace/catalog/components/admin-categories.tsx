@@ -30,7 +30,7 @@ import {
   createMarketplaceCategory,
   updateMarketplaceCategory,
 } from "@/features/marketplace/catalog/api/catalog.fetchers";
-import { queryKeys } from "@/lib/api/query-keys";
+import { queryKeyRoots } from "@/lib/api/query-key-roots";
 import { useMarketplaceCategories } from "@/features/marketplace/catalog/api/catalog.hooks";
 
 const DEACTIVATE_NOTE = "Deactivating does not remove products already using that category.";
@@ -60,7 +60,7 @@ function CategoryManager({ categories }: { categories: MarketplaceCategory[] }) 
   });
 
   async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.marketplace });
+    await queryClient.invalidateQueries({ queryKey: queryKeyRoots.marketplace });
   }
 
   function saveCategory(categoryId: string, body: { requiresApproval?: boolean; restricted?: boolean }) {

@@ -95,20 +95,17 @@ function featureBlocks(own) {
  * feature through that feature's index.ts, the same way another feature would. Each phase removes
  * the folders it empties; Phase 7 removes this list.
  */
-const LEGACY_UI = ["marketplace"].map((name) => `components/${name}/${SOURCE}`);
-const LEGACY_LOGIC = [
-  `lib/marketplace/${SOURCE}`,
-  // The marketplace fetchers and types that have not moved yet use marketplace/shared (Phase 6).
-  "lib/api/marketplace*.ts",
-  "types/marketplace-*.ts",
-];
+// Empty since Phase 6: every domain folder has moved.
+const LEGACY_UI = [];
+const LEGACY_LOGIC = [];
 const LEGACY = [noDeepImports(null), NO_APP, NO_SHELL];
 
 const boundaries = [
   restrict(["lib", "hooks", "constants", "types", "providers"].map((layer) => `${layer}/${SOURCE}`), [NO_FEATURES]),
   ...restrictUi([`components/${SOURCE}`], [NO_FEATURES]),
-  restrict(LEGACY_LOGIC, LEGACY),
-  ...restrictUi(LEGACY_UI, LEGACY),
+  // ESLint refuses a block with no files, so an empty list adds no block.
+  ...(LEGACY_LOGIC.length > 0 ? [restrict(LEGACY_LOGIC, LEGACY)] : []),
+  ...(LEGACY_UI.length > 0 ? restrictUi(LEGACY_UI, LEGACY) : []),
   ...restrictUi([`app/${SOURCE}`], [noDeepImports(null)]),
   ...GROUPED_FEATURES.map((name) => restrict([`features/${name}/*.{ts,tsx}`], [noDeepImports(null), NO_APP, NO_SHELL])),
   ...FEATURES.flatMap(featureBlocks),

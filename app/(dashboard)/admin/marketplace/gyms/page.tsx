@@ -1,6 +1,6 @@
 "use client";
 
-import { AdminMarketplaceGyms } from "@/components/marketplace/admin-gyms";
+import { AdminMarketplaceGyms } from "@/features/marketplace/admin";
 import { MarketplaceScreen } from "@/features/marketplace/shared";
 import { PERMISSIONS } from "@/constants/permissions";
 

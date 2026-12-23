@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -29,7 +29,6 @@ import { API_MESSAGES } from "@/constants/api-messages";
 import { ROUTES } from "@/constants/routes";
 import { formatPaise } from "@/lib/format";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
-import { getMarketplaceGyms } from "@/lib/api/marketplace";
 import {
   assignMarketplaceAddon,
   grantComplimentaryMarketplaceAddon,
@@ -40,7 +39,7 @@ import {
   startMarketplaceAddonTrial,
   suspendMarketplaceAddon,
 } from "@/features/marketplace/addon/api/addon.fetchers";
-import { queryKeys } from "@/lib/api/query-keys";
+import { marketplaceAdminKeys, useMarketplaceGyms } from "@/features/marketplace/admin";
 import { addonKeys } from "@/features/marketplace/addon/api/addon.keys";
 import {
   ADDON_INTERVALS,
@@ -60,7 +59,7 @@ const REVOKE_COPY = "This stops marketplace access. Existing reservations stay a
 
 export function AdminGymAddon({ gymId }: { gymId: string }) {
   const queryClient = useQueryClient();
-  const gyms = useQuery({ queryKey: queryKeys.marketplaceGyms, queryFn: getMarketplaceGyms });
+  const gyms = useMarketplaceGyms();
   const addon = useMarketplaceGymAddon(gymId, gymId.length > 0);
   const history = useMarketplaceGymAddonHistory(gymId, gymId.length > 0);
   const gym = gyms.data?.gyms.find((item) => item.gymId === gymId);
@@ -68,7 +67,7 @@ export function AdminGymAddon({ gymId }: { gymId: string }) {
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: addonKeys.marketplaceGymAddon(gymId) });
     await queryClient.invalidateQueries({ queryKey: addonKeys.marketplaceGymAddonHistory(gymId) });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.marketplaceGyms });
+    await queryClient.invalidateQueries({ queryKey: marketplaceAdminKeys.marketplaceGyms });
   }
 
   if (gymId.length === 0) {

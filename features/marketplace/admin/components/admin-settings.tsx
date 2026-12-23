@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { StatusText } from "@/components/layout/status-text";
@@ -11,14 +11,15 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { getMarketplaceSettings, updateMarketplaceSettings } from "@/lib/api/marketplace";
-import { queryKeys } from "@/lib/api/query-keys";
+import { updateMarketplaceSettings } from "@/features/marketplace/admin/api/admin.fetchers";
+import { marketplaceAdminKeys } from "@/features/marketplace/admin/api/admin.keys";
+import { useMarketplaceSettings } from "@/features/marketplace/admin/api/admin.hooks";
 
 const DISABLE_COPY =
   "This stops new listings and reservations for every gym. Existing reservations stay and can still be fulfilled.";
 
 export function AdminMarketplaceSettings() {
-  const settings = useQuery({ queryKey: queryKeys.marketplaceSettings, queryFn: getMarketplaceSettings });
+  const settings = useMarketplaceSettings();
 
   if (settings.isPending) {
     return <LoadingBlock />;
@@ -77,7 +78,7 @@ function SettingsCard({ enabled, current }: { enabled: boolean; current: number 
           await updateMarketplaceSettings({ enabled: nextEnabled, reason });
           toast.add({ title: "Marketplace settings saved", type: "success" });
           setNextEnabled(null);
-          await queryClient.invalidateQueries({ queryKey: queryKeys.marketplace });
+          await queryClient.invalidateQueries({ queryKey: marketplaceAdminKeys.marketplace });
         }}
       />
       <Dialog open={editing} onOpenChange={setEditing}>
@@ -99,7 +100,7 @@ function SettingsCard({ enabled, current }: { enabled: boolean; current: number 
           await updateMarketplaceSettings({ advancePercent: pendingPercent, reason });
           toast.add({ title: "Marketplace settings saved", type: "success" });
           setPendingPercent(null);
-          await queryClient.invalidateQueries({ queryKey: queryKeys.marketplaceSettings });
+          await queryClient.invalidateQueries({ queryKey: marketplaceAdminKeys.marketplaceSettings });
         }}
       />
     </section>

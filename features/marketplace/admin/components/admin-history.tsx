@@ -1,27 +1,22 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getErrorMessage } from "@/lib/api/client";
-import { getMarketplaceGyms, getMarketplaceHistory } from "@/lib/api/marketplace";
-import { queryKeys } from "@/lib/api/query-keys";
 import {
   formatMarketplaceTime,
   gymListName,
   historySubject,
   marketplaceActionLabel,
 } from "@/features/marketplace/shared";
+import { useMarketplaceGyms, useMarketplaceHistory } from "@/features/marketplace/admin/api/admin.hooks";
 
 export function AdminMarketplaceHistory() {
   const [gymId, setGymId] = useState("");
-  const gyms = useQuery({ queryKey: queryKeys.marketplaceGyms, queryFn: getMarketplaceGyms });
-  const history = useQuery({
-    queryKey: queryKeys.marketplaceHistory(gymId),
-    queryFn: () => getMarketplaceHistory(gymId),
-  });
+  const gyms = useMarketplaceGyms();
+  const history = useMarketplaceHistory(gymId);
   const options = [
     { value: "all", label: "All gyms" },
     ...(gyms.data?.gyms ?? []).map((gym) => ({ value: gym.gymId, label: gymListName(gym) })),

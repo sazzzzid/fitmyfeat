@@ -175,7 +175,7 @@ Nothing.
 | marketplace/pickups | 7 | 4 (into 4 hooks) | 0 | 108 / 756 | `pickups.fetchers.ts`, `counter.ts` and `counter-receipt` changed only in their import lines. The receipt query keeps `retry: (failureCount, error) => failureCount < 2 && !isStatus(error, 404)` in `pickupReceiptQuery`. The search query keeps the `?? ""` fallbacks and its in-`queryFn` validation. The counter desk's stored idempotency keys and its balance, adjustment and handover calls are unchanged; only the 2 key names in `refresh()` changed (same values, same order). UPI flow: see the notes (2.6). |
 | marketplace/support | 12 | 6 (into 5 hooks) + the 5 `PrivateBlobImage` props | 0 | 108 / 756 | `cancellation-detail` and `cancellations` read the same list, so both use `useCancellations(status, enabled = true)`; the detail passes `""` and `cancellationId.length > 0`, as before. The unused `reconciliations` key moved here with the other `gym-marketplace` support keys. **`PrivateBlobImage`** now takes `query` (a feature's query options) and spreads it before its own `retry: (failureCount, error) => failureCount < 2 && !isStatus(error, 404)`, so every image keeps that rule. The 5 callers: `sellerQrQuery`, `reservationUpiQrQuery`, `paymentProofQuery` (seller), `adminPaymentProofQuery` (payments) and `requestImageQuery` (support). `reservationUpiQr` and `paymentProof` moved, unchanged, into `sellerKeys`. The seller index no longer exports fetchers or `sellerKeys`. UPI flow: see the notes (2.6). |
 | marketplace/addon | 10 | 4 (into 4 hooks) | 0 | 108 / 756 | The admin and owner catalog reads keep `retry: (failureCount, error) => failureCount < 2 && !isStatus(error, 404)` in their query options. The `setQueryData` writes after create, update, request and trial use `addonKeys` (same values). `admin-gym-addon` also reads the gym list, whose fetcher is still in `lib/api/marketplace.ts`; it moves to the admin hook in the next commit. |
-<!-- phase6-rows -->
+| marketplace/admin | 4 (`lib/api/marketplace.ts` is what is left of it) | 5 (into 3 hooks; 1 in the add-on screen) | 0 | 108 / 756 | `admin.fetchers.ts` is the rest of `lib/api/marketplace.ts` (settings, gyms, history), unchanged. The keys are `marketplaceAdminKeys`, with the `marketplace` prefix entry; `admin-categories` (catalog) refreshes that prefix through `queryKeyRoots.marketplace` (same value). The admin index exports `marketplaceAdminKeys` only because the `admin-gym-addon` handler refreshes the gym list. **End of Phase 6:** `components/marketplace/`, `lib/marketplace/`, `lib/api/marketplace*.ts` and `types/marketplace-*.ts` are gone, and both transitional lint lists are empty. ESLint refuses a block with no files, so an empty list now adds no block. `lib/api/query-keys.ts` holds only `currentUser` (Phase 7, 2.5). |
 
 ### 2.5 Deferred items
 
@@ -187,7 +187,7 @@ Nothing.
 - [x] `members-gate` (`getMyGym`) and `member-profile` `Transfer` (`getGymConfiguration`) now use the gym-setup hooks (gym-setup).
 - [x] `remind-member-dialog`: `getMessageTemplates` now uses the communications hook (communications).
 - [x] `remind-member-dialog`'s `sendGymMessage` mutation now uses `useSendGymMessage` (communications).
-- [ ] The transitional lint block (2.6) now lists only `components/marketplace` and `lib/marketplace`. `components/admin` left it in Phase 5 (admin-dashboard, last), and `lib/api/websites.ts` was on it from organizations until platform-website. Phase 6 removes the rest as it empties them.
+- [x] The transitional lint lists (2.6) are empty. `components/admin` left in Phase 5 (admin-dashboard, last), `lib/api/websites.ts` was on it from organizations until platform-website, and Phase 6 (marketplace/admin, last) removed `components/marketplace`, `lib/marketplace` and the marketplace fetchers and types.
 
 - [x] `lead-detail`: the `getStaff` query now uses the staff hooks (staff).
 - [x] gym-website: `submitWebsiteEnquiry` and `submitWebsiteTrial` cut out of `leads.fetchers.ts` into `features/gym-website/api/public-website.fetchers.ts`.
@@ -199,9 +199,11 @@ Nothing.
 - [x] platform-finance (Phase 5): the mark-failed mutation in `fail-subscription-dialog` now uses `useMarkSubscriptionFailed` from the platform-finance index.
 
 - [ ] Handler follow-up: the operations index exports `operationsKeys` only because the organization lifecycle handler (`organization-dialogs`) refreshes `dashboardOperations`. Drop the export when that handler becomes a hook.
+- [ ] Handler follow-up: the marketplace shared, inventory, catalog, reservations and admin indexes export their keys (`marketplaceSharedKeys`, `inventoryKeys`, `catalogKeys`, `reservationKeys`, `marketplaceAdminKeys`) only for handlers in other sub-features that refresh or write those caches. Drop each export when those handlers become hooks.
 
 **Phase 7 checklist**
 - [ ] Remove the transitional import block from `eslint.config.mjs`.
+- [ ] `lib/api/query-keys.ts` holds only `currentUser` (`queryKeyRoots.currentUser`), read by `lib/session` and written or refreshed by auth, users, members and access-control. Move it out with the same value and delete the file.
 - [ ] Restore and update `docs/ARCHITECTURE.md` and `.kiro/steering/frontend-rules.md` with the new structure.
 
 ### 2.6 Pilot notes: where the pattern did not fit
@@ -210,6 +212,13 @@ Nothing.
 - **Outside queries converted early.** Eight screens in other features read member data. Converting them now, to members hooks with the same keys, means no fetcher crosses a feature boundary. The alternative was letting them import members fetchers until their own phase.
 - **Legacy folders and the boundary rule.** Domain code that has not moved yet (for example `components/owner/`) must use members. Under the Phase 1 rule it could not import `features/` at all. A new lint block lets those folders import a feature through its `index.ts` only. They still can't use deep paths, `features/shell` or `app/`.
 - **Handlers still use keys.** The handlers kept for the mutation-hook follow-up still call `queryClient.invalidateQueries` with `memberKeys` from the components. The layering table says components don't use raw keys. That becomes true when the follow-up converts them.
+- **Manual UPI flow (Phase 6).** Request order and `idempotencyKey` handling are unchanged. Beyond import paths, the lines changed in the flow are:
+  - key object names in the cache refreshes after each step (`reservationKeys`, `inventoryKeys`, `marketplacePaymentKeys`, `pickupKeys` instead of `queryKeys`), with the same values in the same order;
+  - the reads (gate, reservation, verification, counter, receipt) now go through hooks with the same key, fetcher, `enabled` and retry;
+  - "Mark ready" and "Cancel reservation" go through `useMarkReservationReady` and `useCancelReservation` with `mutateAsync`, one request with no retry, inside the same handlers;
+  - the upi-qr and payment-proof images pass `query` to `PrivateBlobImage`, which keeps its own retry rule.
+
+  None of the writes changed (`submitManualUpiPayment` JSON and multipart, verify, reject, notes, reconciliation, balance payment, adjustment, handover). Neither did `manual-upi.ts`, the stored idempotency keys, or the local `paymentKeys` map in `upi-payment-form`.
 - **Name clash.** `memberListQuery` already exists as the Members URL query-string helper, so the infinite query options are named `memberPagesQuery`, and the hook `useMemberListPages`.
 
 ## 3. Where the plan and the code disagree
@@ -505,12 +514,12 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `admin-categories.tsx` | `features/marketplace/catalog/components/admin-categories.tsx` | Phase 6 |  |
 | `admin-complaints.tsx` | `features/marketplace/support/components/admin-complaints.tsx` | Phase 6 |  |
 | `admin-gym-addon.tsx` | `features/marketplace/addon/components/admin-gym-addon.tsx` | Phase 6 |  |
-| `admin-gyms.tsx` | `features/marketplace/admin/components/admin-gyms.tsx` |  |  |
-| `admin-history.tsx` | `features/marketplace/admin/components/admin-history.tsx` |  |  |
+| `admin-gyms.tsx` | `features/marketplace/admin/components/admin-gyms.tsx` | Phase 6 |  |
+| `admin-history.tsx` | `features/marketplace/admin/components/admin-history.tsx` | Phase 6 |  |
 | `admin-payment-reviews.tsx` | `features/marketplace/payments/components/admin-payment-reviews.tsx` | Phase 6 |  |
 | `admin-policies.tsx` | `features/marketplace/catalog/components/admin-policies.tsx` | Phase 6 |  |
 | `admin-products.tsx` | `features/marketplace/catalog/components/admin-products.tsx` | Phase 6 |  |
-| `admin-settings.tsx` | `features/marketplace/admin/components/admin-settings.tsx` |  |  |
+| `admin-settings.tsx` | `features/marketplace/admin/components/admin-settings.tsx` | Phase 6 |  |
 | `cancellation-detail.tsx` | `features/marketplace/support/components/cancellation-detail.tsx` | Phase 6 |  |
 | `cancellations.tsx` | `features/marketplace/support/components/cancellations.tsx` | Phase 6 |  |
 | `catalog-editor.tsx` | `features/marketplace/catalog/components/catalog-editor.tsx` | Phase 6 |  |
@@ -647,7 +656,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `marketplace-reservations.ts` | `features/marketplace/reservations/api/reservations.fetchers.ts` | Phase 6 |  |
 | `marketplace-seller.ts` | `features/marketplace/seller/api/seller.fetchers.ts` | Phase 6 |  |
 | `marketplace-support.ts` | `features/marketplace/support/api/support.fetchers.ts` | Phase 6 |  |
-| `marketplace.ts` | `features/marketplace/admin/api/admin.fetchers.ts` |  | SPLIT across catalog, shared and reservations; 3 unused product wrappers deleted (5.3) |
+| `marketplace.ts` | `features/marketplace/admin/api/admin.fetchers.ts` | Phase 6 | SPLIT across catalog, shared and reservations; 3 unused product wrappers deleted (5.3) |
 | `member-support.ts` | `features/member-support/api/member-support.fetchers.ts` | Phase 4 |  |
 | `members.ts` | `features/members/api/members.fetchers.ts` | Phase 3 | SPLIT: assign/renew/switch/freeze/unfreeze/leave/restore → features/members/api/memberships.fetchers.ts (Q4; plan: features/memberships) |
 | `membership-products.ts` | `features/members/api/membership-products.fetchers.ts` | Phase 3 | Q4 (plan: features/memberships) |
