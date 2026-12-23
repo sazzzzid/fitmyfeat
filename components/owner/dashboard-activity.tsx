@@ -2,7 +2,8 @@
 
 import { EmptyBlock, QueryResult } from "@/components/layout/page-states";
 import { DashboardCard } from "@/components/layout/dashboard-card";
-import { useMemberList, useMembershipPayments } from "@/components/owner/dashboard-queries";
+import { useMembershipPayments } from "@/components/owner/dashboard-queries";
+import { useMemberList } from "@/features/members";
 import { recentActivity } from "@/components/owner/dashboard-summary";
 import { PERMISSIONS } from "@/constants/permissions";
 import { usePermissions } from "@/lib/session/use-permissions";

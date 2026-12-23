@@ -7,7 +7,7 @@ import { useState, useSyncExternalStore } from "react";
 import { useForm } from "react-hook-form";
 import { CounterReceipt } from "@/components/marketplace/counter-receipt";
 import { ReasonDialog } from "@/components/marketplace/reason-dialog";
-import { memberContactText } from "@/components/owner/member-contact";
+import { memberContactText } from "@/features/members";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";

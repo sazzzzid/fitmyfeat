@@ -1,18 +1,16 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { ChevronDownIcon } from "lucide-react";
 import { memberCapabilities } from "@/lib/session/member-capabilities";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useCurrentUser } from "@/lib/session/use-current-user";
-import { collectMemberPages } from "@/lib/api/members";
-import { queryKeys } from "@/lib/api/query-keys";
+import { useAllMembers } from "@/features/members";
 
 export function MemberChoice({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const user = useCurrentUser();
   const canView = user.data ? memberCapabilities(user.data).view : false;
-  const members = useQuery({ queryKey: queryKeys.members, queryFn: () => collectMemberPages(), enabled: canView });
+  const members = useAllMembers(canView);
   if (!canView) {
     return (
       <div className="space-y-2">

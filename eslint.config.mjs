@@ -90,9 +90,22 @@ function featureBlocks(own) {
   ];
 }
 
+/**
+ * Domain code that has not moved into features/ yet. Until its phase moves it, it may use a moved
+ * feature through that feature's index.ts, the same way another feature would. Each phase removes
+ * the folders it empties; Phase 7 removes this list.
+ */
+const LEGACY_UI = ["admin", "auth", "communications", "finance", "marketplace", "owner", "public"].map(
+  (name) => `components/${name}/${SOURCE}`,
+);
+const LEGACY_LOGIC = [`lib/marketplace/${SOURCE}`];
+const LEGACY = [noDeepImports(null), NO_APP, NO_SHELL];
+
 const boundaries = [
   restrict(["lib", "hooks", "constants", "types", "providers"].map((layer) => `${layer}/${SOURCE}`), [NO_FEATURES]),
   ...restrictUi([`components/${SOURCE}`], [NO_FEATURES]),
+  restrict(LEGACY_LOGIC, LEGACY),
+  ...restrictUi(LEGACY_UI, LEGACY),
   ...restrictUi([`app/${SOURCE}`], [noDeepImports(null)]),
   ...GROUPED_FEATURES.map((name) => restrict([`features/${name}/*.{ts,tsx}`], [noDeepImports(null), NO_APP, NO_SHELL])),
   ...FEATURES.flatMap(featureBlocks),

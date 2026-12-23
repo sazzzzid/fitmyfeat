@@ -34,9 +34,9 @@ import {
   type ReservationQuote,
 } from "@/lib/api/marketplace-reservations";
 import { getSellerProfile } from "@/lib/api/marketplace-seller";
-import { collectMemberPages } from "@/lib/api/members";
 import { branchFreeUnits, branchReservationProblem, stockedPerBranch } from "@/lib/marketplace/inventory";
 import { queryKeys } from "@/lib/api/query-keys";
+import { useReservationMembers } from "@/features/members";
 import { paymentLinkLabel } from "@/lib/marketplace/manual-upi";
 import { counterLinkLabel } from "@/lib/marketplace/counter";
 import {
@@ -58,10 +58,7 @@ export function ProductReservations() {
   const status = useQuery({ queryKey: queryKeys.gymMarketplace, queryFn: getGymMarketplace });
   const products = useQuery({ queryKey: queryKeys.gymMarketplaceProducts, queryFn: getGymMarketplaceProducts });
   const inventory = useQuery({ queryKey: queryKeys.inventory, queryFn: getInventory });
-  const members = useQuery({
-    queryKey: queryKeys.reservationMembers,
-    queryFn: () => collectMemberPages(),
-  });
+  const members = useReservationMembers();
   const reservations = useQuery({ queryKey: queryKeys.gymMarketplaceReservations, queryFn: getGymMarketplaceReservations });
   const seller = useQuery({
     queryKey: queryKeys.sellerProfile,

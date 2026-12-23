@@ -4,11 +4,10 @@ import { AxiosError, type AxiosAdapter, type AxiosResponse, type InternalAxiosRe
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SessionExpiredDialog } from "@/components/auth/session-expired-dialog";
-import { MemberDialog } from "@/components/owner/member-dialog";
+import { MemberDialog, type Member } from "@/features/members";
 import { apiClient } from "@/lib/api/client";
 import { sessionAbandoned } from "@/lib/session/session-expiry";
 import type { CurrentUser } from "@/lib/session/types";
-import type { Member } from "@/types/member";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),

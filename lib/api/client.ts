@@ -126,7 +126,7 @@ apiClient.interceptors.response.use(
       if (shouldLeaveDisabledStaff({ statusCode: apiError.statusCode, message: apiError.message, url: config?.url })) {
         leaveDisabledStaff();
       }
-      // A 401 on a query is handled by the query cache (lib/auth/unauthorized.ts).
+      // A 401 on a query is handled by the query cache (lib/session/unauthorized.ts).
       if (
         config &&
         shouldHoldForSignIn({

@@ -14,8 +14,8 @@ import { optimizeImage } from "@/lib/images/optimize";
 import { getErrorMessage } from "@/lib/api/client";
 import { getGymMarketplaceReservations } from "@/lib/api/marketplace";
 import { addComplaintNote, createComplaint, getComplaints, uploadComplaintImage } from "@/lib/api/marketplace-support";
-import { collectMemberPages } from "@/lib/api/members";
 import { queryKeys } from "@/lib/api/query-keys";
+import { useReservationMembers } from "@/features/members";
 import { formatMarketplaceTime } from "@/lib/marketplace/rules";
 import { reservingMembers } from "@/lib/marketplace/reservation-flow";
 import {
@@ -65,7 +65,7 @@ function NewComplaint() {
 
 function ComplaintForm({ onCreated }: { onCreated: () => void }) {
   const queryClient = useQueryClient();
-  const members = useQuery({ queryKey: queryKeys.reservationMembers, queryFn: () => collectMemberPages() });
+  const members = useReservationMembers();
   const reservations = useQuery({ queryKey: queryKeys.gymMarketplaceReservations, queryFn: getGymMarketplaceReservations });
   const [memberId, setMemberId] = useState("");
   const [reservationId, setReservationId] = useState("");

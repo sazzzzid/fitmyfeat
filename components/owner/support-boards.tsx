@@ -5,7 +5,7 @@ import { useState } from "react";
 import { announcementCreate, announcementPatch, feedbackBody, trainerMessageBody } from "@/components/owner/support-form";
 import { MemberChoice, SupportSelect } from "@/components/owner/support-members";
 import { DashboardCard } from "@/components/layout/dashboard-card";
-import { MemberQueryResult } from "@/components/owner/member-query";
+import { MemberQueryResult } from "@/features/members";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";

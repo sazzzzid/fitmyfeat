@@ -2,7 +2,7 @@
 
 import { LeadsView } from "@/components/owner/leads-view";
 import { memberCapabilities } from "@/lib/session/member-capabilities";
-import { MembersGate } from "@/components/owner/members-gate";
+import { MembersGate } from "@/features/members";
 import { ForbiddenBlock } from "@/components/layout/page-states";
 import { PageHeader } from "@/components/layout/page-header";
 import { PERMISSIONS } from "@/constants/permissions";

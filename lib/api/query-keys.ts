@@ -1,6 +1,5 @@
 import { queryKeyRoots } from "@/lib/api/query-key-roots";
 import type { AuditScope } from "@/types/audit-log";
-import type { MemberListFilter } from "@/components/owner/member-filter";
 import type { SubscriptionStatus } from "@/constants/permissions";
 import type { ChargeStatus } from "@/types/finance";
 
@@ -86,21 +85,6 @@ export const queryKeys = {
     [...queryKeyRoots.subscriptions, "list", status, query.trim(), cursor] as const,
   /** Every subscription row. Not a table page. */
   subscriptionsCollected: [...queryKeyRoots.subscriptions, "collected"] as const,
-  /** Prefix of every member list. Invalidating this refreshes every filter. */
-  members: queryKeyRoots.members,
-  membersList: (filter: MemberListFilter, query = "", accountStatus = "", tag = "", cursor = "") =>
-    [...queryKeyRoots.members, filter, query.trim(), accountStatus, tag, cursor] as const,
-  /** Every member row for one filter. Not a count. */
-  membersCollected: (filter: MemberListFilter) => [...queryKeyRoots.members, "collected", filter] as const,
-  /** Counts from `GET /members/summary`. Not derived from a member list. */
-  membersSummary: [...queryKeyRoots.members, "summary"] as const,
-  reservationMembers: [...queryKeyRoots.members, "reservation-picker"] as const,
-  memberProfile: (id: string) => [...queryKeyRoots.members, "profile", id] as const,
-  memberHistory: (id: string) => [...queryKeyRoots.members, "history", id] as const,
-  membershipProducts: queryKeyRoots.membershipProducts,
-  expiredMemberships: [...queryKeyRoots.memberships, "expired"] as const,
-  membershipCancellations: [...queryKeyRoots.memberships, "cancellations"] as const,
-  membershipHistory: (memberId: string) => [...queryKeyRoots.memberships, "history", memberId] as const,
   /** Prefix of every attendance query. */
   attendance: queryKeyRoots.attendance,
   attendanceHistory: (memberId: string, day: string) => [...queryKeyRoots.attendance, "history", memberId, day] as const,

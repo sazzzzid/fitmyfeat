@@ -8,7 +8,7 @@ import { SignInForm } from "@/components/auth/sign-in-form";
 import { ApiError } from "@/lib/api/client";
 import { AUTH_COPY } from "@/lib/session/flow";
 import { PASSWORD_RULE_MESSAGE } from "@/lib/password-rules";
-import { SESSION_BOUNCE_COOKIE } from "@/lib/auth/session-bounce";
+import { SESSION_BOUNCE_COOKIE } from "@/lib/session/session-bounce";
 
 const { auth, router, search } = vi.hoisted(() => ({
   auth: {

@@ -21,7 +21,7 @@ import type {
   Settlement,
   SettlementsResponse,
 } from "@/types/finance";
-import type { PaymentMethod } from "@/types/member";
+import type { PaymentMethod } from "@/types/payment";
 
 export interface PlatformPaymentQuery {
   status?: ChargeStatus;

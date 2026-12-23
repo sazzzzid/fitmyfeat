@@ -16,8 +16,8 @@ import { ROUTES } from "@/constants/routes";
 import { usePermissions } from "@/lib/session/use-permissions";
 import { getErrorMessage } from "@/lib/api/client";
 import { saveWebsiteContent } from "@/lib/api/gym-website";
-import { getMembershipProducts } from "@/lib/api/membership-products";
 import { queryKeys } from "@/lib/api/query-keys";
+import { useMembershipProducts } from "@/features/members";
 import { getStaff } from "@/lib/api/staff";
 import type { WebsiteContent } from "@/types/gym-website";
 
@@ -138,7 +138,7 @@ function IdPicker({
   const { can } = usePermissions();
   const allowed = kind === "trainers" ? can(PERMISSIONS.MANAGE_STAFF) : can(PERMISSIONS.MANAGE_MEMBERS);
   const staff = useQuery({ queryKey: queryKeys.staff, queryFn: getStaff, enabled: kind === "trainers" && allowed });
-  const products = useQuery({ queryKey: queryKeys.membershipProducts, queryFn: getMembershipProducts, enabled: kind === "plans" && allowed });
+  const products = useMembershipProducts(kind === "plans" && allowed);
   const [manual, setManual] = useState("");
   const choices = kind === "trainers"
     ? (staff.data?.staff.filter((person) => person.title === "trainer" && !person.disabled) ?? []).map((person) => ({ id: person.id, label: person.fullName }))

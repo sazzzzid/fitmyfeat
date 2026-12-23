@@ -1,4 +1,4 @@
-import { cookieSiteProblem } from "@/lib/auth/cookie-site";
+import { cookieSiteProblem } from "@/lib/session/cookie-site";
 import { siteApexDomains } from "@/lib/gym-host";
 
 /** Runs once when the server starts. */

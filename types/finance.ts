@@ -1,4 +1,4 @@
-import type { PaymentMethod } from "@/types/member";
+import type { PaymentMethod } from "@/types/payment";
 
 export const CHARGE_STATUSES = ["paid", "failed", "refunded"] as const;
 export type ChargeStatus = (typeof CHARGE_STATUSES)[number];

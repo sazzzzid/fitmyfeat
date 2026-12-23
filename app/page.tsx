@@ -13,7 +13,7 @@ export default function HomePage() {
   const router = useRouter();
   const logout = useLogout();
   const user = useCurrentUser();
-  // The query cache sends a signed-out visitor to sign-in (lib/auth/unauthorized.ts).
+  // The query cache sends a signed-out visitor to sign-in (lib/session/unauthorized.ts).
   const signedOut = user.isError && isStatus(user.error, 401);
 
   useEffect(() => {

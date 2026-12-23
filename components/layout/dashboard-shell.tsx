@@ -36,7 +36,7 @@ export function DashboardShell({
   const logout = useLogout();
   const user = useCurrentUser(initialUser);
   const [navOpen, setNavOpen] = useState(false);
-  // With an account on screen, a 401 opens the session dialog instead (lib/auth/unauthorized.ts).
+  // With an account on screen, a 401 opens the session dialog instead (lib/session/unauthorized.ts).
   const signedOut = !user.data && user.isError && isStatus(user.error, 401);
   const disabled = user.data ? isStaffDisabled(user.data) : false;
   const canReadGym = user.data ? canReadGymForNav(user.data) : false;

@@ -5,7 +5,7 @@ import { ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
 import { leadCreate, SOURCE_LABEL, STAGE_LABEL } from "@/components/owner/lead-form";
 import { DashboardCard } from "@/components/layout/dashboard-card";
-import { MemberQueryResult } from "@/components/owner/member-query";
+import { MemberQueryResult } from "@/features/members";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

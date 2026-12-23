@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { LoadingBlock } from "@/components/layout/page-states";
 import { signInPath } from "@/lib/session/flow";
-import { REQUEST_PATH_HEADER, SESSION_BOUNCE_COOKIE } from "@/lib/auth/session-bounce";
+import { REQUEST_PATH_HEADER, SESSION_BOUNCE_COOKIE } from "@/lib/session/session-bounce";
 import { getServerUser, serverSessionAction } from "@/lib/session/server-session";
 
 async function DashboardSession({ children }: { children: React.ReactNode }) {

@@ -1,5 +1,5 @@
 import type { ChargeStatus, IncomeAction, LedgerEntry } from "@/types/finance";
-import type { PaymentMethod } from "@/types/member";
+import type { PaymentMethod } from "@/types/payment";
 
 const CHARGE_STATUS_LABEL: Record<ChargeStatus, string> = {
   paid: "Paid",

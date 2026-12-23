@@ -1,7 +1,7 @@
 import { CollectionSnapshot } from "@/components/owner/dashboard-collection";
 import { ExpiringSoon } from "@/components/owner/dashboard-expiring";
 import { RecentActivity } from "@/components/owner/dashboard-activity";
-import { MemberStatusCards } from "@/components/owner/member-status-cards";
+import { MemberStatusCards } from "@/features/members";
 import { MembershipActivity, MembershipOverview } from "@/components/owner/dashboard-membership";
 
 /** Gym health first, a single money figure last. Detailed finance lives on the Finance page. */

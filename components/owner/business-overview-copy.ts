@@ -1,4 +1,4 @@
-import { memberListQuery } from "@/components/owner/member-filter";
+import { memberListQuery } from "@/features/members";
 import { ROUTES } from "@/constants/routes";
 import type { GymOverviewActivity, GymOverviewNotificationKind } from "@/types/gym-overview";
 

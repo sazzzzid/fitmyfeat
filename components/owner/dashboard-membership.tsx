@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { EmptyBlock, QueryResult } from "@/components/layout/page-states";
 import { DashboardCard } from "@/components/layout/dashboard-card";
-import { useMemberList, useMembershipPayments, useMemberSummary } from "@/components/owner/dashboard-queries";
+import { useMembershipPayments } from "@/components/owner/dashboard-queries";
+import { useMemberList, useMemberSummary } from "@/features/members";
 import { membershipDistribution, monthlyMembershipActivity } from "@/components/owner/dashboard-summary";
 import { PERMISSIONS } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";

@@ -1,5 +1,5 @@
 import type { MarketplaceReservationStatus, ProductVariant } from "@/types/marketplace";
-import type { Member } from "@/types/member";
+import type { Member } from "@/features/members";
 
 export const RESERVATION_TERMS =
   "The advance is part of the product total and is not an extra fee. It is due before the payment deadline. The remaining amount is due at pickup.";

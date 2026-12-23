@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { todayPaidOn } from "@/components/owner/membership-payment-schema";
+import { todayPaidOn } from "@/features/members";
 import { isCalendarDay } from "@/lib/finance-range";
 import type { CreateExpenseRequest } from "@/types/finance";
-import { PAYMENT_METHODS } from "@/types/member";
+import { PAYMENT_METHODS } from "@/types/payment";
 
 /** Mirrors the backend expense rules. The amount is rupees and is not scaled. */
 const NOT_ONLY_WHITESPACE = /[^ \t\r\n]/;

@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { MembersView } from "@/components/owner/members-view";
+import { MembersView } from "@/features/members";
 import { PageHeader } from "@/components/layout/page-header";
 import { LoadingBlock } from "@/components/layout/page-states";
 

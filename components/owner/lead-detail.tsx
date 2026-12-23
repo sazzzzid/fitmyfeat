@@ -16,7 +16,7 @@ import {
 } from "@/components/owner/lead-form";
 import { DashboardCard } from "@/components/layout/dashboard-card";
 import { LeadSelect } from "@/components/owner/lead-list";
-import { MemberQueryResult } from "@/components/owner/member-query";
+import { MemberQueryResult } from "@/features/members";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";

@@ -12,7 +12,7 @@ import {
 import { LoadMoreButton } from "@/components/layout/load-more-button";
 import { EmptyBlock, ErrorBlock } from "@/components/layout/page-states";
 import { useOutstanding } from "@/components/owner/finance-queries";
-import { RemindMemberDialog } from "@/components/owner/remind-member-dialog";
+import { RemindMemberDialog } from "@/features/members";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";

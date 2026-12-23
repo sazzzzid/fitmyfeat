@@ -20,7 +20,7 @@ import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
 import { createExpense } from "@/lib/api/finance";
 import { queryKeys } from "@/lib/api/query-keys";
-import { PAYMENT_METHODS } from "@/types/member";
+import { PAYMENT_METHODS } from "@/types/payment";
 
 const METHOD_ITEMS = [
   { value: "", label: "Not specified" },

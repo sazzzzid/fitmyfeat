@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { MemberProfileScreen } from "@/components/owner/member-profile";
+import { MemberProfileScreen } from "@/features/members";
 import { PageHeader } from "@/components/layout/page-header";
 
 export default function MemberProfilePage() {

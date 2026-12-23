@@ -1,6 +1,6 @@
 import { PERMISSIONS, ROLES, type Permission } from "@/constants/permissions";
 import { ROUTES } from "@/constants/routes";
-import { SESSION_BOUNCE_COOKIE, SESSION_BOUNCE_SECONDS } from "@/lib/auth/session-bounce";
+import { SESSION_BOUNCE_COOKIE, SESSION_BOUNCE_SECONDS } from "@/lib/session/session-bounce";
 import { dropLegacyTokens } from "@/lib/session/token";
 import type { CurrentUser } from "@/lib/session/types";
 

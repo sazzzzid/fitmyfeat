@@ -1,6 +1,6 @@
 import { formatPlanEnd, indiaDay } from "@/lib/format";
 import type { GymIncome } from "@/types/finance";
-import type { Member } from "@/types/member";
+import type { Member } from "@/features/members";
 
 const DAY_MS = 86_400_000;
 

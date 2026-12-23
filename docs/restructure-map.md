@@ -61,20 +61,16 @@ Scale of the work:
 | Phase 6 handlers | Reservations exports `useMarkReservationReady` and `useCancelReservation`, thin mutation hooks with no invalidation inside. The three handlers keep their own invalidation. |
 | Accepted additions | The 5 `PrivateBlobImage` queries (220 queries in total), `admin-dashboard-panel` in `components/layout/`, and the test-file exemption for `apiClient`. |
 | `lib/api/dashboard.ts` | Splits into admin-dashboard (`getDashboard`, `getDashboardActivity`) and operations (`getDashboardOperations`) only. `types/dashboard.ts` splits the same way. |
+| `session-bounce`, `cookie-site` | (a): move both to `lib/session/` at the start of Phase 3 and change only the import line in `proxy.ts` and `instrumentation.ts`. Remove `lib/auth/` once it is empty. |
+| `features/auth`, `features/shell` | Agreed: `features/auth` first in Phase 4, `features/shell` last in Phase 4. |
+| Checks | From Phase 3, typecheck, test, lint and build run on each commit from a clean checkout (a separate git worktree), not on the working tree. |
+| Deferred items | Keep a running list in this map (2.5) and tick each item off when it is resolved. |
 
 One small follow-on of these decisions: `components/admin/admin-dashboard-panel.tsx` has no domain imports and is used by admin-dashboard and operations. Following the plan's "prefer moving the shared piece down", it goes to `components/layout/`.
 
 ### 2.3 Still open
 
-- **Phase 7 docs.** The answer arrived as the unfilled template "[restore and update them / skip them]". Should Phase 7 restore and update `docs/ARCHITECTURE.md` and `.kiro/steering/frontend-rules.md` (deleted in the working tree), or skip them?
-- **`lib/auth/session-bounce.ts` and `lib/auth/cookie-site.ts`.** `proxy.ts` imports `REQUEST_PATH_HEADER` from `session-bounce`, and `instrumentation.ts` imports `cookieSiteProblem` from `cookie-site`. Both files are on the do-not-touch list. Phase 2 left the two modules (and `cookie-site.test.ts`) in `lib/auth/` so those files stay byte-identical. Options:
-  - (a) change only the import line in `proxy.ts` and `instrumentation.ts`, and move the modules to `lib/session/`;
-  - (b) keep both modules in `lib/auth/` permanently.
-  
-  Recommendation: (a). It is an import path, not logic.
-- **When `features/auth` and `features/shell` move.** Neither is in the phase list. Recommendation:
-  - `features/auth` first in Phase 4, before leads. `useLogout` stays in `hooks/use-auth.ts` until then.
-  - `features/shell` last in Phase 4, after gym-setup (whose `index.ts` it needs) and owner-dashboard.
+- **Phase 7 docs.** The answer arrived twice as the unfilled template "[restore and update them / skip them]". Should Phase 7 restore and update `docs/ARCHITECTURE.md` and `.kiro/steering/frontend-rules.md` (deleted in the working tree), or skip them?
 
 ### 2.4 Progress
 
@@ -95,9 +91,50 @@ One small follow-on of these decisions: `components/admin/admin-dashboard-panel.
 - **Query keys.** `lib/api/query-key-roots.ts` holds the 38 roots, and `lib/api/query-keys.ts` builds every key on them. All 178 keys, factories included, evaluate to the same values as at the baseline. The check script compares against a JSON snapshot taken before the change.
 - **Mocks.** Four tests that stubbed `getCurrentUser` through `@/lib/api/auth` also mock `@/lib/session/session.fetchers` now, with the same stub.
 - **Left in place:**
-  - `lib/auth/session-bounce.ts` and `cookie-site.ts` (2.3);
+  - `lib/auth/session-bounce.ts` and `cookie-site.ts` (moved in Phase 3);
   - `components/layout/dashboard-shell.tsx`, which still imports auth and gym code until `features/shell`;
   - the `MemberListFilter` type import in `lib/api/query-keys.ts`, which goes away when the member keys move in Phase 3.
+
+**Phase 3 (members pilot)**
+- **`lib/auth/` removed.** `session-bounce.ts`, `cookie-site.ts` and `cookie-site.test.ts` moved to `lib/session/`. In `proxy.ts` and `instrumentation.ts` only the import line changed. Three comments that named `lib/auth/unauthorized.ts` now name `lib/session/unauthorized.ts` (`app/page.tsx`, `dashboard-shell.tsx`, `lib/api/client.ts`); nothing else in them changed.
+- **Gates test split.** `components/owner/gates.test.tsx` tested five gates, not four. It is now five files with the same 19 cases: `features/members/components/members/members-gate.test.tsx` (4, the `git mv` target), and `staff-gate`, `gym-finance-gate`, `communication-gate` and `active-gym-setup-gate` tests (3, 4, 4 and 4) beside their gates in `components/owner/` until those features move.
+- **53 files moved** into `features/members/` with `git mv`:
+  - `api/`: `members.fetchers.ts`, `membership-products.fetchers.ts`, `membership-records.fetchers.ts`;
+  - `components/members/` (24), `components/memberships/` (10), `components/membership-products/` (4);
+  - `lib/`: `member-filter` and `member-contact`, with their tests;
+  - `schemas/` (6) and `types/` (`member.ts`, `membership-product.ts`).
+- **New files:**
+  - `api/memberships.fetchers.ts`, cut from the members fetchers: assign, renew, switch, freeze, unfreeze, leave and restore;
+  - `types/payment.ts` (shared): `PAYMENT_METHODS` and `PaymentMethod`, cut from the member types because gym-finance uses them too;
+  - `api/members.keys.ts`: the 11 member keys, cut from `lib/api/query-keys.ts` unchanged. The snapshot of all 178 keys still matches the baseline;
+  - `api/members.queries.ts` (11 query options), `api/members.hooks.ts` (11 query hooks, 4 mutation hooks) and `index.ts`.
+- **Queries converted (21).** 13 inside members, and 8 outside that read member data: `useMemberList` and `useMemberSummary` (moved out of `dashboard-queries.ts`), `send-message-form`, `support-members`, `website-content-editor` and the three marketplace member pickers. Keys, `enabled` conditions and fetcher calls are the same as before. 194 of the 215 inline queries remain.
+- **Mutations moved (4 of 29).** `useSellMembership` (assign and switch), `useMembershipAction`, `useActivateProduct` and `useDeactivateProduct`. Each hook invalidates first and then calls the screen's `onSuccess`, so the order is the same: invalidate, then the screen's callback, toast and close.
+- **Imports.** App pages and legacy folders import `@/features/members` (index.ts) only. No file outside the feature imports a deep members path.
+- **One test mock** became partial (`importOriginal`): `assign-membership-dialog.test.tsx` mocks `memberships.fetchers`, and the hooks module now reads the other membership actions when it loads.
+- **Counts.** 107 test files, 753 cases, as before.
+
+### 2.5 Deferred items
+
+- [ ] `useLogout` is still in `hooks/use-auth.ts`. It moves with `features/auth` (Phase 4, first).
+- [x] Split `gates.test.tsx` (Phase 3).
+- [ ] `components/layout/dashboard-shell.tsx` still imports auth and gym code. It moves with `features/shell` (Phase 4, last).
+- [x] `MemberListFilter` type import in `lib/api/query-keys.ts`. It went when the member keys moved (Phase 3).
+- [x] `lib/auth/session-bounce.ts` and `cookie-site.ts` (Phase 3).
+- [ ] Three inline queries inside members read another feature's data. They convert when that feature moves:
+  - `members-gate`: `getMyGym` (gym-setup);
+  - `member-profile` `Transfer`: `getGymConfiguration` (gym-setup);
+  - `remind-member-dialog`: `getMessageTemplates` (communications).
+- [ ] One `useMutation` inside members, `remind-member-dialog`'s `sendGymMessage`, moves to a communications hook in Phase 4.
+- [ ] The legacy lint block (2.6) lists `components/{admin,auth,communications,finance,marketplace,owner,public}` and `lib/marketplace`. Each phase removes the folders it empties, and Phase 7 removes the block.
+
+### 2.6 Pilot notes: where the pattern did not fit
+
+- **A `lib/` folder inside a feature.** `member-filter` and `member-contact` are plain logic used by keys, hooks and components. They are not components, schemas or types, so they sit in `features/members/lib/`. The feature layout in `docs/feature-structure.md` should allow `lib/` for this.
+- **Outside queries converted early.** Eight screens in other features read member data. Converting them now, to members hooks with the same keys, means no fetcher crosses a feature boundary. The alternative was letting them import members fetchers until their own phase.
+- **Legacy folders and the boundary rule.** Domain code that has not moved yet (for example `components/owner/`) must use members. Under the Phase 1 rule it could not import `features/` at all. A new lint block lets those folders import a feature through its `index.ts` only. They still can't use deep paths, `features/shell` or `app/`.
+- **Handlers still use keys.** The handlers kept for the mutation-hook follow-up still call `queryClient.invalidateQueries` with `memberKeys` from the components. The layering table says components don't use raw keys. That becomes true when the follow-up converts them.
+- **Name clash.** `memberListQuery` already exists as the Members URL query-string helper, so the infinite query options are named `memberPagesQuery`, and the hook `useMemberListPages`.
 
 ## 3. Where the plan and the code disagree
 
@@ -115,7 +152,6 @@ One small follow-on of these decisions: `components/admin/admin-dashboard-panel.
 - **14 inline literal keys** in components bypass `queryKeys` (7.3). They become key factory entries with the same values.
 - **`MemberQueryResult`** (`owner/member-query.tsx`) is used by attendance, leads, reports and member-support. It's exported from members' `index.ts`.
 - **`lib/api/marketplace-support.ts`** imports `CatalogWrite` from `components/marketplace/catalog-form.ts`, and the `lib/marketplace/*` files import `plan-form-schema` (Q7). Both resolve once each file moves to its sub-feature and Q7 is applied.
-
 ## 4. Per-file map
 
 Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the baseline commit, by its baseline path. **Moved** says which phase has moved it. Tests move with the file they test. A note with **SPLIT** means some exports go elsewhere (section 5). **Qn** points to the decision in section 2.2 that set the destination; the original plan's destination is in brackets.
@@ -125,8 +161,8 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | Source | Destination | Moved | Note |
 | --- | --- | --- | --- |
 | `active-gym-setup-gate.tsx` | `features/gym-setup/components/active-gym-setup-gate.tsx` |  |  |
-| `assign-membership-dialog.test.tsx` | `features/members/components/memberships/assign-membership-dialog.test.tsx` |  | Q4 (plan: features/memberships) |
-| `assign-membership-dialog.tsx` | `features/members/components/memberships/assign-membership-dialog.tsx` |  | Q4 (plan: features/memberships) |
+| `assign-membership-dialog.test.tsx` | `features/members/components/memberships/assign-membership-dialog.test.tsx` | Phase 3 | Q4 (plan: features/memberships) |
+| `assign-membership-dialog.tsx` | `features/members/components/memberships/assign-membership-dialog.tsx` | Phase 3 | Q4 (plan: features/memberships) |
 | `attendance-desk.tsx` | `features/attendance/components/attendance-desk.tsx` |  |  |
 | `attendance-form.test.ts` | `features/attendance/components/attendance-form.test.ts` |  |  |
 | `attendance-form.ts` | `features/attendance/components/attendance-form.ts` |  |  |
@@ -151,7 +187,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `dashboard-sections.tsx` | `features/owner-dashboard/components/dashboard-sections.tsx` |  |  |
 | `dashboard-summary.test.ts` | `features/owner-dashboard/components/dashboard-summary.test.ts` |  |  |
 | `dashboard-summary.ts` | `features/owner-dashboard/components/dashboard-summary.ts` |  |  |
-| `deactivate-product-dialog.tsx` | `features/members/components/membership-products/deactivate-product-dialog.tsx` |  | Q4: merged, two-way imports with members (plan: features/memberships) |
+| `deactivate-product-dialog.tsx` | `features/members/components/membership-products/deactivate-product-dialog.tsx` | Phase 3 | Q4: merged, two-way imports with members (plan: features/memberships) |
 | `expense-dialog.tsx` | `features/gym-finance/components/expense-dialog.tsx` |  |  |
 | `expense-form-schema.test.ts` | `features/gym-finance/schemas/expense-form-schema.test.ts` |  |  |
 | `expense-form-schema.ts` | `features/gym-finance/schemas/expense-form-schema.ts` |  |  |
@@ -166,7 +202,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `finance-queries.ts` | `features/gym-finance/components/finance-queries.ts` |  |  |
 | `finance-transaction-sheet.tsx` | `features/gym-finance/components/finance-transaction-sheet.tsx` |  |  |
 | `finance-transactions.tsx` | `features/gym-finance/components/finance-transactions.tsx` |  |  |
-| `gates.test.tsx` | `features/*/components/*-gate.test.tsx` |  | Q10: split into one test file beside each gate, same 753 cases |
+| `gates.test.tsx` | `features/*/components/*-gate.test.tsx` | Phase 3 | Q10: split into one test file beside each gate, same 753 cases |
 | `gym-configuration-form.test.ts` | `features/gym-setup/components/gym-configuration-form.test.ts` |  |  |
 | `gym-configuration-form.ts` | `features/gym-setup/components/gym-configuration-form.ts` |  |  |
 | `gym-configuration-records.tsx` | `features/gym-setup/components/gym-configuration-records.tsx` |  |  |
@@ -196,43 +232,43 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `marketing-offers.tsx` | `features/marketing/components/marketing-offers.tsx` |  |  |
 | `marketing-settings.tsx` | `features/marketing/components/marketing-settings.tsx` |  |  |
 | `marketing-view.tsx` | `features/marketing/components/marketing-view.tsx` |  |  |
-| `member-access.test.ts` | `features/members/components/members/member-access.test.ts` |  | Q4 |
-| `member-access.ts` | `features/members/components/members/member-access.ts` |  | Q4 |
-| `member-capabilities.test.ts` | `features/members/components/members/member-capabilities.test.ts` | Phase 2 (split) | Q3/Q7: SPLIT, memberCapabilities, hasAnyMemberCapability and MemberCapabilities (and their tests) → lib/session/member-capabilities(.test).ts (done) |
-| `member-capabilities.ts` | `features/members/components/members/member-capabilities.ts` | Phase 2 (split) | Q3/Q7: SPLIT, memberCapabilities, hasAnyMemberCapability and MemberCapabilities (and their tests) → lib/session/member-capabilities(.test).ts (done) |
-| `member-contact.test.ts` | `features/members/components/members/member-contact.test.ts` |  | Q4 |
-| `member-contact.ts` | `features/members/components/members/member-contact.ts` |  | Q4 |
-| `member-dialog.tsx` | `features/members/components/members/member-dialog.tsx` |  | Q4 |
-| `member-filter.test.ts` | `features/members/components/members/member-filter.test.ts` |  | Q4 |
-| `member-filter.ts` | `features/members/components/members/member-filter.ts` |  | Q4 |
-| `member-form-schema.test.ts` | `features/members/schemas/member-form-schema.test.ts` |  | Q4 |
-| `member-form-schema.ts` | `features/members/schemas/member-form-schema.ts` |  | Q4 |
-| `member-form.tsx` | `features/members/components/members/member-form.tsx` |  | Q4 |
-| `member-gender.ts` | `features/members/components/members/member-gender.ts` |  | Q4 |
-| `member-gym-blocked.tsx` | `features/members/components/members/member-gym-blocked.tsx` |  | Q4 |
-| `member-image.test.ts` | `features/members/components/members/member-image.test.ts` |  | Q4 |
-| `member-image.ts` | `features/members/components/members/member-image.ts` |  | Q4 |
-| `member-import-dialog.tsx` | `features/members/components/members/member-import-dialog.tsx` |  | Q4 |
-| `member-profile.tsx` | `features/members/components/members/member-profile.tsx` |  | Q4 |
-| `member-query.tsx` | `features/members/components/members/member-query.tsx` |  | Q4 |
-| `member-record-form.test.ts` | `features/members/components/members/member-record-form.test.ts` |  | Q4 |
-| `member-record-form.ts` | `features/members/components/members/member-record-form.ts` |  | Q4 |
-| `member-status-cards.tsx` | `features/members/components/members/member-status-cards.tsx` |  | Q4 |
-| `member-summary.test.ts` | `features/members/components/members/member-summary.test.ts` |  | Q4 |
-| `member-summary.ts` | `features/members/components/members/member-summary.ts` |  | Q4 |
-| `members-gate.tsx` | `features/members/components/members/members-gate.tsx` |  | Q4 |
-| `members-table.test.tsx` | `features/members/components/members/members-table.test.tsx` |  | Q4 |
-| `members-table.tsx` | `features/members/components/members/members-table.tsx` |  | Q4 |
-| `members-view.tsx` | `features/members/components/members/members-view.tsx` |  | Q4 |
-| `membership-action-dialog.tsx` | `features/members/components/memberships/membership-action-dialog.tsx` |  | Q4 (plan: features/memberships) |
-| `membership-actions.test.ts` | `features/members/components/memberships/membership-actions.test.ts` |  | Q4 (plan: features/memberships) |
-| `membership-actions.ts` | `features/members/components/memberships/membership-actions.ts` |  | Q4 (plan: features/memberships) |
-| `membership-change-dialog.tsx` | `features/members/components/memberships/membership-change-dialog.tsx` |  | Q4 (plan: features/memberships) |
-| `membership-freeze-rules.test.ts` | `features/members/components/memberships/membership-freeze-rules.test.ts` |  | Q4 (plan: features/memberships) |
-| `membership-management.tsx` | `features/members/components/memberships/membership-management.tsx` |  | Q4 (plan: features/memberships) |
-| `membership-payment-fields.tsx` | `features/members/components/memberships/membership-payment-fields.tsx` |  | Q4 (plan: features/memberships) |
-| `membership-payment-schema.test.ts` | `features/members/schemas/membership-payment-schema.test.ts` |  | Q4 (plan: features/memberships) |
-| `membership-payment-schema.ts` | `features/members/schemas/membership-payment-schema.ts` |  | Q4 (plan: features/memberships) |
+| `member-access.test.ts` | `features/members/components/members/member-access.test.ts` | Phase 3 | Q4 |
+| `member-access.ts` | `features/members/components/members/member-access.ts` | Phase 3 | Q4 |
+| `member-capabilities.test.ts` | `features/members/components/members/member-capabilities.test.ts` | Phase 3 | Q3/Q7: SPLIT, memberCapabilities, hasAnyMemberCapability and MemberCapabilities (and their tests) → lib/session/member-capabilities(.test).ts (done) |
+| `member-capabilities.ts` | `features/members/components/members/member-capabilities.ts` | Phase 3 | Q3/Q7: SPLIT, memberCapabilities, hasAnyMemberCapability and MemberCapabilities (and their tests) → lib/session/member-capabilities(.test).ts (done) |
+| `member-contact.test.ts` | `features/members/lib/member-contact.test.ts` | Phase 3 | pure logic the data layer needs (fetchers and keys), so not under components/ |
+| `member-contact.ts` | `features/members/lib/member-contact.ts` | Phase 3 | pure logic the data layer needs (fetchers and keys), so not under components/ |
+| `member-dialog.tsx` | `features/members/components/members/member-dialog.tsx` | Phase 3 | Q4 |
+| `member-filter.test.ts` | `features/members/lib/member-filter.test.ts` | Phase 3 | pure logic the data layer needs (fetchers and keys), so not under components/ |
+| `member-filter.ts` | `features/members/lib/member-filter.ts` | Phase 3 | pure logic the data layer needs (fetchers and keys), so not under components/ |
+| `member-form-schema.test.ts` | `features/members/schemas/member-form-schema.test.ts` | Phase 3 | Q4 |
+| `member-form-schema.ts` | `features/members/schemas/member-form-schema.ts` | Phase 3 | Q4 |
+| `member-form.tsx` | `features/members/components/members/member-form.tsx` | Phase 3 | Q4 |
+| `member-gender.ts` | `features/members/components/members/member-gender.ts` | Phase 3 | Q4 |
+| `member-gym-blocked.tsx` | `features/members/components/members/member-gym-blocked.tsx` | Phase 3 | Q4 |
+| `member-image.test.ts` | `features/members/components/members/member-image.test.ts` | Phase 3 | Q4 |
+| `member-image.ts` | `features/members/components/members/member-image.ts` | Phase 3 | Q4 |
+| `member-import-dialog.tsx` | `features/members/components/members/member-import-dialog.tsx` | Phase 3 | Q4 |
+| `member-profile.tsx` | `features/members/components/members/member-profile.tsx` | Phase 3 | Q4 |
+| `member-query.tsx` | `features/members/components/members/member-query.tsx` | Phase 3 | Q4 |
+| `member-record-form.test.ts` | `features/members/components/members/member-record-form.test.ts` | Phase 3 | Q4 |
+| `member-record-form.ts` | `features/members/components/members/member-record-form.ts` | Phase 3 | Q4 |
+| `member-status-cards.tsx` | `features/members/components/members/member-status-cards.tsx` | Phase 3 | Q4 |
+| `member-summary.test.ts` | `features/members/components/members/member-summary.test.ts` | Phase 3 | Q4 |
+| `member-summary.ts` | `features/members/components/members/member-summary.ts` | Phase 3 | Q4 |
+| `members-gate.tsx` | `features/members/components/members/members-gate.tsx` | Phase 3 | Q4 |
+| `members-table.test.tsx` | `features/members/components/members/members-table.test.tsx` | Phase 3 | Q4 |
+| `members-table.tsx` | `features/members/components/members/members-table.tsx` | Phase 3 | Q4 |
+| `members-view.tsx` | `features/members/components/members/members-view.tsx` | Phase 3 | Q4 |
+| `membership-action-dialog.tsx` | `features/members/components/memberships/membership-action-dialog.tsx` | Phase 3 | Q4 (plan: features/memberships) |
+| `membership-actions.test.ts` | `features/members/components/memberships/membership-actions.test.ts` | Phase 3 | Q4 (plan: features/memberships) |
+| `membership-actions.ts` | `features/members/components/memberships/membership-actions.ts` | Phase 3 | Q4 (plan: features/memberships) |
+| `membership-change-dialog.tsx` | `features/members/components/memberships/membership-change-dialog.tsx` | Phase 3 | Q4 (plan: features/memberships) |
+| `membership-freeze-rules.test.ts` | `features/members/components/memberships/membership-freeze-rules.test.ts` | Phase 3 | Q4 (plan: features/memberships) |
+| `membership-management.tsx` | `features/members/components/memberships/membership-management.tsx` | Phase 3 | Q4 (plan: features/memberships) |
+| `membership-payment-fields.tsx` | `features/members/components/memberships/membership-payment-fields.tsx` | Phase 3 | Q4 (plan: features/memberships) |
+| `membership-payment-schema.test.ts` | `features/members/schemas/membership-payment-schema.test.ts` | Phase 3 | Q4 (plan: features/memberships) |
+| `membership-payment-schema.ts` | `features/members/schemas/membership-payment-schema.ts` | Phase 3 | Q4 (plan: features/memberships) |
 | `message-history.tsx` | `features/communications/components/owner/message-history.tsx` |  |  |
 | `owner-dashboard.tsx` | `features/owner-dashboard/components/owner-dashboard.tsx` |  |  |
 | `owner-profile-form.tsx` | `features/gym-setup/components/owner-profile-form.tsx` |  |  |
@@ -245,13 +281,13 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `plan-actions.ts` | `features/subscriptions/components/owner/plan-actions.ts` |  |  |
 | `plan-details.tsx` | `features/subscriptions/components/owner/plan-details.tsx` |  |  |
 | `plan-list.tsx` | `features/subscriptions/components/owner/plan-list.tsx` |  |  |
-| `product-dialog.tsx` | `features/members/components/membership-products/product-dialog.tsx` |  | Q4: merged, two-way imports with members (plan: features/memberships) |
-| `product-form-schema.test.ts` | `features/members/schemas/product-form-schema.test.ts` |  | Q4: merged, two-way imports with members (plan: features/memberships) |
-| `product-form-schema.ts` | `features/members/schemas/product-form-schema.ts` |  | Q4: merged, two-way imports with members (plan: features/memberships) |
-| `product-form.tsx` | `features/members/components/membership-products/product-form.tsx` |  | Q4: merged, two-way imports with members (plan: features/memberships) |
-| `products-list.tsx` | `features/members/components/membership-products/products-list.tsx` |  | Q4: merged, two-way imports with members (plan: features/memberships) |
+| `product-dialog.tsx` | `features/members/components/membership-products/product-dialog.tsx` | Phase 3 | Q4: merged, two-way imports with members (plan: features/memberships) |
+| `product-form-schema.test.ts` | `features/members/schemas/product-form-schema.test.ts` | Phase 3 | Q4: merged, two-way imports with members (plan: features/memberships) |
+| `product-form-schema.ts` | `features/members/schemas/product-form-schema.ts` | Phase 3 | Q4: merged, two-way imports with members (plan: features/memberships) |
+| `product-form.tsx` | `features/members/components/membership-products/product-form.tsx` | Phase 3 | Q4: merged, two-way imports with members (plan: features/memberships) |
+| `products-list.tsx` | `features/members/components/membership-products/products-list.tsx` | Phase 3 | Q4: merged, two-way imports with members (plan: features/memberships) |
 | `profile-card.tsx` | `features/gym-setup/components/profile-card.tsx` |  |  |
-| `remind-member-dialog.tsx` | `features/members/components/memberships/remind-member-dialog.tsx` |  | Q4 (plan: features/memberships) |
+| `remind-member-dialog.tsx` | `features/members/components/memberships/remind-member-dialog.tsx` | Phase 3 | Q4 (plan: features/memberships) |
 | `reports-view.tsx` | `features/reports/components/reports-view.tsx` |  |  |
 | `select-plan-dialog.tsx` | `features/subscriptions/components/owner/select-plan-dialog.tsx` |  |  |
 | `send-message-form.tsx` | `features/communications/components/owner/send-message-form.tsx` |  |  |
@@ -271,7 +307,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `support-members.tsx` | `features/member-support/components/support-members.tsx` |  |  |
 | `support-tickets.tsx` | `features/member-support/components/support-tickets.tsx` |  |  |
 | `support-view.tsx` | `features/member-support/components/support-view.tsx` |  |  |
-| `suspended-member.test.tsx` | `features/members/components/members/suspended-member.test.tsx` |  | Q4 |
+| `suspended-member.test.tsx` | `features/members/components/members/suspended-member.test.tsx` | Phase 3 | Q4 |
 | `website-content-editor.tsx` | `features/gym-website/components/owner/website-content-editor.tsx` |  |  |
 | `website-content-form.test.ts` | `features/gym-website/components/owner/website-content-form.test.ts` |  |  |
 | `website-content-form.ts` | `features/gym-website/components/owner/website-content-form.ts` |  |  |
@@ -537,9 +573,9 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `marketplace-support.ts` | `features/marketplace/support/api/support.fetchers.ts` |  |  |
 | `marketplace.ts` | `features/marketplace/admin/api/admin.fetchers.ts` |  | SPLIT across catalog, shared and reservations; 3 unused product wrappers deleted (5.3) |
 | `member-support.ts` | `features/member-support/api/member-support.fetchers.ts` |  |  |
-| `members.ts` | `features/members/api/members.fetchers.ts` |  | SPLIT: assign/renew/switch/freeze/unfreeze/leave/restore → features/members/api/memberships.fetchers.ts (Q4; plan: features/memberships) |
-| `membership-products.ts` | `features/members/api/membership-products.fetchers.ts` |  | Q4 (plan: features/memberships) |
-| `membership-records.ts` | `features/members/api/membership-records.fetchers.ts` |  | Q4 (plan: features/memberships) |
+| `members.ts` | `features/members/api/members.fetchers.ts` | Phase 3 | SPLIT: assign/renew/switch/freeze/unfreeze/leave/restore → features/members/api/memberships.fetchers.ts (Q4; plan: features/memberships) |
+| `membership-products.ts` | `features/members/api/membership-products.fetchers.ts` | Phase 3 | Q4 (plan: features/memberships) |
+| `membership-records.ts` | `features/members/api/membership-records.fetchers.ts` | Phase 3 | Q4 (plan: features/memberships) |
 | `organizations.ts` | `features/organizations/api/organizations.fetchers.ts` |  |  |
 | `owner-profile.ts` | `features/gym-setup/api/owner-profile.fetchers.ts` |  |  |
 | `pages.test.ts` | unchanged |  |  |
@@ -567,8 +603,8 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 
 | Source | Destination | Moved | Note |
 | --- | --- | --- | --- |
-| `cookie-site.test.ts` | `lib/session/cookie-site.test.ts` |  | **held**: imported by proxy.ts / instrumentation.ts (2.3) |
-| `cookie-site.ts` | `lib/session/cookie-site.ts` |  | **held**: imported by proxy.ts / instrumentation.ts (2.3) |
+| `cookie-site.test.ts` | `lib/session/cookie-site.test.ts` | Phase 3 | imported by proxy.ts / instrumentation.ts; only their import line changed (2.2) |
+| `cookie-site.ts` | `lib/session/cookie-site.ts` | Phase 3 | imported by proxy.ts / instrumentation.ts; only their import line changed (2.2) |
 | `flow.test.ts` | `lib/session/flow.test.ts` | Phase 2 | Q6: moved whole; splitting the auth UI copy out is a follow-up (10.2) |
 | `flow.ts` | `lib/session/flow.ts` | Phase 2 | Q6: moved whole; splitting the auth UI copy out is a follow-up (10.2) |
 | `navigation-roles.test.ts` | `lib/session/navigation-roles.test.ts` | Phase 2 |  |
@@ -579,7 +615,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `rate-limit.ts` | `lib/api/rate-limit.ts` | Phase 2 | Q7 (plan: features/auth) |
 | `server-session.test.ts` | `lib/session/server-session.test.ts` | Phase 2 |  |
 | `server-session.ts` | `lib/session/server-session.ts` | Phase 2 |  |
-| `session-bounce.ts` | `lib/session/session-bounce.ts` |  | **held**: imported by proxy.ts / instrumentation.ts (2.3) |
+| `session-bounce.ts` | `lib/session/session-bounce.ts` | Phase 3 | imported by proxy.ts / instrumentation.ts; only their import line changed (2.2) |
 | `session-expiry.test.ts` | `lib/session/session-expiry.test.ts` | Phase 2 |  |
 | `session-expiry.ts` | `lib/session/session-expiry.ts` | Phase 2 |  |
 | `session.test.ts` | `lib/session/session.test.ts` | Phase 2 | Q6: moved whole; splitting the auth UI copy out is a follow-up (10.2) |
@@ -661,8 +697,8 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `marketplace-support.ts` | `features/marketplace/support/types.ts` |  |  |
 | `marketplace.ts` | `features/marketplace/shared/types.ts` |  |  |
 | `member-support.ts` | `features/member-support/types/member-support.ts` |  |  |
-| `member.ts` | `features/members/types/member.ts` |  | Q7: SPLIT, PaymentMethod and PAYMENT_METHODS stay in types/payment.ts |
-| `membership-product.ts` | `features/members/types/membership-product.ts` |  |  |
+| `member.ts` | `features/members/types/member.ts` | Phase 3 | Q7: SPLIT, PaymentMethod and PAYMENT_METHODS stay in types/payment.ts |
+| `membership-product.ts` | `features/members/types/membership-product.ts` | Phase 3 |  |
 | `organization.ts` | `features/organizations/types/organization.ts` |  |  |
 | `owner.ts` | `features/users/types/owner.ts` |  |  |
 | `plan.ts` | `features/subscriptions/types/plan.ts` |  | Q7: SPLIT, PlanLimit stays in types/plan-limit.ts |
@@ -753,7 +789,7 @@ After the merge each marketplace endpoint is wrapped once. Phase 6 checks this w
 | `hooks/use-auth.ts` | `lib/session/use-current-user.ts` (`useCurrentUser`) | `useLogout` → `features/auth/api/auth.hooks.ts` (Q2) |
 | `components/finance/labels.ts` | `features/gym-finance/constants.ts` | `chargeStatusLabel` → `features/platform-finance/constants.ts` |
 | `components/owner/lead-form.ts` | `features/leads/components/lead-form.ts` | `websiteEnquiry`, `websiteTrial`, `publicEnquiryMessage`, `WEBSITE_NOT_FOUND` → `features/gym-website/components/public/public-enquiry-form.ts`, with their test cases. They serve only the public forms, matching the `leads.ts` owner/public split. |
-| `components/owner/gates.test.tsx` | split | one `*-gate.test.tsx` beside each of the four gates (Q10) |
+| `components/owner/gates.test.tsx` | split | one `*-gate.test.tsx` beside each of the five gates (Q10). The old file tested five gates, not four: `ActiveGymSetupGate` too |
 | `lib/api/query-keys.ts` | `lib/api/query-key-roots.ts` | sub-keys → each feature's `keys.ts` (5.1) |
 
 For a split file, `git mv` takes the file to the destination that keeps most of it, so history follows the bulk. The exports that leave are cut and pasted unchanged.

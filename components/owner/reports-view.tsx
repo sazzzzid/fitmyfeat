@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { memberCapabilities } from "@/lib/session/member-capabilities";
 import { DashboardCard, Kpi } from "@/components/layout/dashboard-card";
-import { MemberQueryResult } from "@/components/owner/member-query";
+import { MemberQueryResult } from "@/features/members";
 import { buttonVariants } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
 import { PERMISSIONS } from "@/constants/permissions";

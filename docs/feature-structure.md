@@ -38,6 +38,7 @@ features/<name>/
 │   └── <name>.hooks.ts      useXxx query hooks and mutation hooks
 ├── components/              UI: foo.tsx, its pure logic in foo.ts, foo.test.ts beside them
 │   ├── owner/  admin/       Only when the feature has both owner and admin screens
+├── lib/                     Plain logic shared by api/ and components/ (filters, formatting), with tests
 ├── schemas/                 Zod form schemas (*-form-schema.ts)
 ├── types/                   One file per old types/ file
 ├── constants.ts             Labels and constants used only here
@@ -84,6 +85,7 @@ Many writes are `async` event handlers that call a fetcher directly and keep the
 
 `eslint.config.mjs` enforces the import rules with the built-in `no-restricted-imports`:
 - shared layers can't import `features/` or `app/`;
+- domain folders that haven't moved yet (`components/owner/`, `lib/marketplace/`, …) may import a moved feature through its `index.ts` only. The list shrinks each phase and goes in Phase 7;
 - no deep imports into another feature, from `app/` or from a feature;
 - only `app/` imports `features/shell`;
 - components and pages can't import `apiClient` or `publicApiClient`;

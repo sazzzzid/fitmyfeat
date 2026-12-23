@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { REQUEST_PATH_HEADER } from "@/lib/auth/session-bounce";
+import { REQUEST_PATH_HEADER } from "@/lib/session/session-bounce";
 import { gymSubdomain, siteApexDomains } from "@/lib/gym-host";
 
 export function proxy(request: NextRequest) {

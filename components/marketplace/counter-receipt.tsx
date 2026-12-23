@@ -1,5 +1,5 @@
 import { formatPaise } from "@/lib/format";
-import { memberContactText } from "@/components/owner/member-contact";
+import { memberContactText } from "@/features/members";
 import { formatMarketplaceTime } from "@/lib/marketplace/rules";
 import {
   collectedByLabel,
