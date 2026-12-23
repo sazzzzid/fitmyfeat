@@ -132,6 +132,7 @@ Nothing.
 | member-support | 8 | 5 (into 5 hooks) | 0 | 107 / 753 | Its writes are hand-written handlers (follow-up). |
 | gym-website | 15 | 3 (into 3 hooks) | 0 | 107 / 753 | Owner website screens, the public gym site (`components/public/` is gone) and `gym-site-link` from `components/layout/`. The public enquiry and trial fetchers moved from leads into `api/public-website.fetchers.ts`. The public forms still use the lead-form helpers through the leads index. |
 | subscriptions | 24 | 9 (into 6 hooks; 4 in admin organization and dashboard screens) | 6 | 107 / 753 | Owner and admin screens, plans and subscriptions, and `subscription-status-text` from `components/layout/`. `PlanLimit` moved down to `types/plan-limit.ts` (Q7; `lib/format.ts` uses it). `subscription-actions` went to `lib/` (the query options use `SubscriptionFilter`). The `organizationSubscriptions` key moved here with its hook. The admin dashboard refetches through the `["subscriptions"]` root constant. |
+| reports | 3 | 1 | 0 | 107 / 753 | | |
 <!-- phase4-rows -->
 
 ### 2.5 Deferred items
@@ -317,7 +318,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `products-list.tsx` | `features/members/components/membership-products/products-list.tsx` | Phase 3 | Q4: merged, two-way imports with members (plan: features/memberships) |
 | `profile-card.tsx` | `features/gym-setup/components/profile-card.tsx` | Phase 4 |  |
 | `remind-member-dialog.tsx` | `features/members/components/memberships/remind-member-dialog.tsx` | Phase 3 | Q4 (plan: features/memberships) |
-| `reports-view.tsx` | `features/reports/components/reports-view.tsx` |  |  |
+| `reports-view.tsx` | `features/reports/components/reports-view.tsx` | Phase 4 |  |
 | `select-plan-dialog.tsx` | `features/subscriptions/components/owner/select-plan-dialog.tsx` | Phase 4 |  |
 | `send-message-form.tsx` | `features/communications/components/owner/send-message-form.tsx` | Phase 4 |  |
 | `staff-dialog.tsx` | `features/staff/components/owner/staff-dialog.tsx` | Phase 4 |  |
@@ -615,7 +616,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `query-keys.ts` | `lib/api/query-key-roots.ts` | Phase 2 (roots created) | SPLIT: roots stay here, sub-keys to each feature's keys.ts |
 | `query-retry.test.ts` | unchanged |  |  |
 | `query-retry.ts` | unchanged |  |  |
-| `reports.ts` | `features/reports/api/reports.fetchers.ts` |  |  |
+| `reports.ts` | `features/reports/api/reports.fetchers.ts` | Phase 4 |  |
 | `retry-after.test.ts` | unchanged |  |  |
 | `retry-after.ts` | unchanged |  |  |
 | `roles.ts` | `features/access-control/api/roles.fetchers.ts` |  |  |
@@ -733,7 +734,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `plan.ts` | `features/subscriptions/types/plan.ts` | Phase 4 | Q7: SPLIT, PlanLimit stays in types/plan-limit.ts |
 | `platform-role.ts` | `features/access-control/types/platform-role.ts` |  |  |
 | `platform-settings.ts` | `features/platform-settings/types/platform-settings.ts` |  |  |
-| `reports.ts` | `features/reports/types/reports.ts` |  |  |
+| `reports.ts` | `features/reports/types/reports.ts` | Phase 4 |  |
 | `role.ts` | `features/access-control/types/role.ts` |  |  |
 | `saas-onboarding.ts` | `features/saas-onboarding/types/saas-onboarding.ts` |  |  |
 | `security-audit.ts` | `features/security-audit/types/security-audit.ts` |  |  |

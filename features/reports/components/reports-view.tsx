@@ -1,6 +1,5 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { memberCapabilities } from "@/lib/session/member-capabilities";
 import { DashboardCard, Kpi } from "@/components/layout/dashboard-card";
@@ -9,15 +8,14 @@ import { buttonVariants } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
 import { PERMISSIONS } from "@/constants/permissions";
 import { useCurrentUser } from "@/lib/session/use-current-user";
-import { getReports } from "@/lib/api/reports";
-import { queryKeys } from "@/lib/api/query-keys";
 import { formatCount, formatDateTime, formatDay } from "@/lib/format";
-import type { GymReports } from "@/types/reports";
+import type { GymReports } from "@/features/reports/types/reports";
+import { useReports } from "@/features/reports/api/reports.hooks";
 
 export function ReportsView() {
   const user = useCurrentUser();
   const canView = user.data ? memberCapabilities(user.data, PERMISSIONS.REPORTS).view : false;
-  const reports = useQuery({ queryKey: queryKeys.reports, queryFn: getReports, enabled: canView });
+  const reports = useReports(canView);
 
   if (!user.data || !canView) return null;
 

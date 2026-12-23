@@ -1,6 +1,6 @@
 "use client";
 
-import { ReportsView } from "@/components/owner/reports-view";
+import { ReportsView } from "@/features/reports";
 import { memberCapabilities } from "@/lib/session/member-capabilities";
 import { MembersGate } from "@/features/members";
 import { ForbiddenBlock } from "@/components/layout/page-states";
