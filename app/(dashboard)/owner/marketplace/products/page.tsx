@@ -1,7 +1,7 @@
 "use client";
 
 import { MarketplaceScreen } from "@/features/marketplace/shared";
-import { OwnerMarketplaceProducts } from "@/components/marketplace/owner-products";
+import { OwnerMarketplaceProducts } from "@/features/marketplace/catalog";
 import { PERMISSIONS } from "@/constants/permissions";
 
 export default function OwnerMarketplaceProductsPage() {

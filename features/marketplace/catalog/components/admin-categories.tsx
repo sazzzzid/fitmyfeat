@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import {
@@ -26,13 +26,17 @@ import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { createMarketplaceCategory, getMarketplaceCategories, updateMarketplaceCategory } from "@/lib/api/marketplace";
+import {
+  createMarketplaceCategory,
+  updateMarketplaceCategory,
+} from "@/features/marketplace/catalog/api/catalog.fetchers";
 import { queryKeys } from "@/lib/api/query-keys";
+import { useMarketplaceCategories } from "@/features/marketplace/catalog/api/catalog.hooks";
 
 const DEACTIVATE_NOTE = "Deactivating does not remove products already using that category.";
 
 export function AdminMarketplaceCategories() {
-  const categories = useQuery({ queryKey: queryKeys.marketplaceCategories, queryFn: getMarketplaceCategories });
+  const categories = useMarketplaceCategories();
 
   return (
     <>

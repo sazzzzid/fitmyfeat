@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -16,8 +16,13 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { createProductPolicy, getProductPolicies, updateProductPolicy, type ProductPolicy } from "@/lib/api/marketplace-catalog";
-import { queryKeys } from "@/lib/api/query-keys";
+import {
+  createProductPolicy,
+  updateProductPolicy,
+  type ProductPolicy,
+} from "@/features/marketplace/catalog/api/catalog.fetchers";
+import { catalogKeys } from "@/features/marketplace/catalog/api/catalog.keys";
+import { useProductPolicies } from "@/features/marketplace/catalog/api/catalog.hooks";
 
 const policySchema = z.object({
   kind: z.enum(["claim", "prohibited_word"]),
@@ -38,11 +43,11 @@ type PolicyValues = z.infer<typeof policySchema>;
 
 export function AdminProductPolicies() {
   const queryClient = useQueryClient();
-  const policies = useQuery({ queryKey: queryKeys.productPolicies, queryFn: getProductPolicies });
+  const policies = useProductPolicies();
   const [pending, setPending] = useState<ProductPolicy | null>(null);
 
   async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.productPolicies });
+    await queryClient.invalidateQueries({ queryKey: catalogKeys.productPolicies });
   }
 
   return (

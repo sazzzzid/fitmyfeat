@@ -1,6 +1,6 @@
 "use client";
 
-import { AdminMarketplaceCategories } from "@/components/marketplace/admin-categories";
+import { AdminMarketplaceCategories } from "@/features/marketplace/catalog";
 import { MarketplaceScreen } from "@/features/marketplace/shared";
 import { PERMISSIONS } from "@/constants/permissions";
 

@@ -1,17 +1,13 @@
 import type { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiClient } from "@/lib/api/client";
-import { createCatalogProduct, publishCatalogProduct, updateCatalogProduct } from "@/lib/api/marketplace-catalog";
-import {
-  createGymMarketplaceProduct,
-  publishGymMarketplaceProduct,
-  updateGymMarketplaceProduct,
-} from "@/lib/api/marketplace";
+import { createCatalogProduct, publishCatalogProduct, updateCatalogProduct } from "@/features/marketplace/catalog/api/catalog.fetchers";
 
 /**
  * Every request the owner product wrappers send, recorded at the adapter, after the client's
- * interceptors. `lib/api/marketplace.ts` had a second, unused copy of create, update and publish.
- * The duplicate merge removes that copy, and these requests must not change.
+ * interceptors. `lib/api/marketplace.ts` had a second, unused copy of create, update and publish
+ * (`createGymMarketplaceProduct`, `updateGymMarketplaceProduct`, `publishGymMarketplaceProduct`).
+ * The duplicate merge (Phase 6) removed that copy, and these requests must not change.
  */
 interface Recorded {
   method: string | undefined;
@@ -93,7 +89,85 @@ async function sendWith(wrappers: {
 }
 
 const KEPT = { create: createCatalogProduct, update: updateCatalogProduct, publish: publishCatalogProduct };
-const DUPLICATE = { create: createGymMarketplaceProduct, update: updateGymMarketplaceProduct, publish: publishGymMarketplaceProduct };
+/**
+ * What the removed duplicates sent for the same calls, recorded at commit 3eb7e72 before the merge,
+ * with the CSRF header off and on.
+ */
+const SENT_BY_REMOVED_DUPLICATES = {
+  "off": [
+    {
+      "method": "post",
+      "url": "http://localhost:3000/gym-marketplace/products",
+      "params": undefined,
+      "body": "{\"name\":\"Whey\",\"categoryId\":\"c1\"}",
+      "headers": {
+        "Accept": "application/json, text/plain, */*",
+        "Content-Type": "application/json"
+      },
+      "withCredentials": true
+    },
+    {
+      "method": "patch",
+      "url": "http://localhost:3000/gym-marketplace/products/p1",
+      "params": undefined,
+      "body": "{\"name\":\"Whey 2\",\"categoryId\":\"c2\"}",
+      "headers": {
+        "Accept": "application/json, text/plain, */*",
+        "Content-Type": "application/json"
+      },
+      "withCredentials": true
+    },
+    {
+      "method": "post",
+      "url": "http://localhost:3000/gym-marketplace/products/p1/publish",
+      "params": undefined,
+      "body": undefined,
+      "headers": {
+        "Accept": "application/json, text/plain, */*",
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "withCredentials": true
+    }
+  ],
+  "on": [
+    {
+      "method": "post",
+      "url": "http://localhost:3000/gym-marketplace/products",
+      "params": undefined,
+      "body": "{\"name\":\"Whey\",\"categoryId\":\"c1\"}",
+      "headers": {
+        "Accept": "application/json, text/plain, */*",
+        "Content-Type": "application/json",
+        "X-Requested-With": "fitmyfeat"
+      },
+      "withCredentials": true
+    },
+    {
+      "method": "patch",
+      "url": "http://localhost:3000/gym-marketplace/products/p1",
+      "params": undefined,
+      "body": "{\"name\":\"Whey 2\",\"categoryId\":\"c2\"}",
+      "headers": {
+        "Accept": "application/json, text/plain, */*",
+        "Content-Type": "application/json",
+        "X-Requested-With": "fitmyfeat"
+      },
+      "withCredentials": true
+    },
+    {
+      "method": "post",
+      "url": "http://localhost:3000/gym-marketplace/products/p1/publish",
+      "params": undefined,
+      "body": undefined,
+      "headers": {
+        "Accept": "application/json, text/plain, */*",
+        "Content-Type": "application/x-www-form-urlencoded",
+        "X-Requested-With": "fitmyfeat"
+      },
+      "withCredentials": true
+    }
+  ]
+};
 
 describe("owner product requests", () => {
   it("the catalog wrappers send these requests", async () => {
@@ -110,9 +184,9 @@ describe("owner product requests", () => {
     ]);
   });
 
-  it("the duplicate wrappers send exactly the same requests", async () => {
-    expect(await sendWith(DUPLICATE)).toEqual(await sendWith(KEPT));
+  it("the catalog wrappers send exactly what the removed duplicates sent", async () => {
+    expect(await sendWith(KEPT)).toEqual(SENT_BY_REMOVED_DUPLICATES.off);
     vi.stubEnv("NEXT_PUBLIC_SEND_CSRF_HEADER", "true");
-    expect(await sendWith(DUPLICATE)).toEqual(await sendWith(KEPT));
+    expect(await sendWith(KEPT)).toEqual(SENT_BY_REMOVED_DUPLICATES.on);
   });
 });

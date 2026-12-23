@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api/client";
-import type { CatalogWrite } from "@/components/marketplace/catalog-form";
+import type { CatalogWrite } from "@/features/marketplace/catalog";
 import type {
   MarketplaceCancellation,
   MarketplaceComplaint,

@@ -3,8 +3,14 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
-import { CatalogEditor } from "@/components/marketplace/catalog-editor";
-import { catalogWrite, emptyCatalogForm } from "@/components/marketplace/catalog-form";
+import {
+  CatalogEditor,
+  catalogWrite,
+  emptyCatalogForm,
+  catalogKeys,
+  useGymMarketplaceCategories,
+  useGymMarketplaceProducts,
+} from "@/features/marketplace/catalog";
 import { PrivateBlobImage, formatMarketplaceTime } from "@/features/marketplace/shared";
 import { ReasonDialog } from "@/components/marketplace/reason-dialog";
 import { ChoiceSelect } from "@/components/layout/choice-select";
@@ -17,7 +23,6 @@ import { toast } from "@/components/ui/toast";
 import { ROUTES } from "@/constants/routes";
 import { optimizeImage } from "@/lib/images/optimize";
 import { getErrorMessage } from "@/lib/api/client";
-import { getGymMarketplaceCategories, getGymMarketplaceProducts } from "@/lib/api/marketplace";
 import {
   addProductRequestNote,
   createProductFromRequest,
@@ -48,8 +53,8 @@ export function ProductRequestDetail({ requestId }: { requestId: string }) {
     queryFn: () => getProductRequest(requestId),
     enabled: requestId.length > 0,
   });
-  const products = useQuery({ queryKey: queryKeys.gymMarketplaceProducts, queryFn: getGymMarketplaceProducts });
-  const categories = useQuery({ queryKey: queryKeys.gymMarketplaceCategories, queryFn: getGymMarketplaceCategories });
+  const products = useGymMarketplaceProducts();
+  const categories = useGymMarketplaceCategories();
   const seller = useSellerProfile();
   const sellerLicense = seller.data?.fssaiLicense ?? null;
   const [status, setStatus] = useState("");
@@ -65,7 +70,7 @@ export function ProductRequestDetail({ requestId }: { requestId: string }) {
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: queryKeys.productRequest(requestId) });
     await queryClient.invalidateQueries({ queryKey: ["gym-marketplace", "product-requests"] });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.gymMarketplaceProducts });
+    await queryClient.invalidateQueries({ queryKey: catalogKeys.gymMarketplaceProducts });
   }
 
   if (requestId.length === 0) {

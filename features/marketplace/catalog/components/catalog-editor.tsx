@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { catalogFormSchema, type CatalogFormValues } from "@/components/marketplace/catalog-form";
+import { catalogFormSchema, type CatalogFormValues } from "@/features/marketplace/catalog/components/catalog-form";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { getErrorMessage } from "@/lib/api/client";
-import { ADD_STOCK_FIRST_MESSAGE, selectableCategories } from "@/lib/marketplace/catalog";
+import { ADD_STOCK_FIRST_MESSAGE, selectableCategories } from "@/features/marketplace/catalog/lib/catalog";
 import {
   expiryFromLocal,
   expiryWarning,

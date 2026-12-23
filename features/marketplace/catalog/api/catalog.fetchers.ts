@@ -1,5 +1,11 @@
 import { apiClient } from "@/lib/api/client";
-import type { MarketplaceProduct, MarketplaceProductStatus } from "@/features/marketplace/shared";
+import type {
+  MarketplaceCategory,
+  MarketplaceCategoryList,
+  MarketplaceProduct,
+  MarketplaceProductList,
+  MarketplaceProductStatus,
+} from "@/features/marketplace/shared";
 
 export interface ProductImageUpload {
   id: string;
@@ -150,5 +156,33 @@ export async function updateProductPolicy(policyId: string, body: { isActive: bo
 
 export async function getProductReports(): Promise<{ reports: ProductReport[] }> {
   const response = await apiClient.get<{ reports: ProductReport[] }>("/marketplace/product-reports");
+  return response.data;
+}
+
+export async function getMarketplaceCategories(): Promise<MarketplaceCategoryList> {
+  const response = await apiClient.get<MarketplaceCategoryList>("/marketplace/categories");
+  return response.data;
+}
+
+export async function createMarketplaceCategory(name: string): Promise<MarketplaceCategory> {
+  const response = await apiClient.post<MarketplaceCategory>("/marketplace/categories", { name });
+  return response.data;
+}
+
+export async function updateMarketplaceCategory(
+  categoryId: string,
+  body: { name?: string; isActive?: boolean; requiresApproval?: boolean; restricted?: boolean },
+): Promise<MarketplaceCategory> {
+  const response = await apiClient.patch<MarketplaceCategory>(`/marketplace/categories/${categoryId}`, body);
+  return response.data;
+}
+
+export async function getGymMarketplaceCategories(): Promise<MarketplaceCategoryList> {
+  const response = await apiClient.get<MarketplaceCategoryList>("/gym-marketplace/categories");
+  return response.data;
+}
+
+export async function getGymMarketplaceProducts(): Promise<MarketplaceProductList> {
+  const response = await apiClient.get<MarketplaceProductList>("/gym-marketplace/products");
   return response.data;
 }

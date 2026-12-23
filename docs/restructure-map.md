@@ -169,6 +169,7 @@ Nothing.
 | marketplace/seller | 7 | 5 (into 2 hooks; 3 in catalog, support and reservations screens) | 0 | 108 / 756 | The seller fetchers also hold the reservation QR and payment-proof image fetchers. Until the `PrivateBlobImage` switch (support commit), the index exports those three image fetchers for the payment screens. The profile writes are hand-written handlers (follow-up). |
 | marketplace/inventory | 5 | 4 (into 2 hooks; 2 in catalog and reservations screens) | 0 | 108 / 756 | Five handlers in other sub-features refresh the inventory key, so the index exports `inventoryKeys` (handler follow-up). UPI flow: in `payment-detail` and `counter-desk` one invalidation each now reads `inventoryKeys.inventory`. The value and its position in the sequence are unchanged. |
 | marketplace/activity | 7 | 4 (into 4 hooks) | 0 | 108 / 756 | The audit and notification hooks take the owner/admin `scope` and pick key and fetcher as the screens did. The notification read is a hand-written handler (follow-up). |
+| marketplace/catalog | 11 (with the request test) | 9 (into 6 hooks; 3 in support and reservations screens) | 0 | 108 / 756 | **Duplicate merge.** `createGymMarketplaceProduct`, `updateGymMarketplaceProduct` and `publishGymMarketplaceProduct` (no callers) were deleted from `lib/api/marketplace.ts`. The category and gym product/category fetchers moved from there into `catalog.fetchers.ts`. The request test moved with the fetchers. Its first two cases are unchanged and pass. The third now compares the kept wrappers with the requests the duplicates sent at `3eb7e72`, recorded as a literal: identical, with the CSRF header off and on. Endpoint check (5.3): 409 calls with 3 repeated method+path pairs before, 406 calls with 0 repeated after (111 distinct marketplace endpoints, each wrapped once). The catalog writes are hand-written handlers (follow-up). |
 <!-- phase6-rows -->
 
 ### 2.5 Deferred items
@@ -496,20 +497,20 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `addon-form.ts` | `features/marketplace/addon/components/addon-form.ts` |  |  |
 | `addon-summary.tsx` | `features/marketplace/addon/components/addon-summary.tsx` |  |  |
 | `admin-addon-catalog.tsx` | `features/marketplace/addon/components/admin-addon-catalog.tsx` |  |  |
-| `admin-categories.tsx` | `features/marketplace/catalog/components/admin-categories.tsx` |  |  |
+| `admin-categories.tsx` | `features/marketplace/catalog/components/admin-categories.tsx` | Phase 6 |  |
 | `admin-complaints.tsx` | `features/marketplace/support/components/admin-complaints.tsx` |  |  |
 | `admin-gym-addon.tsx` | `features/marketplace/addon/components/admin-gym-addon.tsx` |  |  |
 | `admin-gyms.tsx` | `features/marketplace/admin/components/admin-gyms.tsx` |  |  |
 | `admin-history.tsx` | `features/marketplace/admin/components/admin-history.tsx` |  |  |
 | `admin-payment-reviews.tsx` | `features/marketplace/payments/components/admin-payment-reviews.tsx` |  |  |
-| `admin-policies.tsx` | `features/marketplace/catalog/components/admin-policies.tsx` |  |  |
-| `admin-products.tsx` | `features/marketplace/catalog/components/admin-products.tsx` |  |  |
+| `admin-policies.tsx` | `features/marketplace/catalog/components/admin-policies.tsx` | Phase 6 |  |
+| `admin-products.tsx` | `features/marketplace/catalog/components/admin-products.tsx` | Phase 6 |  |
 | `admin-settings.tsx` | `features/marketplace/admin/components/admin-settings.tsx` |  |  |
 | `cancellation-detail.tsx` | `features/marketplace/support/components/cancellation-detail.tsx` |  |  |
 | `cancellations.tsx` | `features/marketplace/support/components/cancellations.tsx` |  |  |
-| `catalog-editor.tsx` | `features/marketplace/catalog/components/catalog-editor.tsx` |  |  |
-| `catalog-form.test.ts` | `features/marketplace/catalog/components/catalog-form.test.ts` |  |  |
-| `catalog-form.ts` | `features/marketplace/catalog/components/catalog-form.ts` |  |  |
+| `catalog-editor.tsx` | `features/marketplace/catalog/components/catalog-editor.tsx` | Phase 6 |  |
+| `catalog-form.test.ts` | `features/marketplace/catalog/components/catalog-form.test.ts` | Phase 6 |  |
+| `catalog-form.ts` | `features/marketplace/catalog/components/catalog-form.ts` | Phase 6 |  |
 | `complaint-clocks.tsx` | `features/marketplace/support/components/complaint-clocks.tsx` |  |  |
 | `complaints.tsx` | `features/marketplace/support/components/complaints.tsx` |  |  |
 | `counter-desk.tsx` | `features/marketplace/pickups/components/counter-desk.tsx` |  |  |
@@ -523,7 +524,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `marketplace-report.tsx` | `features/marketplace/activity/components/marketplace-report.tsx` | Phase 6 |  |
 | `marketplace-screen.tsx` | `features/marketplace/shared/components/marketplace-screen.tsx` | Phase 6 |  |
 | `owner-addon.tsx` | `features/marketplace/addon/components/owner-addon.tsx` |  |  |
-| `owner-products.tsx` | `features/marketplace/catalog/components/owner-products.tsx` |  |  |
+| `owner-products.tsx` | `features/marketplace/catalog/components/owner-products.tsx` | Phase 6 |  |
 | `owner-status.tsx` | `features/marketplace/shared/components/owner-status.tsx` | Phase 6 |  |
 | `owner-upi-screen.tsx` | `features/marketplace/payments/components/owner-upi-screen.tsx` |  |  |
 | `payment-detail.tsx` | `features/marketplace/payments/components/payment-detail.tsx` |  |  |
@@ -634,7 +635,7 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `marketing.ts` | `features/marketing/api/marketing.fetchers.ts` | Phase 4 |  |
 | `marketplace-activity.ts` | `features/marketplace/activity/api/activity.fetchers.ts` | Phase 6 |  |
 | `marketplace-addon.ts` | `features/marketplace/addon/api/addon.fetchers.ts` |  |  |
-| `marketplace-catalog.ts` | `features/marketplace/catalog/api/catalog.fetchers.ts` |  |  |
+| `marketplace-catalog.ts` | `features/marketplace/catalog/api/catalog.fetchers.ts` | Phase 6 |  |
 | `marketplace-inventory.ts` | `features/marketplace/inventory/api/inventory.fetchers.ts` | Phase 6 |  |
 | `marketplace-payments.ts` | `features/marketplace/payments/api/payments.fetchers.ts` |  |  |
 | `marketplace-pickups.ts` | `features/marketplace/pickups/api/pickups.fetchers.ts` |  |  |
@@ -702,8 +703,8 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `activity.ts` | `features/marketplace/activity/lib/activity.ts` | Phase 6 |  |
 | `addon.test.ts` | `features/marketplace/addon/lib/addon.test.ts` |  |  |
 | `addon.ts` | `features/marketplace/addon/lib/addon.ts` |  |  |
-| `catalog.test.ts` | `features/marketplace/catalog/lib/catalog.test.ts` |  |  |
-| `catalog.ts` | `features/marketplace/catalog/lib/catalog.ts` |  |  |
+| `catalog.test.ts` | `features/marketplace/catalog/lib/catalog.test.ts` | Phase 6 |  |
+| `catalog.ts` | `features/marketplace/catalog/lib/catalog.ts` | Phase 6 |  |
 | `compliance.test.ts` | `features/marketplace/shared/lib/compliance.test.ts` | Phase 6 |  |
 | `compliance.ts` | `features/marketplace/shared/lib/compliance.ts` | Phase 6 |  |
 | `counter.test.ts` | `features/marketplace/pickups/lib/counter.test.ts` |  |  |

@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { ReasonDialog } from "@/components/marketplace/reason-dialog";
 import { ChoiceSelect } from "@/components/layout/choice-select";
@@ -12,16 +12,15 @@ import { toast } from "@/components/ui/toast";
 import { formatPaise } from "@/lib/format";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
 import {
-  getAdminCatalogProducts,
-  getProductReports,
   reportAdminCatalogProduct,
   requestCatalogDocuments,
   reviewAdminCatalogProduct,
   type AdminCatalogProduct,
-} from "@/lib/api/marketplace-catalog";
-import { queryKeys } from "@/lib/api/query-keys";
-import { adminCatalogRow, type AdminCatalogReview } from "@/lib/marketplace/catalog";
+} from "@/features/marketplace/catalog/api/catalog.fetchers";
+import { catalogKeys } from "@/features/marketplace/catalog/api/catalog.keys";
+import { adminCatalogRow, type AdminCatalogReview } from "@/features/marketplace/catalog/lib/catalog";
 import { formatMarketplaceTime, marketplaceWords, type MarketplaceProductStatus } from "@/features/marketplace/shared";
+import { useAdminCatalogProducts, useProductReports } from "@/features/marketplace/catalog/api/catalog.hooks";
 
 const STATUSES: MarketplaceProductStatus[] = [
   "draft",
@@ -39,17 +38,14 @@ type ReviewAction = AdminCatalogReview;
 export function AdminCatalogProducts() {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState("");
-  const products = useQuery({
-    queryKey: queryKeys.adminCatalogProducts(status),
-    queryFn: () => getAdminCatalogProducts(status),
-  });
-  const reports = useQuery({ queryKey: queryKeys.productReports, queryFn: getProductReports });
+  const products = useAdminCatalogProducts(status);
+  const reports = useProductReports();
   const [request, setRequest] = useState<{ product: AdminCatalogProduct; action: ReviewAction } | null>(null);
   const [sent, setSent] = useState<string | null>(null);
 
   async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.adminCatalogProducts(status) });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.productReports });
+    await queryClient.invalidateQueries({ queryKey: catalogKeys.adminCatalogProducts(status) });
+    await queryClient.invalidateQueries({ queryKey: catalogKeys.productReports });
   }
 
   return (

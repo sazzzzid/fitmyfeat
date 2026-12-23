@@ -1,10 +1,10 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { paiseToRupees, formatDateTime, formatPaise } from "@/lib/format";
-import { CatalogEditor, type CatalogStock } from "@/components/marketplace/catalog-editor";
-import { catalogPatch, catalogWrite, changedReviewField, emptyCatalogForm, type CatalogFormValues } from "@/components/marketplace/catalog-form";
+import { CatalogEditor, type CatalogStock } from "@/features/marketplace/catalog/components/catalog-editor";
+import { catalogPatch, catalogWrite, changedReviewField, emptyCatalogForm, type CatalogFormValues } from "@/features/marketplace/catalog/components/catalog-form";
 import {
   RestrictionList,
   marketplaceSharedKeys,
@@ -27,7 +27,6 @@ import { toast } from "@/components/ui/toast";
 import { API_MESSAGES } from "@/constants/api-messages";
 import { optimizeImage } from "@/lib/images/optimize";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
-import { getGymMarketplaceCategories, getGymMarketplaceProducts } from "@/lib/api/marketplace";
 import {
   archiveCatalogProduct,
   pauseCatalogProduct,
@@ -38,9 +37,8 @@ import {
   uploadCatalogImage,
   createCatalogProduct,
   type ProductImageUpload,
-} from "@/lib/api/marketplace-catalog";
-import { queryKeys } from "@/lib/api/query-keys";
-import { ARCHIVE_MESSAGE, REVIEW_AGAIN_MESSAGE, catalogActions, catalogStatusNote, needsReviewAgain, outOfStockWithNoUnits, ownerCatalogRow } from "@/lib/marketplace/catalog";
+} from "@/features/marketplace/catalog/api/catalog.fetchers";
+import { ARCHIVE_MESSAGE, REVIEW_AGAIN_MESSAGE, catalogActions, catalogStatusNote, needsReviewAgain, outOfStockWithNoUnits, ownerCatalogRow } from "@/features/marketplace/catalog/lib/catalog";
 import {
   branchStockTotal,
   stockedPerBranch,
@@ -49,18 +47,15 @@ import {
 } from "@/features/marketplace/inventory";
 import { marketplaceBranchStockPath } from "@/constants/routes";
 import { marketplaceImageError, readMarketplaceImage, useSellerProfile } from "@/features/marketplace/seller";
+import { useGymMarketplaceCategories, useGymMarketplaceProducts } from "@/features/marketplace/catalog/api/catalog.hooks";
 
 export function OwnerMarketplaceProducts() {
   const queryClient = useQueryClient();
   const status = useGymMarketplace();
-  const products = useQuery({ queryKey: queryKeys.gymMarketplaceProducts, queryFn: getGymMarketplaceProducts });
+  const products = useGymMarketplaceProducts();
   const inventory = useInventory();
   const allowed = status.data?.productManagementAllowed === true;
-  const categories = useQuery({
-    queryKey: queryKeys.gymMarketplaceCategories,
-    queryFn: getGymMarketplaceCategories,
-    enabled: status.isSuccess,
-  });
+  const categories = useGymMarketplaceCategories(status.isSuccess);
   const seller = useSellerProfile(status.isSuccess);
   const sellerLicense = seller.data?.fssaiLicense ?? null;
 

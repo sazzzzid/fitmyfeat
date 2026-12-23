@@ -18,11 +18,7 @@ import { ROUTES, marketplacePaymentPath, marketplacePickupPath } from "@/constan
 import { usePermissions } from "@/lib/session/use-permissions";
 import { formatPaise } from "@/lib/format";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
-import {
-  cancelGymMarketplaceReservation,
-  getGymMarketplaceProducts,
-  getGymMarketplaceReservations,
-} from "@/lib/api/marketplace";
+import { cancelGymMarketplaceReservation, getGymMarketplaceReservations } from "@/lib/api/marketplace";
 import {
   createMemberReservation,
   getGymReservation,
@@ -60,12 +56,13 @@ import {
 } from "@/features/marketplace/shared";
 import { useOptionalGymConfiguration } from "@/features/gym-setup";
 import { useSellerProfile } from "@/features/marketplace/seller";
+import { useGymMarketplaceProducts } from "@/features/marketplace/catalog";
 
 export function ProductReservations() {
   const { can } = usePermissions();
   const queryClient = useQueryClient();
   const status = useGymMarketplace();
-  const products = useQuery({ queryKey: queryKeys.gymMarketplaceProducts, queryFn: getGymMarketplaceProducts });
+  const products = useGymMarketplaceProducts();
   const inventory = useInventory();
   const members = useReservationMembers();
   const reservations = useQuery({ queryKey: queryKeys.gymMarketplaceReservations, queryFn: getGymMarketplaceReservations });

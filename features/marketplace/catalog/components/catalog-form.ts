@@ -7,7 +7,7 @@ import {
   type MarketplaceProduct,
   type ProductVariant,
 } from "@/features/marketplace/shared";
-import { priceRuleError, sameVariants, skuError, variantError } from "@/lib/marketplace/catalog";
+import { priceRuleError, sameVariants, skuError, variantError } from "@/features/marketplace/catalog/lib/catalog";
 
 const RUPEES = /^\d+(\.\d{1,2})?$/;
 const WHOLE = /^\d+$/;

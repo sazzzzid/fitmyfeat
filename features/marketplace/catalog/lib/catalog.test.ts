@@ -9,7 +9,7 @@ import {
   selectableCategories,
   skuError,
   variantError,
-} from "@/lib/marketplace/catalog";
+} from "@/features/marketplace/catalog/lib/catalog";
 import type { MarketplaceCategory } from "@/features/marketplace/shared";
 
 function category(overrides: Partial<MarketplaceCategory> = {}): MarketplaceCategory {

@@ -3,11 +3,7 @@ import type {
   GymMarketplaceAction,
   GymEligibilityDetail,
   GymEligibilityList,
-  MarketplaceCategory,
-  MarketplaceCategoryList,
   MarketplaceHistory,
-  MarketplaceProduct,
-  MarketplaceProductList,
   MarketplaceReservation,
   MarketplaceReservationList,
   MarketplaceSettings,
@@ -50,52 +46,6 @@ export async function getMarketplaceHistory(gymId: string): Promise<MarketplaceH
   const response = await apiClient.get<MarketplaceHistory>("/marketplace/history", {
     params: gymId.length > 0 ? { gymId } : {},
   });
-  return response.data;
-}
-
-export async function getMarketplaceCategories(): Promise<MarketplaceCategoryList> {
-  const response = await apiClient.get<MarketplaceCategoryList>("/marketplace/categories");
-  return response.data;
-}
-
-export async function createMarketplaceCategory(name: string): Promise<MarketplaceCategory> {
-  const response = await apiClient.post<MarketplaceCategory>("/marketplace/categories", { name });
-  return response.data;
-}
-
-export async function updateMarketplaceCategory(
-  categoryId: string,
-  body: { name?: string; isActive?: boolean; requiresApproval?: boolean; restricted?: boolean },
-): Promise<MarketplaceCategory> {
-  const response = await apiClient.patch<MarketplaceCategory>(`/marketplace/categories/${categoryId}`, body);
-  return response.data;
-}
-
-export async function getGymMarketplaceCategories(): Promise<MarketplaceCategoryList> {
-  const response = await apiClient.get<MarketplaceCategoryList>("/gym-marketplace/categories");
-  return response.data;
-}
-
-export async function getGymMarketplaceProducts(): Promise<MarketplaceProductList> {
-  const response = await apiClient.get<MarketplaceProductList>("/gym-marketplace/products");
-  return response.data;
-}
-
-export async function createGymMarketplaceProduct(body: { name: string; categoryId: string }): Promise<MarketplaceProduct> {
-  const response = await apiClient.post<MarketplaceProduct>("/gym-marketplace/products", body);
-  return response.data;
-}
-
-export async function updateGymMarketplaceProduct(
-  productId: string,
-  body: { name?: string; categoryId?: string },
-): Promise<MarketplaceProduct> {
-  const response = await apiClient.patch<MarketplaceProduct>(`/gym-marketplace/products/${productId}`, body);
-  return response.data;
-}
-
-export async function publishGymMarketplaceProduct(productId: string): Promise<MarketplaceProduct> {
-  const response = await apiClient.post<MarketplaceProduct>(`/gym-marketplace/products/${productId}/publish`);
   return response.data;
 }
 
