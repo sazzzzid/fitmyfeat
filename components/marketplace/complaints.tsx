@@ -16,7 +16,7 @@ import { getGymMarketplaceReservations } from "@/lib/api/marketplace";
 import { addComplaintNote, createComplaint, getComplaints, uploadComplaintImage } from "@/lib/api/marketplace-support";
 import { queryKeys } from "@/lib/api/query-keys";
 import { useReservationMembers } from "@/features/members";
-import { formatMarketplaceTime } from "@/lib/marketplace/rules";
+import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import { reservingMembers } from "@/lib/marketplace/reservation-flow";
 import {
   COMPLAINT_CATEGORIES,

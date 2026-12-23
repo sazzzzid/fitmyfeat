@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { textLengthError } from "@/components/marketplace/marketplace-form";
-import { fssaiLicenseError, normalizeFssaiLicense } from "@/lib/marketplace/compliance";
+import { textLengthError, fssaiLicenseError, normalizeFssaiLicense } from "@/features/marketplace/shared";
 import { contactNumberError, upiIdError } from "@/lib/marketplace/seller";
 import type { SellerProfile, SellerProfileBody } from "@/types/marketplace-seller";
 

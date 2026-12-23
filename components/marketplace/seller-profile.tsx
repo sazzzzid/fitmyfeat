@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
-import { PrivateImage } from "@/components/marketplace/private-image";
+import { PrivateImage } from "@/features/marketplace/shared";
 import {
   sellerFormValues,
   sellerProfileBody,

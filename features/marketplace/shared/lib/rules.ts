@@ -4,7 +4,7 @@ import type {
   MarketplaceProduct,
   MarketplaceReservation,
   MarketplaceReservationStatus,
-} from "@/types/marketplace";
+} from "@/features/marketplace/shared/types/marketplace";
 
 export const GYM_ACTIONS = [
   {

@@ -4,7 +4,20 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { ReasonDialog } from "@/components/marketplace/reason-dialog";
-import { RestrictionList } from "@/components/marketplace/restrictions";
+import {
+  RestrictionList,
+  EMPTY_GYM_FILTERS,
+  GYM_ACTIONS,
+  filterGyms,
+  gymFiltersActive,
+  gymListName,
+  gymSummary,
+  marketplaceWords,
+  primaryGymAction,
+  type GymListFilters,
+  type GymMarketplaceAction,
+  type GymEligibility,
+} from "@/features/marketplace/shared";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { StatusText, type StatusTone } from "@/components/layout/status-text";
@@ -27,20 +40,7 @@ import { marketplaceGymAddonPath } from "@/constants/routes";
 import { getErrorMessage } from "@/lib/api/client";
 import { getMarketplaceGym, getMarketplaceGyms, updateGymMarketplace } from "@/lib/api/marketplace";
 import { queryKeys } from "@/lib/api/query-keys";
-import {
-  EMPTY_GYM_FILTERS,
-  GYM_ACTIONS,
-  filterGyms,
-  gymFiltersActive,
-  gymListName,
-  gymSummary,
-  marketplaceWords,
-  primaryGymAction,
-  type GymListFilters,
-  type GymMarketplaceAction,
-} from "@/lib/marketplace/rules";
 import { cn } from "@/lib/utils";
-import type { GymEligibility } from "@/types/marketplace";
 
 const ACCESS_FILTERS = [
   { value: "all", label: "Any access" },

@@ -1,6 +1,6 @@
 import { formatPaise } from "@/lib/format";
 import { memberContactText } from "@/features/members";
-import { formatMarketplaceTime } from "@/lib/marketplace/rules";
+import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import {
   collectedByLabel,
   counterKindLabel,

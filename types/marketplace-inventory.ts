@@ -1,4 +1,4 @@
-import type { MarketplaceProductStatus } from "@/types/marketplace";
+import type { MarketplaceProductStatus } from "@/features/marketplace/shared";
 
 export type InventoryMovementAction =
   | "purchase"

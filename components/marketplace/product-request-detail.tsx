@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { CatalogEditor } from "@/components/marketplace/catalog-editor";
 import { catalogWrite, emptyCatalogForm } from "@/components/marketplace/catalog-form";
-import { PrivateBlobImage } from "@/components/marketplace/private-image";
+import { PrivateBlobImage, formatMarketplaceTime } from "@/features/marketplace/shared";
 import { ReasonDialog } from "@/components/marketplace/reason-dialog";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { FormField } from "@/components/layout/form-field";
@@ -31,7 +31,6 @@ import {
 } from "@/lib/api/marketplace-support";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatPaise } from "@/lib/format";
-import { formatMarketplaceTime } from "@/lib/marketplace/rules";
 import {
   canLinkRequestProduct,
   MAX_SUPPORT_IMAGES,

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { paiseToRupees, rupeesToPaise } from "@/lib/format";
-import { textLengthError } from "@/components/marketplace/marketplace-form";
+import { textLengthError } from "@/features/marketplace/shared";
 import type { MarketplaceAddonCatalog, UpdateMarketplaceAddonBody } from "@/types/marketplace-addon";
 
 const RUPEES = /^\d+(\.\d{1,2})?$/;

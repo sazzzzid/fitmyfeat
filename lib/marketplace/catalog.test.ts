@@ -10,7 +10,7 @@ import {
   skuError,
   variantError,
 } from "@/lib/marketplace/catalog";
-import type { MarketplaceCategory } from "@/types/marketplace";
+import type { MarketplaceCategory } from "@/features/marketplace/shared";
 
 function category(overrides: Partial<MarketplaceCategory> = {}): MarketplaceCategory {
   return { id: "cat-1", name: "Shirts", isActive: true, requiresApproval: false, restricted: false, createdAt: "2026-01-01T00:00:00.000Z", ...overrides };

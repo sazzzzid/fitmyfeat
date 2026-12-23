@@ -8,7 +8,7 @@ import { getErrorMessage } from "@/lib/api/client";
 import { getPaymentVerifications } from "@/lib/api/marketplace-payments";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatPaise } from "@/lib/format";
-import { formatMarketplaceTime } from "@/lib/marketplace/rules";
+import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import { paymentWarnings } from "@/lib/marketplace/manual-upi";
 import { reservationStatusLabel } from "@/lib/marketplace/reservation-flow";
 import type { PaymentQueueItem } from "@/types/marketplace-payment";

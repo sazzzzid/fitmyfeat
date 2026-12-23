@@ -1,7 +1,7 @@
 "use client";
 
 import { AdminMarketplaceSettings } from "@/components/marketplace/admin-settings";
-import { MarketplaceScreen } from "@/components/marketplace/marketplace-screen";
+import { MarketplaceScreen } from "@/features/marketplace/shared";
 import { PERMISSIONS } from "@/constants/permissions";
 
 export default function AdminMarketplaceSettingsPage() {

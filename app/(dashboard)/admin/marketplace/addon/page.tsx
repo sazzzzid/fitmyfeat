@@ -1,7 +1,7 @@
 "use client";
 
 import { AdminAddonCatalog } from "@/components/marketplace/admin-addon-catalog";
-import { MarketplaceScreen } from "@/components/marketplace/marketplace-screen";
+import { MarketplaceScreen } from "@/features/marketplace/shared";
 import { PERMISSIONS } from "@/constants/permissions";
 
 export default function AdminMarketplaceAddonPage() {

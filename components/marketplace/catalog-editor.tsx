@@ -14,9 +14,13 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { getErrorMessage } from "@/lib/api/client";
 import { ADD_STOCK_FIRST_MESSAGE, selectableCategories } from "@/lib/marketplace/catalog";
-import { expiryFromLocal, expiryWarning } from "@/lib/marketplace/compliance";
+import {
+  expiryFromLocal,
+  expiryWarning,
+  type MarketplaceCategory,
+  type ProductVariant,
+} from "@/features/marketplace/shared";
 import { BELOW_RESERVED_MESSAGE, NEGATIVE_STOCK_MESSAGE, productStockError } from "@/lib/marketplace/inventory";
-import type { MarketplaceCategory, ProductVariant } from "@/types/marketplace";
 
 /** Stock shown on the edit form. Without it the form leaves stock alone. */
 export interface CatalogStock {

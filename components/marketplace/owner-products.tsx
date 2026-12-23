@@ -5,7 +5,18 @@ import { useEffect, useRef, useState } from "react";
 import { paiseToRupees, formatDateTime, formatPaise } from "@/lib/format";
 import { CatalogEditor, type CatalogStock } from "@/components/marketplace/catalog-editor";
 import { catalogPatch, catalogWrite, changedReviewField, emptyCatalogForm, type CatalogFormValues } from "@/components/marketplace/catalog-form";
-import { RestrictionList } from "@/components/marketplace/restrictions";
+import {
+  RestrictionList,
+  marketplaceSharedKeys,
+  expiryLocalInput,
+  expiryWarning,
+  foodListingIssue,
+  foodListingMessage,
+  marketplaceWords,
+  type MarketplaceCategory,
+  type MarketplaceProduct,
+  useGymMarketplace,
+} from "@/features/marketplace/shared";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { StatusText, type StatusTone } from "@/components/layout/status-text";
 import { Button } from "@/components/ui/button";
@@ -16,7 +27,7 @@ import { toast } from "@/components/ui/toast";
 import { API_MESSAGES } from "@/constants/api-messages";
 import { optimizeImage } from "@/lib/images/optimize";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
-import { getGymMarketplace, getGymMarketplaceCategories, getGymMarketplaceProducts } from "@/lib/api/marketplace";
+import { getGymMarketplaceCategories, getGymMarketplaceProducts } from "@/lib/api/marketplace";
 import {
   archiveCatalogProduct,
   pauseCatalogProduct,
@@ -34,15 +45,12 @@ import { queryKeys } from "@/lib/api/query-keys";
 import { ARCHIVE_MESSAGE, REVIEW_AGAIN_MESSAGE, catalogActions, catalogStatusNote, needsReviewAgain, outOfStockWithNoUnits, ownerCatalogRow } from "@/lib/marketplace/catalog";
 import { branchStockTotal, stockedPerBranch } from "@/lib/marketplace/inventory";
 import { marketplaceBranchStockPath } from "@/constants/routes";
-import { expiryLocalInput, expiryWarning, foodListingIssue, foodListingMessage } from "@/lib/marketplace/compliance";
 import { marketplaceImageError, readMarketplaceImage } from "@/lib/marketplace/seller";
-import { marketplaceWords } from "@/lib/marketplace/rules";
-import type { MarketplaceCategory, MarketplaceProduct } from "@/types/marketplace";
 import type { InventoryProduct } from "@/types/marketplace-inventory";
 
 export function OwnerMarketplaceProducts() {
   const queryClient = useQueryClient();
-  const status = useQuery({ queryKey: queryKeys.gymMarketplace, queryFn: getGymMarketplace });
+  const status = useGymMarketplace();
   const products = useQuery({ queryKey: queryKeys.gymMarketplaceProducts, queryFn: getGymMarketplaceProducts });
   const inventory = useQuery({ queryKey: queryKeys.inventory, queryFn: getInventory });
   const allowed = status.data?.productManagementAllowed === true;
@@ -60,7 +68,7 @@ export function OwnerMarketplaceProducts() {
   const sellerLicense = seller.data?.fssaiLicense ?? null;
 
   async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.gymMarketplace });
+    await queryClient.invalidateQueries({ queryKey: marketplaceSharedKeys.gymMarketplace });
   }
 
   if (status.isPending || products.isPending || (status.isSuccess && categories.isPending)) {

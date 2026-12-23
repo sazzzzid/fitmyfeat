@@ -1,4 +1,9 @@
-import type { MarketplaceCategory, MarketplaceProduct, MarketplaceProductStatus, ProductVariant } from "@/types/marketplace";
+import type {
+  MarketplaceCategory,
+  MarketplaceProduct,
+  MarketplaceProductStatus,
+  ProductVariant,
+} from "@/features/marketplace/shared";
 
 export const REVIEW_AGAIN_MESSAGE =
   "This edit needs review again. New reservations are paused until it is approved and published.";

@@ -15,6 +15,7 @@ import { formatPaise } from "@/lib/format";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
 import { getGymMarketplaceAddon, requestGymMarketplaceAddon, startGymMarketplaceAddonTrial } from "@/lib/api/marketplace-addon";
 import { queryKeys } from "@/lib/api/query-keys";
+import { marketplaceSharedKeys } from "@/features/marketplace/shared";
 import {
   ADDON_INTERVALS,
   canRequestAddon,
@@ -34,7 +35,7 @@ export function OwnerMarketplaceAddon() {
 
   async function apply(view: MarketplaceAddonView) {
     queryClient.setQueryData(queryKeys.gymMarketplaceAddon, view);
-    await queryClient.invalidateQueries({ queryKey: queryKeys.gymMarketplace });
+    await queryClient.invalidateQueries({ queryKey: marketplaceSharedKeys.gymMarketplace });
   }
 
   if (addon.isPending) {

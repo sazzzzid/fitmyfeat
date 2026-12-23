@@ -1,4 +1,4 @@
-import type { MarketplaceReservationStatus, ProductVariant } from "@/types/marketplace";
+import type { MarketplaceReservationStatus, ProductVariant } from "@/features/marketplace/shared";
 import type { Member } from "@/features/members";
 
 export const RESERVATION_TERMS =

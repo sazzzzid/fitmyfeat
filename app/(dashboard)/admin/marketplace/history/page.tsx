@@ -1,7 +1,7 @@
 "use client";
 
 import { AdminMarketplaceHistory } from "@/components/marketplace/admin-history";
-import { MarketplaceScreen } from "@/components/marketplace/marketplace-screen";
+import { MarketplaceScreen } from "@/features/marketplace/shared";
 import { PERMISSIONS } from "@/constants/permissions";
 
 export default function AdminMarketplaceHistoryPage() {

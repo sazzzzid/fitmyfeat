@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { AddonSummary } from "@/components/marketplace/addon-summary";
 import { complimentarySchema, type ComplimentaryValues } from "@/components/marketplace/addon-form";
-import { reasonSchema, type ReasonValues } from "@/components/marketplace/marketplace-form";
+import { reasonSchema, type ReasonValues, gymListName } from "@/features/marketplace/shared";
 import { ReasonDialog } from "@/components/marketplace/reason-dialog";
 import { ChoiceSelect } from "@/components/layout/choice-select";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
@@ -54,7 +54,6 @@ import {
   visibleAdminAddonActions,
   type AdminAddonAction,
 } from "@/lib/marketplace/addon";
-import { gymListName } from "@/lib/marketplace/rules";
 import type { AddonBillingInterval, MarketplaceAddonHistory, MarketplaceAddonView } from "@/types/marketplace-addon";
 
 const REVOKE_COPY = "This stops marketplace access. Existing reservations stay and can still be fulfilled.";

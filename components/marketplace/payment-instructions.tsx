@@ -1,6 +1,6 @@
 "use client";
 
-import { PrivateBlobImage } from "@/components/marketplace/private-image";
+import { PrivateBlobImage } from "@/features/marketplace/shared";
 import { getReservationUpiQr, getSellerQr } from "@/lib/api/marketplace-seller";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatPaise } from "@/lib/format";

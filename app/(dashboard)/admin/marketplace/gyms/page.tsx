@@ -1,7 +1,7 @@
 "use client";
 
 import { AdminMarketplaceGyms } from "@/components/marketplace/admin-gyms";
-import { MarketplaceScreen } from "@/components/marketplace/marketplace-screen";
+import { MarketplaceScreen } from "@/features/marketplace/shared";
 import { PERMISSIONS } from "@/constants/permissions";
 
 export default function AdminMarketplaceGymsPage() {

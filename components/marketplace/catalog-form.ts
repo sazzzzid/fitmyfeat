@@ -1,9 +1,13 @@
 import { z } from "zod";
 import { rupeesToPaise } from "@/lib/format";
-import { textLengthError } from "@/components/marketplace/marketplace-form";
+import {
+  textLengthError,
+  expiryFromLocal,
+  fssaiLicenseError,
+  type MarketplaceProduct,
+  type ProductVariant,
+} from "@/features/marketplace/shared";
 import { priceRuleError, sameVariants, skuError, variantError } from "@/lib/marketplace/catalog";
-import { expiryFromLocal, fssaiLicenseError } from "@/lib/marketplace/compliance";
-import type { MarketplaceProduct, ProductVariant } from "@/types/marketplace";
 
 const RUPEES = /^\d+(\.\d{1,2})?$/;
 const WHOLE = /^\d+$/;

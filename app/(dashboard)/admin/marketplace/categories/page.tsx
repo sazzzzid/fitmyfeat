@@ -1,7 +1,7 @@
 "use client";
 
 import { AdminMarketplaceCategories } from "@/components/marketplace/admin-categories";
-import { MarketplaceScreen } from "@/components/marketplace/marketplace-screen";
+import { MarketplaceScreen } from "@/features/marketplace/shared";
 import { PERMISSIONS } from "@/constants/permissions";
 
 export default function AdminMarketplaceCategoriesPage() {

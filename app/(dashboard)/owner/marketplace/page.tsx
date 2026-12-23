@@ -1,7 +1,6 @@
 "use client";
 
-import { MarketplaceScreen } from "@/components/marketplace/marketplace-screen";
-import { OwnerMarketplaceStatus } from "@/components/marketplace/owner-status";
+import { MarketplaceScreen, OwnerMarketplaceStatus } from "@/features/marketplace/shared";
 import { PERMISSIONS } from "@/constants/permissions";
 
 export default function OwnerMarketplacePage() {

@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { reasonSchema, type ReasonValues } from "@/components/marketplace/marketplace-form";
+import { reasonSchema, type ReasonValues } from "@/features/marketplace/shared";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

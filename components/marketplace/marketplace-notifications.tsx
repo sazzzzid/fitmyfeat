@@ -15,7 +15,7 @@ import {
 } from "@/lib/api/marketplace-activity";
 import { queryKeys } from "@/lib/api/query-keys";
 import { notificationDestination, notificationKindLabel } from "@/lib/marketplace/activity";
-import { formatMarketplaceTime } from "@/lib/marketplace/rules";
+import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import type { MarketplaceNotification } from "@/types/marketplace-activity";
 
 export function MarketplaceNotifications({ scope }: { scope: "owner" | "admin" }) {

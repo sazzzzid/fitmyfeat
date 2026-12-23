@@ -19,7 +19,7 @@ import { getCancellations, updateCancellationStatus, updateRefund, uploadRefundS
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatPaise, paiseToRupees } from "@/lib/format";
 import { datetimeLocalValue } from "@/lib/marketplace/manual-upi";
-import { formatMarketplaceTime } from "@/lib/marketplace/rules";
+import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import { reservationStatusLabel } from "@/lib/marketplace/reservation-flow";
 import {
   NO_REFUND_NEEDED,

@@ -1,9 +1,8 @@
 import { apiClient } from "@/lib/api/client";
-import type { GymMarketplaceAction } from "@/lib/marketplace/rules";
 import type {
+  GymMarketplaceAction,
   GymEligibilityDetail,
   GymEligibilityList,
-  GymMarketplaceStatus,
   MarketplaceCategory,
   MarketplaceCategoryList,
   MarketplaceHistory,
@@ -12,7 +11,7 @@ import type {
   MarketplaceReservation,
   MarketplaceReservationList,
   MarketplaceSettings,
-} from "@/types/marketplace";
+} from "@/features/marketplace/shared";
 
 export async function getMarketplaceSettings(): Promise<MarketplaceSettings> {
   const response = await apiClient.get<MarketplaceSettings>("/marketplace/settings");
@@ -69,11 +68,6 @@ export async function updateMarketplaceCategory(
   body: { name?: string; isActive?: boolean; requiresApproval?: boolean; restricted?: boolean },
 ): Promise<MarketplaceCategory> {
   const response = await apiClient.patch<MarketplaceCategory>(`/marketplace/categories/${categoryId}`, body);
-  return response.data;
-}
-
-export async function getGymMarketplace(): Promise<GymMarketplaceStatus> {
-  const response = await apiClient.get<GymMarketplaceStatus>("/gym-marketplace");
   return response.data;
 }
 

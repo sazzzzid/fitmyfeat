@@ -1,4 +1,4 @@
-import type { MarketplaceGymStatus } from "@/types/marketplace";
+import type { MarketplaceGymStatus } from "@/features/marketplace/shared";
 
 export type AddonBillingInterval = "monthly" | "quarterly" | "yearly";
 

@@ -1,4 +1,4 @@
-import { formatMarketplaceTime } from "@/lib/marketplace/rules";
+import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import type { MarketplaceComplaint } from "@/types/marketplace-support";
 
 export function ComplaintClocks({ complaint }: { complaint: MarketplaceComplaint }) {

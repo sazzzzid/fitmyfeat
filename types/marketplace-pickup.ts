@@ -1,4 +1,4 @@
-import type { MarketplaceReservationStatus } from "@/types/marketplace";
+import type { MarketplaceReservationStatus } from "@/features/marketplace/shared";
 
 export type PickupView = "confirmed" | "awaiting" | "completed";
 

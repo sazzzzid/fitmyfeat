@@ -15,7 +15,7 @@ import { getErrorMessage } from "@/lib/api/client";
 import { getGymMarketplaceReservations } from "@/lib/api/marketplace";
 import { createCancellation, getCancellations } from "@/lib/api/marketplace-support";
 import { queryKeys } from "@/lib/api/query-keys";
-import { formatMarketplaceTime } from "@/lib/marketplace/rules";
+import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import {
   CANCELLATION_REASONS,
   NO_REFUND_NEEDED,

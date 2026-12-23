@@ -14,8 +14,6 @@ export const queryKeys = {
   adminCatalogProducts: (status = "") => [...queryKeyRoots.marketplace, "products", status] as const,
   productPolicies: [...queryKeyRoots.marketplace, "product-policies"] as const,
   productReports: [...queryKeyRoots.marketplace, "product-reports"] as const,
-  /** Prefix of the signed-in gym's marketplace status, categories, products, and reservations. */
-  gymMarketplace: queryKeyRoots.gymMarketplace,
   gymMarketplaceCategories: [...queryKeyRoots.gymMarketplace, "categories"] as const,
   gymMarketplaceProducts: [...queryKeyRoots.gymMarketplace, "products"] as const,
   gymMarketplaceReservations: [...queryKeyRoots.gymMarketplace, "reservations"] as const,

@@ -2,15 +2,13 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { PrivateBlobImage } from "@/components/marketplace/private-image";
+import { PrivateBlobImage, formatMarketplaceTime, PAYMENT_PROOF_PURPOSE } from "@/features/marketplace/shared";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { adminMarketplacePaymentPath, ROUTES } from "@/constants/routes";
 import { getErrorMessage } from "@/lib/api/client";
 import { getAdminPaymentProof, getAdminPaymentVerification, getAdminPaymentVerifications } from "@/lib/api/marketplace-payments";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatPaise } from "@/lib/format";
-import { formatMarketplaceTime } from "@/lib/marketplace/rules";
-import { PAYMENT_PROOF_PURPOSE } from "@/lib/marketplace/compliance";
 import { paymentWarnings, reviewStateLabel } from "@/lib/marketplace/manual-upi";
 import { reservationStatusLabel } from "@/lib/marketplace/reservation-flow";
 import type { AdminPaymentQueueItem, PaymentAttempt, PaymentVerification } from "@/types/marketplace-payment";

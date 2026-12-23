@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categoryNamePatch, categoryNameSchema, productFormSchema, productPatch, reasonSchema } from "@/components/marketplace/marketplace-form";
+import { categoryNamePatch, categoryNameSchema, productFormSchema, productPatch, reasonSchema } from "@/features/marketplace/shared/components/marketplace-form";
 
 describe("marketplace forms", () => {
   it("requires a trimmed reason of 1 to 500 characters", () => {

@@ -4,7 +4,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { categoryNamePatch, categoryNameSchema, type CategoryNameValues } from "@/components/marketplace/marketplace-form";
+import {
+  categoryNamePatch,
+  categoryNameSchema,
+  type CategoryNameValues,
+  formatMarketplaceTime,
+  type MarketplaceCategory,
+} from "@/features/marketplace/shared";
 import { FormField } from "@/components/layout/form-field";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
@@ -22,8 +28,6 @@ import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
 import { createMarketplaceCategory, getMarketplaceCategories, updateMarketplaceCategory } from "@/lib/api/marketplace";
 import { queryKeys } from "@/lib/api/query-keys";
-import { formatMarketplaceTime } from "@/lib/marketplace/rules";
-import type { MarketplaceCategory } from "@/types/marketplace";
 
 const DEACTIVATE_NOTE = "Deactivating does not remove products already using that category.";
 

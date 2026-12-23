@@ -96,7 +96,12 @@ function featureBlocks(own) {
  * the folders it empties; Phase 7 removes this list.
  */
 const LEGACY_UI = ["marketplace"].map((name) => `components/${name}/${SOURCE}`);
-const LEGACY_LOGIC = [`lib/marketplace/${SOURCE}`];
+const LEGACY_LOGIC = [
+  `lib/marketplace/${SOURCE}`,
+  // The marketplace fetchers and types that have not moved yet use marketplace/shared (Phase 6).
+  "lib/api/marketplace*.ts",
+  "types/marketplace-*.ts",
+];
 const LEGACY = [noDeepImports(null), NO_APP, NO_SHELL];
 
 const boundaries = [

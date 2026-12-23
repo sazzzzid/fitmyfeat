@@ -32,7 +32,7 @@ import {
 import { getGymReservation, markReservationReady } from "@/lib/api/marketplace-reservations";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatPaise } from "@/lib/format";
-import { formatMarketplaceTime } from "@/lib/marketplace/rules";
+import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import {
   adjustmentSchema,
   balancePaymentSchema,

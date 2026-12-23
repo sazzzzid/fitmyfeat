@@ -1,7 +1,7 @@
 "use client";
 
 import { AdminProductPolicies } from "@/components/marketplace/admin-policies";
-import { MarketplaceScreen } from "@/components/marketplace/marketplace-screen";
+import { MarketplaceScreen } from "@/features/marketplace/shared";
 import { PERMISSIONS } from "@/constants/permissions";
 
 export default function AdminMarketplacePoliciesPage() {

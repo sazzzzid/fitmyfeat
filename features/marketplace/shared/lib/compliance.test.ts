@@ -7,7 +7,7 @@ import {
   fssaiLicenseError,
   normalizeFssaiLicense,
   PAYMENT_PROOF_PURPOSE,
-} from "@/lib/marketplace/compliance";
+} from "@/features/marketplace/shared/lib/compliance";
 
 const now = new Date("2026-06-01T00:00:00.000Z");
 const complete = {

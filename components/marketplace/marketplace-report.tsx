@@ -9,7 +9,7 @@ import { getAdminMarketplaceReport, getOwnerMarketplaceReport } from "@/lib/api/
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatCount, formatPaise } from "@/lib/format";
 import { adminCountHref, ownerCountHref } from "@/lib/marketplace/activity";
-import { formatMarketplaceTime } from "@/lib/marketplace/rules";
+import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import type { AdminMarketplaceReport, OwnerMarketplaceReport } from "@/types/marketplace-activity";
 
 type OwnerCountField = keyof Omit<OwnerMarketplaceReport, "generatedAt" | "money">;

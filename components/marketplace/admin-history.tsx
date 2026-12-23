@@ -8,7 +8,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { getErrorMessage } from "@/lib/api/client";
 import { getMarketplaceGyms, getMarketplaceHistory } from "@/lib/api/marketplace";
 import { queryKeys } from "@/lib/api/query-keys";
-import { formatMarketplaceTime, gymListName, historySubject, marketplaceActionLabel } from "@/lib/marketplace/rules";
+import {
+  formatMarketplaceTime,
+  gymListName,
+  historySubject,
+  marketplaceActionLabel,
+} from "@/features/marketplace/shared";
 
 export function AdminMarketplaceHistory() {
   const [gymId, setGymId] = useState("");

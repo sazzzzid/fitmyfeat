@@ -6,9 +6,14 @@ import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { PaymentInstructions, ReservationQrImage } from "@/components/marketplace/payment-instructions";
-import { PrivateBlobImage } from "@/components/marketplace/private-image";
+import {
+  PrivateBlobImage,
+  RestrictionList,
+  formatMarketplaceTime,
+  PAYMENT_PROOF_PURPOSE,
+  useGymMarketplace,
+} from "@/features/marketplace/shared";
 import { ReasonDialog } from "@/components/marketplace/reason-dialog";
-import { RestrictionList } from "@/components/marketplace/restrictions";
 import { UpiPaymentForm } from "@/components/marketplace/upi-payment-form";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
@@ -34,12 +39,9 @@ import {
   verifyManualUpiPayment,
 } from "@/lib/api/marketplace-payments";
 import { getGymReservation, markReservationReady } from "@/lib/api/marketplace-reservations";
-import { getGymMarketplace } from "@/lib/api/marketplace";
 import { getPaymentProof } from "@/lib/api/marketplace-seller";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatPaise } from "@/lib/format";
-import { formatMarketplaceTime } from "@/lib/marketplace/rules";
-import { PAYMENT_PROOF_PURPOSE } from "@/lib/marketplace/compliance";
 import {
   bankStatusLabel,
   canRecordUpiPayment,
@@ -70,7 +72,7 @@ export function PaymentDetail({ reservationId }: { reservationId: string }) {
     queryFn: () => getPaymentVerification(reservationId),
     enabled: reservationId.length > 0,
   });
-  const gate = useQuery({ queryKey: queryKeys.gymMarketplace, queryFn: getGymMarketplace });
+  const gate = useGymMarketplace();
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [confirming, setConfirming] = useState<BankStatus | null>(null);

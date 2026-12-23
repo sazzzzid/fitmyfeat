@@ -21,7 +21,6 @@ import { getErrorMessage, isStatus } from "@/lib/api/client";
 import { getInventory } from "@/lib/api/marketplace-inventory";
 import {
   cancelGymMarketplaceReservation,
-  getGymMarketplace,
   getGymMarketplaceProducts,
   getGymMarketplaceReservations,
 } from "@/lib/api/marketplace";
@@ -46,16 +45,21 @@ import {
   reservationStatusLabel,
   reservingMembers,
 } from "@/lib/marketplace/reservation-flow";
-import { formatMarketplaceTime } from "@/lib/marketplace/rules";
-import { foodListingIssue, foodListingMessage } from "@/lib/marketplace/compliance";
-import type { MarketplaceProduct, MarketplaceReservation } from "@/types/marketplace";
+import {
+  formatMarketplaceTime,
+  foodListingIssue,
+  foodListingMessage,
+  type MarketplaceProduct,
+  type MarketplaceReservation,
+  useGymMarketplace,
+} from "@/features/marketplace/shared";
 import type { InventoryProduct } from "@/types/marketplace-inventory";
 import { useOptionalGymConfiguration } from "@/features/gym-setup";
 
 export function ProductReservations() {
   const { can } = usePermissions();
   const queryClient = useQueryClient();
-  const status = useQuery({ queryKey: queryKeys.gymMarketplace, queryFn: getGymMarketplace });
+  const status = useGymMarketplace();
   const products = useQuery({ queryKey: queryKeys.gymMarketplaceProducts, queryFn: getGymMarketplaceProducts });
   const inventory = useQuery({ queryKey: queryKeys.inventory, queryFn: getInventory });
   const members = useReservationMembers();

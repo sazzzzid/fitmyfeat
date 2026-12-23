@@ -1,4 +1,4 @@
-import { formatMarketplaceTime, marketplaceWords } from "@/lib/marketplace/rules";
+import { formatMarketplaceTime, marketplaceWords } from "@/features/marketplace/shared";
 import type {
   AddonBillingInterval,
   MarketplaceAddonCatalog,

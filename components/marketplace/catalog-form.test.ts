@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { catalogFormSchema, catalogPatch, catalogWrite } from "@/components/marketplace/catalog-form";
-import type { MarketplaceProduct } from "@/types/marketplace";
+import type { MarketplaceProduct } from "@/features/marketplace/shared";
 
 const values = {
   name: " Shaker ",

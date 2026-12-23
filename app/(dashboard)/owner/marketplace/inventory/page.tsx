@@ -1,7 +1,7 @@
 "use client";
 
 import { InventoryView } from "@/components/marketplace/inventory-view";
-import { MarketplaceScreen } from "@/components/marketplace/marketplace-screen";
+import { MarketplaceScreen } from "@/features/marketplace/shared";
 import { PERMISSIONS } from "@/constants/permissions";
 
 export default function OwnerMarketplaceInventoryPage() {

@@ -13,7 +13,7 @@ import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
 import { addAdminComplaintNote, getAdminComplaints, updateAdminComplaintStatus } from "@/lib/api/marketplace-support";
 import { queryKeys } from "@/lib/api/query-keys";
-import { formatMarketplaceTime } from "@/lib/marketplace/rules";
+import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import {
   complaintCategoryLabel,
   complaintStatusLabel,

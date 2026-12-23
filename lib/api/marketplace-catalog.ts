@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api/client";
-import type { MarketplaceProduct, MarketplaceProductStatus } from "@/types/marketplace";
+import type { MarketplaceProduct, MarketplaceProductStatus } from "@/features/marketplace/shared";
 
 export interface ProductImageUpload {
   id: string;

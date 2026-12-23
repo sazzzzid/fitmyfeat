@@ -165,6 +165,7 @@ Nothing.
 | Sub-feature | Files moved | Queries converted | Mutations moved | Test files / cases | Notes |
 | --- | --- | --- | --- | --- | --- |
 | catalog requests (before the merge) | 0 | 0 | 0 | 108 / 756 | New test `lib/api/marketplace-catalog.requests.test.ts` (3 cases, asked for in the Phase 6 rules). It records each owner product request at the adapter, after the client interceptors: method, URL, query, body, headers and `withCredentials`, with the CSRF header off and on. It checks the kept wrappers against the recorded requests, and checks that the 3 unused duplicates send exactly the same ones. The test count rises from 753 to 756. |
+| marketplace/shared | 11 | 4 (into 1 hook; 3 in catalog, payments and reservations screens) | 0 | 108 / 756 | `getGymMarketplace` came out of `lib/api/marketplace.ts` into `api/shared.fetchers.ts`. The marketplace types went to `types/marketplace.ts` (Q12: a `types/` folder, not the planned `types.ts`; the same for every sub-feature). The `gymMarketplace` prefix key moved to `shared.keys.ts`. The unmoved `lib/api/marketplace*.ts` and `types/marketplace-*.ts` files joined the transitional lint list until their sub-features move. UPI flow: `payment-detail`'s status gate query became `useGymMarketplace()` (same key and fetcher). No write changed. |
 <!-- phase6-rows -->
 
 ### 2.5 Deferred items
@@ -513,24 +514,24 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `counter-receipt.tsx` | `features/marketplace/pickups/components/counter-receipt.tsx` |  |  |
 | `inventory-view.tsx` | `features/marketplace/inventory/components/inventory-view.tsx` |  |  |
 | `marketplace-audit.tsx` | `features/marketplace/activity/components/marketplace-audit.tsx` |  |  |
-| `marketplace-form.test.ts` | `features/marketplace/shared/components/marketplace-form.test.ts` |  |  |
-| `marketplace-form.ts` | `features/marketplace/shared/components/marketplace-form.ts` |  |  |
+| `marketplace-form.test.ts` | `features/marketplace/shared/components/marketplace-form.test.ts` | Phase 6 |  |
+| `marketplace-form.ts` | `features/marketplace/shared/components/marketplace-form.ts` | Phase 6 |  |
 | `marketplace-notifications.tsx` | `features/marketplace/activity/components/marketplace-notifications.tsx` |  |  |
 | `marketplace-report.tsx` | `features/marketplace/activity/components/marketplace-report.tsx` |  |  |
-| `marketplace-screen.tsx` | `features/marketplace/shared/components/marketplace-screen.tsx` |  |  |
+| `marketplace-screen.tsx` | `features/marketplace/shared/components/marketplace-screen.tsx` | Phase 6 |  |
 | `owner-addon.tsx` | `features/marketplace/addon/components/owner-addon.tsx` |  |  |
 | `owner-products.tsx` | `features/marketplace/catalog/components/owner-products.tsx` |  |  |
-| `owner-status.tsx` | `features/marketplace/shared/components/owner-status.tsx` |  |  |
+| `owner-status.tsx` | `features/marketplace/shared/components/owner-status.tsx` | Phase 6 |  |
 | `owner-upi-screen.tsx` | `features/marketplace/payments/components/owner-upi-screen.tsx` |  |  |
 | `payment-detail.tsx` | `features/marketplace/payments/components/payment-detail.tsx` |  |  |
 | `payment-instructions.tsx` | `features/marketplace/payments/components/payment-instructions.tsx` |  |  |
 | `payment-queue.tsx` | `features/marketplace/payments/components/payment-queue.tsx` |  |  |
-| `private-image.tsx` | `features/marketplace/shared/components/private-image.tsx` |  |  |
+| `private-image.tsx` | `features/marketplace/shared/components/private-image.tsx` | Phase 6 |  |
 | `product-request-detail.tsx` | `features/marketplace/support/components/product-request-detail.tsx` |  |  |
 | `product-requests.tsx` | `features/marketplace/support/components/product-requests.tsx` |  |  |
 | `product-reservations.tsx` | `features/marketplace/reservations/components/product-reservations.tsx` |  |  |
 | `reason-dialog.tsx` | `features/marketplace/support/components/reason-dialog.tsx` |  |  |
-| `restrictions.tsx` | `features/marketplace/shared/components/restrictions.tsx` |  |  |
+| `restrictions.tsx` | `features/marketplace/shared/components/restrictions.tsx` | Phase 6 |  |
 | `seller-form.test.ts` | `features/marketplace/seller/components/seller-form.test.ts` |  |  |
 | `seller-form.ts` | `features/marketplace/seller/components/seller-form.ts` |  |  |
 | `seller-profile.tsx` | `features/marketplace/seller/components/seller-profile.tsx` |  |  |
@@ -700,8 +701,8 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `addon.ts` | `features/marketplace/addon/lib/addon.ts` |  |  |
 | `catalog.test.ts` | `features/marketplace/catalog/lib/catalog.test.ts` |  |  |
 | `catalog.ts` | `features/marketplace/catalog/lib/catalog.ts` |  |  |
-| `compliance.test.ts` | `features/marketplace/shared/lib/compliance.test.ts` |  |  |
-| `compliance.ts` | `features/marketplace/shared/lib/compliance.ts` |  |  |
+| `compliance.test.ts` | `features/marketplace/shared/lib/compliance.test.ts` | Phase 6 |  |
+| `compliance.ts` | `features/marketplace/shared/lib/compliance.ts` | Phase 6 |  |
 | `counter.test.ts` | `features/marketplace/pickups/lib/counter.test.ts` |  |  |
 | `counter.ts` | `features/marketplace/pickups/lib/counter.ts` |  |  |
 | `inventory.test.ts` | `features/marketplace/inventory/lib/inventory.test.ts` |  |  |
@@ -710,8 +711,8 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `manual-upi.ts` | `features/marketplace/payments/lib/manual-upi.ts` |  |  |
 | `reservation-flow.test.ts` | `features/marketplace/reservations/lib/reservation-flow.test.ts` |  |  |
 | `reservation-flow.ts` | `features/marketplace/reservations/lib/reservation-flow.ts` |  |  |
-| `rules.test.ts` | `features/marketplace/shared/lib/rules.test.ts` |  |  |
-| `rules.ts` | `features/marketplace/shared/lib/rules.ts` |  |  |
+| `rules.test.ts` | `features/marketplace/shared/lib/rules.test.ts` | Phase 6 |  |
+| `rules.ts` | `features/marketplace/shared/lib/rules.ts` | Phase 6 |  |
 | `seller.test.ts` | `features/marketplace/seller/lib/seller.test.ts` |  |  |
 | `seller.ts` | `features/marketplace/seller/lib/seller.ts` |  |  |
 | `support.test.ts` | `features/marketplace/support/lib/support.test.ts` |  |  |
@@ -754,14 +755,14 @@ Every file that was in `components/`, `lib/`, `types/` and `hooks/` at the basel
 | `gym.ts` | `features/gym-setup/types/gym.ts` | Phase 4 |  |
 | `lead.ts` | `features/leads/types/lead.ts` | Phase 4 |  |
 | `marketing.ts` | `features/marketing/types/marketing.ts` | Phase 4 |  |
-| `marketplace-activity.ts` | `features/marketplace/activity/types.ts` |  |  |
-| `marketplace-addon.ts` | `features/marketplace/addon/types.ts` |  |  |
-| `marketplace-inventory.ts` | `features/marketplace/inventory/types.ts` |  |  |
-| `marketplace-payment.ts` | `features/marketplace/payments/types.ts` |  |  |
-| `marketplace-pickup.ts` | `features/marketplace/pickups/types.ts` |  |  |
-| `marketplace-seller.ts` | `features/marketplace/seller/types.ts` |  |  |
-| `marketplace-support.ts` | `features/marketplace/support/types.ts` |  |  |
-| `marketplace.ts` | `features/marketplace/shared/types.ts` |  |  |
+| `marketplace-activity.ts` | `features/marketplace/activity/types/marketplace-activity.ts` |  | Q12: a types/ folder (plan: types.ts) |
+| `marketplace-addon.ts` | `features/marketplace/addon/types/marketplace-addon.ts` |  | Q12: a types/ folder (plan: types.ts) |
+| `marketplace-inventory.ts` | `features/marketplace/inventory/types/marketplace-inventory.ts` |  | Q12: a types/ folder (plan: types.ts) |
+| `marketplace-payment.ts` | `features/marketplace/payments/types/marketplace-payment.ts` |  | Q12: a types/ folder (plan: types.ts) |
+| `marketplace-pickup.ts` | `features/marketplace/pickups/types/marketplace-pickup.ts` |  | Q12: a types/ folder (plan: types.ts) |
+| `marketplace-seller.ts` | `features/marketplace/seller/types/marketplace-seller.ts` |  | Q12: a types/ folder (plan: types.ts) |
+| `marketplace-support.ts` | `features/marketplace/support/types/marketplace-support.ts` |  | Q12: a types/ folder (plan: types.ts) |
+| `marketplace.ts` | `features/marketplace/shared/types/marketplace.ts` | Phase 6 | Q12: a types/ folder (plan: types.ts) |
 | `member-support.ts` | `features/member-support/types/member-support.ts` | Phase 4 |  |
 | `member.ts` | `features/members/types/member.ts` | Phase 3 | Q7: SPLIT, PaymentMethod and PAYMENT_METHODS stay in types/payment.ts |
 | `membership-product.ts` | `features/members/types/membership-product.ts` | Phase 3 |  |

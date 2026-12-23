@@ -11,8 +11,8 @@ import {
   reservationActions,
   reservationQueue,
   type GymListFilters,
-} from "@/lib/marketplace/rules";
-import type { GymEligibility, GymMarketplaceConditions, MarketplaceReservation } from "@/types/marketplace";
+} from "@/features/marketplace/shared/lib/rules";
+import type { GymEligibility, GymMarketplaceConditions, MarketplaceReservation } from "@/features/marketplace/shared/types/marketplace";
 
 const filters: GymListFilters = {
   query: "",

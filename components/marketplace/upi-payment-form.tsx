@@ -13,7 +13,7 @@ import { optimizeImage } from "@/lib/images/optimize";
 import { submitManualUpiPayment } from "@/lib/api/marketplace-payments";
 import { queryKeys } from "@/lib/api/query-keys";
 import { formatPaise } from "@/lib/format";
-import { PAYMENT_PROOF_PURPOSE } from "@/lib/marketplace/compliance";
+import { PAYMENT_PROOF_PURPOSE } from "@/features/marketplace/shared";
 import {
   datetimeLocalValue,
   defaultAmountRupees,

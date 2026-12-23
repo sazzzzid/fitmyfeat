@@ -21,8 +21,7 @@ import {
 } from "@/lib/api/marketplace-catalog";
 import { queryKeys } from "@/lib/api/query-keys";
 import { adminCatalogRow, type AdminCatalogReview } from "@/lib/marketplace/catalog";
-import { formatMarketplaceTime, marketplaceWords } from "@/lib/marketplace/rules";
-import type { MarketplaceProductStatus } from "@/types/marketplace";
+import { formatMarketplaceTime, marketplaceWords, type MarketplaceProductStatus } from "@/features/marketplace/shared";
 
 const STATUSES: MarketplaceProductStatus[] = [
   "draft",

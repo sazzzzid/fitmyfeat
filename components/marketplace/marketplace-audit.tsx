@@ -10,7 +10,7 @@ import { getErrorMessage } from "@/lib/api/client";
 import { getAdminMarketplaceAudit, getOwnerMarketplaceAudit } from "@/lib/api/marketplace-activity";
 import { queryKeys } from "@/lib/api/query-keys";
 import { jsonValueLines } from "@/lib/marketplace/activity";
-import { formatMarketplaceTime } from "@/lib/marketplace/rules";
+import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import type { MarketplaceAuditEvent } from "@/types/marketplace-activity";
 
 export function MarketplaceAudit({ scope }: { scope: "owner" | "admin" }) {

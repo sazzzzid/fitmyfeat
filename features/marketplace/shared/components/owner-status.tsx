@@ -1,18 +1,16 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { RestrictionList } from "@/components/marketplace/restrictions";
+import { RestrictionList } from "@/features/marketplace/shared/components/restrictions";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { StatusText, type StatusTone } from "@/components/layout/status-text";
 import { API_MESSAGES } from "@/constants/api-messages";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
-import { getGymMarketplace } from "@/lib/api/marketplace";
-import { queryKeys } from "@/lib/api/query-keys";
-import { marketplaceConditionRows, marketplaceWords } from "@/lib/marketplace/rules";
-import type { GymMarketplaceStatus, MarketplaceActivationStatus } from "@/types/marketplace";
+import { marketplaceConditionRows, marketplaceWords } from "@/features/marketplace/shared/lib/rules";
+import type { GymMarketplaceStatus, MarketplaceActivationStatus } from "@/features/marketplace/shared/types/marketplace";
+import { useGymMarketplace } from "@/features/marketplace/shared/api/shared.hooks";
 
 export function OwnerMarketplaceStatus() {
-  const status = useQuery({ queryKey: queryKeys.gymMarketplace, queryFn: getGymMarketplace });
+  const status = useGymMarketplace();
 
   if (status.isPending) {
     return <LoadingBlock />;

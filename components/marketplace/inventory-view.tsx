@@ -35,7 +35,7 @@ import {
   movementShowsStock,
   replacesGymWideStock,
 } from "@/lib/marketplace/inventory";
-import { formatMarketplaceTime, marketplaceWords } from "@/lib/marketplace/rules";
+import { formatMarketplaceTime, marketplaceWords } from "@/features/marketplace/shared";
 import type { InventoryProduct, OwnerStockAction } from "@/types/marketplace-inventory";
 import { useOptionalGymConfiguration } from "@/features/gym-setup";
 

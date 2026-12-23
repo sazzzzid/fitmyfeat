@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api/client";
-import type { MarketplaceReservation, ProductVariant } from "@/types/marketplace";
+import type { MarketplaceReservation, ProductVariant } from "@/features/marketplace/shared";
 
 export interface ReservationQuote {
   productId: string;

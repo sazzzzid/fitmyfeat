@@ -1,6 +1,6 @@
 "use client";
 
-import { MarketplaceScreen } from "@/components/marketplace/marketplace-screen";
+import { MarketplaceScreen } from "@/features/marketplace/shared";
 import { ProductReservations } from "@/components/marketplace/product-reservations";
 import { PERMISSIONS } from "@/constants/permissions";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { MarketplaceAudit } from "@/components/marketplace/marketplace-audit";
-import { MarketplaceScreen } from "@/components/marketplace/marketplace-screen";
+import { MarketplaceScreen } from "@/features/marketplace/shared";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyBlock } from "@/components/layout/page-states";
 import { PERMISSIONS } from "@/constants/permissions";
