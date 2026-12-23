@@ -71,6 +71,8 @@ Scale of the work:
 | Phase 4 review | Approved. `types/staff-role.ts` is intentionally shared: the session types and staff both use `StaffTitle` and `RoleTemplateName`, so it stays in `types/`. `types/platform-finance.ts` is interim and moves into `features/platform-finance` in Phase 5. All other deviations accepted. |
 | Rebase before Phase 5 | `main` had no new commits since the Phase 0 branch point (`27c46c7`), so the stack was not rebased. |
 | Phase 5 commits | Same rules as Phase 4: one commit per feature, organizations first, the same per-feature table. The platform-finance commit clears the four deferred finance items and moves `types/platform-finance.ts`. |
+| Phase 5 review | Approved, all deviations accepted. The two security-audit queries with a side effect go on the follow-up list (10.2). |
+| Phase 6 rules | Record every request the catalog wrappers send in a test before the duplicate merge; the same test must pass after it. The manual UPI flow keeps its request order and `idempotencyKey` handling; any line changed beyond import paths is called out. At the end: 0 inline queries (the 5 `PrivateBlobImage` ones included), an empty transitional lint list, and no `components/marketplace/` or `lib/marketplace/`. `main` had no new commits before Phase 6. |
 
 One small follow-on of these decisions: `components/admin/admin-dashboard-panel.tsx` has no domain imports and is used by admin-dashboard and operations. Following the plan's "prefer moving the shared piece down", it goes to `components/layout/`.
 
@@ -157,6 +159,13 @@ Nothing.
 | technical-operations | 6 | 9 (into 8 hooks) | 0 | 107 / 753 | `REFRESH_MS` (15 s, the monitoring refetch interval) moved from the monitoring component to `constants.ts` so the query options can use it, as `FINANCE_STALE_TIME` did. The backups query is used with and without `enabled`, so its hook defaults `enabled` to `true`. The record and log writes are hand-written handlers (follow-up). |
 | security-audit | 6 | 8 (into 8 hooks) | 0 | 107 / 753 | Two queries (account logins and organization activity) refresh the data-access list inside their `queryFn`. Their query options take the `QueryClient`, and their hooks get it with `useQueryClient()`, the same client the screen used. The session writes are hand-written handlers (follow-up). One still invalidates the literal `["security-audit", "logs"]` prefix. |
 | admin-dashboard | 7 | 2 (into 2 hooks) | 0 | 107 / 753 | Second half of the `dashboard.ts` split. `lib/api/dashboard.ts` (now `getDashboard` and `getDashboardActivity` only) and `types/dashboard.ts` (`PlatformStats`, `DashboardActivity`) moved with `git mv`. The 2 dashboard keys moved to `admin-dashboard.keys.ts`. The organization activate handler refreshes `["dashboard"]` through the root constant. `components/admin/` is now empty and gone, and has left the transitional lint list. |
+
+**Phase 6 (marketplace)**, one commit per sub-feature:
+
+| Sub-feature | Files moved | Queries converted | Mutations moved | Test files / cases | Notes |
+| --- | --- | --- | --- | --- | --- |
+| catalog requests (before the merge) | 0 | 0 | 0 | 108 / 756 | New test `lib/api/marketplace-catalog.requests.test.ts` (3 cases, asked for in the Phase 6 rules). It records each owner product request at the adapter, after the client interceptors: method, URL, query, body, headers and `withCredentials`, with the CSRF header off and on. It checks the kept wrappers against the recorded requests, and checks that the 3 unused duplicates send exactly the same ones. The test count rises from 753 to 756. |
+<!-- phase6-rows -->
 
 ### 2.5 Deferred items
 
@@ -2960,6 +2969,7 @@ Left unchanged in this restructure. These are 83 template paths in `lib/api/`. T
 1. **Mutation hooks.** Convert the hand-written write handlers (7.2), one feature per PR, with the Q1 pattern. Toast order and request count stay exactly as today.
 2. **Path parameters.** Encode the 81 parameters left in 10.1.
 3. **Auth UI copy.** Split `AUTH_COPY` and `signInPath` out of `lib/session/flow.ts` into `features/auth`.
+4. **Queries with a side effect.** `securityUserLoginsQuery` and `securityOrganizationActivityQuery` (security-audit) refresh the data-access list inside their `queryFn`, after loading. Rework them after the restructure, not before.
 
 ## 11. How this map was made
 
