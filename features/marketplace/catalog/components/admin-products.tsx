@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
 import {
   reportAdminCatalogProduct,
@@ -84,7 +84,7 @@ export function AdminCatalogProducts() {
                 <TableCell>{product.name}</TableCell>
                 <TableCell>{product.categoryName}</TableCell>
                 <TableCell>{product.sku}</TableCell>
-                <TableCell>{formatPaise(product.sellingPricePaise)}</TableCell>
+                <TableCell>{formatRupees(product.sellingPrice)}</TableCell>
                 <TableCell>{product.quantity}</TableCell>
                 <TableCell>{marketplaceWords(product.status)}</TableCell>
                 <TableCell className="whitespace-normal">

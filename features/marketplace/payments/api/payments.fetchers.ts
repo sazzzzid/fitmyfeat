@@ -1,4 +1,5 @@
 import { apiClient } from "@/lib/api/client";
+import { rupeeText } from "@/lib/format";
 import type {
   AdminPaymentQueueItem,
   BankStatus,
@@ -30,7 +31,7 @@ export async function submitManualUpiPayment(
     return response.data;
   }
   const form = new FormData();
-  form.append("amountPaise", String(body.amountPaise));
+  form.append("amount", rupeeText(body.amount));
   form.append("paidAt", body.paidAt);
   form.append("payerUpi", body.payerUpi);
   form.append("paidToUpi", body.paidToUpi);

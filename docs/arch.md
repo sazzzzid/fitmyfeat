@@ -644,7 +644,7 @@ scripts/
 | `lib/session/*` | Session: `/auth/me` fetcher and hook, permissions hook, server check, bounce cookie, 401 handling, session-ended dialog state, home path, navigation, member capabilities, legacy-token cleanup, cookie-domain check |
 | `lib/gym-host.ts` | Gym subdomain parsing, public site URL, "site is live" |
 | `lib/gym-identity.ts` | Logo URL from `logoValue` (public file on the API origin) |
-| `lib/format.ts` | `formatPaise`, `formatRupees`, `rupeeInput` and other formatting |
+| `lib/format.ts` | `formatRupees` (the one money formatter: ₹, 2 decimals, en-IN grouping), `parseRupees`, `rupeeInput`, `rupeeText`, `addRupees`, `sameRupees`, `MAX_RUPEES` and other formatting |
 | `lib/finance-range.ts` | Range rules shared with the API: inclusive, at most 366 days, start not after end; a settlement month not after the current UTC month |
 | `lib/images/optimize.ts` | Client-side image resize/compress profiles (`photo`, `screenshot`, `logo`, `qr`) before upload |
 | `lib/password-rules.ts` | Password length 10–128 and its message |
@@ -942,7 +942,7 @@ The client builds `FormData` and leaves `Content-Type` to the browser so it sets
 | `POST /gyms/me/website/gallery` | `image` | |
 | `POST /gym-marketplace/products/:id/images` | `image` | |
 | `POST /gym-marketplace/seller-profile/qr` | `qr` | `authorize?` (`"true"`) |
-| `POST /gym-marketplace/reservations/:id/payment-proof` (with screenshot) | `proof` | `amountPaise`, `paidAt`, `payerUpi`, `paidToUpi`, `utr?`, `comment?`, `idempotencyKey` |
+| `POST /gym-marketplace/reservations/:id/payment-proof` (with screenshot) | `proof` | `amount`, `paidAt`, `payerUpi`, `paidToUpi`, `utr?`, `comment?`, `idempotencyKey` |
 | `POST /gym-marketplace/product-requests/:id/images` | `image` | |
 | `POST /gym-marketplace/cancellations/:id/refund-screenshot` | `screenshot` | |
 | `POST /gym-marketplace/complaints/:id/images` | `image` | |
@@ -959,8 +959,7 @@ Member photos are served from `imageValue`, a private versioned API path `/membe
 
 | Value | Unit |
 | --- | --- |
-| Membership prices and payments, membership products, gym finance (income, expenses, dues, ledger, invoice, receipt, report), platform charges, settlements and report, public site plan prices | **Rupees**, up to two decimals (`1000` = ₹1,000) |
-| SaaS plans and subscriptions (`priceMonthlyPaise`), every marketplace amount (`*Paise`), marketplace add-on prices | **Paise**, integers (`50000` = ₹500) |
+| Every amount: membership prices and payments, membership products, gym finance, platform charges, settlements and report, public site plan prices, SaaS plans and subscriptions (`monthlyPrice`), every marketplace amount, marketplace add-on prices | **Rupees**, a JSON number with at most 2 decimals (`1000` = ₹1,000, `499.5` = ₹499.50). The API rejects 3 decimals with a 400. The largest amount is ₹21,474,836.47. Multipart forms send the amount as text with 2 decimals (`"499.50"`). The client never multiplies or divides money by 100; totals it adds itself go through `addRupees`, and the API's totals win. |
 | Dates (`paidOn`, `from`, `to`, `day`, `dueOn`, `holidayOn`, `trialOn`, ...) | `YYYY-MM-DD` |
 | Months (`month` on reports and settlements) | `YYYY-MM` |
 | Timestamps (`createdAt`, `checkedInAt`, ...) | ISO 8601 strings |
@@ -1659,7 +1658,7 @@ type SubscriptionStatus = "trialing" | "pending_payment" | "active" | "failed" |
 interface Subscription {
   id: string; status: SubscriptionStatus;
   planCode: string; planName: string;
-  priceMonthlyPaise: number; currency: "INR";
+  monthlyPrice: number; currency: "INR";
   featureFlags: string[];
   maxMembers: number | null; maxStaff: number | null; maxBranches: number | null;   // null = unlimited, 0 = none
   currentPeriodStart: string | null; currentPeriodEnd: string | null;               // null for pending_payment
@@ -1971,7 +1970,7 @@ Failing a pending subscription is a platform-finance call (`POST /platform-finan
 interface PlanFeatures { customDomain: boolean; memberApp: boolean; crm: boolean; analytics: boolean }
 interface Plan {
   code: string; name: string;
-  priceMonthlyPaise: number; currency: "INR";
+  monthlyPrice: number; currency: "INR";
   trialDays: number; featureFlags: string[]; features: PlanFeatures;
   maxMembers: number | null; maxStaff: number | null; maxBranches: number | null; maxStorageBytes: number | null;
   billingInterval: "monthly" | "quarterly" | "yearly";
@@ -1979,7 +1978,7 @@ interface Plan {
 }
 interface CreatePlanRequest {
   code: string;                       // cannot change later
-  name: string; priceMonthlyPaise: number; trialDays: number; featureFlags: string[];
+  name: string; monthlyPrice: number; trialDays: number; featureFlags: string[];
   maxMembers: number | null; maxStaff: number | null; maxBranches: number | null;
   isActive?: boolean; billingInterval?: "monthly" | "quarterly" | "yearly";
   maxStorageBytes?: number | null; features?: Partial<PlanFeatures>;
@@ -2098,7 +2097,7 @@ Two API prefixes:
 - `/gym-marketplace/*`: the signed-in gym's side (owner screens, permission `manage_gym_marketplace`).
 - `/marketplace/*`: the platform side (admin screens, permission `manage_marketplace`).
 
-Cache roots: `["gym-marketplace"]` for the gym side, `["marketplace"]` for the platform side. Every amount is in **paise**.
+Cache roots: `["gym-marketplace"]` for the gym side, `["marketplace"]` for the platform side. Every amount is in **rupees**, up to 2 decimals.
 
 Reservation lifecycle (`MarketplaceReservationStatus`):
 
@@ -2126,7 +2125,7 @@ type MarketplaceProductStatus = "draft" | "pending_review" | "approved" | "publi
 interface MarketplaceProduct {
   id: string; gymId: string; categoryId: string;
   name: string; brand: string | null; description: string | null; sku: string | null;
-  regularPricePaise: number; sellingPricePaise: number; nonDiscounted: boolean;
+  regularPrice: number; sellingPrice: number; nonDiscounted: boolean;
   quantity: number; availability: boolean; pickupLocation: string | null;
   variants: { name: string; value: string }[];
   foodCompliance: boolean; manufacturer: string | null; batchNumber: string | null;
@@ -2141,12 +2140,12 @@ interface MarketplaceReservation {
   returnPolicy?: string | null; grievanceContact?: string | null; businessName?: string | null;
   qrAvailable?: boolean; escalated?: boolean; reconciliationId?: string | null;
   reservationNumber?: string; memberId?: string; branchId?: string;
-  quantity?: number; unitPricePaise?: number; totalPaise?: number;
-  advancePercent?: number; advancePaise?: number; remainingPaise?: number;
+  quantity?: number; unitPrice?: number; totalAmount?: number;
+  advancePercent?: number; advanceAmount?: number; remainingAmount?: number;
   variantName?: string | null; variantValue?: string | null;
   termsAccepted?: boolean; paymentDeadline?: string | null;
   productName?: string | null; productSku?: string | null;
-  regularPricePaise?: number | null; sellingPricePaise?: number | null;
+  regularPrice?: number | null; sellingPrice?: number | null;
   imageStoredNames?: string[];
   createdAt: string; updatedAt: string;
 }
@@ -2194,7 +2193,7 @@ Sub-feature: `marketplace/addon`. Pages: `/admin/marketplace/addon`, `/admin/mar
 | Method | Path | Body | Response |
 | --- | --- | --- | --- |
 | GET | `/marketplace/addon` | | `MarketplaceAddonCatalog` |
-| POST | `/marketplace/addon` | `{ monthlyPricePaise, quarterlyPricePaise, yearlyPricePaise, trialDays?, reason }` | `MarketplaceAddonCatalog` |
+| POST | `/marketplace/addon` | `{ monthlyPrice, quarterlyPrice, yearlyPrice, trialDays?, reason }` | `MarketplaceAddonCatalog` |
 | PATCH | `/marketplace/addon` | same fields optional, plus `isActive?`; `reason` required | `MarketplaceAddonCatalog` |
 | GET | `/marketplace/gyms/:gymId/addon` | | `MarketplaceAddonView` |
 | POST | `/marketplace/gyms/:gymId/addon/assign` | `{ billingInterval, reason }` | empty |
@@ -2209,18 +2208,18 @@ Sub-feature: `marketplace/addon`. Pages: `/admin/marketplace/addon`, `/admin/mar
 type AddonBillingInterval = "monthly" | "quarterly" | "yearly";
 type AddonSource = "purchased" | "complimentary" | "trial";
 type AddonSubscriptionStatus = "trialing" | "pending_payment" | "active" | "suspended" | "revoked" | "expired";
-interface MarketplaceAddonCatalog { monthlyPricePaise: number; quarterlyPricePaise: number; yearlyPricePaise: number; trialDays: number; isActive: boolean }
+interface MarketplaceAddonCatalog { monthlyPrice: number; quarterlyPrice: number; yearlyPrice: number; trialDays: number; isActive: boolean }
 interface MarketplaceAddonView {
   gymId: string; gymStatus: string; baseSubscriptionStatus: string;
   includedInPlan: boolean; purchasedSeparately: boolean; addonActive: boolean;
   catalog: MarketplaceAddonCatalog | null;
-  subscription: { id: string; source: AddonSource; status: AddonSubscriptionStatus; billingInterval: AddonBillingInterval | null; pricePaise: number | null; validFrom: string | null; validUntil: string | null } | null;
-  pendingPayment: { id: string; billingInterval: AddonBillingInterval | null; pricePaise: number | null } | null;
-  renewal: { billingInterval: AddonBillingInterval; pricePaise: number; validUntil: string | null; catalogPricePaise: number | null; catalogPriceAppliesToCurrentPeriod: false } | null;
+  subscription: { id: string; source: AddonSource; status: AddonSubscriptionStatus; billingInterval: AddonBillingInterval | null; price: number | null; validFrom: string | null; validUntil: string | null } | null;
+  pendingPayment: { id: string; billingInterval: AddonBillingInterval | null; price: number | null } | null;
+  renewal: { billingInterval: AddonBillingInterval; price: number; validUntil: string | null; catalogPrice: number | null; catalogPriceAppliesToCurrentPeriod: false } | null;
   trialAvailable: boolean;
 }
 interface MarketplaceAddonHistory {
-  subscriptions: { id: string; source: AddonSource; status: AddonSubscriptionStatus; billingInterval: AddonBillingInterval | null; pricePaise: number | null; validFrom: string | null; validUntil: string | null; createdAt: string }[];
+  subscriptions: { id: string; source: AddonSource; status: AddonSubscriptionStatus; billingInterval: AddonBillingInterval | null; price: number | null; validFrom: string | null; validUntil: string | null; createdAt: string }[];
   changes: { id: string; actorUserId: string; actorEmail: string; action: string; reason: string; createdAt: string }[];
 }
 ```
@@ -2261,14 +2260,14 @@ Sub-feature: `marketplace/catalog`. Pages: `/owner/marketplace/products`, `/admi
 interface MarketplaceCategory { id: string; name: string; isActive: boolean; requiresApproval?: boolean; restricted?: boolean; createdAt: string }
 interface CatalogWriteBody {
   name?: string; categoryId?: string; sku?: string;
-  regularPricePaise?: number; sellingPricePaise?: number; quantity?: number;
+  regularPrice?: number; sellingPrice?: number; quantity?: number;
   brand?: string | null; description?: string | null; pickupLocation?: string | null;
   availability?: boolean; nonDiscounted?: boolean;
   variants?: { name: string; value: string }[];
   foodCompliance?: boolean; manufacturer?: string | null; batchNumber?: string | null;
   fssaiLicense?: string | null; expiryOn?: string | null;
 }
-interface AdminCatalogProduct { id: string; gymId: string; gymName: string; categoryName: string; name: string; sku: string | null; status: MarketplaceProductStatus; sellingPricePaise: number; quantity: number }
+interface AdminCatalogProduct { id: string; gymId: string; gymName: string; categoryName: string; name: string; sku: string | null; status: MarketplaceProductStatus; sellingPrice: number; quantity: number }
 interface ProductPolicy { id: string; kind: "claim" | "prohibited_word"; phrase: string; isActive: boolean }
 interface ProductReport { id: string; productId: string; gymId: string; productName: string; reason: string; createdAt: string }
 ```
@@ -2327,8 +2326,8 @@ interface ReservationCreateRequest extends ReservationQuoteRequest {
 }
 interface ReservationQuote {
   productId: string; productName: string; productSku: string | null;
-  unitPricePaise: number; quantity: number; totalPaise: number;
-  advancePercent: number; advancePaise: number; remainingPaise: number;
+  unitPrice: number; quantity: number; totalAmount: number;
+  advancePercent: number; advanceAmount: number; remainingAmount: number;
   variantName: string | null; variantValue: string | null;
   paymentInstructions: { upiId: string | null; beneficiaryName: string | null; paymentInstruction: string | null; qrAvailable: boolean };
   seller: { businessName: string | null; grievanceContact: string | null; returnPolicy: string | null };
@@ -2356,8 +2355,8 @@ Sub-feature: `marketplace/payments`. Pages: `/owner/marketplace/payments`, `/[re
 The JSON writes here (`verify`, `reject`, `payment-notes`, `reconciliation`, and `payment-proof` without a screenshot) set `Content-Type: application/json` explicitly.
 
 ```ts
-interface ManualUpiSubmission {            // integer paise; empty utr and comment are omitted
-  amountPaise: number; paidAt: string; payerUpi: string; paidToUpi: string;
+interface ManualUpiSubmission {            // rupees, up to 2 decimals; empty utr and comment are omitted
+  amount: number; paidAt: string; payerUpi: string; paidToUpi: string;
   utr?: string; comment?: string; idempotencyKey: string;
 }
 interface PaymentQueueItem {
@@ -2365,7 +2364,7 @@ interface PaymentQueueItem {
   memberId: string | null; memberName: string | null;
   productId: string; productName: string | null;
   status: MarketplaceReservationStatus; reviewState: string | null;
-  expectedPaise: number; reportedPaise: number | null; amountMatches: boolean;
+  expectedAmount: number; reportedAmount: number | null; amountMatches: boolean;
   utr: string | null; utrMissing: boolean; paidToUpi: string | null;
   duplicateUtr: boolean; duplicateScreenshot: boolean;
   lastBankStatus: string | null; screenshotAvailable: boolean; escalated: boolean;
@@ -2375,7 +2374,7 @@ interface PaymentVerification extends PaymentQueueItem {
   upiId: string | null; beneficiaryName: string | null; paymentInstruction: string | null;
   comment: string | null; payerUpi: string | null; paidAt: string | null;
   attempts: {
-    id: string; attemptNumber: number; amountPaise: number | null; utr: string | null; paidAt: string | null;
+    id: string; attemptNumber: number; amount: number | null; utr: string | null; paidAt: string | null;
     payerUpi: string | null; paidToUpi: string | null; comment: string | null;
     reviewState: string; rejectionReason: string | null;
     duplicateUtr: boolean; duplicateScreenshot: boolean; utrMissing: boolean; screenshotAvailable: boolean;
@@ -2433,8 +2432,8 @@ Sub-feature: `marketplace/pickups`. Pages: `/owner/marketplace/pickups`, `/[rese
 | GET | `/gym-marketplace/pickups` | `view` (`confirmed`, `awaiting`, `completed`) | `{ pickups: PickupSummary[] }` |
 | GET | `/gym-marketplace/pickups/search` | `reservationNumber?`, `member?` | `{ matches: PickupSummary[] }` |
 | GET | `/gym-marketplace/reservations/:id/counter` | | `CounterCard` |
-| POST | `/gym-marketplace/reservations/:id/balance-payments` | `{ amountPaise, method: "cash" \| "upi" \| "card" \| "other", note?, idempotencyKey }` | `CounterCard` |
-| POST | `/gym-marketplace/reservations/:id/balance-adjustment` | `{ adjustmentPaise, reason }` | `CounterCard` |
+| POST | `/gym-marketplace/reservations/:id/balance-payments` | `{ amount, method: "cash" \| "upi" \| "card" \| "other", note?, idempotencyKey }` | `CounterCard` |
+| POST | `/gym-marketplace/reservations/:id/balance-adjustment` | `{ adjustmentAmount, reason }` | `CounterCard` |
 | POST | `/gym-marketplace/reservations/:id/unready` | `{ reason }` | `CounterCard` |
 | POST | `/gym-marketplace/reservations/:id/handover` | `{ confirm: true, memberConfirmed, collectorName?, idempotencyKey }` | `PickupReceipt` |
 | GET | `/gym-marketplace/reservations/:id/receipt` | | `PickupReceipt` |
@@ -2443,23 +2442,23 @@ Sub-feature: `marketplace/pickups`. Pages: `/owner/marketplace/pickups`, `/[rese
 interface PickupSummary {
   reservationId: string; reservationNumber: string; status: MarketplaceReservationStatus;
   memberId: string | null; memberName: string | null; productName: string | null;
-  totalPaise: number; advancePaise: number; balanceDuePaise: number; balancePaidPaise: number;
+  totalAmount: number; advanceAmount: number; balanceDue: number; balancePaid: number;
   readyForHandover: boolean;
 }
-interface CounterPayment { id: string; kind: "advance" | "balance" | string; method: string; amountPaise: number; note: string | null; createdAt: string }
+interface CounterPayment { id: string; kind: "advance" | "balance" | string; method: string; amount: number; note: string | null; createdAt: string }
 interface CounterCard extends PickupSummary {
   memberContact: string | null; membershipStatus: string;
   branchId: string | null; branchName: string | null; memberBranchId: string | null; memberBranchName: string | null; branchChanged: boolean;
   productSku: string | null; quantity: number | null;
-  remainingPaise: number; adjustmentPaise: number; balanceOutstandingPaise: number;
+  remainingAmount: number; adjustmentAmount: number; balanceOutstanding: number;
   payments: CounterPayment[];
-  adjustments: { id: string; amountPaise: number; reason: string; createdAt: string }[];
+  adjustments: { id: string; amount: number; reason: string; createdAt: string }[];
 }
 interface PickupReceipt {
   reservationNumber: string; status: string; pickedUpAt: string;
   memberName: string; memberContact: string | null; membershipStatus: string; collectedBy: string | null;
   productName: string; productSku: string | null; quantity: number;
-  totalPaise: number; advancePaise: number; balancePaise: number; adjustmentPaise: number; finalPaise: number;
+  totalAmount: number; advanceAmount: number; balanceAmount: number; adjustmentAmount: number; finalAmount: number;
   branchId: string | null; branchChanged: boolean; payments: CounterPayment[];
 }
 ```
@@ -2517,7 +2516,7 @@ type ComplaintStatus = "submitted" | "investigating" | "escalated" | "resolved" 
 
 interface ProductRequestBody {
   memberId: string; productName: string; brand: string; description: string;
-  categoryLabel: string; variantLabel: string; quantity: number; budgetPaise?: number; note?: string;
+  categoryLabel: string; variantLabel: string; quantity: number; budget?: number; note?: string;
 }
 interface ProductRequestSummary {
   id: string; requestNumber: string; memberId: string; memberName: string | null;
@@ -2525,7 +2524,7 @@ interface ProductRequestSummary {
   escalated: boolean; flagged: boolean; productId: string | null; createdAt: string; updatedAt: string;
 }
 interface ProductRequestDetail extends ProductRequestSummary {
-  description: string; categoryLabel: string; variantLabel: string; budgetPaise: number | null; note: string | null;
+  description: string; categoryLabel: string; variantLabel: string; budget: number | null; note: string | null;
   duplicateOfId: string | null; flagReason: string | null;
   images: { id: string; contentType: string; sizeBytes: number; createdAt: string }[];
   notes: { id: string; note: string; createdAt: string }[];
@@ -2535,13 +2534,13 @@ interface MarketplaceCancellation {
   reason: CancellationReason; note: string | null; status: CancellationStatus; escalated: boolean;
   createdAt: string; updatedAt: string;
   refund: {
-    id: string; advancePaise: number; amountPaise: number; method: string | null;
+    id: string; advanceAmount: number; amount: number; method: string | null;
     transactionReference: string | null; refundedAt: string | null; note: string | null;
     status: RefundStatus; screenshotAvailable: boolean; createdAt: string;
   } | null;
 }
 interface RefundUpdate {
-  status: RefundStatus; confirmTransfer?: true; amountPaise?: number;
+  status: RefundStatus; confirmTransfer?: true; amount?: number;
   method?: "cash" | "upi" | "card" | "other"; transactionReference?: string; refundedAt?: string;
   reason?: string; note?: string;
 }
@@ -2576,7 +2575,7 @@ interface OwnerMarketplaceReport {
   pendingReservations: number; proofsAwaitingVerification: number; readyForPickup: number; completedPickups: number;
   cancellationRequests: number; refundsPending: number; productRequests: number; complaintTickets: number;
   generatedAt: string;
-  money: { advanceVerifiedPaise: number; balanceCollectedPaise: number; outstandingBalancePaise: number; saleValuePaise: number };
+  money: { advanceVerified: number; balanceCollected: number; outstandingBalance: number; saleValue: number };
 }
 interface AdminMarketplaceReport {
   marketplaceEnabledGyms: number; marketplaceSubscribers: number; activeProducts: number; suspendedProducts: number;

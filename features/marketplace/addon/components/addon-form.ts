@@ -1,13 +1,16 @@
 import { z } from "zod";
-import { paiseToRupees, rupeesToPaise } from "@/lib/format";
+import { MAX_RUPEES, parseRupees, RUPEES_PATTERN, rupeeInput, sameRupees } from "@/lib/format";
 import { textLengthError } from "@/features/marketplace/shared";
 import type { MarketplaceAddonCatalog, UpdateMarketplaceAddonBody } from "@/features/marketplace/addon/types/marketplace-addon";
 
-const RUPEES = /^\d+(\.\d{1,2})?$/;
 const WHOLE_DAYS = /^\d+$/;
 
 function rupeeField() {
-  return z.string().trim().regex(RUPEES, "Enter a price in rupees with up to 2 decimals");
+  return z
+    .string()
+    .trim()
+    .regex(RUPEES_PATTERN, "Enter a price in rupees with up to 2 decimals")
+    .refine((value) => Number(value) <= MAX_RUPEES, "Enter a price of at most ₹21,474,836.47");
 }
 
 function reasonField() {
@@ -51,9 +54,9 @@ export function emptyCatalogForm(): AddonCatalogValues {
 
 export function catalogFormValues(catalog: MarketplaceAddonCatalog): AddonCatalogValues {
   return {
-    monthlyRupees: paiseToRupees(catalog.monthlyPricePaise),
-    quarterlyRupees: paiseToRupees(catalog.quarterlyPricePaise),
-    yearlyRupees: paiseToRupees(catalog.yearlyPricePaise),
+    monthlyRupees: rupeeInput(catalog.monthlyPrice),
+    quarterlyRupees: rupeeInput(catalog.quarterlyPrice),
+    yearlyRupees: rupeeInput(catalog.yearlyPrice),
     trialDays: String(catalog.trialDays),
     isActive: catalog.isActive,
     reason: "",
@@ -62,9 +65,9 @@ export function catalogFormValues(catalog: MarketplaceAddonCatalog): AddonCatalo
 
 export function catalogCreateBody(values: AddonCatalogValues) {
   return {
-    monthlyPricePaise: rupeesToPaise(values.monthlyRupees),
-    quarterlyPricePaise: rupeesToPaise(values.quarterlyRupees),
-    yearlyPricePaise: rupeesToPaise(values.yearlyRupees),
+    monthlyPrice: parseRupees(values.monthlyRupees) ?? 0,
+    quarterlyPrice: parseRupees(values.quarterlyRupees) ?? 0,
+    yearlyPrice: parseRupees(values.yearlyRupees) ?? 0,
     trialDays: Number(values.trialDays),
     reason: values.reason.trim(),
   };
@@ -76,14 +79,14 @@ export function catalogPatch(
 ): UpdateMarketplaceAddonBody | { error: string } {
   const next = catalogCreateBody(values);
   const body: UpdateMarketplaceAddonBody = { reason: next.reason };
-  if (next.monthlyPricePaise !== current.monthlyPricePaise) {
-    body.monthlyPricePaise = next.monthlyPricePaise;
+  if (!sameRupees(next.monthlyPrice, current.monthlyPrice)) {
+    body.monthlyPrice = next.monthlyPrice;
   }
-  if (next.quarterlyPricePaise !== current.quarterlyPricePaise) {
-    body.quarterlyPricePaise = next.quarterlyPricePaise;
+  if (!sameRupees(next.quarterlyPrice, current.quarterlyPrice)) {
+    body.quarterlyPrice = next.quarterlyPrice;
   }
-  if (next.yearlyPricePaise !== current.yearlyPricePaise) {
-    body.yearlyPricePaise = next.yearlyPricePaise;
+  if (!sameRupees(next.yearlyPrice, current.yearlyPrice)) {
+    body.yearlyPrice = next.yearlyPrice;
   }
   if (next.trialDays !== current.trialDays) {
     body.trialDays = next.trialDays;
@@ -92,9 +95,9 @@ export function catalogPatch(
     body.isActive = values.isActive;
   }
   if (
-    body.monthlyPricePaise === undefined &&
-    body.quarterlyPricePaise === undefined &&
-    body.yearlyPricePaise === undefined &&
+    body.monthlyPrice === undefined &&
+    body.quarterlyPrice === undefined &&
+    body.yearlyPrice === undefined &&
     body.trialDays === undefined &&
     body.isActive === undefined
   ) {

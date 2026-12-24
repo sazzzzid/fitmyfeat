@@ -12,7 +12,7 @@ export interface Subscription {
   status: SubscriptionStatus;
   planCode: string;
   planName: string;
-  priceMonthlyPaise: number;
+  monthlyPrice: number;
   currency: "INR";
   featureFlags: string[];
   maxMembers: PlanLimit;

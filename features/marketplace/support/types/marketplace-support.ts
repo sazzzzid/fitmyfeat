@@ -72,7 +72,7 @@ export interface ProductRequestDetail extends ProductRequestSummary {
   description: string;
   categoryLabel: string;
   variantLabel: string;
-  budgetPaise: number | null;
+  budget: number | null;
   note: string | null;
   duplicateOfId: string | null;
   flagReason: string | null;
@@ -92,14 +92,14 @@ export interface ProductRequestBody {
   categoryLabel: string;
   variantLabel: string;
   quantity: number;
-  budgetPaise?: number;
+  budget?: number;
   note?: string;
 }
 
 export interface MarketplaceRefund {
   id: string;
-  advancePaise: number;
-  amountPaise: number;
+  advanceAmount: number;
+  amount: number;
   method: string | null;
   transactionReference: string | null;
   refundedAt: string | null;
@@ -147,7 +147,7 @@ export interface MarketplaceComplaint {
 export interface RefundUpdate {
   status: RefundStatus;
   confirmTransfer?: true;
-  amountPaise?: number;
+  amount?: number;
   method?: RefundMethod;
   transactionReference?: string;
   refundedAt?: string;

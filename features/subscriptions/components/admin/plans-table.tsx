@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
-import { formatLimit, formatPaise, formatStorage } from "@/lib/format";
+import { formatLimit, formatRupees, formatStorage } from "@/lib/format";
 import type { Plan } from "@/features/subscriptions/types/plan";
 import { useActivatePlan, useAllPlans, useDeletePlan } from "@/features/subscriptions/api/subscriptions.hooks";
 
@@ -76,7 +76,7 @@ export function PlansTable({ onEdit }: { onEdit: (plan: Plan) => void }) {
                     <p className="font-medium">{plan.name}</p>
                     <p className="text-xs text-muted-foreground">{plan.code}</p>
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">{formatPaise(plan.priceMonthlyPaise)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatRupees(plan.monthlyPrice)}</TableCell>
                   <TableCell>{billingIntervalLabel(plan.billingInterval)}</TableCell>
                   <TableCell>{trialLabel(plan.trialDays)}</TableCell>
                   <TableCell className="text-right tabular-nums">{formatLimit(plan.maxMembers)}</TableCell>

@@ -5,12 +5,12 @@ export interface ReservationQuote {
   productId: string;
   productName: string;
   productSku: string | null;
-  unitPricePaise: number;
+  unitPrice: number;
   quantity: number;
-  totalPaise: number;
+  totalAmount: number;
   advancePercent: number;
-  advancePaise: number;
-  remainingPaise: number;
+  advanceAmount: number;
+  remainingAmount: number;
   variantName: string | null;
   variantValue: string | null;
   paymentInstructions: {

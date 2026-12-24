@@ -15,10 +15,10 @@ export interface PickupSummary {
   memberId: string | null;
   memberName: string | null;
   productName: string | null;
-  totalPaise: number;
-  advancePaise: number;
-  balanceDuePaise: number;
-  balancePaidPaise: number;
+  totalAmount: number;
+  advanceAmount: number;
+  balanceDue: number;
+  balancePaid: number;
   readyForHandover: boolean;
 }
 
@@ -34,14 +34,14 @@ export interface CounterPayment {
   id: string;
   kind: CounterPaymentKind | string;
   method: CounterMethod | string;
-  amountPaise: number;
+  amount: number;
   note: string | null;
   createdAt: string;
 }
 
 export interface CounterAdjustment {
   id: string;
-  amountPaise: number;
+  amount: number;
   reason: string;
   createdAt: string;
 }
@@ -56,9 +56,9 @@ export interface CounterCard extends PickupSummary {
   branchChanged: boolean;
   productSku: string | null;
   quantity: number | null;
-  remainingPaise: number;
-  adjustmentPaise: number;
-  balanceOutstandingPaise: number;
+  remainingAmount: number;
+  adjustmentAmount: number;
+  balanceOutstanding: number;
   payments: CounterPayment[];
   adjustments: CounterAdjustment[];
 }
@@ -74,18 +74,18 @@ export interface PickupReceipt {
   productName: string;
   productSku: string | null;
   quantity: number;
-  totalPaise: number;
-  advancePaise: number;
-  balancePaise: number;
-  adjustmentPaise: number;
-  finalPaise: number;
+  totalAmount: number;
+  advanceAmount: number;
+  balanceAmount: number;
+  adjustmentAmount: number;
+  finalAmount: number;
   branchId: string | null;
   branchChanged: boolean;
   payments: CounterPayment[];
 }
 
 export interface BalancePaymentRequest {
-  amountPaise: number;
+  amount: number;
   method: CounterMethod;
   note?: string;
   idempotencyKey: string;

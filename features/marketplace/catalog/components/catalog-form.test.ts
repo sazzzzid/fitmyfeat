@@ -30,8 +30,8 @@ function product(overrides: Partial<MarketplaceProduct> = {}): MarketplaceProduc
     brand: null,
     description: null,
     sku: "shaker1",
-    regularPricePaise: 10000,
-    sellingPricePaise: 9000,
+    regularPrice: 100,
+    sellingPrice: 90,
     nonDiscounted: false,
     quantity: 3,
     availability: true,
@@ -51,13 +51,13 @@ function product(overrides: Partial<MarketplaceProduct> = {}): MarketplaceProduc
 }
 
 describe("catalog form", () => {
-  it("turns rupees into paise and allows a missing brand", () => {
+  it("sends rupees unchanged and allows a missing brand", () => {
     expect(catalogFormSchema.safeParse(values).success).toBe(true);
     expect(catalogFormSchema.safeParse({ ...values, brand: "" }).success).toBe(true);
     const body = catalogWrite(values, []);
     expect(body).toMatchObject({
-      regularPricePaise: 10000,
-      sellingPricePaise: 9000,
+      regularPrice: 100,
+      sellingPrice: 90,
       brand: null,
       name: "Shaker",
       foodCompliance: false,
@@ -119,6 +119,7 @@ describe("catalog form", () => {
       throw new Error(body.error);
     }
     expect(catalogPatch(product(), body)).toEqual({ error: "Change a product field." });
+    expect(catalogPatch(product(), { ...body, sellingPrice: 89.5 })).toEqual({ sellingPrice: 89.5 });
     expect(catalogPatch(product(), { ...body, quantity: 2 })).toEqual({ error: "Change a product field." });
     expect(catalogPatch(product(), { ...body, quantity: 2 }, { perBranch: true })).toEqual({ error: "Change a product field." });
     expect(catalogPatch(product(), { ...body, quantity: 2 }, { perBranch: false })).toEqual({ quantity: 2 });

@@ -22,7 +22,7 @@ export interface AdminCatalogProduct {
   name: string;
   sku: string | null;
   status: MarketplaceProductStatus;
-  sellingPricePaise: number;
+  sellingPrice: number;
   quantity: number;
 }
 
@@ -46,8 +46,8 @@ export interface CatalogWriteBody {
   name?: string;
   categoryId?: string;
   sku?: string;
-  regularPricePaise?: number;
-  sellingPricePaise?: number;
+  regularPrice?: number;
+  sellingPrice?: number;
   quantity?: number;
   brand?: string | null;
   description?: string | null;

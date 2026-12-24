@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PERMISSIONS } from "@/constants/permissions";
 import { usePermissions } from "@/lib/session/use-permissions";
-import { formatDate, formatPaise } from "@/lib/format";
+import { formatDate, formatRupees } from "@/lib/format";
 import type { AdminSubscription } from "@/features/subscriptions/types/subscription";
 import { useSubscriptionPage } from "@/features/subscriptions/api/subscriptions.hooks";
 
@@ -95,7 +95,7 @@ function SubscriptionsTableBody({ filter, query }: { filter: SubscriptionFilter;
                       <p className="font-medium">{subscription.planName}</p>
                       <p className="text-xs text-muted-foreground">{subscription.planCode}</p>
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">{formatPaise(subscription.priceMonthlyPaise)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{formatRupees(subscription.monthlyPrice)}</TableCell>
                     <TableCell>
                       <SubscriptionStatusText status={subscription.status} />
                     </TableCell>

@@ -21,7 +21,7 @@ import {
 } from "@/features/marketplace/support/api/support.fetchers";
 import { reservationKeys, reservationStatusLabel, useGymReservation } from "@/features/marketplace/reservations";
 import { inventoryKeys } from "@/features/marketplace/inventory";
-import { formatPaise, paiseToRupees } from "@/lib/format";
+import { addRupees, formatRupees, rupeeInput } from "@/lib/format";
 import { datetimeLocalValue } from "@/features/marketplace/payments";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import {
@@ -176,7 +176,7 @@ function RefundCard({
   const moves = nextRefundStatuses(refund.status);
   const [status, setStatus] = useState(moves[0] ?? "");
   const [confirmTransfer, setConfirmTransfer] = useState(false);
-  const [amountRupees, setAmountRupees] = useState(paiseToRupees(refund.amountPaise));
+  const [amountRupees, setAmountRupees] = useState(rupeeInput(refund.amount));
   const [method, setMethod] = useState("cash");
   const [reference, setReference] = useState("");
   const [refundedAt, setRefundedAt] = useState(datetimeLocalValue(new Date()));
@@ -190,10 +190,10 @@ function RefundCard({
       <div className="space-y-1">
         <h2 className="text-base font-semibold">Refund</h2>
         <p className="text-sm">{refundStatusLabel(refund.status)}</p>
-        <p className="text-sm">Advance received {formatPaise(refund.advancePaise)}</p>
-        <p className="text-sm">Refundable total {formatPaise(refund.amountPaise)}</p>
-        {refund.amountPaise > refund.advancePaise ? (
-          <p className="text-sm text-muted-foreground">Includes {formatPaise(refund.amountPaise - refund.advancePaise)} of balance paid at the counter.</p>
+        <p className="text-sm">Advance received {formatRupees(refund.advanceAmount)}</p>
+        <p className="text-sm">Refundable total {formatRupees(refund.amount)}</p>
+        {refund.amount > refund.advanceAmount ? (
+          <p className="text-sm text-muted-foreground">Includes {formatRupees(addRupees(refund.amount, -refund.advanceAmount))} of balance paid at the counter.</p>
         ) : null}
         {refund.refundedAt ? <p className="text-sm">Transferred {formatMarketplaceTime(refund.refundedAt)}</p> : null}
         {refund.status !== "refunded" ? <p className="text-sm text-muted-foreground">Nothing here marks the money as transferred until you confirm the transfer.</p> : null}
@@ -214,7 +214,7 @@ function RefundCard({
               refundedAtLocal: refundedAt,
               reason,
               note,
-              maxPaise: refund.amountPaise,
+              maxAmount: refund.amount,
             });
             if ("error" in body) {
               onError(body.error);
@@ -249,7 +249,7 @@ function RefundCard({
           {selected === "refunded" ? (
             <>
               <FormField id="refund-amount" label="Amount transferred (₹)" inputMode="decimal" value={amountRupees} onChange={(event) => setAmountRupees(event.target.value)} />
-              <p className="text-sm text-muted-foreground">At most {formatPaise(refund.amountPaise)}: the advance received plus balance paid at the counter.</p>
+              <p className="text-sm text-muted-foreground">At most {formatRupees(refund.amount)}: the advance received plus balance paid at the counter.</p>
               <ChoiceSelect id="refund-method" label="Method" value={method} items={REFUND_METHODS} onChange={setMethod} />
               <FormField id="refund-reference" label="UPI reference" value={reference} onChange={(event) => setReference(event.target.value)} autoComplete="off" />
               <FormField id="refund-when" label="Transferred at" type="datetime-local" value={refundedAt} onChange={(event) => setRefundedAt(event.target.value)} />

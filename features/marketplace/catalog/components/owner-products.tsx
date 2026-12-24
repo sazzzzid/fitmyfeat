@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { paiseToRupees, formatDateTime, formatPaise } from "@/lib/format";
+import { formatDateTime, formatRupees, rupeeInput } from "@/lib/format";
 import { CatalogEditor, type CatalogStock } from "@/features/marketplace/catalog/components/catalog-editor";
 import { catalogPatch, catalogWrite, changedReviewField, emptyCatalogForm, type CatalogFormValues } from "@/features/marketplace/catalog/components/catalog-form";
 import {
@@ -266,7 +266,7 @@ function ProductTable({
                   ) : null}
                 </TableCell>
                 <TableCell>{product.sku}</TableCell>
-                <TableCell>{formatPaise(product.sellingPricePaise)}</TableCell>
+                <TableCell>{formatRupees(product.sellingPrice)}</TableCell>
                 <TableCell>{product.quantity}</TableCell>
                 <TableCell className="whitespace-normal">
                   <StatusText label={marketplaceWords(product.status)} tone={statusTone(product.status)} />
@@ -401,8 +401,8 @@ function formValues(product: MarketplaceProduct): CatalogFormValues {
     name: product.name,
     categoryId: product.categoryId,
     sku: product.sku ?? "",
-    regularRupees: paiseToRupees(product.regularPricePaise),
-    sellingRupees: paiseToRupees(product.sellingPricePaise),
+    regularRupees: rupeeInput(product.regularPrice),
+    sellingRupees: rupeeInput(product.sellingPrice),
     quantity: String(product.quantity),
     brand: product.brand ?? "",
     description: product.description ?? "",

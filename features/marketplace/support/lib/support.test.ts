@@ -15,7 +15,7 @@ import {
 const memberId = "11111111-1111-4111-8111-111111111111";
 
 describe("marketplace support", () => {
-  it("records a product request in paise and omits a blank budget and note", () => {
+  it("records a product request in rupees and omits a blank budget and note", () => {
     const body = toProductRequest({
       memberId,
       productName: "Shaker",
@@ -27,7 +27,7 @@ describe("marketplace support", () => {
       budgetRupees: "1500",
       note: "  ",
     });
-    expect(body.budgetPaise).toBe(150000);
+    expect(body.budget).toBe(1500);
     expect(body.quantity).toBe(1);
     expect(body).not.toHaveProperty("note");
   });
@@ -61,7 +61,7 @@ describe("marketplace support", () => {
       refundedAtLocal: "2026-08-14T10:30",
       reason: "",
       note: "",
-      maxPaise: 10000,
+      maxAmount: 100,
     })).toEqual({ error: "Refund must be confirmed after the transfer" });
     const refunded = toRefundUpdate({
       status: "refunded",
@@ -72,9 +72,9 @@ describe("marketplace support", () => {
       refundedAtLocal: "2026-08-14T10:30",
       reason: "",
       note: "",
-      maxPaise: 10000,
+      maxAmount: 100,
     });
-    expect(refunded).toMatchObject({ status: "refunded", confirmTransfer: true, amountPaise: 10000, method: "upi", transactionReference: "UTR123" });
+    expect(refunded).toMatchObject({ status: "refunded", confirmTransfer: true, amount: 100, method: "upi", transactionReference: "UTR123" });
     expect(toRefundUpdate({
       status: "refunded",
       confirmTransfer: true,
@@ -84,7 +84,7 @@ describe("marketplace support", () => {
       refundedAtLocal: "2026-08-14T10:30",
       reason: "",
       note: "",
-      maxPaise: 10000,
+      maxAmount: 100,
     })).toEqual({ error: "Refund amount is not valid" });
     expect(canAttachRefundScreenshot("refund_pending")).toBe(true);
     expect(canAttachRefundScreenshot("refunded")).toBe(false);

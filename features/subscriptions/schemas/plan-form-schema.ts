@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { paiseToRupees, rupeesToPaise } from "@/lib/format";
+import { MAX_RUPEES, parseRupees, RUPEES_PATTERN, rupeeInput, sameRupees } from "@/lib/format";
 import type { BillingInterval, CreatePlanRequest, Plan, PlanFeatures, UpdatePlanRequest } from "@/features/subscriptions/types/plan";
 import type { PlanLimit } from "@/types/plan-limit";
 
@@ -8,7 +8,6 @@ export const MAX_INT = 2_147_483_647;
 const MAX_TRIAL_DAYS = 365;
 const PLAN_CODE = /^[a-z][a-z0-9_]{0,31}$/;
 const NOT_ONLY_WHITESPACE = /[^ \t\r\n]/;
-const RUPEES = /^\d+(\.\d{1,2})?$/;
 const WHOLE_NUMBER = /^\d+$/;
 
 export const PLAN_FEATURE_FIELDS = [
@@ -55,9 +54,9 @@ export function planFormSchema(mode: PlanFormMode) {
       .regex(NOT_ONLY_WHITESPACE, "Name is required"),
     priceRupees: z.string().superRefine((value, ctx) => {
       const price = value.trim();
-      if (!RUPEES.test(price)) {
+      if (!RUPEES_PATTERN.test(price)) {
         ctx.addIssue({ code: "custom", message: "Enter a catalog price in rupees with up to 2 decimals" });
-      } else if (rupeesToPaise(price) > MAX_INT) {
+      } else if (Number(price) > MAX_RUPEES) {
         ctx.addIssue({ code: "custom", message: "Price is too high" });
       }
     }),
@@ -97,6 +96,11 @@ export const EMPTY_PLAN_FORM: PlanFormValues = {
   analytics: false,
 };
 
+/** The price as typed, in rupees. The schema has already checked it. */
+function rupeeAmount(value: string): number {
+  return parseRupees(value) ?? 0;
+}
+
 function toLimit(limit: PlanFormValues["maxMembers"]): PlanLimit {
   return limit.unlimited ? null : Number(limit.value.trim());
 }
@@ -127,7 +131,7 @@ export function toCreateRequest(values: PlanFormValues): CreatePlanRequest {
   return {
     code: values.code,
     name: values.name,
-    priceMonthlyPaise: rupeesToPaise(values.priceRupees),
+    monthlyPrice: rupeeAmount(values.priceRupees),
     trialDays: Number(values.trialDays.trim()),
     featureFlags: featureFlagsOf(features),
     features,
@@ -147,8 +151,8 @@ export function toUpdateRequest(values: PlanFormValues, plan: Plan): UpdatePlanR
   if (values.name !== plan.name) {
     patch.name = values.name;
   }
-  if (rupeesToPaise(values.priceRupees) !== plan.priceMonthlyPaise) {
-    patch.priceMonthlyPaise = rupeesToPaise(values.priceRupees);
+  if (!sameRupees(rupeeAmount(values.priceRupees), plan.monthlyPrice)) {
+    patch.monthlyPrice = rupeeAmount(values.priceRupees);
   }
   if (Number(values.trialDays.trim()) !== plan.trialDays) {
     patch.trialDays = Number(values.trialDays.trim());
@@ -181,7 +185,7 @@ export function toFormValues(plan: Plan): PlanFormValues {
   return {
     code: plan.code,
     name: plan.name,
-    priceRupees: paiseToRupees(plan.priceMonthlyPaise),
+    priceRupees: rupeeInput(plan.monthlyPrice),
     trialDays: String(plan.trialDays),
     billingInterval: plan.billingInterval,
     isActive: plan.isActive,

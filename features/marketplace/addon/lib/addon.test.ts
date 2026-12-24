@@ -20,9 +20,9 @@ function view(overrides: Partial<MarketplaceAddonView> = {}): MarketplaceAddonVi
     purchasedSeparately: false,
     addonActive: false,
     catalog: {
-      monthlyPricePaise: 10000,
-      quarterlyPricePaise: 27000,
-      yearlyPricePaise: 100000,
+      monthlyPrice: 100,
+      quarterlyPrice: 270,
+      yearlyPrice: 1000,
       trialDays: 14,
       isActive: true,
     },
@@ -51,7 +51,7 @@ describe("marketplace add-on", () => {
         source: "purchased",
         status: "active",
         billingInterval: "quarterly",
-        pricePaise: 27000,
+        price: 270,
         validFrom: "2026-01-01T00:00:00.000Z",
         validUntil: "2026-04-01T00:00:00.000Z",
       },
@@ -69,23 +69,23 @@ describe("marketplace add-on", () => {
         source: "purchased",
         status: "active",
         billingInterval: "quarterly",
-        pricePaise: 27000,
+        price: 270,
         validFrom: null,
         validUntil: null,
       },
       renewal: {
         billingInterval: "quarterly",
-        pricePaise: 27000,
+        price: 270,
         validUntil: null,
-        catalogPricePaise: 27000,
+        catalogPrice: 270,
         catalogPriceAppliesToCurrentPeriod: false,
       },
     });
     expect(separateCatalogPrice(same)).toBeNull();
     expect(separateCatalogPrice({
       ...same,
-      renewal: { ...same.renewal!, catalogPricePaise: 30000 },
-    })).toBe(30000);
+      renewal: { ...same.renewal!, catalogPrice: 300 },
+    })).toBe(300);
   });
 
   it("hides admin actions that the response does not allow", () => {
@@ -97,21 +97,21 @@ describe("marketplace add-on", () => {
         source: "purchased",
         status: "active",
         billingInterval: "monthly",
-        pricePaise: 10000,
+        price: 100,
         validFrom: null,
         validUntil: null,
       },
       renewal: {
         billingInterval: "monthly",
-        pricePaise: 10000,
+        price: 100,
         validUntil: null,
-        catalogPricePaise: 12000,
+        catalogPrice: 120,
         catalogPriceAppliesToCurrentPeriod: false,
       },
       addonActive: true,
     }))).toEqual(["renew", "suspend", "revoke"]);
     expect(visibleAdminAddonActions(view({
-      pendingPayment: { id: "pay-1", billingInterval: "yearly", pricePaise: 100000 },
+      pendingPayment: { id: "pay-1", billingInterval: "yearly", price: 1000 },
       trialAvailable: true,
     }))).toEqual(["mark-paid", "revoke", "trial"]);
     expect(visibleAdminAddonActions(view({
@@ -120,7 +120,7 @@ describe("marketplace add-on", () => {
         source: "trial",
         status: "suspended",
         billingInterval: null,
-        pricePaise: null,
+        price: null,
         validFrom: null,
         validUntil: "2026-02-01T00:00:00.000Z",
       },
@@ -148,9 +148,9 @@ describe("marketplace add-on", () => {
     expect(canRequestAddon(view({ catalog: null }))).toBe(false);
     expect(canRequestAddon(view({
       catalog: {
-        monthlyPricePaise: 0,
-        quarterlyPricePaise: 0,
-        yearlyPricePaise: 0,
+        monthlyPrice: 0,
+        quarterlyPrice: 0,
+        yearlyPrice: 0,
         trialDays: 0,
         isActive: false,
       },

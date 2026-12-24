@@ -16,7 +16,7 @@ import { API_MESSAGES } from "@/constants/api-messages";
 import { PERMISSIONS } from "@/constants/permissions";
 import { ROUTES, marketplacePaymentPath, marketplacePickupPath } from "@/constants/routes";
 import { usePermissions } from "@/lib/session/use-permissions";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
 import {
   cancelGymMarketplaceReservation,
@@ -371,12 +371,12 @@ function ReservationQuoteForm({
       {quote ? (
         <div className="space-y-2 rounded-xl border border-border p-4 text-sm">
           <p>{quote.productName} × {quote.quantity}</p>
-          <p>Unit price {formatPaise(quote.unitPricePaise)}</p>
-          <p>Total {formatPaise(quote.totalPaise)}</p>
-          <p>Advance {quote.advancePercent}% · due now {formatPaise(quote.advancePaise)}</p>
-          <p>Remaining at pickup {formatPaise(quote.remainingPaise)}</p>
+          <p>Unit price {formatRupees(quote.unitPrice)}</p>
+          <p>Total {formatRupees(quote.totalAmount)}</p>
+          <p>Advance {quote.advancePercent}% · due now {formatRupees(quote.advanceAmount)}</p>
+          <p>Remaining at pickup {formatRupees(quote.remainingAmount)}</p>
           <PaymentInstructions
-              advancePaise={quote.advancePaise}
+              advanceAmount={quote.advanceAmount}
               upiId={quote.paymentInstructions.upiId}
               beneficiaryName={quote.paymentInstructions.beneficiaryName}
               paymentInstruction={quote.paymentInstructions.paymentInstruction}
@@ -552,11 +552,11 @@ function ReservationCard({
         {reservation.variantName ? ` · ${reservation.variantName}: ${reservation.variantValue}` : ""}
         {typeof reservation.quantity === "number" ? ` · Quantity ${reservation.quantity}` : ""}
       </p>
-      {typeof reservation.advancePaise === "number" || typeof reservation.remainingPaise === "number" ? (
+      {typeof reservation.advanceAmount === "number" || typeof reservation.remainingAmount === "number" ? (
         <p className="text-sm">
-          {typeof reservation.advancePaise === "number" ? `Due now ${formatPaise(reservation.advancePaise)}` : ""}
-          {typeof reservation.advancePaise === "number" && typeof reservation.remainingPaise === "number" ? " · " : ""}
-          {typeof reservation.remainingPaise === "number" ? `Due at pickup ${formatPaise(reservation.remainingPaise)}` : ""}
+          {typeof reservation.advanceAmount === "number" ? `Due now ${formatRupees(reservation.advanceAmount)}` : ""}
+          {typeof reservation.advanceAmount === "number" && typeof reservation.remainingAmount === "number" ? " · " : ""}
+          {typeof reservation.remainingAmount === "number" ? `Due at pickup ${formatRupees(reservation.remainingAmount)}` : ""}
         </p>
       ) : null}
       {reservation.paymentDeadline ? <PaymentDeadline deadline={reservation.paymentDeadline} /> : null}

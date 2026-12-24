@@ -25,7 +25,7 @@ import { getErrorMessage, isStatus } from "@/lib/api/client";
 import { createMarketplaceAddon, updateMarketplaceAddon } from "@/features/marketplace/addon/api/addon.fetchers";
 import { addonKeys } from "@/features/marketplace/addon/api/addon.keys";
 import { ADDON_INTERVALS, catalogIntervalPrice, intervalLabel } from "@/features/marketplace/addon/lib/addon";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import type { MarketplaceAddonCatalog } from "@/features/marketplace/addon/types/marketplace-addon";
 import { useMarketplaceAddon } from "@/features/marketplace/addon/api/addon.hooks";
 
@@ -118,7 +118,7 @@ function CatalogSummary({ catalog }: { catalog: MarketplaceAddonCatalog }) {
         {ADDON_INTERVALS.map((item) => (
           <div key={item} className="rounded-xl border border-border bg-card px-4 py-3">
             <dt className="text-sm text-muted-foreground">{intervalLabel(item)}</dt>
-            <dd className="mt-1 text-xl font-semibold tracking-tight tabular-nums">{formatPaise(catalogIntervalPrice(catalog, item))}</dd>
+            <dd className="mt-1 text-xl font-semibold tracking-tight tabular-nums">{formatRupees(catalogIntervalPrice(catalog, item))}</dd>
           </div>
         ))}
         <div className="rounded-xl border border-border bg-card px-4 py-3">

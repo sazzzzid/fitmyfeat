@@ -1,5 +1,5 @@
 import { StatusText } from "@/components/layout/status-text";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import {
   ADDON_INTERVALS,
   addonNotices,
@@ -15,7 +15,7 @@ export function AddonSummary({ view }: { view: MarketplaceAddonView }) {
   const catalogPrice = separateCatalogPrice(view);
   const subscription = view.subscription;
   const catalog = view.catalog;
-  const showPurchasePrice = subscription !== null && subscription.source !== "complimentary" && subscription.pricePaise !== null;
+  const showPurchasePrice = subscription !== null && subscription.source !== "complimentary" && subscription.price !== null;
 
   return (
     <section className="rounded-xl border border-border bg-card px-6 py-5">
@@ -46,8 +46,8 @@ export function AddonSummary({ view }: { view: MarketplaceAddonView }) {
             <Field label="Status" value={subscription.status.replaceAll("_", " ")} />
             <Field label="From" value={formatAddonWhen(subscription.validFrom)} />
             <Field label="Until" value={formatAddonWhen(subscription.validUntil)} />
-            {showPurchasePrice && subscription.pricePaise !== null ? (
-              <Field label="Price for this period" value={formatPaise(subscription.pricePaise)} />
+            {showPurchasePrice && subscription.price !== null ? (
+              <Field label="Price for this period" value={formatRupees(subscription.price)} />
             ) : null}
           </dl>
         ) : (
@@ -55,19 +55,19 @@ export function AddonSummary({ view }: { view: MarketplaceAddonView }) {
         )}
         {showPurchasePrice && catalogPrice !== null ? (
           <p className="mt-3 text-sm text-muted-foreground">
-            Current catalog price {formatPaise(catalogPrice)}. This does not change the price of the current period.
+            Current catalog price {formatRupees(catalogPrice)}. This does not change the price of the current period.
           </p>
         ) : null}
         {view.pendingPayment ? (
           <p className="mt-3 text-sm">
-            {view.pendingPayment.pricePaise === null
+            {view.pendingPayment.price === null
               ? "Waiting for the platform to confirm payment."
-              : `Waiting for the platform to confirm payment of ${formatPaise(view.pendingPayment.pricePaise)}.`}
+              : `Waiting for the platform to confirm payment of ${formatRupees(view.pendingPayment.price)}.`}
           </p>
         ) : null}
         {view.renewal ? (
           <p className="mt-3 text-sm text-muted-foreground">
-            Locked price {formatPaise(view.renewal.pricePaise)} for {intervalLabel(view.renewal.billingInterval)}.
+            Locked price {formatRupees(view.renewal.price)} for {intervalLabel(view.renewal.billingInterval)}.
             {view.renewal.validUntil ? ` Until ${formatAddonWhen(view.renewal.validUntil)}.` : ""}
             {" "}Renewal is confirmed by the platform.
           </p>
@@ -79,7 +79,7 @@ export function AddonSummary({ view }: { view: MarketplaceAddonView }) {
           {ADDON_INTERVALS.map((interval) => (
             <div key={interval}>
               <dt className="text-sm text-muted-foreground">{intervalLabel(interval)}</dt>
-              <dd className="mt-1 text-xl font-semibold tracking-tight tabular-nums">{formatPaise(catalogIntervalPrice(catalog, interval))}</dd>
+              <dd className="mt-1 text-xl font-semibold tracking-tight tabular-nums">{formatRupees(catalogIntervalPrice(catalog, interval))}</dd>
             </div>
           ))}
           <div>

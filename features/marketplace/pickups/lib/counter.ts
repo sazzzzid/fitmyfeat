@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { rupeesToPaise } from "@/lib/format";
+import { MAX_RUPEES, parseRupees } from "@/lib/format";
 import type {
   BalancePaymentRequest,
   CounterMethod,
@@ -9,9 +9,7 @@ import type {
 
 const METHODS = ["cash", "upi", "card", "other"] as const;
 const SIGNED_RUPEES = /^-?\d+(\.\d{1,2})?$/;
-const POSITIVE_RUPEES = /^\d+(\.\d{1,2})?$/;
 const IDEMPOTENCY_KEY = /^[A-Za-z0-9_-]{8,80}$/;
-const MAX_INT = 2_147_483_647;
 
 export const COUNTER_METHODS: readonly { value: CounterMethod; label: string }[] = [
   { value: "cash", label: "Cash" },
@@ -122,39 +120,41 @@ export function counterWarnings(input: {
   return warnings;
 }
 
-export function adjustmentPaiseError(rupees: string): string | null {
+/** An adjustment may be negative but not zero, and its size is at most ₹21,474,836.47. */
+export function adjustmentAmountError(rupees: string): string | null {
   const text = rupees.trim();
   if (!SIGNED_RUPEES.test(text)) {
     return "Enter a non-zero amount in rupees, with up to 2 decimals.";
   }
-  const negative = text.startsWith("-");
-  const digits = negative ? text.slice(1) : text;
-  const paise = rupeesToPaise(digits);
-  if (!Number.isInteger(paise) || paise < 1 || paise > MAX_INT) {
+  const size = Math.abs(Number(text));
+  if (size < 0.01) {
     return "Enter a non-zero amount in rupees, with up to 2 decimals.";
+  }
+  if (size > MAX_RUPEES) {
+    return "Enter an amount of at most ₹21,474,836.47.";
   }
   return null;
 }
 
-export function toAdjustmentPaise(rupees: string): number {
-  const problem = adjustmentPaiseError(rupees);
+/** The signed rupee adjustment to send. `"-0.50"` is `-0.5`. */
+export function toAdjustmentAmount(rupees: string): number {
+  const problem = adjustmentAmountError(rupees);
   if (problem) {
     throw new Error(problem);
   }
-  const text = rupees.trim();
-  const negative = text.startsWith("-");
-  const paise = rupeesToPaise(negative ? text.slice(1) : text);
-  return negative ? -paise : paise;
+  return Number(rupees.trim());
 }
 
 export function balanceAmountError(rupees: string): string | null {
-  const text = rupees.trim();
-  if (!POSITIVE_RUPEES.test(text)) {
+  const value = parseRupees(rupees);
+  if (value === null) {
     return "Enter the amount in rupees, with up to 2 decimals.";
   }
-  const paise = rupeesToPaise(text);
-  if (!Number.isInteger(paise) || paise < 1 || paise > MAX_INT) {
+  if (value < 0.01) {
     return "Enter an amount of at least ₹0.01.";
+  }
+  if (value > MAX_RUPEES) {
+    return "Enter an amount of at most ₹21,474,836.47.";
   }
   return null;
 }
@@ -186,7 +186,7 @@ function issue(value: string, check: (value: string) => string | null, ctx: z.Re
 }
 
 export const adjustmentSchema = z.object({
-  amountRupees: z.string().superRefine((value, ctx) => issue(value, adjustmentPaiseError, ctx)),
+  amountRupees: z.string().superRefine((value, ctx) => issue(value, adjustmentAmountError, ctx)),
   reason: z.string().superRefine((value, ctx) => issue(value, reasonError, ctx)),
 });
 
@@ -209,7 +209,7 @@ export function toBalancePayment(
     throw new Error(problems[0]);
   }
   const body: BalancePaymentRequest = {
-    amountPaise: rupeesToPaise(values.amountRupees.trim()),
+    amount: parseRupees(values.amountRupees) ?? 0,
     method: values.method as CounterMethod,
     idempotencyKey,
   };

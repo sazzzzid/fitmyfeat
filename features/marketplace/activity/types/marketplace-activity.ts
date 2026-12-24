@@ -1,8 +1,8 @@
 export interface OwnerMarketplaceMoney {
-  advanceVerifiedPaise: number;
-  balanceCollectedPaise: number;
-  outstandingBalancePaise: number;
-  saleValuePaise: number;
+  advanceVerified: number;
+  balanceCollected: number;
+  outstandingBalance: number;
+  saleValue: number;
 }
 
 export interface OwnerMarketplaceReport {

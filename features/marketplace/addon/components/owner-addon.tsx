@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { toast } from "@/components/ui/toast";
 import { API_MESSAGES } from "@/constants/api-messages";
 import { ROUTES } from "@/constants/routes";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
 import {
   requestGymMarketplaceAddon,
@@ -118,12 +118,12 @@ function OwnerAddonView({
                     value={interval}
                     items={ADDON_INTERVALS.map((item) => ({
                       value: item,
-                      label: `${intervalLabel(item)} ${formatPaise(catalogIntervalPrice(catalog, item))}`,
+                      label: `${intervalLabel(item)} ${formatRupees(catalogIntervalPrice(catalog, item))}`,
                     }))}
                     onChange={(value) => setInterval(value === "quarterly" || value === "yearly" ? value : "monthly")}
                   />
                   <Button type="submit" disabled={pending !== null} className="w-fit">
-                    {pending === "request" ? "Requesting" : `Request ${intervalLabel(interval)} at ${formatPaise(selectedPrice)}`}
+                    {pending === "request" ? "Requesting" : `Request ${intervalLabel(interval)} at ${formatRupees(selectedPrice)}`}
                   </Button>
                 </form>
               ) : null}

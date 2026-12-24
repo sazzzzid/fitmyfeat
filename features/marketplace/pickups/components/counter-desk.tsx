@@ -35,7 +35,7 @@ import {
 } from "@/features/marketplace/pickups/api/pickups.fetchers";
 import { pickupKeys } from "@/features/marketplace/pickups/api/pickups.keys";
 import { inventoryKeys } from "@/features/marketplace/inventory";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import {
   adjustmentSchema,
@@ -50,7 +50,7 @@ import {
   counterWarnings,
   idempotencyKeyError,
   membershipCounterLabel,
-  toAdjustmentPaise,
+  toAdjustmentAmount,
   toBalancePayment,
   toHandoverRequest,
 } from "@/features/marketplace/pickups/lib/counter";
@@ -181,13 +181,13 @@ export function CounterDesk({ reservationId }: { reservationId: string }) {
         </ul>
       ) : null}
       <dl className="grid max-w-xl gap-4 sm:grid-cols-3">
-        <Money label="Product total" paise={card.totalPaise} />
-        <Money label="Advance already received" paise={card.advancePaise} />
-        <Money label="Balance still due" paise={card.balanceDuePaise} />
+        <Money label="Product total" amount={card.totalAmount} />
+        <Money label="Advance already received" amount={card.advanceAmount} />
+        <Money label="Balance still due" amount={card.balanceDue} />
       </dl>
       <p className="text-sm text-muted-foreground">
-        Balance recorded {formatPaise(card.balancePaidPaise)}. Still to collect {formatPaise(card.balanceOutstandingPaise)}.
-        {card.adjustmentPaise !== 0 ? ` Adjustments ${formatPaise(card.adjustmentPaise)}.` : ""}
+        Balance recorded {formatRupees(card.balancePaid)}. Still to collect {formatRupees(card.balanceOutstanding)}.
+        {card.adjustmentAmount !== 0 ? ` Adjustments ${formatRupees(card.adjustmentAmount)}.` : ""}
       </p>
       {message ? <p className="text-sm text-destructive" role="alert">{message}</p> : null}
       {stockBlocked && canRecordBalance(card.status) ? (
@@ -301,7 +301,7 @@ export function CounterDesk({ reservationId }: { reservationId: string }) {
             <HandoverForm
               reservationId={reservationId}
               ready={card.readyForHandover && !stockBlocked}
-              nothingDue={card.balanceDuePaise === 0}
+              nothingDue={card.balanceDue === 0}
               onStockBlocked={() => {
                 setStockBlocked(true);
                 setDeskForm(null);
@@ -349,11 +349,11 @@ export function CounterDesk({ reservationId }: { reservationId: string }) {
   );
 }
 
-function Money({ label, paise }: { label: string; paise: number }) {
+function Money({ label, amount }: { label: string; amount: number }) {
   return (
     <div>
       <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="text-base font-semibold">{formatPaise(paise)}</dd>
+      <dd className="text-base font-semibold">{formatRupees(amount)}</dd>
     </div>
   );
 }
@@ -367,7 +367,7 @@ function PaymentRows({ card }: { card: CounterCard }) {
         <ul className="space-y-2">
           {card.payments.map((payment) => (
             <li key={payment.id} className="text-sm">
-              <p>{counterKindLabel(payment.kind)} · {counterMethodLabel(payment.method)} · {formatPaise(payment.amountPaise)}</p>
+              <p>{counterKindLabel(payment.kind)} · {counterMethodLabel(payment.method)} · {formatRupees(payment.amount)}</p>
               {payment.note ? <p className="text-muted-foreground">{payment.note}</p> : null}
               <p className="text-muted-foreground">{formatMarketplaceTime(payment.createdAt)}</p>
             </li>
@@ -380,7 +380,7 @@ function PaymentRows({ card }: { card: CounterCard }) {
         <ul className="space-y-2">
           {card.adjustments.map((row) => (
             <li key={row.id} className="text-sm">
-              <p>{formatPaise(row.amountPaise)} · {row.reason}</p>
+              <p>{formatRupees(row.amount)} · {row.reason}</p>
               <p className="text-muted-foreground">{formatMarketplaceTime(row.createdAt)}</p>
             </li>
           ))}
@@ -414,7 +414,7 @@ function AdjustmentForm({
         onError(null);
         try {
           await recordBalanceAdjustment(reservationId, {
-            adjustmentPaise: toAdjustmentPaise(values.amountRupees),
+            adjustmentAmount: toAdjustmentAmount(values.amountRupees),
             reason: values.reason.trim(),
           });
           form.reset({ amountRupees: "", reason: "" });

@@ -27,7 +27,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { API_MESSAGES } from "@/constants/api-messages";
 import { ROUTES } from "@/constants/routes";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import { getErrorMessage, isStatus } from "@/lib/api/client";
 import {
   assignMarketplaceAddon,
@@ -220,7 +220,7 @@ function actionLabel(action: AdminAddonAction, view: MarketplaceAddonView): stri
     return markPaidLabel(view.pendingPayment);
   }
   if (action === "renew" && view.renewal) {
-    return `Renew at ${formatPaise(view.renewal.pricePaise)}`;
+    return `Renew at ${formatRupees(view.renewal.price)}`;
   }
   if (action === "complimentary") {
     return "Grant complimentary";
@@ -311,7 +311,7 @@ function AssignForm({
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
         <Button type="submit" disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting ? "Saving" : price === null ? `Assign ${intervalLabel(interval)}` : `Assign ${intervalLabel(interval)} at ${formatPaise(price)}`}
+          {form.formState.isSubmitting ? "Saving" : price === null ? `Assign ${intervalLabel(interval)}` : `Assign ${intervalLabel(interval)} at ${formatRupees(price)}`}
         </Button>
       </DialogFooter>
     </form>
@@ -320,11 +320,11 @@ function AssignForm({
 
 function markPaidLabel(pending: NonNullable<MarketplaceAddonView["pendingPayment"]>): string {
   const interval = intervalLabel(pending.billingInterval);
-  return pending.pricePaise === null ? `Mark paid ${interval}` : `Mark paid ${interval} ${formatPaise(pending.pricePaise)}`;
+  return pending.price === null ? `Mark paid ${interval}` : `Mark paid ${interval} ${formatRupees(pending.price)}`;
 }
 
 function priceLabel(interval: AddonBillingInterval, price: number | null): string {
-  return price === null ? intervalLabel(interval) : `${intervalLabel(interval)} ${formatPaise(price)}`;
+  return price === null ? intervalLabel(interval) : `${intervalLabel(interval)} ${formatRupees(price)}`;
 }
 
 function ComplimentaryDialog({
@@ -453,7 +453,7 @@ function AddonHistory({ history }: { history: MarketplaceAddonHistory }) {
               <TableRow key={subscription.id}>
                 <TableCell className="capitalize">{subscription.source}</TableCell>
                 <TableCell className="capitalize">{subscription.status.replaceAll("_", " ")}</TableCell>
-                <TableCell>{subscription.pricePaise === null ? "None" : formatPaise(subscription.pricePaise)}</TableCell>
+                <TableCell>{subscription.price === null ? "None" : formatRupees(subscription.price)}</TableCell>
                 <TableCell className="whitespace-normal">
                   {formatAddonWhen(subscription.validFrom)} to {formatAddonWhen(subscription.validUntil)}
                 </TableCell>

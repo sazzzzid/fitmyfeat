@@ -15,7 +15,7 @@ export interface PlanFeatures {
 export interface Plan {
   code: string;
   name: string;
-  priceMonthlyPaise: number;
+  monthlyPrice: number;
   currency: "INR";
   trialDays: number;
   featureFlags: string[];
@@ -36,7 +36,7 @@ export interface PlansResponse {
 export interface CreatePlanRequest {
   code: string;
   name: string;
-  priceMonthlyPaise: number;
+  monthlyPrice: number;
   trialDays: number;
   featureFlags: string[];
   maxMembers: PlanLimit;

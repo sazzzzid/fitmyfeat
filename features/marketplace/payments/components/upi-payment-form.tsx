@@ -13,7 +13,7 @@ import { optimizeImage } from "@/lib/images/optimize";
 import { submitManualUpiPayment } from "@/features/marketplace/payments/api/payments.fetchers";
 import { marketplacePaymentKeys } from "@/features/marketplace/payments/api/payments.keys";
 import { reservationKeys } from "@/features/marketplace/reservations";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import { PAYMENT_PROOF_PURPOSE } from "@/features/marketplace/shared";
 import {
   datetimeLocalValue,
@@ -61,14 +61,14 @@ export function UpiPaymentForm({
   reservationId,
   status,
   latestAttemptId,
-  advancePaise,
+  advanceAmount,
   defaultPaidToUpi,
   rejectionReason,
 }: {
   reservationId: string;
   status: string;
   latestAttemptId: string | null;
-  advancePaise: number;
+  advanceAmount: number;
   defaultPaidToUpi: string;
   rejectionReason: string | null;
 }) {
@@ -80,7 +80,7 @@ export function UpiPaymentForm({
   const form = useForm<UpiPaymentValues>({
     resolver: zodResolver(upiPaymentSchema),
     defaultValues: {
-      amountRupees: defaultAmountRupees(advancePaise),
+      amountRupees: defaultAmountRupees(advanceAmount),
       paidAtLocal: datetimeLocalValue(new Date()),
       payerUpi: "",
       paidToUpi: defaultPaidToUpi,
@@ -118,7 +118,7 @@ export function UpiPaymentForm({
       <div className="space-y-1">
         <h2 className="text-base font-semibold">Record what the member paid</h2>
         <p className="text-sm text-muted-foreground">
-          This does not confirm the transfer. Check your bank or UPI app before you verify it. Advance on this reservation: {formatPaise(advancePaise)}.
+          This does not confirm the transfer. Check your bank or UPI app before you verify it. Advance on this reservation: {formatRupees(advanceAmount)}.
         </p>
       </div>
       {status === "payment_rejected" ? (

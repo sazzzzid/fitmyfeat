@@ -22,9 +22,9 @@ export type AddonBaseSubscriptionStatus =
   | "suspended";
 
 export interface MarketplaceAddonCatalog {
-  monthlyPricePaise: number;
-  quarterlyPricePaise: number;
-  yearlyPricePaise: number;
+  monthlyPrice: number;
+  quarterlyPrice: number;
+  yearlyPrice: number;
   trialDays: number;
   isActive: boolean;
 }
@@ -34,7 +34,7 @@ export interface MarketplaceAddonSubscription {
   source: AddonSource;
   status: AddonSubscriptionStatus;
   billingInterval: AddonBillingInterval | null;
-  pricePaise: number | null;
+  price: number | null;
   validFrom: string | null;
   validUntil: string | null;
 }
@@ -42,14 +42,14 @@ export interface MarketplaceAddonSubscription {
 export interface MarketplaceAddonPendingPayment {
   id: string;
   billingInterval: AddonBillingInterval | null;
-  pricePaise: number | null;
+  price: number | null;
 }
 
 export interface MarketplaceAddonRenewal {
   billingInterval: AddonBillingInterval;
-  pricePaise: number;
+  price: number;
   validUntil: string | null;
-  catalogPricePaise: number | null;
+  catalogPrice: number | null;
   catalogPriceAppliesToCurrentPeriod: false;
 }
 
@@ -72,7 +72,7 @@ export interface MarketplaceAddonHistorySubscription {
   source: AddonSource;
   status: AddonSubscriptionStatus;
   billingInterval: AddonBillingInterval | null;
-  pricePaise: number | null;
+  price: number | null;
   validFrom: string | null;
   validUntil: string | null;
   createdAt: string;
@@ -93,17 +93,17 @@ export interface MarketplaceAddonHistory {
 }
 
 export interface CreateMarketplaceAddonBody {
-  monthlyPricePaise: number;
-  quarterlyPricePaise: number;
-  yearlyPricePaise: number;
+  monthlyPrice: number;
+  quarterlyPrice: number;
+  yearlyPrice: number;
   trialDays?: number;
   reason: string;
 }
 
 export interface UpdateMarketplaceAddonBody {
-  monthlyPricePaise?: number;
-  quarterlyPricePaise?: number;
-  yearlyPricePaise?: number;
+  monthlyPrice?: number;
+  quarterlyPrice?: number;
+  yearlyPrice?: number;
   trialDays?: number;
   isActive?: boolean;
   reason: string;

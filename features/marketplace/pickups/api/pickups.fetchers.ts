@@ -37,7 +37,7 @@ export async function recordBalancePayment(reservationId: string, body: BalanceP
 
 export async function recordBalanceAdjustment(
   reservationId: string,
-  body: { adjustmentPaise: number; reason: string },
+  body: { adjustmentAmount: number; reason: string },
 ): Promise<CounterCard> {
   const response = await apiClient.post<CounterCard>(
     `/gym-marketplace/reservations/${reservationId}/balance-adjustment`,

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ErrorBlock } from "@/components/layout/page-states";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getErrorMessage } from "@/lib/api/client";
-import { formatCount, formatPaise } from "@/lib/format";
+import { formatCount, formatRupees } from "@/lib/format";
 import { adminCountHref, ownerCountHref } from "@/features/marketplace/activity/lib/activity";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import type { AdminMarketplaceReport, OwnerMarketplaceReport } from "@/features/marketplace/activity/types/marketplace-activity";
@@ -68,10 +68,10 @@ export function OwnerMarketplaceReportView() {
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <ReportCard label="Advance verified" value={formatPaise(money.advanceVerifiedPaise)} detail="Deposits already checked." />
-        <ReportCard label="Balance collected" value={formatPaise(money.balanceCollectedPaise)} detail="Recorded at the counter." />
-        <ReportCard label="Outstanding balance" value={formatPaise(money.outstandingBalancePaise)} detail="Still due, not picked up." />
-        <ReportCard label="Product sale value" value={formatPaise(money.saleValuePaise)} detail="Product total, not advance plus balance." />
+        <ReportCard label="Advance verified" value={formatRupees(money.advanceVerified)} detail="Deposits already checked." />
+        <ReportCard label="Balance collected" value={formatRupees(money.balanceCollected)} detail="Recorded at the counter." />
+        <ReportCard label="Outstanding balance" value={formatRupees(money.outstandingBalance)} detail="Still due, not picked up." />
+        <ReportCard label="Product sale value" value={formatRupees(money.saleValue)} detail="Product total, not advance plus balance." />
       </div>
       {OWNER_GROUPS.map((group) => (
         <ReportGroup key={group.title} title={group.title}>

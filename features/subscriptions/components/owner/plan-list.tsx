@@ -6,7 +6,7 @@ import { planActions } from "@/features/subscriptions/components/owner/plan-acti
 import { PlanDetails } from "@/features/subscriptions/components/owner/plan-details";
 import { SelectPlanDialog, type PlanSelection } from "@/features/subscriptions/components/owner/select-plan-dialog";
 import { Button } from "@/components/ui/button";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import type { Plan } from "@/features/subscriptions/types/plan";
 import type { MySubscriptionResponse } from "@/features/subscriptions/types/subscription";
 import { useAvailablePlans } from "@/features/subscriptions/api/subscriptions.hooks";
@@ -79,7 +79,7 @@ export function PlanList({ subscription }: { subscription: MySubscriptionRespons
                 <div className="space-y-1">
                   <h3 className="text-base font-semibold">{plan.name}</h3>
                   <p className="text-2xl font-semibold tabular-nums">
-                    {formatPaise(plan.priceMonthlyPaise)}
+                    {formatRupees(plan.monthlyPrice)}
                     <span className="text-sm font-normal text-muted-foreground"> / month</span>
                   </p>
                   <p className="text-sm text-muted-foreground">{trialText(plan.trialDays)}</p>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paiseToRupees, rupeesToPaise } from "@/lib/format";
+import { parseRupees, rupeeInput } from "@/lib/format";
 import {
   productFormSchema,
   toCreateRequest,
@@ -63,13 +63,13 @@ describe("productFormSchema", () => {
 describe("rupee conversion", () => {
   it.each([
     ["0", 0],
-    ["1500", 150000],
-    ["1499.50", 149950],
-    ["0.01", 1],
-    ["21474836.47", 2_147_483_647],
-  ])("converts %s rupees to %d paise and back", (rupees, paise) => {
-    expect(rupeesToPaise(rupees)).toBe(paise);
-    expect(paiseToRupees(paise)).toBe(rupees);
+    ["1500", 1500],
+    ["1499.50", 1499.5],
+    ["0.01", 0.01],
+    ["21474836.47", 21_474_836.47],
+  ])("reads %s as %d rupees and writes it back", (text, rupees) => {
+    expect(parseRupees(text)).toBe(rupees);
+    expect(rupeeInput(rupees)).toBe(text);
   });
 });
 

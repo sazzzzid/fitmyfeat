@@ -1,3 +1,4 @@
+import { hasAtMostTwoDecimals, MAX_RUPEES, sameRupees } from "@/lib/format";
 import type {
   MarketplaceCategory,
   MarketplaceProduct,
@@ -45,17 +46,22 @@ export function variantError(variants: readonly ProductVariant[]): string | null
   return null;
 }
 
-export function priceRuleError(input: { regularPaise: number; sellingPaise: number; nonDiscounted: boolean }): string | null {
-  if (!Number.isInteger(input.regularPaise) || input.regularPaise <= 0 || !Number.isInteger(input.sellingPaise) || input.sellingPaise <= 0) {
+/** Prices are rupees: more than zero, at most ₹21,474,836.47, with up to 2 decimals. */
+export function priceRuleError(input: { regularPrice: number; sellingPrice: number; nonDiscounted: boolean }): string | null {
+  if (!validPrice(input.regularPrice) || !validPrice(input.sellingPrice)) {
     return "Product price is not valid";
   }
-  if (input.nonDiscounted && input.regularPaise !== input.sellingPaise) {
+  if (input.nonDiscounted && !sameRupees(input.regularPrice, input.sellingPrice)) {
     return "Not a discounted price, so the two prices must match.";
   }
-  if (!input.nonDiscounted && input.sellingPaise > input.regularPaise) {
+  if (!input.nonDiscounted && input.sellingPrice > input.regularPrice) {
     return "Selling price must be less than or equal to the regular price.";
   }
   return null;
+}
+
+function validPrice(value: number): boolean {
+  return Number.isFinite(value) && value >= 0.01 && value <= MAX_RUPEES && hasAtMostTwoDecimals(value);
 }
 
 export type CatalogAction = "publish" | "submit" | "resume" | "pause" | "archive";

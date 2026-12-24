@@ -34,7 +34,7 @@ function subscription(status: AdminSubscription["status"]): AdminSubscription {
     ownerEmail: "owner@example.com",
     planName: "Pro",
     planCode: "pro",
-    priceMonthlyPaise: 99900,
+    monthlyPrice: 999,
     currency: "INR",
     featureFlags: [],
     maxMembers: 100,

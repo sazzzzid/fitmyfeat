@@ -1,3 +1,4 @@
+import { sameRupees } from "@/lib/format";
 import { formatMarketplaceTime, marketplaceWords } from "@/features/marketplace/shared";
 import type {
   AddonBillingInterval,
@@ -27,12 +28,12 @@ export function addonActionLabel(action: string): string {
 
 export function catalogIntervalPrice(catalog: MarketplaceAddonCatalog, interval: AddonBillingInterval): number {
   if (interval === "monthly") {
-    return catalog.monthlyPricePaise;
+    return catalog.monthlyPrice;
   }
   if (interval === "quarterly") {
-    return catalog.quarterlyPricePaise;
+    return catalog.quarterlyPrice;
   }
-  return catalog.yearlyPricePaise;
+  return catalog.yearlyPrice;
 }
 
 export function baseSubscriptionBlocksMarketplace(status: MarketplaceAddonView["baseSubscriptionStatus"]): boolean {
@@ -106,12 +107,12 @@ export function separateCatalogPrice(view: MarketplaceAddonView): number | null 
   if (!view.purchasedSeparately) {
     return null;
   }
-  const actual = view.subscription?.pricePaise;
-  const catalogPrice = view.renewal?.catalogPricePaise;
+  const actual = view.subscription?.price;
+  const catalogPrice = view.renewal?.catalogPrice;
   if (actual === null || actual === undefined || catalogPrice === null || catalogPrice === undefined) {
     return null;
   }
-  return catalogPrice === actual ? null : catalogPrice;
+  return sameRupees(catalogPrice, actual) ? null : catalogPrice;
 }
 
 const ASSIGN_HIDDEN = new Set(["active", "trialing", "suspended"]);

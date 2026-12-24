@@ -13,7 +13,7 @@ function subscription(planCode: string, status: SubscriptionStatus): Subscriptio
     status,
     planCode,
     planName: planCode,
-    priceMonthlyPaise: 0,
+    monthlyPrice: 0,
     currency: "INR",
     featureFlags: [],
     maxMembers: 0,

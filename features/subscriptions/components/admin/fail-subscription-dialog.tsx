@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
 import { useMarkSubscriptionFailed } from "@/features/platform-finance";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import type { AdminSubscription } from "@/features/subscriptions/types/subscription";
 
 function Detail({ label, value }: { label: string; value: string }) {
@@ -60,7 +60,7 @@ export function FailSubscriptionDialog({
           <dl className="space-y-2 rounded-lg border border-border px-4 py-3 text-sm">
             <Detail label="Gym" value={subscription.gymName ?? "Unnamed gym"} />
             <Detail label="Plan" value={subscription.planName} />
-            <Detail label="Price" value={`${formatPaise(subscription.priceMonthlyPaise)} / month`} />
+            <Detail label="Price" value={`${formatRupees(subscription.monthlyPrice)} / month`} />
           </dl>
         ) : null}
         {fail.isError ? (

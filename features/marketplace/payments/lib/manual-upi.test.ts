@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  amountPaiseError,
+  amountError,
   canRecordUpiPayment,
   correctionRequest,
   creditedBlockReason,
@@ -22,7 +22,7 @@ const NOW = Date.parse("2026-08-14T12:00:00.000Z");
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 describe("manual UPI payment", () => {
-  it("converts rupees to paise and omits a blank UTR and comment", () => {
+  it("sends rupees and omits a blank UTR and comment", () => {
     const body = toManualUpiSubmission(
       {
         amountRupees: "10.50",
@@ -34,7 +34,7 @@ describe("manual UPI payment", () => {
       },
       "paykey_12",
     );
-    expect(body.amountPaise).toBe(1050);
+    expect(body.amount).toBe(10.5);
     expect(body.payerUpi).toBe("member@bank");
     expect(body.paidToUpi).toBe("gym@upi");
     expect(body.idempotencyKey).toBe("paykey_12");
@@ -49,8 +49,11 @@ describe("manual UPI payment", () => {
     expect(paidAtError(new Date(NOW + 6 * 60 * 1000).toISOString(), NOW)).toMatch(/5 minutes/);
     expect(utrError("")).toBeNull();
     expect(utrError("AB12")).toMatch(/6 to 35/);
-    expect(amountPaiseError("0")).toMatch(/0\.01/);
-    expect(amountPaiseError("10.5")).toBeNull();
+    expect(amountError("0")).toMatch(/0\.01/);
+    expect(amountError("10.5")).toBeNull();
+    expect(amountError("1.555")).not.toBeNull();
+    expect(amountError("21474836.47")).toBeNull();
+    expect(amountError("21474836.48")).toMatch(/at most/);
   });
 
   it("accepts a real image and refuses a GIF or a file over 5 MB", () => {

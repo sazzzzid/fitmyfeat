@@ -2,7 +2,7 @@ import { PlanDetails } from "@/features/subscriptions/components/owner/plan-deta
 import { StatusText } from "@/components/layout/status-text";
 import { SubscriptionStatusText } from "@/features/subscriptions/components/subscription-status-text";
 import { SUBSCRIPTION_STATUS } from "@/constants/permissions";
-import { formatDate, formatPaise } from "@/lib/format";
+import { formatDate, formatRupees } from "@/lib/format";
 import type { MySubscriptionResponse, Subscription } from "@/features/subscriptions/types/subscription";
 
 function periodText(subscription: Subscription): string | null {
@@ -41,7 +41,7 @@ export function CurrentPlanCard({ subscription }: { subscription: MySubscription
               <p className="text-lg font-semibold">{current.planName}</p>
               <SubscriptionStatusText status={current.status} />
             </div>
-            <p className="text-sm tabular-nums text-muted-foreground">{formatPaise(current.priceMonthlyPaise)} / month</p>
+            <p className="text-sm tabular-nums text-muted-foreground">{formatRupees(current.monthlyPrice)} / month</p>
           </div>
           {period ? <p className="text-sm text-muted-foreground">{period}</p> : null}
           {current.status === SUBSCRIPTION_STATUS.EXPIRED ? (

@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/client";
 import { useMarkSubscriptionPaid } from "@/features/subscriptions/api/subscriptions.hooks";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import type { AdminSubscription } from "@/features/subscriptions/types/subscription";
 
 export type MarkPaidSelection = { action: SubscriptionAction; subscription: AdminSubscription };
@@ -79,7 +79,7 @@ export function MarkPaidDialog({
           <dl className="space-y-2 rounded-lg border border-border px-4 py-3 text-sm">
             <Detail label="Gym" value={selection.subscription.gymName ?? "Unnamed gym"} />
             <Detail label="Plan" value={selection.subscription.planName} />
-            <Detail label="Price" value={`${formatPaise(selection.subscription.priceMonthlyPaise)} / month`} />
+            <Detail label="Price" value={`${formatRupees(selection.subscription.monthlyPrice)} / month`} />
           </dl>
         ) : null}
         {markPaid.isError ? (

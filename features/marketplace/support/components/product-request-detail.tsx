@@ -32,7 +32,7 @@ import {
   uploadProductRequestImage,
 } from "@/features/marketplace/support/api/support.fetchers";
 import { supportKeys } from "@/features/marketplace/support/api/support.keys";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import {
   canLinkRequestProduct,
   MAX_SUPPORT_IMAGES,
@@ -97,7 +97,7 @@ export function ProductRequestDetail({ requestId }: { requestId: string }) {
         <p className="text-sm">{detail.memberName ?? "Member"} · {detail.productName} · {detail.brand}</p>
         <p className="text-sm">{detail.categoryLabel} · {detail.variantLabel} · Quantity {detail.quantity}</p>
         <p className="text-sm">{detail.description}</p>
-        {detail.budgetPaise !== null ? <p className="text-sm">Budget {formatPaise(detail.budgetPaise)}</p> : null}
+        {detail.budget !== null ? <p className="text-sm">Budget {formatRupees(detail.budget)}</p> : null}
         {detail.note ? <p className="text-sm">{detail.note}</p> : null}
         {detail.duplicateOfId ? <p className="text-sm text-muted-foreground">Duplicate of {detail.duplicateOfId}</p> : null}
         {detail.escalated ? <p className="text-sm">Open for 7 days. It was not closed automatically.</p> : null}

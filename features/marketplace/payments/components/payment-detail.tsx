@@ -46,7 +46,7 @@ import {
 import { paymentProofQuery } from "@/features/marketplace/seller";
 import { marketplacePaymentKeys } from "@/features/marketplace/payments/api/payments.keys";
 import { inventoryKeys } from "@/features/marketplace/inventory";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import {
   bankStatusLabel,
   canRecordUpiPayment,
@@ -136,7 +136,7 @@ export function PaymentDetail({ reservationId }: { reservationId: string }) {
   const held = reservation.data;
   const actions = reviewActions(review.status);
   const latest = review.attempts[review.attempts.length - 1] ?? null;
-  const advancePaise = typeof held.advancePaise === "number" ? held.advancePaise : review.expectedPaise;
+  const advanceAmount = typeof held.advanceAmount === "number" ? held.advanceAmount : review.expectedAmount;
   const upiId = held.upiId ?? review.upiId;
   const recordPayment = canRecordUpiPayment({
     status: review.status,
@@ -186,7 +186,7 @@ export function PaymentDetail({ reservationId }: { reservationId: string }) {
       {recordPayment ? (
         <div className="space-y-6">
           <PaymentInstructions
-            advancePaise={advancePaise}
+            advanceAmount={advanceAmount}
             upiId={upiId}
             beneficiaryName={held.beneficiaryName ?? review.beneficiaryName}
             paymentInstruction={held.paymentInstruction ?? review.paymentInstruction}
@@ -200,7 +200,7 @@ export function PaymentDetail({ reservationId }: { reservationId: string }) {
               reservationId={held.id}
               status={review.status}
               latestAttemptId={latest?.id ?? null}
-              advancePaise={advancePaise}
+              advanceAmount={advanceAmount}
               defaultPaidToUpi={upiId ?? ""}
               rejectionReason={review.status === "payment_rejected" ? latest?.rejectionReason ?? null : null}
             />
@@ -249,11 +249,11 @@ export function PaymentDetail({ reservationId }: { reservationId: string }) {
         <dl className="grid gap-4 sm:grid-cols-2">
           <div>
             <dt className="text-sm text-muted-foreground">Expected advance</dt>
-            <dd className="text-base font-semibold">{formatPaise(review.expectedPaise)}</dd>
+            <dd className="text-base font-semibold">{formatRupees(review.expectedAmount)}</dd>
           </div>
           <div>
             <dt className="text-sm text-muted-foreground">Amount reported</dt>
-            <dd className="text-base font-semibold">{review.reportedPaise === null ? "Not recorded" : formatPaise(review.reportedPaise)}</dd>
+            <dd className="text-base font-semibold">{review.reportedAmount === null ? "Not recorded" : formatRupees(review.reportedAmount)}</dd>
           </div>
         </dl>
       ) : null}
@@ -416,7 +416,7 @@ function AttemptCard({ attempt }: { attempt: PaymentAttempt }) {
         <h3 className="font-medium">Attempt {attempt.attemptNumber}</h3>
         <p>{reviewStateLabel(attempt.reviewState)}</p>
       </div>
-      <p>Amount {attempt.amountPaise === null ? "Not recorded" : formatPaise(attempt.amountPaise)}</p>
+      <p>Amount {attempt.amount === null ? "Not recorded" : formatRupees(attempt.amount)}</p>
       <p>{attempt.utr ? `UTR ${attempt.utr}` : "No UTR"}</p>
       {attempt.paidAt ? <p>Paid at {formatMarketplaceTime(attempt.paidAt)}</p> : null}
       {attempt.payerUpi ? <p>From {attempt.payerUpi}</p> : null}

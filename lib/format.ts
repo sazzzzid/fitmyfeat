@@ -1,16 +1,52 @@
 import type { PlanLimit } from "@/types/plan-limit";
 
-const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
+const currency = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 const number = new Intl.NumberFormat("en-IN");
 
-/** Prices are stored as whole paise. Negative values stay negative. */
-export function formatPaise(paise: number): string {
-  return currency.format(paise / 100);
-}
-
-/** Membership amounts are already rupees. `1000` is ₹1,000 and `9.99` is ₹9.99. */
+/** Every API amount is rupees with at most 2 decimals. `1000` is ₹1,000.00 and `9.99` is ₹9.99. */
 export function formatRupees(rupees: number): string {
   return currency.format(rupees);
+}
+
+/** The largest amount the API accepts: ₹21,474,836.47. */
+export const MAX_RUPEES = 21_474_836.47;
+
+/** A typed rupee amount: digits with up to 2 decimals, no sign. */
+export const RUPEES_PATTERN = /^\d+(\.\d{1,2})?$/;
+
+/** A typed rupee amount as the number to send. `null` when it is not digits with up to 2 decimals. */
+export function parseRupees(text: string): number | null {
+  const value = text.trim();
+  return RUPEES_PATTERN.test(value) ? Number(value) : null;
+}
+
+/**
+ * Adds rupee amounts without floating-point drift (`0.1 + 0.2` is `0.3`): each amount is added in hundredths and
+ * the sum is divided once. Use it only for totals shown on screen; the API's own totals win.
+ */
+export function addRupees(...amounts: readonly number[]): number {
+  return amounts.reduce((sum, amount) => sum + Math.round(amount * 100), 0) / 100;
+}
+
+/** A rupee amount as form-data text, always with 2 decimals: `499.5` is `"499.50"`. */
+export function rupeeText(amount: number): string {
+  return amount.toFixed(2);
+}
+
+/** Whether an amount has at most 2 decimals, so the API accepts it (`1.5` yes, `1.555` no). */
+export function hasAtMostTwoDecimals(amount: number): boolean {
+  const hundredths = amount * 100;
+  return Math.abs(hundredths - Math.round(hundredths)) < 1e-6;
+}
+
+/** Whether two rupee amounts are equal to the last decimal. */
+export function sameRupees(left: number, right: number): boolean {
+  return Math.round(left * 100) === Math.round(right * 100);
 }
 
 /** Text for a rupee input. Whole amounts stay whole. */
@@ -147,16 +183,4 @@ export function formatRelativeTime(iso: string, now = new Date()): string {
     return `${days}d ago`;
   }
   return formatDate(iso);
-}
-
-/** Exact decimal conversion with no floating-point rounding. Expects a value that matches `RUPEES`. */
-export function rupeesToPaise(rupees: string): number {
-  const [whole = "0", fraction = ""] = rupees.trim().split(".");
-  return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
-}
-
-export function paiseToRupees(paise: number): string {
-  const whole = Math.floor(paise / 100);
-  const fraction = paise % 100;
-  return fraction === 0 ? String(whole) : `${whole}.${String(fraction).padStart(2, "0")}`;
 }

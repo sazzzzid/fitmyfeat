@@ -32,10 +32,13 @@ describe("product catalog rules", () => {
     expect(skuError(".sku")).not.toBeNull();
     expect(variantError([{ name: "Flavour", value: "Mango" }, { name: "flavour", value: "Lime" }])).not.toBeNull();
     expect(variantError([{ name: "Size", value: "M" }])).toBeNull();
-    expect(priceRuleError({ regularPaise: 9000, sellingPaise: 9000, nonDiscounted: false })).toBeNull();
-    expect(priceRuleError({ regularPaise: 9000, sellingPaise: 10000, nonDiscounted: false })).not.toBeNull();
-    expect(priceRuleError({ regularPaise: 9000, sellingPaise: 8000, nonDiscounted: true })).not.toBeNull();
-    expect(priceRuleError({ regularPaise: 0, sellingPaise: 9000, nonDiscounted: false })).toBe("Product price is not valid");
+    expect(priceRuleError({ regularPrice: 90, sellingPrice: 90, nonDiscounted: false })).toBeNull();
+    expect(priceRuleError({ regularPrice: 90, sellingPrice: 89.99, nonDiscounted: false })).toBeNull();
+    expect(priceRuleError({ regularPrice: 90, sellingPrice: 100, nonDiscounted: false })).not.toBeNull();
+    expect(priceRuleError({ regularPrice: 90, sellingPrice: 80, nonDiscounted: true })).not.toBeNull();
+    expect(priceRuleError({ regularPrice: 0, sellingPrice: 90, nonDiscounted: false })).toBe("Product price is not valid");
+    expect(priceRuleError({ regularPrice: 90.555, sellingPrice: 90, nonDiscounted: false })).toBe("Product price is not valid");
+    expect(priceRuleError({ regularPrice: 21_474_836.48, sellingPrice: 90, nonDiscounted: false })).toBe("Product price is not valid");
   });
 
   it("chooses publish, review, resume, pause, and archive from the status", () => {

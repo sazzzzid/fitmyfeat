@@ -10,7 +10,7 @@ export const MEMBERSHIP_STATUS = {
 /** Reported by the backend. `expiringSoon` and `expired` are computed on read; the frontend never derives them. */
 export type MembershipStatus = (typeof MEMBERSHIP_STATUS)[keyof typeof MEMBERSHIP_STATUS];
 
-/** Sent on assign, renew, and switch. Rupees, not paise. `1000` is ₹1,000. */
+/** Sent on assign, renew, and switch. Rupees. `1000` is ₹1,000. */
 export interface MembershipPayment {
   amountReceived: number;
   paidOn: string;

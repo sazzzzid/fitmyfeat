@@ -1,14 +1,12 @@
 import { z } from "zod";
-import { paiseToRupees, rupeesToPaise } from "@/lib/format";
+import { MAX_RUPEES, parseRupees, RUPEES_PATTERN, rupeeInput } from "@/lib/format";
 import { API_MESSAGES } from "@/constants/api-messages";
 import { imageKind } from "@/features/marketplace/seller";
 import type { ManualUpiSubmission } from "@/features/marketplace/payments/types/marketplace-payment";
 
 const UPI_HANDLE = /^[a-z0-9.\-_]{2,256}@[a-z]{2,64}$/;
 const UTR_PATTERN = /^[A-Za-z0-9]{6,35}$/;
-const RUPEES = /^\d+(\.\d{1,2})?$/;
 const IDEMPOTENCY_KEY = /^[A-Za-z0-9_-]{8,80}$/;
-const MAX_INT = 2_147_483_647;
 const FUTURE_SKEW_MS = 5 * 60 * 1000;
 
 export const MAX_PAYMENT_SCREENSHOT_BYTES = 5_000_000;
@@ -44,7 +42,7 @@ function addIssue(value: string, check: (value: string) => string | null, ctx: z
 }
 
 export const upiPaymentSchema = z.object({
-  amountRupees: z.string().superRefine((value, ctx) => addIssue(value, amountPaiseError, ctx)),
+  amountRupees: z.string().superRefine((value, ctx) => addIssue(value, amountError, ctx)),
   paidAtLocal: z.string().superRefine((value, ctx) => addIssue(value, paidAtError, ctx)),
   payerUpi: z.string().superRefine((value, ctx) => addIssue(value, upiHandleError, ctx)),
   paidToUpi: z.string().superRefine((value, ctx) => addIssue(value, upiHandleError, ctx)),
@@ -87,14 +85,17 @@ export function upiHandleError(value: string): string | null {
   return null;
 }
 
-export function amountPaiseError(rupees: string): string | null {
+export function amountError(rupees: string): string | null {
   const amount = rupees.trim();
-  if (!RUPEES.test(amount)) {
+  if (!RUPEES_PATTERN.test(amount)) {
     return "Enter the amount in rupees, with up to 2 decimals.";
   }
-  const paise = rupeesToPaise(amount);
-  if (!Number.isInteger(paise) || paise < 1 || paise > MAX_INT) {
+  const value = Number(amount);
+  if (value < 0.01) {
     return "Enter an amount of at least ₹0.01.";
+  }
+  if (value > MAX_RUPEES) {
+    return "Enter an amount of at most ₹21,474,836.47.";
   }
   return null;
 }
@@ -224,17 +225,17 @@ export function isoFromDatetimeLocal(value: string): string | null {
   return date.toISOString();
 }
 
-export function defaultAmountRupees(advancePaise: number): string {
-  if (!Number.isInteger(advancePaise) || advancePaise < 1) {
+export function defaultAmountRupees(advanceAmount: number): string {
+  if (!Number.isFinite(advanceAmount) || advanceAmount < 0.01) {
     return "";
   }
-  return paiseToRupees(advancePaise);
+  return rupeeInput(advanceAmount);
 }
 
 export function toManualUpiSubmission(values: UpiPaymentValues, idempotencyKey: string): ManualUpiSubmission {
   const problems = [
     idempotencyKeyError(idempotencyKey),
-    amountPaiseError(values.amountRupees),
+    amountError(values.amountRupees),
     paidAtError(values.paidAtLocal),
     upiHandleError(values.payerUpi),
     upiHandleError(values.paidToUpi),
@@ -249,7 +250,7 @@ export function toManualUpiSubmission(values: UpiPaymentValues, idempotencyKey: 
     throw new Error("Enter the date and time the member paid.");
   }
   const submission: ManualUpiSubmission = {
-    amountPaise: rupeesToPaise(values.amountRupees.trim()),
+    amount: parseRupees(values.amountRupees) ?? 0,
     paidAt,
     payerUpi: normalizeUpi(values.payerUpi),
     paidToUpi: normalizeUpi(values.paidToUpi),

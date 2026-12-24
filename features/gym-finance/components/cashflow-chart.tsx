@@ -1,9 +1,9 @@
 import type { CashflowPoint } from "@/features/gym-finance/lib/dashboard-model";
-import { formatRupees } from "@/lib/format";
+import { addRupees, formatRupees } from "@/lib/format";
 
-function axisRupees(paise: number): string {
-  const rupees = Math.abs(paise) / 100;
-  const sign = paise < 0 ? "−" : "";
+function axisRupees(amount: number): string {
+  const rupees = Math.abs(amount);
+  const sign = amount < 0 ? "−" : "";
   if (rupees >= 100000) {
     return `${sign}${(rupees / 100000).toFixed(1)}L`;
   }
@@ -32,8 +32,8 @@ export function CashflowChart({ points }: { points: readonly CashflowPoint[] }) 
     const x = pad.left + slot * index + slot / 2;
     return `${index === 0 ? "M" : "L"} ${x} ${yOf(point.net)}`;
   }).join(" ");
-  const income = points.reduce((sum, point) => sum + point.income, 0);
-  const expenses = points.reduce((sum, point) => sum + point.expense, 0);
+  const income = addRupees(...points.map((point) => point.income));
+  const expenses = addRupees(...points.map((point) => point.expense));
 
   return (
     <svg

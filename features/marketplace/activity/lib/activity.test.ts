@@ -41,9 +41,9 @@ describe("marketplace activity", () => {
 
   it("renders audit values as fields and keeps a null value visible as empty", () => {
     expect(jsonValueLines(null)).toBeNull();
-    expect(jsonValueLines({ status: "paid", advancePaise: 1000 })).toEqual([
+    expect(jsonValueLines({ status: "paid", advanceAmount: 1000 })).toEqual([
       { key: "status", value: "paid" },
-      { key: "advancePaise", value: "1000" },
+      { key: "advanceAmount", value: "1000" },
     ]);
   });
 });

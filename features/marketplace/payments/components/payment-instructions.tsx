@@ -2,17 +2,17 @@
 
 import { PrivateBlobImage } from "@/features/marketplace/shared";
 import { reservationUpiQrQuery, sellerQrQuery } from "@/features/marketplace/seller";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 
 export function PaymentInstructions({
-  advancePaise,
+  advanceAmount,
   upiId,
   beneficiaryName,
   paymentInstruction,
   qr,
   purpose,
 }: {
-  advancePaise: number;
+  advanceAmount: number;
   upiId: string | null;
   beneficiaryName: string | null;
   paymentInstruction: string | null;
@@ -23,7 +23,7 @@ export function PaymentInstructions({
     <div className="space-y-3 rounded-xl border border-border bg-card p-4">
       <div>
         <p className="text-sm text-muted-foreground">Payable now</p>
-        <p className="text-2xl font-semibold tracking-tight">{formatPaise(advancePaise)}</p>
+        <p className="text-2xl font-semibold tracking-tight">{formatRupees(advanceAmount)}</p>
       </div>
       <p className="text-sm text-muted-foreground">
         Show this account to the member. Recording what they paid does not mean the money has arrived.

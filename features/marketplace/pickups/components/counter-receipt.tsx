@@ -1,4 +1,4 @@
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import { memberContactText } from "@/features/members";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import {
@@ -23,18 +23,18 @@ export function CounterReceipt({ receipt }: { receipt: PickupReceipt }) {
         <Row label="Collected by" value={collectedByLabel(receipt.collectedBy)} />
         <Row label="Product" value={receipt.productSku ? `${receipt.productName} · ${receipt.productSku}` : receipt.productName} />
         <Row label="Quantity" value={String(receipt.quantity)} />
-        <Row label="Product total" value={formatPaise(receipt.totalPaise)} />
-        <Row label="Advance" value={formatPaise(receipt.advancePaise)} />
-        <Row label="Balance" value={formatPaise(receipt.balancePaise)} />
-        <Row label="Adjustments" value={formatPaise(receipt.adjustmentPaise)} />
-        <Row label="Final amount" value={formatPaise(receipt.finalPaise)} />
+        <Row label="Product total" value={formatRupees(receipt.totalAmount)} />
+        <Row label="Advance" value={formatRupees(receipt.advanceAmount)} />
+        <Row label="Balance" value={formatRupees(receipt.balanceAmount)} />
+        <Row label="Adjustments" value={formatRupees(receipt.adjustmentAmount)} />
+        <Row label="Final amount" value={formatRupees(receipt.finalAmount)} />
         {receipt.branchChanged ? <Row label="Branch" value="The member's branch differed. Pickup stayed on the reservation branch." /> : null}
       </dl>
       <ul className="space-y-2">
         {receipt.payments.map((payment) => (
           <li key={payment.id} className="text-sm">
             <p>
-              {counterKindLabel(payment.kind)} · {counterMethodLabel(payment.method)} · {formatPaise(payment.amountPaise)}
+              {counterKindLabel(payment.kind)} · {counterMethodLabel(payment.method)} · {formatRupees(payment.amount)}
             </p>
             {payment.note ? <p className="text-muted-foreground">{payment.note}</p> : null}
             <p className="text-muted-foreground">{formatMarketplaceTime(payment.createdAt)}</p>

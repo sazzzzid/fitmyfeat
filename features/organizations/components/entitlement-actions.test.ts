@@ -8,7 +8,7 @@ function row(change: Partial<OrganizationSubscription> & Pick<OrganizationSubscr
   return {
     planCode: "pro",
     planName: "Pro",
-    priceMonthlyPaise: 10000,
+    monthlyPrice: 100,
     currency: "INR",
     featureFlags: [],
     features: { customDomain: false, memberApp: false, crm: false, analytics: false },

@@ -96,10 +96,10 @@ export function paymentCountLabel(count: number): string {
   return count === 1 ? "1 payment" : `${count} payments`;
 }
 
-/** CSV of the rows the payments table is showing. Amounts stay in paise. A null gym name is an empty cell. */
+/** CSV of the rows the payments table is showing. Amounts are rupees. A null gym name is an empty cell. */
 export function chargesCsv(charges: readonly PlatformCharge[]): string {
   const lines = [
-    "Recorded at,Gym,Gym id,Subscription,Subscription id,Amount paise,Commission paise,Commission percent,Status,Refunded at",
+    "Recorded at,Gym,Gym id,Subscription,Subscription id,Amount rupees,Commission rupees,Commission percent,Status,Refunded at",
   ];
   for (const charge of charges) {
     lines.push(

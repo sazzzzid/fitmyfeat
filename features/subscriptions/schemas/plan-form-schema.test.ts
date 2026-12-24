@@ -7,7 +7,7 @@ import {
   toUpdateRequest,
   type PlanFormValues,
 } from "@/features/subscriptions/schemas/plan-form-schema";
-import { paiseToRupees, rupeesToPaise } from "@/lib/format";
+import { parseRupees, rupeeInput } from "@/lib/format";
 import type { Plan } from "@/features/subscriptions/types/plan";
 
 const valid: PlanFormValues = {
@@ -79,30 +79,34 @@ describe("planFormSchema", () => {
   });
 });
 
-describe("rupeesToPaise and paiseToRupees", () => {
+describe("parseRupees and rupeeInput", () => {
   it.each([
-    ["1499.99", 149999],
+    ["1499.99", 1499.99],
     ["0", 0],
-    ["1499.5", 149950],
-    ["1499", 149900],
-    ["0.01", 1],
-    ["21474836.47", MAX_INT],
-  ])("converts %s rupees to %i paise", (rupees, paise) => {
-    expect(rupeesToPaise(rupees)).toBe(paise);
+    ["1499.5", 1499.5],
+    ["1499", 1499],
+    ["0.01", 0.01],
+    ["21474836.47", 21_474_836.47],
+  ])("reads %s as %d rupees", (text, rupees) => {
+    expect(parseRupees(text)).toBe(rupees);
+  });
+
+  it.each(["1.555", "-1", "1,000", "abc", ""])("rejects %j", (text) => {
+    expect(parseRupees(text)).toBeNull();
   });
 
   it.each([
-    [149999, "1499.99"],
-    [149900, "1499"],
-    [149950, "1499.50"],
-    [5, "0.05"],
+    [1499.99, "1499.99"],
+    [1499, "1499"],
+    [1499.5, "1499.50"],
+    [0.05, "0.05"],
     [0, "0"],
-  ])("formats %i paise as %s", (paise, rupees) => {
-    expect(paiseToRupees(paise)).toBe(rupees);
+  ])("writes %d rupees as %s", (rupees, text) => {
+    expect(rupeeInput(rupees)).toBe(text);
   });
 
-  it.each([0, 1, 99, 100, 149950, 149999, MAX_INT])("round-trips %i paise", (paise) => {
-    expect(rupeesToPaise(paiseToRupees(paise))).toBe(paise);
+  it.each([0, 0.01, 0.99, 1, 1499.5, 1499.99, 21_474_836.47])("round-trips %d rupees", (rupees) => {
+    expect(parseRupees(rupeeInput(rupees))).toBe(rupees);
   });
 });
 
@@ -110,7 +114,7 @@ describe("request mapping", () => {
   const plan: Plan = {
     code: "basic",
     name: "Basic",
-    priceMonthlyPaise: 49950,
+    monthlyPrice: 499.5,
     currency: "INR",
     trialDays: 0,
     featureFlags: ["sms_alerts", "analytics"],
@@ -127,7 +131,7 @@ describe("request mapping", () => {
     expect(toCreateRequest(valid)).toEqual({
       code: "pro",
       name: "Pro",
-      priceMonthlyPaise: 149999,
+      monthlyPrice: 1499.99,
       trialDays: 14,
       featureFlags: ["custom_domain", "analytics"],
       features: { customDomain: true, memberApp: false, crm: false, analytics: true },

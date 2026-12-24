@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  addRupees,
   formatCount,
   formatDate,
   formatDateTime,
@@ -7,32 +8,65 @@ import {
   formatDays,
   formatLimit,
   formatMonth,
-  formatPaise,
   formatPlanEnd,
   formatRelativeTime,
+  formatRupees,
+  hasAtMostTwoDecimals,
   humanizeFlag,
   indiaDay,
+  MAX_RUPEES,
+  parseRupees,
+  rupeeText,
+  sameRupees,
 } from "@/lib/format";
 
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
 
-describe("formatPaise", () => {
+describe("formatRupees", () => {
   it("formats zero", () => {
-    expect(formatPaise(0)).toBe(inr.format(0));
+    expect(formatRupees(0)).toBe(inr.format(0));
   });
 
-  it("converts paise to rupees with Indian grouping", () => {
-    expect(formatPaise(149900)).toBe(inr.format(1499));
-    expect(formatPaise(149900)).toMatch(/^₹\s?1,499\.00$/u);
+  it("shows the rupee amount as it is, with Indian grouping and 2 decimals", () => {
+    expect(formatRupees(1499)).toMatch(/^₹\s?1,499\.00$/u);
+    expect(formatRupees(499.5)).toMatch(/^₹\s?499\.50$/u);
+    expect(formatRupees(150000)).toContain("1,50,000.00");
   });
 
-  it("formats the largest stored price", () => {
-    expect(formatPaise(2147483647)).toBe(inr.format(21474836.47));
-    expect(formatPaise(2147483647)).toContain("2,14,74,836.47");
+  it("formats the largest amount the API accepts", () => {
+    expect(formatRupees(MAX_RUPEES)).toContain("2,14,74,836.47");
   });
 
   it("keeps a negative amount negative", () => {
-    expect(formatPaise(-400)).toBe(inr.format(-4));
+    expect(formatRupees(-4)).toBe(inr.format(-4));
+  });
+});
+
+describe("rupee helpers", () => {
+  it("parses typed rupees with up to 2 decimals", () => {
+    expect(parseRupees(" 499.50 ")).toBe(499.5);
+    expect(parseRupees("1.555")).toBeNull();
+    expect(parseRupees("-1")).toBeNull();
+  });
+
+  it("adds amounts without floating-point drift", () => {
+    expect(0.1 + 0.2).not.toBe(0.3);
+    expect(addRupees(0.1, 0.2)).toBe(0.3);
+    expect(addRupees(1499.99, -500.5)).toBe(999.49);
+    expect(addRupees()).toBe(0);
+  });
+
+  it("writes form-data text with 2 decimals", () => {
+    expect(rupeeText(499.5)).toBe("499.50");
+    expect(rupeeText(1000)).toBe("1000.00");
+  });
+
+  it("checks decimals and equality to the second decimal", () => {
+    expect(hasAtMostTwoDecimals(1.5)).toBe(true);
+    expect(hasAtMostTwoDecimals(0.29)).toBe(true);
+    expect(hasAtMostTwoDecimals(1.555)).toBe(false);
+    expect(sameRupees(0.1 + 0.2, 0.3)).toBe(true);
+    expect(sameRupees(1, 1.01)).toBe(false);
   });
 });
 

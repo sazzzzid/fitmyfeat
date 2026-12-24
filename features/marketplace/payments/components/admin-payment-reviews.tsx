@@ -6,7 +6,7 @@ import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-s
 import { adminMarketplacePaymentPath, ROUTES } from "@/constants/routes";
 import { getErrorMessage } from "@/lib/api/client";
 import { adminPaymentProofQuery } from "@/features/marketplace/payments/api/payments.queries";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import { paymentWarnings, reviewStateLabel } from "@/features/marketplace/payments/lib/manual-upi";
 import { reservationStatusLabel } from "@/features/marketplace/reservations";
 import type { AdminPaymentQueueItem, PaymentAttempt, PaymentVerification } from "@/features/marketplace/payments/types/marketplace-payment";
@@ -40,7 +40,7 @@ function AdminPaymentRow({ item }: { item: AdminPaymentQueueItem }) {
     duplicateScreenshot: item.duplicateScreenshot,
     utrMissing: item.utrMissing,
     amountMatches: item.amountMatches,
-    hasAttempt: item.reportedPaise !== null,
+    hasAttempt: item.reportedAmount !== null,
   });
   return (
     <article className="space-y-2 rounded-xl border border-border p-4">
@@ -49,7 +49,7 @@ function AdminPaymentRow({ item }: { item: AdminPaymentQueueItem }) {
         <p className="text-sm">{reservationStatusLabel(item.status)}</p>
       </div>
       <p className="text-sm">{item.gymName ?? "Gym"} · {item.memberName ?? "Member"} · {item.productName ?? "Product"}</p>
-      <p className="text-sm">Expected {formatPaise(item.expectedPaise)} · Reported {item.reportedPaise === null ? "Not recorded" : formatPaise(item.reportedPaise)}</p>
+      <p className="text-sm">Expected {formatRupees(item.expectedAmount)} · Reported {item.reportedAmount === null ? "Not recorded" : formatRupees(item.reportedAmount)}</p>
       {item.escalated ? <p className="text-sm">Deadline passed. This review is still open.</p> : null}
       {warnings.map((warning) => (
         <p key={warning.id} className="text-sm text-warning">● {warning.message}</p>
@@ -94,7 +94,7 @@ function ReadOnlyVerification({ reservationId, review }: { reservationId: string
           <p className="text-sm">{reservationStatusLabel(review.status)}</p>
         </div>
         <p className="text-sm">{review.memberName ?? "Member"} · {review.productName ?? "Product"}</p>
-        <p className="text-sm">Expected {formatPaise(review.expectedPaise)} · Reported {review.reportedPaise === null ? "Not recorded" : formatPaise(review.reportedPaise)}</p>
+        <p className="text-sm">Expected {formatRupees(review.expectedAmount)} · Reported {review.reportedAmount === null ? "Not recorded" : formatRupees(review.reportedAmount)}</p>
         {review.utr ? <p className="text-sm">UTR {review.utr}</p> : null}
         {review.payerUpi ? <p className="text-sm">Paid from {review.payerUpi}</p> : null}
         {review.paidToUpi ? <p className="text-sm">Paid to {review.paidToUpi}</p> : null}
@@ -122,7 +122,7 @@ function AttemptRow({ attempt }: { attempt: PaymentAttempt }) {
         <h3 className="font-medium">Attempt {attempt.attemptNumber}</h3>
         <p>{reviewStateLabel(attempt.reviewState)}</p>
       </div>
-      <p>Amount {attempt.amountPaise === null ? "Not recorded" : formatPaise(attempt.amountPaise)}</p>
+      <p>Amount {attempt.amount === null ? "Not recorded" : formatRupees(attempt.amount)}</p>
       <p>{attempt.utr ? `UTR ${attempt.utr}` : "No UTR"}</p>
       {attempt.paidAt ? <p>Paid at {formatMarketplaceTime(attempt.paidAt)}</p> : null}
       {attempt.rejectionReason ? <p>Rejected: {attempt.rejectionReason}</p> : null}

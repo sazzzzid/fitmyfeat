@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { rupeesToPaise } from "@/lib/format";
+import { parseRupees, RUPEES_PATTERN, sameRupees } from "@/lib/format";
 import {
   textLengthError,
   expiryFromLocal,
@@ -9,7 +9,6 @@ import {
 } from "@/features/marketplace/shared";
 import { priceRuleError, sameVariants, skuError, variantError } from "@/features/marketplace/catalog/lib/catalog";
 
-const RUPEES = /^\d+(\.\d{1,2})?$/;
 const WHOLE = /^\d+$/;
 
 function limited(max: number, empty: string) {
@@ -39,8 +38,8 @@ export const catalogFormSchema = z.object({
       ctx.addIssue({ code: "custom", message });
     }
   }),
-  regularRupees: z.string().trim().regex(RUPEES, "Product price is not valid"),
-  sellingRupees: z.string().trim().regex(RUPEES, "Product price is not valid"),
+  regularRupees: z.string().trim().regex(RUPEES_PATTERN, "Product price is not valid"),
+  sellingRupees: z.string().trim().regex(RUPEES_PATTERN, "Product price is not valid"),
   quantity: z.string().trim().superRefine((value, ctx) => {
     if (!WHOLE.test(value) || Number(value) > 2_147_483_647) {
       ctx.addIssue({ code: "custom", message: "Enter a quantity from 0 through 2147483647." });
@@ -58,8 +57,8 @@ export const catalogFormSchema = z.object({
   expiryOn: z.string(),
 }).superRefine((value, ctx) => {
   const message = priceRuleError({
-    regularPaise: rupeesToPaise(value.regularRupees),
-    sellingPaise: rupeesToPaise(value.sellingRupees),
+    regularPrice: parseRupees(value.regularRupees) ?? 0,
+    sellingPrice: parseRupees(value.sellingRupees) ?? 0,
     nonDiscounted: value.nonDiscounted,
   });
   if (message) {
@@ -113,8 +112,8 @@ export interface CatalogWrite {
   name: string;
   categoryId: string;
   sku: string;
-  regularPricePaise: number;
-  sellingPricePaise: number;
+  regularPrice: number;
+  sellingPrice: number;
   quantity: number;
   brand: string | null;
   description: string | null;
@@ -151,8 +150,8 @@ export function catalogWrite(
     name: values.name.trim(),
     categoryId: values.categoryId,
     sku: values.sku.trim(),
-    regularPricePaise: rupeesToPaise(values.regularRupees),
-    sellingPricePaise: rupeesToPaise(values.sellingRupees),
+    regularPrice: parseRupees(values.regularRupees) ?? 0,
+    sellingPrice: parseRupees(values.sellingRupees) ?? 0,
     quantity: Number(values.quantity),
     brand: nullable(values.brand),
     description: nullable(values.description),
@@ -204,8 +203,8 @@ export function catalogPatch(
   if (next.name !== current.name) patch.name = next.name;
   if (next.categoryId !== current.categoryId) patch.categoryId = next.categoryId;
   if (next.sku !== (current.sku ?? "")) patch.sku = next.sku;
-  if (next.regularPricePaise !== current.regularPricePaise) patch.regularPricePaise = next.regularPricePaise;
-  if (next.sellingPricePaise !== current.sellingPricePaise) patch.sellingPricePaise = next.sellingPricePaise;
+  if (!sameRupees(next.regularPrice, current.regularPrice)) patch.regularPrice = next.regularPrice;
+  if (!sameRupees(next.sellingPrice, current.sellingPrice)) patch.sellingPrice = next.sellingPrice;
   if (next.brand !== current.brand) patch.brand = next.brand;
   if (next.description !== current.description) patch.description = next.description;
   if (next.pickupLocation !== current.pickupLocation) patch.pickupLocation = next.pickupLocation;

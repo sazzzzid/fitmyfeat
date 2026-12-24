@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { rupeesToPaise } from "@/lib/format";
+import { MAX_RUPEES, parseRupees } from "@/lib/format";
 import { imageKind } from "@/features/marketplace/seller";
 import { isoFromDatetimeLocal } from "@/features/marketplace/payments";
 import type {
@@ -15,8 +15,6 @@ import type {
 } from "@/features/marketplace/support/types/marketplace-support";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const RUPEES = /^\d+(\.\d{1,2})?$/;
-const MAX_INT = 2_147_483_647;
 export const SUPPORT_IMAGE_MESSAGE = "Image must be a JPG, PNG, or WebP up to 5 MB";
 export const MAX_SUPPORT_IMAGES = 3;
 
@@ -224,7 +222,8 @@ export const productRequestSchema = z.object({
     if (amount.length === 0) {
       return;
     }
-    if (!RUPEES.test(amount) || rupeesToPaise(amount) < 1 || rupeesToPaise(amount) > MAX_INT) {
+    const budget = parseRupees(amount);
+    if (budget === null || budget < 0.01 || budget > MAX_RUPEES) {
       ctx.addIssue({ code: "custom", message: "Enter a budget in rupees, or leave it blank." });
     }
   }),
@@ -247,9 +246,9 @@ export function toProductRequest(values: z.infer<typeof productRequestSchema>): 
     variantLabel: parsed.variantLabel.trim(),
     quantity: Number(parsed.quantity.trim()),
   };
-  const budget = parsed.budgetRupees.trim();
-  if (budget.length > 0) {
-    body.budgetPaise = rupeesToPaise(budget);
+  const budget = parseRupees(parsed.budgetRupees);
+  if (budget !== null) {
+    body.budget = budget;
   }
   const note = parsed.note.trim();
   if (note.length > 0) {
@@ -291,7 +290,8 @@ export function toRefundUpdate(input: {
   refundedAtLocal: string;
   reason: string;
   note: string;
-  maxPaise: number;
+  /** The most that can be refunded, in rupees. */
+  maxAmount: number;
 }): RefundUpdate | { error: string } {
   const status = input.status as RefundStatus;
   if (status === "rejected" || status === "failed") {
@@ -307,12 +307,8 @@ export function toRefundUpdate(input: {
   if (!input.confirmTransfer) {
     return { error: "Refund must be confirmed after the transfer" };
   }
-  const amount = input.amountRupees.trim();
-  if (!RUPEES.test(amount)) {
-    return { error: "Refund amount is not valid" };
-  }
-  const amountPaise = rupeesToPaise(amount);
-  if (amountPaise < 1 || amountPaise > input.maxPaise) {
+  const amount = parseRupees(input.amountRupees);
+  if (amount === null || amount < 0.01 || amount > input.maxAmount) {
     return { error: "Refund amount is not valid" };
   }
   if (!REFUND_METHODS.some((item) => item.value === input.method)) {
@@ -330,7 +326,7 @@ export function toRefundUpdate(input: {
   return {
     status,
     confirmTransfer: true,
-    amountPaise,
+    amount,
     method: input.method as RefundMethod,
     refundedAt,
     ...(reference.length > 0 ? { transactionReference: reference } : {}),

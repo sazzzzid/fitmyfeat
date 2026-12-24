@@ -1,6 +1,6 @@
 import { csvCell } from "@/lib/csv";
 import type { FinanceRange } from "@/lib/finance-range";
-import { formatMonth } from "@/lib/format";
+import { addRupees, formatMonth } from "@/lib/format";
 import type { Expense, GymIncome, GymTransaction, IncomeAction } from "@/features/gym-finance/types/finance";
 import type { PaymentMethod } from "@/types/payment";
 
@@ -291,18 +291,18 @@ export function cashflowSeries(
     const key = bucket === "day" ? payment.paidOn : payment.paidOn.slice(0, 7);
     const point = points.get(key);
     if (point) {
-      point.income += payment.amountReceived;
+      point.income = addRupees(point.income, payment.amountReceived);
     }
   }
   for (const expense of expenses) {
     const key = bucket === "day" ? expense.paidOn : expense.paidOn.slice(0, 7);
     const point = points.get(key);
     if (point) {
-      point.expense += expense.amount;
+      point.expense = addRupees(point.expense, expense.amount);
     }
   }
   for (const point of points.values()) {
-    point.net = point.income - point.expense;
+    point.net = addRupees(point.income, -point.expense);
   }
   return [...points.values()];
 }
@@ -330,9 +330,9 @@ export function methodShares(
 ): { total: number; shares: MethodShare[] } {
   const totals = new Map<PaymentMethod, number>(METHOD_ORDER.map((method) => [method, 0]));
   for (const payment of inPaidRange(income, range)) {
-    totals.set(payment.method, (totals.get(payment.method) ?? 0) + payment.amountReceived);
+    totals.set(payment.method, addRupees(totals.get(payment.method) ?? 0, payment.amountReceived));
   }
-  const total = [...totals.values()].reduce((sum, amount) => sum + amount, 0);
+  const total = addRupees(...totals.values());
   return {
     total,
     shares: METHOD_ORDER.map((method) => ({
@@ -349,7 +349,7 @@ export function highestCollectionDay(
 ): { paidOn: string; amount: number } | null {
   const totals = new Map<string, number>();
   for (const payment of inPaidRange(income, range)) {
-    totals.set(payment.paidOn, (totals.get(payment.paidOn) ?? 0) + payment.amountReceived);
+    totals.set(payment.paidOn, addRupees(totals.get(payment.paidOn) ?? 0, payment.amountReceived));
   }
   let best: { paidOn: string; amount: number } | null = null;
   for (const [paidOn, amount] of totals) {
@@ -366,7 +366,7 @@ export function topPlan(
 ): { name: string; amount: number } | null {
   const totals = new Map<string, number>();
   for (const payment of inPaidRange(income, range)) {
-    totals.set(payment.productName, (totals.get(payment.productName) ?? 0) + payment.amountReceived);
+    totals.set(payment.productName, addRupees(totals.get(payment.productName) ?? 0, payment.amountReceived));
   }
   let best: { name: string; amount: number } | null = null;
   for (const [name, amount] of totals) {
@@ -385,7 +385,7 @@ export interface CategoryTotal {
 export function categoryTotals(expenses: readonly Pick<Expense, "paidOn" | "category" | "amount">[], range: FinanceRange): CategoryTotal[] {
   const totals = new Map<string, number>();
   for (const expense of inPaidRange(expenses, range)) {
-    totals.set(expense.category, (totals.get(expense.category) ?? 0) + expense.amount);
+    totals.set(expense.category, addRupees(totals.get(expense.category) ?? 0, expense.amount));
   }
   return [...totals.entries()]
     .map(([category, amount]) => ({ category, amount }))
@@ -393,7 +393,7 @@ export function categoryTotals(expenses: readonly Pick<Expense, "paidOn" | "cate
 }
 
 export function activitiesCsv(rows: readonly FinanceActivity[]): string {
-  const lines = ["Date,Name,Detail,Type,Method,Amount paise"];
+  const lines = ["Date,Name,Detail,Type,Method,Amount rupees"];
   for (const row of rows) {
     lines.push(
       [row.paidOn, row.title, row.detail, row.kind, row.method ?? "", String(row.kind === "income" ? row.amount : -row.amount)]

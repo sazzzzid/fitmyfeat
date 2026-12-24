@@ -21,10 +21,10 @@ describe("parsePage", () => {
   });
 
   it("treats a missing cursor as the last page and keeps extra fields", () => {
-    const page = parsePage({ members: [], totalPaise: 500 }, "members");
+    const page = parsePage({ members: [], totalAmount: 500 }, "members");
     expect(page.nextCursor).toBeNull();
     expect(page.items).toEqual([]);
-    expect(page.totalPaise).toBe(500);
+    expect(page.totalAmount).toBe(500);
   });
 
   it("rejects a missing array", () => {

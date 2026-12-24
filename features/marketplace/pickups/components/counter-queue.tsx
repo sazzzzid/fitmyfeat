@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { marketplacePickupPath } from "@/constants/routes";
 import { getErrorMessage } from "@/lib/api/client";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import { emptyPickupCopy, PICKUP_VIEWS, pickupViewFromQuery, searchParams } from "@/features/marketplace/pickups/lib/counter";
 import { reservationStatusLabel } from "@/features/marketplace/reservations";
 import type { PickupSummary, PickupView } from "@/features/marketplace/pickups/types/marketplace-pickup";
@@ -122,7 +122,7 @@ function PickupRow({ item }: { item: PickupSummary }) {
         <p className="text-sm">{reservationStatusLabel(item.status)}</p>
       </div>
       <p className="text-sm">{item.memberName ?? "Member"} · {item.productName ?? "Product"}</p>
-      <p className="text-sm">Balance due {formatPaise(item.balanceDuePaise)}</p>
+      <p className="text-sm">Balance due {formatRupees(item.balanceDue)}</p>
       {item.readyForHandover ? <p className="text-sm">Balance recorded. Ready to hand over.</p> : null}
       <Link href={marketplacePickupPath(item.reservationId)} className="text-sm text-primary-strong underline-offset-4 hover:underline">
         Open

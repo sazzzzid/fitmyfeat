@@ -24,7 +24,7 @@ function subscription(id: string, gymId: string, gymName: string | null, planNam
     status: "active",
     planCode: "pro",
     planName,
-    priceMonthlyPaise: 99900,
+    monthlyPrice: 999,
     currency: "INR",
     featureFlags: [],
     maxMembers: null,
@@ -43,9 +43,9 @@ function charge(id: string, gymId: string, recordedAt: string): PlatformCharge {
     gymName: gymId === "gym-a" ? "Alpha Gym" : null,
     subscriptionId: "sub-1",
     planName: "Pro",
-    amount: 99900,
+    amount: 999,
     commissionPercent: 10,
-    commission: 9990,
+    commission: 99.9,
     status: "paid",
     recordedAt,
     refundedAt: null,
@@ -127,15 +127,15 @@ describe("defaults and copy", () => {
 });
 
 describe("chargesCsv", () => {
-  it("exports the visible charges, with paise and a quoted gym name", () => {
+  it("exports the visible charges, with rupees and a quoted gym name", () => {
     const row = charge("c1", "gym-a", "2026-11-10T06:30:00.000Z");
     row.gymName = "Alpha, Gym";
     row.refundedAt = "2026-11-11T06:30:00.000Z";
     const csv = chargesCsv([row]);
     expect(csv.split("\n")[0]).toBe(
-      "Recorded at,Gym,Gym id,Subscription,Subscription id,Amount paise,Commission paise,Commission percent,Status,Refunded at",
+      "Recorded at,Gym,Gym id,Subscription,Subscription id,Amount rupees,Commission rupees,Commission percent,Status,Refunded at",
     );
     expect(csv).toContain('"Alpha, Gym"');
-    expect(csv).toContain("99900,9990,10,paid,2026-11-11T06:30:00.000Z");
+    expect(csv).toContain("999,99.9,10,paid,2026-11-11T06:30:00.000Z");
   });
 });

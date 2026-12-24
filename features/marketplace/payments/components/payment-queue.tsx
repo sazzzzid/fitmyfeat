@@ -4,7 +4,7 @@ import Link from "next/link";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/layout/page-states";
 import { marketplacePaymentPath } from "@/constants/routes";
 import { getErrorMessage } from "@/lib/api/client";
-import { formatPaise } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import { formatMarketplaceTime } from "@/features/marketplace/shared";
 import { paymentWarnings } from "@/features/marketplace/payments/lib/manual-upi";
 import { reservationStatusLabel } from "@/features/marketplace/reservations";
@@ -44,7 +44,7 @@ function PaymentQueueRow({ item }: { item: PaymentQueueItem }) {
     duplicateScreenshot: item.duplicateScreenshot,
     utrMissing: item.utrMissing,
     amountMatches: item.amountMatches,
-    hasAttempt: item.submittedAt !== null || item.reportedPaise !== null,
+    hasAttempt: item.submittedAt !== null || item.reportedAmount !== null,
   });
   return (
     <article className="space-y-2 rounded-xl border border-border p-4">
@@ -54,7 +54,7 @@ function PaymentQueueRow({ item }: { item: PaymentQueueItem }) {
       </div>
       <p className="text-sm">{item.memberName ?? "Member"} · {item.productName ?? "Product"}</p>
       <p className="text-sm">
-        Expected {formatPaise(item.expectedPaise)} · Reported {item.reportedPaise === null ? "Not recorded" : formatPaise(item.reportedPaise)}
+        Expected {formatRupees(item.expectedAmount)} · Reported {item.reportedAmount === null ? "Not recorded" : formatRupees(item.reportedAmount)}
       </p>
       <p className="text-sm text-muted-foreground">
         {item.utr ? `UTR ${item.utr}` : "No UTR"}

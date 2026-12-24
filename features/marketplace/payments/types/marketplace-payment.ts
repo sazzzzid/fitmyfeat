@@ -7,7 +7,7 @@ export type ReconciliationKind = "wrong_account" | "duplicate_payment" | "mistak
 export interface PaymentAttempt {
   id: string;
   attemptNumber: number;
-  amountPaise: number | null;
+  amount: number | null;
   utr: string | null;
   paidAt: string | null;
   payerUpi: string | null;
@@ -48,8 +48,8 @@ export interface PaymentQueueItem {
   productName: string | null;
   status: MarketplaceReservationStatus;
   reviewState: string | null;
-  expectedPaise: number;
-  reportedPaise: number | null;
+  expectedAmount: number;
+  reportedAmount: number | null;
   amountMatches: boolean;
   utr: string | null;
   utrMissing: boolean;
@@ -83,9 +83,9 @@ export interface AdminPaymentQueueItem extends PaymentQueueItem {
   gymName: string | null;
 }
 
-/** Integer paise only. Empty UTR and comment are omitted, not sent as blank strings. */
+/** `amount` is rupees with up to 2 decimals. Empty UTR and comment are omitted, not sent as blank strings. */
 export interface ManualUpiSubmission {
-  amountPaise: number;
+  amount: number;
   paidAt: string;
   payerUpi: string;
   paidToUpi: string;
